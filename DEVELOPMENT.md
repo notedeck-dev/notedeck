@@ -191,6 +191,8 @@ nix develop -c pnpm test:e2e           # WSL2 では nix develop 必須 (EGL 対
   capability の実行・クリック・キー入力・撮影（保存先は `ND_SHOTS`）をする。使い方は `nd.sh` の
   冒頭。xdotool と ImageMagick が要る。合成を切って撮るので `backdrop-filter` のぼかしは写らない。
   起動直後に vite の依存最適化が走るとカラムの読み込みが失敗するので、そのときは起動し直す
+  面を一巡して撮るのは `tests/e2e/visual/sweep.sh`（デッキ / 取得失敗 / ウィンドウ / メニュー / ダイアログ / Tab の順に
+  撮るだけ。ダークと窓の大きさは環境変数、前提は冒頭）。キー入力が届かない環境では Xvfb の上で起動する
 - CI では `xvfb-run` で実行する。視覚スモーク（`NOTEDECK_E2E_SCREENSHOT=1`
   でスクリーンショットをアーティファクト保存）は develop / main への push の
   ときだけ有効にしている。GPU なしランナーではソフトウェアレンダリングを

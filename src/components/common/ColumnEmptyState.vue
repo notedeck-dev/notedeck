@@ -203,6 +203,9 @@ watch(
   text-align: center;
   line-height: 1.5;
   padding: 0 1rem;
+  /* 中央寄せの 2 行目に数文字だけ残さず、小書きの仮名の前でも切らない */
+  text-wrap: balance;
+  line-break: strict;
 }
 
 .error {

@@ -3,7 +3,7 @@
  * ストリーミングの回帰用で、取得系は空配列しか返さない)。
  *
  * 見た目の確認に要る面だけを持つ: TL (リノート / CW / 長文 / リアクション / URL /
- * 画像 / アンケート / 返信元)、通知、ドライブ、ユーザー一覧。
+ * ノートの埋め込み / 画像 / アンケート / 返信元)、通知、ドライブ、ユーザー一覧。
  * `POST /__mock?fail=1` で以後の /api/* を 500 にし、`fail=0` で戻す。
  */
 import { createServer } from 'node:http'
@@ -208,6 +208,8 @@ export async function startVisualMock(profile) {
         3,
       ),
       note(carol, 'https://example.invalid', 4),
+      // 自サーバーのノートの URL は埋め込みに展開される (外へは取りに行かない)
+      note(alice, `ノートの URL を貼る: http://${host}/notes/${original.id}`, 5),
       note(self, 'リノート', 6, {
         text: null,
         renoteId: original.id,
@@ -272,15 +274,15 @@ export async function startVisualMock(profile) {
         reaction: '👍',
       }),
       notif('follow', 5, { userId: bob.id, user: bob }),
-      notif('mention', 8, { userId: carol.id, user: carol, note: notes[12] }),
+      notif('mention', 8, { userId: carol.id, user: carol, note: notes[13] }),
       notif('renote', 12, {
         userId: alice.id,
         user: alice,
         note: note(alice, null, 12, { renoteId: original.id, renote: original }),
       }),
-      notif('reply', 18, { userId: bob.id, user: bob, note: notes[9] }),
-      notif('quote', 22, { userId: carol.id, user: carol, note: notes[10] }),
-      notif('pollEnded', 33, { userId: bot.id, user: bot, note: notes[8] }),
+      notif('reply', 18, { userId: bob.id, user: bob, note: notes[10] }),
+      notif('quote', 22, { userId: carol.id, user: carol, note: notes[11] }),
+      notif('pollEnded', 33, { userId: bot.id, user: bot, note: notes[9] }),
       notif('followRequestAccepted', 44, { userId: alice.id, user: alice }),
     ]
 
