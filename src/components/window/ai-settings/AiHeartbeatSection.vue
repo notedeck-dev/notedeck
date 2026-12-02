@@ -260,6 +260,7 @@ const heartbeatConn = computed(() =>
 const heartbeatVault = computed(() =>
   heartbeatConn.value?.kind === 'vault' ? heartbeatConn.value.connection : null,
 )
+const chatIsHarness = computed(() => chat.value?.kind === 'harness')
 /** チャットが手元の CLI で巡回がそれに追従している (HEARTBEAT は動かない) */
 const harnessBlocked = computed(() => heartbeatConn.value?.kind === 'harness')
 /** 明示した接続が消えている (自動では書き換えない。チャットの activeConnectionId と同じ扱い) */
@@ -420,8 +421,16 @@ function openPermissionsWindow(): void {
     :reveal="reveal"
     :badge="config.heartbeat.enabled ? i18n.tsx._aiHeartbeatSection.enabledWithInterval({ minutes: config.heartbeat.intervalMinutes }) : i18n.ts._common.disabled"
   >
-    <!-- 最上段: 状態 1 行 + ボタン 1 つ (#1321)。いま動いているかが先に読める -->
-    <div :class="$style.statusRow">
+    <!-- 有効化 (TL フィルターと同じトグル)。無効のあいだはこれだけを出す -->
+    <FormSwitchRow
+      icon="ti-activity-heartbeat"
+      :label="i18n.ts._aiHeartbeatSection.enable"
+      :on="config.heartbeat.enabled"
+      @toggle="config.heartbeat.enabled = !config.heartbeat.enabled"
+    />
+
+    <!-- 状態 1 行 + ボタン 1 つ (#1321)。いま動いているかが先に読める -->
+    <div v-if="config.heartbeat.enabled" :class="$style.statusRow">
       <div :class="$style.statusText">
         <p :class="$style.statusLine" :title="lastTickTitle">
           <i class="ti" :class="status?.running ? 'ti-loader-2' : 'ti-clock-play'" />
@@ -451,15 +460,7 @@ function openPermissionsWindow(): void {
       </button>
     </div>
     <!-- ボタンの注記は tooltip ではなく見える文で (タッチでは tooltip に届かない、#975) -->
-    <p :class="$style.hint">{{ i18n.ts._aiHeartbeatSection.runNowHint }}</p>
-
-    <!-- 有効化 (TL フィルターと同じトグル) -->
-    <FormSwitchRow
-      icon="ti-activity-heartbeat"
-      :label="i18n.ts._aiHeartbeatSection.enable"
-      :on="config.heartbeat.enabled"
-      @toggle="config.heartbeat.enabled = !config.heartbeat.enabled"
-    />
+    <p v-if="config.heartbeat.enabled" :class="$style.hint">{{ i18n.ts._aiHeartbeatSection.runNowHint }}</p>
 
     <!-- 巡回の手順 (#1162): 予約 skill HEARTBEAT.md の編集入口。空なら巡回しない -->
     <div v-if="config.heartbeat.enabled" :class="$style.field">
@@ -485,15 +486,17 @@ function openPermissionsWindow(): void {
       </div>
     </div>
 
-    <!-- 巡回に使う AI (#1321)。有効 / 無効を問わず出す -->
-    <div :class="$style.field">
+    <!-- 巡回に使う AI (#1321) -->
+    <div v-if="config.heartbeat.enabled" :class="$style.field">
       <div :class="$style.fieldHeader">
         <span :class="$style.fieldLabel">{{ i18n.ts._aiHeartbeatSection.provider }}</span>
       </div>
       <ChoiceCardGrid>
         <ChoiceCard
-          :label="chatName ? i18n.tsx._aiHeartbeatSection.sameAsChat({ name: chatName }) : i18n.ts._aiHeartbeatSection.sameAsChatNone"
-          :active="followsChat"
+          :label="i18n.ts._aiHeartbeatSection.sameAsChat"
+          :title="chatName ?? undefined"
+          :active="followsChat && !harnessBlocked"
+          :disabled="chatIsHarness"
           icon="message-circle"
           @click="selectSameAsChat"
         />
@@ -515,7 +518,7 @@ function openPermissionsWindow(): void {
           </template>
         </ChoiceCard>
       </ChoiceCardGrid>
-      <!-- チャットが手元の CLI で巡回が「チャットと同じ」: 今までは無言だった -->
+      <!-- チャットが手元の CLI で巡回が「チャットと同じ」: 動かないので別の接続を促す -->
       <p v-if="harnessBlocked" :class="$style.warn">
         <i class="ti ti-alert-triangle" />
         <span>{{ i18n.ts._aiHeartbeatSection.harnessWarning }}</span>
@@ -532,8 +535,8 @@ function openPermissionsWindow(): void {
         <i class="ti ti-alert-triangle" />
         <span>{{ i18n.ts._aiHeartbeatSection.modelMissing }}</span>
       </p>
-      <!-- 試走: カードの直下。結果は 1 行 -->
-      <div :class="$style.probeRow">
+      <!-- 試走: カードの直下。結果は 1 行。動かない接続 (手元の CLI) では出さない -->
+      <div v-if="!harnessBlocked" :class="$style.probeRow">
         <button
           class="_button"
           :class="$style.actionBtn"
@@ -549,9 +552,9 @@ function openPermissionsWindow(): void {
         </span>
       </div>
       <p v-if="probeTimeout" :class="$style.hint">{{ i18n.ts._aiHeartbeatSection.outcomeTimeoutHint }}</p>
-      <p :class="$style.hint">{{ i18n.ts._aiHeartbeatSection.probeBudgetNote }}</p>
-      <!-- 開示の一文 (折りたたまない) -->
-      <p :class="$style.hint">
+      <p v-if="!harnessBlocked" :class="$style.hint">{{ i18n.ts._aiHeartbeatSection.probeBudgetNote }}</p>
+      <!-- 開示の一文 (折りたたまない)。チャットと同じ接続なら新しく知らせることは無い -->
+      <p v-if="differsFromChat" :class="$style.hint">
         <i class="ti ti-info-circle" />
         <span>
           {{ i18n.ts._aiHeartbeatSection.disclosure }}

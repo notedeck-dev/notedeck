@@ -1790,7 +1790,7 @@ export interface Locale {
     readonly "running": string
     /** 今すぐ巡回する */
     readonly "runNow": string
-    /** 無効でも走り、変化の有無を見ずに AI を呼びます。報告は報告先のセッションに書かれ、連続失敗と 1 日の起動上限には数えません */
+    /** 変化が無くても AI を呼びます。連続失敗と 1 日の起動上限には数えません */
     readonly "runNowHint": string
     /** 巡回を開始できませんでした: {reason} */
     readonly "runNowFailed": ParameterizedString<'reason'>
@@ -1824,11 +1824,9 @@ export interface Locale {
     readonly "truncationNote": ParameterizedString<'estimated' | 'input'>
     /** 巡回に使う AI */
     readonly "provider": string
-    /** チャットと同じ ({name}) */
-    readonly "sameAsChat": ParameterizedString<'name'>
-    /** チャットと同じ (未選択) */
-    readonly "sameAsChatNone": string
-    /** チャットは手元の CLI なので HEARTBEAT は動きません。別の接続を選んでください */
+    /** チャットと同じ */
+    readonly "sameAsChat": string
+    /** 手元の CLI では巡回できません。別の接続を選んでください */
     readonly "harnessWarning": string
     /** 接続が見つかりません。 */
     readonly "connectionMissing": string
@@ -1838,7 +1836,7 @@ export interface Locale {
     readonly "probe": string
     /** 試しています... {seconds} 秒 */
     readonly "probing": ParameterizedString<'seconds'>
-    /** 巡回と同じ内容を 1 回送って、報告のツールを呼べるかを見ます。トークン予算を消費します */
+    /** 巡回と同じ内容を 1 回送ります (トークン予算を消費します) */
     readonly "probeBudgetNote": string
     /** このモデルで巡回の報告ができます */
     readonly "probeOk": string
