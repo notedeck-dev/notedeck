@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import EditorTabs, {
   type EditorTabDef,
 } from '@/components/common/EditorTabs.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import EditorActionBar from '@/components/window/EditorActionBar.vue'
 import { useEditorTabs } from '@/composables/useEditorTabs'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
 import { useWindowExternalLink } from '@/composables/useWindowExternalLink'
 import { i18n } from '@/i18n'
 import { webUiUrl } from '@/services/safeUrl'
 import { useAccountsStore } from '@/stores/accounts'
-import { useToast } from '@/stores/toast'
 import { AppError } from '@/utils/errors'
 
 const props = defineProps<{
@@ -27,7 +28,6 @@ const account = computed(
 const serverUrl = computed(() =>
   account.value ? webUiUrl(account.value.host) : '',
 )
-const toast = useToast()
 
 interface PageBlock {
   id: string
@@ -64,7 +64,7 @@ const editingSummary = ref('')
 const editingBody = ref('')
 
 const fetching = ref(false)
-const fetchError = ref<string | null>(null)
+const fetchError = ref<AppError | null>(null)
 const saving = ref(false)
 const saveError = ref<string | null>(null)
 const saved = ref(false)
@@ -121,7 +121,7 @@ async function load() {
     editingSummary.value = detail.summary ?? ''
     editingBody.value = extractMfm(detail.content)
   } catch (e) {
-    fetchError.value = AppError.from(e).message
+    fetchError.value = AppError.from(e)
   } finally {
     fetching.value = false
   }
@@ -160,7 +160,6 @@ async function save() {
     original.value.summary = editingSummary.value || null
     original.value.content = newContent
     saved.value = true
-    toast.show(i18n.ts._common.saved, 'success')
     setTimeout(() => {
       saved.value = false
     }, 2000)
@@ -177,7 +176,15 @@ onMounted(load)
 <template>
   <div ref="editorRef" :class="$style.root">
     <div v-if="fetching" :class="$style.loading"><LoadingSpinner /></div>
-    <div v-else-if="fetchError" :class="$style.error">{{ fetchError }}</div>
+    <ColumnEmptyState
+      v-else-if="fetchError"
+      :error="fetchError"
+      :account-id="accountId"
+      is-error
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="load"
+    />
     <template v-else-if="original">
       <EditorTabs v-model="tab" :tabs="tabDefs" />
 
@@ -198,17 +205,16 @@ onMounted(load)
 
       <div v-if="saveError" :class="$style.error">{{ saveError }}</div>
 
-      <div :class="$style.actions">
-        <button
-          class="_button"
-          :class="$style.saveBtn"
-          :disabled="!dirty || saving"
-          @click="save"
-        >
-          <i class="ti ti-device-floppy" />
-          {{ saving ? i18n.ts._common.saving : saved ? i18n.ts._common.saved : i18n.ts._common.save }}
-        </button>
-      </div>
+      <EditorActionBar
+        :class="$style.actions"
+        :primary="{
+          key: 'save',
+          label: saving ? i18n.ts._common.saving : saved ? i18n.ts._common.saved : i18n.ts._common.save,
+          icon: 'device-floppy',
+          disabled: !dirty || saving,
+        }"
+        @action="save"
+      />
     </template>
   </div>
 </template>
@@ -294,31 +300,5 @@ onMounted(load)
 
 .actions {
   margin-top: auto;
-  padding: 12px 16px;
-  border-top: 1px solid var(--nd-divider);
-  display: flex;
-  justify-content: flex-end;
-}
-
-.saveBtn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 20px;
-  border-radius: var(--nd-radius-md);
-  background: var(--nd-accent);
-  color: #fff;
-  font-size: var(--nd-font-body);
-  font-weight: var(--nd-weight-bold);
-  transition: opacity var(--nd-duration-base);
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  &:not(:disabled):hover {
-    opacity: 0.85;
-  }
 }
 </style>

@@ -23,6 +23,7 @@ import { useEditorTabs } from '@/composables/useEditorTabs'
 import { useWindowExternalFile } from '@/composables/useWindowExternalFile'
 import { i18n } from '@/i18n'
 import { isExposed } from '@/settings/exposure'
+import { useToast } from '@/stores/toast'
 
 const jsonLang = json()
 const markdownLang = markdown()
@@ -205,9 +206,13 @@ const {
   showImportError,
 } = useClipboardFeedback()
 
-function exportConfig() {
-  navigator.clipboard.writeText(JSON.stringify(config.value, null, 2))
-  showCopied()
+async function exportConfig() {
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(config.value, null, 2))
+    showCopied()
+  } catch {
+    useToast().show(i18n.ts._common.copyFailed, 'error')
+  }
 }
 
 async function importConfig() {
