@@ -9,6 +9,7 @@ import type {
 } from '@/bindings'
 import CollapseBox from '@/components/common/CollapseBox.vue'
 import FormInput from '@/components/common/form/FormInput.vue'
+import FormSwitchRow from '@/components/common/form/FormSwitchRow.vue'
 import EditorActionBar from '@/components/window/EditorActionBar.vue'
 import { useVault } from '@/composables/useVault'
 import { BUILTIN_TEMPLATES } from '@/data/connectionTemplates'
@@ -523,37 +524,31 @@ const testResultText = computed(() => {
           </label>
           <!-- ローカル接続は誰にも開示できない (vault.fetch の宛先にしない、#880) -->
           <template v-if="!isLocal">
-          <label :class="$style.toggleRow">
-            <input v-model="exposedAi" type="checkbox" />
-            <span>
-              <span :class="$style.toggleLabel">{{ i18n.ts._connectionEditContent.exposeAi }}</span>
-              <span :class="$style.toggleHint">
-                {{ i18n.ts._connectionEditContent.exposeAiHint }}
-              </span>
-            </span>
-          </label>
+          <FormSwitchRow
+            :label="i18n.ts._connectionEditContent.exposeAi"
+            :sub-label="i18n.ts._connectionEditContent.exposeAiHint"
+            :on="exposedAi"
+            @toggle="exposedAi = !exposedAi"
+          />
           <div v-if="exposedAi && !aiVaultUseEnabled" :class="$style.gateChip">
             <i class="ti ti-info-circle" />
             {{ i18n.ts._connectionEditContent.aiVaultUseDisabled }}
           </div>
-          <label :class="[$style.toggleRow, $style.toggleSub, !exposedAi && $style.toggleDisabled]">
-            <input v-model="trustedAi" type="checkbox" :disabled="!exposedAi" />
-            <span>
-              <span :class="$style.toggleLabel">{{ i18n.ts._connectionEditContent.trustAi }}</span>
-              <span :class="$style.toggleHint">
-                {{ i18n.ts._connectionEditContent.trustAiHint }}
-              </span>
-            </span>
-          </label>
-          <label :class="$style.toggleRow">
-            <input v-model="exposedPlugin" type="checkbox" />
-            <span>
-              <span :class="$style.toggleLabel">{{ i18n.ts._connectionEditContent.exposePlugin }}</span>
-              <span :class="$style.toggleHint">
-                {{ i18n.ts._connectionEditContent.exposePluginHint }}
-              </span>
-            </span>
-          </label>
+          <div :class="$style.toggleSub">
+            <FormSwitchRow
+              :label="i18n.ts._connectionEditContent.trustAi"
+              :sub-label="i18n.ts._connectionEditContent.trustAiHint"
+              :on="trustedAi"
+              :disabled="!exposedAi"
+              @toggle="trustedAi = !trustedAi"
+            />
+          </div>
+          <FormSwitchRow
+            :label="i18n.ts._connectionEditContent.exposePlugin"
+            :sub-label="i18n.ts._connectionEditContent.exposePluginHint"
+            :on="exposedPlugin"
+            @toggle="exposedPlugin = !exposedPlugin"
+          />
           <div v-if="exposedPlugin && !pluginVaultUseEnabled" :class="$style.gateChip">
             <i class="ti ti-info-circle" />
             {{ i18n.ts._connectionEditContent.pluginVaultUseDisabled }}
@@ -582,28 +577,25 @@ const testResultText = computed(() => {
               </button>
             </div>
           </div>
-          <label :class="$style.toggleRow">
-            <input v-model="exposedExternal" type="checkbox" />
-            <span>
-              <span :class="$style.toggleLabel">{{ i18n.ts._connectionEditContent.exposeExternal }}</span>
-              <span :class="$style.toggleHint">
-                {{ i18n.ts._connectionEditContent.exposeExternalHint }}
-              </span>
-            </span>
-          </label>
+          <FormSwitchRow
+            :label="i18n.ts._connectionEditContent.exposeExternal"
+            :sub-label="i18n.ts._connectionEditContent.exposeExternalHint"
+            :on="exposedExternal"
+            @toggle="exposedExternal = !exposedExternal"
+          />
           <div v-if="exposedExternal && !externalVaultUseEnabled" :class="$style.gateChip">
             <i class="ti ti-info-circle" />
             {{ i18n.ts._connectionEditContent.externalVaultUseDisabled }}
           </div>
-          <label :class="[$style.toggleRow, $style.toggleSub, !exposedExternal && $style.toggleDisabled]">
-            <input v-model="trustedExternal" type="checkbox" :disabled="!exposedExternal" />
-            <span>
-              <span :class="$style.toggleLabel">{{ i18n.ts._connectionEditContent.trustExternal }}</span>
-              <span :class="$style.toggleHint">
-                {{ i18n.ts._connectionEditContent.trustExternalHint }}
-              </span>
-            </span>
-          </label>
+          <div :class="$style.toggleSub">
+            <FormSwitchRow
+              :label="i18n.ts._connectionEditContent.trustExternal"
+              :sub-label="i18n.ts._connectionEditContent.trustExternalHint"
+              :on="trustedExternal"
+              :disabled="!exposedExternal"
+              @toggle="trustedExternal = !trustedExternal"
+            />
+          </div>
           </template>
         </div>
       </CollapseBox>
@@ -757,16 +749,8 @@ const testResultText = computed(() => {
   padding: 4px 0;
 }
 
-.toggleRow {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  cursor: pointer;
-}
-
 // 「AI からのアクセスを許可」の下にぶら下がるサブトグル。階層を視覚的に示す。
 .toggleSub {
-  margin-top: 8px;
   padding-left: 22px;
 }
 
@@ -810,11 +794,6 @@ const testResultText = computed(() => {
   &:hover {
     color: var(--nd-love);
   }
-}
-
-.toggleDisabled {
-  cursor: default;
-  opacity: 0.45;
 }
 
 // 二段 gate の受動表示 chip (#712 §6.3)

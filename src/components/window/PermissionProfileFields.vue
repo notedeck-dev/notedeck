@@ -153,6 +153,7 @@ function toggle(key: PermissionKey) {
 
 <style module lang="scss">
 @use '@/styles/inputs' as *;
+@use '@/styles/settingsFields' as *;
 
 .dropdown {
   position: relative;
@@ -232,48 +233,30 @@ function toggle(key: PermissionKey) {
 }
 
 .switchRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  @include switch-row;
+  // 枠で囲んだ一覧の中の行なので、左を枠から離し、角は丸めない
   padding: 8px 4px 8px 8px;
-  cursor: pointer;
-  transition: background var(--nd-duration-fast);
-
-  &:not(.switchRowDisabled):hover {
-    background: var(--nd-buttonHoverBg);
-  }
+  border-radius: 0;
 }
 
 .switchRowDisabled {
-  opacity: 0.5;
-  cursor: default;
+  @include switch-row-disabled;
 }
 
 .switchRowIcon {
-  font-size: 16px;
-  color: var(--nd-fg);
-  flex-shrink: 0;
+  @include switch-row-icon;
 }
 
 .switchRowLabel {
-  flex: 1;
-  font-size: 13px;
-  color: var(--nd-fg);
+  @include switch-row-label;
 }
 
 .switchRowLabelStack {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  @include switch-row-label-stack;
 }
 
 .switchRowSubLabel {
-  font-size: 11px;
-  color: var(--nd-fg);
-  opacity: 0.6;
-  line-height: 1.3;
+  @include switch-row-sub-label;
 }
 
 .warningIcon {

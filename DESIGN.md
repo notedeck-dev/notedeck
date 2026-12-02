@@ -438,6 +438,20 @@ ln -s ~/Dropbox/notedeck/profiles ~/.local/share/com.notedeck.desktop/config/pro
 
 各マイグレーションは前提条件を自分で確認する冪等な関数として書き、`run_fs()` / `run_db()` の末尾に追加する。再実行しても壊れないことが要件。
 
+## 設定の行の部品
+
+設定画面で値を選ばせる部品は、選択肢の形で決める。同じ形の設定に別の部品を使わない。
+
+| 設定の形 | 部品 | 置き場 |
+|---|---|---|
+| オンオフ | `FormSwitchRow` (ラベル左・スイッチ右。行のどこを押しても切り替わる) | `src/components/common/form/` |
+| 説明やロゴを添えて見比べたい 3〜5 択 | `ChoiceCard` | `src/components/common/` |
+| それより多い選択肢、または名前だけで選べる選択肢 | `FormSelect` | `src/components/common/form/` |
+
+- 設定画面のオンオフにチェックボックスを使わない。説明文は「オンにすると…」「オフだと…」とスイッチの言葉で書くので、部品もスイッチに揃える
+- 行の中にスイッチ以外の要素を挟む必要がある画面だけ、`src/styles/_settingsFields.scss` の `switch-row` 系 mixin で同じ見た目を組む。行の見た目を画面ごとに書き直さない
+- 無効・フォーカス・押下・主ボタン・スクロールバーの見た目も同じ考え方で、定義は `src/styles/` に 1 つずつ置く。部品ごとの数値の直書きは `tests/lint/styleConsistency.test.ts` が落とす
+
 ## ブラウザ・エディタパターンの導入方針
 
 NoteDeck は Tauri（WebView）ベースのデスクトップアプリであり、Chrome / Vivaldi / VS Code 等の Electron / Chromium ベースアプリの UX パターンを積極的に取り入れる。以下は NoteDeck の既存概念とブラウザ・エディタの機能マッピング、および導入方針。
