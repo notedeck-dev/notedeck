@@ -1719,7 +1719,7 @@ _permissionsContent:
   tasksRuleReason: "タスクは本人と AI のみが実行できます"
   externalFloorReason: "外部アプリの権限では Misskey の read は常に許可 — 絞るにはトークンの権限で外す、または失効"
   aiChat: "AI チャット"
-  aiChatHint: "AI の tool calling (チャット / コマンド / タスク) に許可する操作"
+  aiChatHint: "AI のチャット / コマンド / タスクに許可する操作"
   heartbeatHint: "無人で定期実行される AI daemon に許可する操作 (チャットとは独立)"
   pluginHint: "AiScript プラグイン / ウィジェット / Play に許可する操作"
   external: "外部アプリ"
@@ -2118,6 +2118,8 @@ _deckTaskRunnerColumn:
   runningCount: "{n} 実行中"
   noHistory: "実行履歴はまだありません"
   aiNotConfigured: "AI 接続が未選択、または model が未設定のため AI 実行できません"
+  pinned: "ピン留め"
+  ungrouped: "その他"
 
 _queryCard:
   disabledHint: "本体を無効にしています。適用先のカラムでは評価されません"

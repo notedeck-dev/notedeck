@@ -1678,8 +1678,12 @@ function handlePickerReaction(reaction: string) {
   line-height: 28px;
   align-items: center;
   gap: 8px;
-  font-size: var(--nd-font-md);
   color: var(--nd-renote);
+
+  /* 本家と同じく、リノートの行の直下では本体の上の余白を詰める */
+  & + .article {
+    padding-top: 8px;
+  }
 }
 
 .renoteIcon {
@@ -1721,6 +1725,7 @@ function handlePickerReaction(reaction: string) {
 .renoteTime {
   flex-shrink: 0;
   white-space: nowrap;
+  font-size: var(--nd-font-body);
   opacity: 0.6;
 }
 
@@ -2281,7 +2286,7 @@ function handlePickerReaction(reaction: string) {
 @container (max-width: 580px) {
   .noteRoot { font-size: var(--nd-font-body); }
   .article { padding: 24px 26px; }
-  .renoteInfo { padding: 12px 26px 6px 26px; }
+  .renoteInfo { padding: 12px 26px 0 26px; }
   .pinnedInfo { padding: 10px 26px 0 26px; }
   .replyTo { padding: 10px 26px 0 26px; }
 }
@@ -2289,7 +2294,7 @@ function handlePickerReaction(reaction: string) {
 @container (max-width: 500px) {
   .noteRoot { font-size: var(--nd-font-body); }
   .article { padding: 20px 22px; }
-  .renoteInfo { padding: 8px 22px 4px 22px; }
+  .renoteInfo { padding: 10px 22px 0 22px; }
   .pinnedInfo { padding: 8px 22px 0 22px; }
   .replyTo { padding: 8px 22px 0 22px; }
   .footer { margin-bottom: -8px; }
@@ -2298,7 +2303,7 @@ function handlePickerReaction(reaction: string) {
 
 @container (max-width: 480px) {
   .article { padding: 14px 16px; }
-  .renoteInfo { padding: 8px 16px 4px 16px; }
+  .renoteInfo { padding: 8px 16px 0 16px; }
   .pinnedInfo { padding: 8px 16px 0 16px; }
   .replyTo { padding: 8px 16px 0 16px; }
 }

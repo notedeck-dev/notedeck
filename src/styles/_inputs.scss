@@ -22,6 +22,12 @@
     opacity: 0.35;
   }
 
+  // 本家 MkInput と同じく、hover で枠を濃くして押せる欄だと分かるようにする。
+  // :where で詳細度を足さず、後ろのフォーカスと誤りの色が勝つようにする
+  &:where(:hover:not(:disabled)) {
+    border-color: var(--nd-inputBorderHover);
+  }
+
   &:focus {
     border-color: var(--nd-accent);
   }

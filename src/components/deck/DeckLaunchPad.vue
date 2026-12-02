@@ -165,11 +165,11 @@ dialog.overlay::backdrop {
 }
 
 .popup {
-  width: min(420px, calc(100vw - 32px));
+  width: min(460px, 100vw);
   max-height: calc(100vh - 32px);
-  padding: 8px;
+  padding: 24px;
   color: var(--nd-fg);
-  border-radius: var(--nd-radius);
+  border-radius: var(--nd-radius-sheet);
   overflow: auto;
   overscroll-behavior: contain;
   box-sizing: border-box;
@@ -180,14 +180,13 @@ dialog.overlay::backdrop {
     max-height: 75vh;
     border-radius: var(--nd-radius-sheet) var(--nd-radius-sheet) 0 0;
     box-shadow: var(--nd-shadow-sheet);
-    padding-bottom: max(20px, var(--nd-safe-area-bottom, env(safe-area-inset-bottom)));
+    padding: 16px 16px max(16px, var(--nd-safe-area-bottom, env(safe-area-inset-bottom)));
   }
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
 }
 
 .item {
@@ -195,33 +194,34 @@ dialog.overlay::backdrop {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 1;
-  padding: 4px;
-  border-radius: var(--nd-radius-sm);
+  height: 100px;
+  /* 本家は 10px。手元は全角 8 字のラベル (「クライアント検索」) があり、横も 10px だと
+     4 列のマスに 1 行で収まらないので横だけ詰める */
+  padding: 10px 4px;
+  border-radius: var(--nd-radius-lg);
   color: var(--nd-fg);
   transition: background var(--nd-duration-fast), color var(--nd-duration-fast);
 
   &:hover {
-    background: var(--nd-buttonHoverBg);
-    color: var(--nd-fgHighlighted);
+    background: var(--nd-accentedBg);
+    color: var(--nd-accentText);
   }
 }
 
 .icon {
-  font-size: 22px;
-  height: 22px;
+  font-size: 24px;
+  height: 24px;
   line-height: 1;
 }
 
 .label {
-  margin-top: 6px;
-  font-size: var(--nd-font-xs);
-  line-height: 1.3em;
+  margin-top: 12px;
+  font-size: var(--nd-font-sm);
+  line-height: 1.5em;
   text-align: center;
-  word-break: break-word;
-  /* 小書きの仮名と長音の前で折り返さない (「スクラッチパ / ッド」を避ける) */
+  /* 字幅の広い書体で 2 行になるときの保険: 小書きの仮名と長音の前で折り返さず、
+     長さを揃えて 1 文字だけ次の行に残さない */
   line-break: strict;
-  /* 2 行になるときは長さを揃え、1 文字だけ次の行に残さない (「API ドキュメン / ト」) */
   text-wrap: balance;
 }
 

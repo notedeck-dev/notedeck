@@ -216,8 +216,10 @@ useNativeDialog(dialogRef, visible, {
 @use '@/styles/buttons' as *;
 @use '@/styles/popup';
 
+/* 余白と字の大きさは本家 MkDialog (外周 32px / アイコン 45px / 題 1.1em /
+   題と本文の間 8px / ボタンの上 16px・間 8px) */
 .header {
-  padding: 20px 20px 4px;
+  padding: 32px 32px 0;
   text-align: center;
 }
 
@@ -248,13 +250,13 @@ useNativeDialog(dialogRef, visible, {
   margin-bottom: 8px;
 
   svg {
-    width: 40px;
-    height: 40px;
+    width: 45px;
+    height: 45px;
   }
 }
 
 .title {
-  font-size: 1em;
+  font-size: var(--nd-font-lg);
   font-weight: var(--nd-weight-bold);
   color: var(--nd-fg);
 }
@@ -268,7 +270,7 @@ useNativeDialog(dialogRef, visible, {
 }
 
 .body {
-  padding: 4px 20px 12px;
+  padding: 8px 32px 0;
   text-align: center;
   // 長文 message (e.g. AI capability の params JSON) で
   // ダイアログが viewport を超えないようスクロール可能にする
@@ -280,9 +282,7 @@ useNativeDialog(dialogRef, visible, {
 .message {
   margin: 0;
   color: var(--nd-fg);
-  font-size: var(--nd-font-md);
   line-height: 1.5;
-  opacity: 0.8;
   white-space: pre-wrap;
   word-break: break-word;
   text-wrap: pretty;
@@ -458,7 +458,7 @@ useNativeDialog(dialogRef, visible, {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 20px 4px;
+  padding: 12px 32px 0;
   font-size: var(--nd-font-sm);
   color: var(--nd-fg);
   opacity: 0.85;
@@ -472,8 +472,9 @@ useNativeDialog(dialogRef, visible, {
 
 .actions {
   display: flex;
-  gap: 6px;
-  padding: 8px 16px 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 32px 32px;
   justify-content: center;
 }
 
@@ -524,5 +525,11 @@ useNativeDialog(dialogRef, visible, {
 .btnCancel { @include btn-secondary; }
 .btnOk { @include btn-primary; }
 .btnDanger { @include btn-danger; }
+
+.btnCancel,
+.btnOk,
+.btnDanger {
+  @include btn-dialog-shape;
+}
 
 </style>
