@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import FormSwitchRow from '@/components/common/form/FormSwitchRow.vue'
 import {
   DATA_SOURCE_KEYS,
@@ -9,6 +9,7 @@ import {
   useAiConfig,
 } from '@/composables/useAiConfig'
 import { useClickOutside } from '@/composables/useClickOutside'
+import { useMenuKeyboard } from '@/composables/useMenuKeyboard'
 import { i18n } from '@/i18n'
 import { FALLBACK_PRESET_OPTION, PRESET_OPTIONS } from '@/permissions/labels'
 import type { PresetKey } from '@/permissions/schema'
@@ -74,13 +75,31 @@ const resolvedDataSources = computed(() =>
   resolveDataSources(config.value.dataSources),
 )
 
+const triggerRef = ref<HTMLElement | null>(null)
+const panelRef = ref<HTMLElement | null>(null)
+
+function closeToTrigger() {
+  showPresetDropdown.value = false
+  triggerRef.value?.focus()
+}
+
 function selectPreset(preset: PresetKey) {
   config.value.dataSources = setDataSourcePreset(
     config.value.dataSources,
     preset,
   )
-  showPresetDropdown.value = false
+  closeToTrigger()
 }
+
+const { activate, deactivate } = useMenuKeyboard({
+  containerRef: panelRef,
+  itemSelector: 'button',
+  onClose: closeToTrigger,
+})
+watch(showPresetDropdown, (v) => {
+  if (v) nextTick(activate)
+  else deactivate()
+})
 
 function toggleCustom(key: DataSourceKey) {
   config.value.dataSources.custom[key] = !config.value.dataSources.custom[key]
@@ -99,20 +118,25 @@ useClickOutside(presetRef, () => {
   >
     <div ref="presetRef" :class="$style.dropdown">
       <button
+        ref="triggerRef"
         class="_button"
         :class="$style.dropdownTrigger"
+        aria-haspopup="listbox"
+        :aria-expanded="showPresetDropdown"
         @click="showPresetDropdown = !showPresetDropdown"
       >
         <i :class="'ti ' + currentPreset.icon" />
         <span>{{ currentPreset.label }}</span>
         <i class="ti ti-chevron-down" :class="$style.dropdownChevron" />
       </button>
-      <div v-if="showPresetDropdown" :class="$style.dropdownPanel">
+      <div v-if="showPresetDropdown" ref="panelRef" :class="$style.dropdownPanel" role="listbox">
         <button
           v-for="opt in PRESET_OPTIONS"
           :key="opt.value"
           class="_button"
           :class="[$style.dropdownItem, { [$style.selected]: config.dataSources.preset === opt.value }]"
+          role="option"
+          :aria-selected="config.dataSources.preset === opt.value"
           @click="selectPreset(opt.value)"
         >
           <i :class="'ti ' + opt.icon" />
