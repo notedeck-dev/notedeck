@@ -2,6 +2,7 @@ import { computed, watch } from 'vue'
 import { events } from '@/bindings'
 import { useAiConfig } from '@/composables/useAiConfig'
 import { i18n } from '@/i18n'
+import { residentErrorText } from '@/services/residentUnavailable'
 import { trayMenuState } from '@/services/trayMenu'
 import { useClientLayerStore } from '@/stores/clientLayer'
 import { useOfflineModeStore } from '@/stores/offlineMode'
@@ -91,12 +92,8 @@ export function useTrayMenu() {
     try {
       await clientLayer.setResident(!(clientLayer.resident?.installed ?? false))
     } catch (e) {
-      toast.show(
-        typeof e === 'object' && e !== null && 'message' in e
-          ? String((e as { message: unknown }).message)
-          : String(e),
-        'error',
-      )
+      console.warn('[tray] resident toggle failed:', e)
+      toast.show(residentErrorText(e), 'error')
       await clientLayer.refreshResident()
       resync()
     }

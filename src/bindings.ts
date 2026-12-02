@@ -2950,7 +2950,7 @@ async coreResidentStatus() : Promise<ResidentStatus> {
  *
  * @see src-tauri/src/commands/resident.rs
  */
-async coreSetResident(enabled: boolean) : Promise<Result<ClientLayerState, string>> {
+async coreSetResident(enabled: boolean) : Promise<Result<ClientLayerState, ResidentError>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("core_set_resident", { enabled }) };
 } catch (e) {
@@ -3629,7 +3629,11 @@ backend: string; connected: boolean; socket: string | null; daemonVersion: strin
 /**
  * 接続先のマニフェストの指紋がこのアプリと一致するか (未接続なら None)
  */
-fingerprintMatch: boolean | null; lastError: string | null; 
+fingerprintMatch: boolean | null; 
+/**
+ * 英語のまま (繋ぐ先 + OS のエラー)。開発者向け。画面に出すのは種別が `other` のときだけ
+ */
+lastError: string | null; lastErrorKind: RelayErrorKind | null; 
 /**
  * 再接続の回数
  */
@@ -4832,7 +4836,60 @@ export type QueryRuntimeState = "live" | "warm" | "suspended"
 export type QuerySnapshot = { queryId: string; key: QueryKey; runtimeState: QueryRuntimeState; subscriberCount: number; revision: number; sourceSubscriptionId: string | null }
 export type ReactionEmoji = { name: string; url: string } | string
 export type ReactionInfo = { user: NormalizedUser; reaction: string }
+/**
+ * 繋がっていない理由の種別。文は端末が辞書で引く (`_aiHeartbeatSection._runtimeDisconnected`)
+ */
+export type RelayErrorKind = 
+/**
+ * 繋ぐ先に相手が居ない (socket が無い / 古い socket だけ残っている)
+ */
+"notRunning" | 
+/**
+ * OS に接続を拒まれた (権限)
+ */
+"denied" | 
+/**
+ * 繋がっていた接続が切れた
+ */
+"closed" | 
+/**
+ * 分類できない失敗。`last_error` を画面に添える
+ */
+"other"
 export type Report = { ok: boolean; checks: Check[] }
+/**
+ * `core_set_resident` の失敗。`detail` は英語のまま (開発者向け。画面に出すのは種別が
+ * `other` のときだけ)
+ */
+export type ResidentError = { kind: ResidentFailure; unavailable: ResidentUnavailable | null; detail: string }
+/**
+ * 常駐の切り替えに失敗した理由の種別。文は端末が辞書で引く (`_aiHeartbeatSection._keepRunningFailed`)
+ */
+export type ResidentFailure = 
+/**
+ * 常駐できない環境。`unavailable` に種別
+ */
+"unavailable" | 
+/**
+ * ログイン時タスクの登録 / 起動に失敗した (AI は子プロセスのまま動いている)
+ */
+"registerFailed" | 
+/**
+ * 登録はできたが常駐が応答しなかった (登録を外して子プロセスに戻した)
+ */
+"noAnswer" | 
+/**
+ * ログイン時タスクの登録を外せなかった
+ */
+"unregisterFailed" | 
+/**
+ * 子プロセスを起動し直せなかった (AI のプロセスが居ない)
+ */
+"childFailed" | 
+/**
+ * 分類できない失敗。`detail` を画面に添える
+ */
+"other"
 /**
  * 常駐 (ログイン時のユーザータスク) の状態。`notemaid service status` の JSON をそのまま
  */

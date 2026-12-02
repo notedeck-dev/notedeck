@@ -27,6 +27,55 @@ pub enum ResidentUnavailable {
     Other,
 }
 
+/// 常駐の切り替えに失敗した理由の種別。文は端末が辞書で引く (`_aiHeartbeatSection._keepRunningFailed`)
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+// モバイルは Unavailable しか作らない
+#[cfg_attr(not(desktop), allow(dead_code))]
+pub enum ResidentFailure {
+    /// 常駐できない環境。`unavailable` に種別
+    Unavailable,
+    /// ログイン時タスクの登録 / 起動に失敗した (AI は子プロセスのまま動いている)
+    RegisterFailed,
+    /// 登録はできたが常駐が応答しなかった (登録を外して子プロセスに戻した)
+    NoAnswer,
+    /// ログイン時タスクの登録を外せなかった
+    UnregisterFailed,
+    /// 子プロセスを起動し直せなかった (AI のプロセスが居ない)
+    ChildFailed,
+    /// 分類できない失敗。`detail` を画面に添える
+    Other,
+}
+
+/// `core_set_resident` の失敗。`detail` は英語のまま (開発者向け。画面に出すのは種別が
+/// `other` のときだけ)
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ResidentError {
+    pub kind: ResidentFailure,
+    pub unavailable: Option<ResidentUnavailable>,
+    pub detail: String,
+}
+
+impl ResidentError {
+    #[cfg_attr(not(desktop), allow(dead_code))]
+    pub fn new(kind: ResidentFailure, detail: impl Into<String>) -> Self {
+        Self {
+            kind,
+            unavailable: None,
+            detail: detail.into(),
+        }
+    }
+
+    pub fn unavailable(unavailable: ResidentUnavailable, detail: impl Into<String>) -> Self {
+        Self {
+            kind: ResidentFailure::Unavailable,
+            unavailable: Some(unavailable),
+            detail: detail.into(),
+        }
+    }
+}
+
 #[cfg(not(desktop))]
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
@@ -68,18 +117,23 @@ pub async fn core_resident_status() -> ResidentStatus {
 pub async fn core_set_resident(
     app: tauri::AppHandle,
     enabled: bool,
-) -> Result<crate::client_layer::ClientLayerState, String> {
+) -> Result<crate::client_layer::ClientLayerState, ResidentError> {
     #[cfg(desktop)]
     {
         let state = app.state::<crate::commands::AppState>();
-        let app_dir = state.app_dir().map_err(|e| e.to_string())?;
+        let app_dir = state
+            .app_dir()
+            .map_err(|e| ResidentError::new(ResidentFailure::Other, e.to_string()))?;
         crate::maid_launcher::set_resident(app_dir, enabled).await?;
         Ok(crate::client_layer::state())
     }
     #[cfg(not(desktop))]
     {
         let _ = (app, enabled);
-        Err("resident notemaid is not available on this platform".into())
+        Err(ResidentError::unavailable(
+            ResidentUnavailable::Unsupported,
+            "resident notemaid is not available on this platform",
+        ))
     }
 }
 
@@ -98,4 +152,29 @@ pub async fn core_sync_accounts(
         relay.resync();
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_toggle_failure_reaches_the_frontend_as_a_kind() {
+        let e = ResidentError::new(ResidentFailure::NoAnswer, "nothing answered at /run/x.sock");
+        assert_eq!(
+            serde_json::to_value(&e).unwrap(),
+            serde_json::json!({
+                "kind": "noAnswer",
+                "unavailable": null,
+                "detail": "nothing answered at /run/x.sock",
+            })
+        );
+    }
+
+    #[test]
+    fn an_unavailable_environment_keeps_its_own_kind() {
+        let e = ResidentError::unavailable(ResidentUnavailable::NixStore, "in the Nix store");
+        assert_eq!(e.kind, ResidentFailure::Unavailable);
+        assert_eq!(serde_json::to_value(&e).unwrap()["unavailable"], "nixStore");
+    }
 }

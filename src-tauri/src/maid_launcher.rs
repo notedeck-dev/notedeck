@@ -16,7 +16,7 @@ use std::time::Duration;
 use notecore::client_config::Backend;
 use notemaid::transport::{self, Endpoint};
 
-use crate::commands::ResidentUnavailable;
+use crate::commands::{ResidentError, ResidentFailure, ResidentUnavailable};
 
 pub struct Launched {
     pub endpoint: Endpoint,
@@ -369,37 +369,47 @@ pub fn resident_status() -> ResidentStatus {
 
 /// 「アプリを閉じても AI を動かす」の実体。on: 子プロセスを止め、ログイン時タスクを登録して
 /// 起動し、中継を常駐の場所に付け替える。off: タスクを外し、子プロセスを起動し直して付け替える
-pub async fn set_resident(app_dir: &Path, enabled: bool) -> Result<(), String> {
-    let bin = stable_sidecar().map_err(|(_, e)| e)?;
-    let relay =
-        crate::client_layer::relay().ok_or("the AI is running in-process; nothing to switch")?;
+pub async fn set_resident(app_dir: &Path, enabled: bool) -> Result<(), ResidentError> {
+    use ResidentFailure as F;
+    let bin = stable_sidecar().map_err(|(kind, e)| ResidentError::unavailable(kind, e))?;
+    let relay = crate::client_layer::relay().ok_or_else(|| {
+        ResidentError::new(F::Other, "the AI is running in-process; nothing to switch")
+    })?;
     if enabled {
-        let target = transport::default_endpoint()
-            .ok_or("no place for the resident socket (XDG_RUNTIME_DIR)")?;
+        let target = transport::default_endpoint().ok_or_else(|| {
+            ResidentError::new(
+                F::Other,
+                "no place for the resident socket (XDG_RUNTIME_DIR)",
+            )
+        })?;
         // 登録が先。失敗しても子プロセスは動いたまま (繋ぎ先を失わない)
         service(
             &bin,
             &["install", "--exec-path", &bin.display().to_string()],
-        )?;
+        )
+        .map_err(|e| ResidentError::new(F::RegisterFailed, e))?;
         // 子を止めてから常駐を起こす (同じデータディレクトリのロック)。失敗したら子に戻す
         stop();
         if let Err(e) = service(&bin, &["enable"]) {
             let _ = service(&bin, &["uninstall"]);
             back_to_child(app_dir, relay).await?;
-            return Err(e);
+            return Err(ResidentError::new(F::RegisterFailed, e));
         }
         relay.switch_to(target.clone());
         if !relay.wait_connected(Duration::from_secs(8)).await {
             let _ = service(&bin, &["uninstall"]);
             back_to_child(app_dir, relay).await?;
-            return Err(format!(
-                "the login task was registered but nothing answered at {target}; see the service log"
+            return Err(ResidentError::new(
+                F::NoAnswer,
+                format!(
+                    "the login task was registered but nothing answered at {target}; see the service log"
+                ),
             ));
         }
         write_backend(app_dir, Backend::Resident);
     } else {
         let _ = service(&bin, &["stop"]);
-        service(&bin, &["uninstall"])?;
+        service(&bin, &["uninstall"]).map_err(|e| ResidentError::new(F::UnregisterFailed, e))?;
         back_to_child(app_dir, relay).await?;
     }
     Ok(())
@@ -409,7 +419,8 @@ pub async fn set_resident(app_dir: &Path, enabled: bool) -> Result<(), String> {
 async fn back_to_child(
     app_dir: &Path,
     relay: &crate::client_layer::RelayClient,
-) -> Result<(), String> {
+) -> Result<(), ResidentError> {
+    let failed = |detail: String| ResidentError::new(ResidentFailure::ChildFailed, detail);
     // 常駐が socket を片付けるまで少し待ってから子を起こす (同じデータディレクトリのロック)
     for _ in 0..30 {
         if let Some(ep) = transport::default_endpoint() {
@@ -421,19 +432,19 @@ async fn back_to_child(
     }
     let launched = launch(app_dir, Backend::Auto)
         .await
-        .ok_or("could not start the notemaid child process")?;
+        .ok_or_else(|| failed("could not start the notemaid child process".into()))?;
     let endpoint = launched.endpoint.clone();
     keep(launched.child);
     if !wait_ready(&endpoint, Duration::from_secs(8)).await {
         stop();
-        return Err("the notemaid child process did not start".into());
+        return Err(failed("the notemaid child process did not start".into()));
     }
     write_backend(app_dir, Backend::Auto);
     relay.switch_to(endpoint.clone());
     if !relay.wait_connected(Duration::from_secs(8)).await {
-        return Err(format!(
+        return Err(failed(format!(
             "the notemaid child process did not answer at {endpoint}"
-        ));
+        )));
     }
     Ok(())
 }

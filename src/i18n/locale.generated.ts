@@ -1738,6 +1738,18 @@ export interface Locale {
       /** この OS では、アプリを終了した後も AI を動かし続けることはできません。 */
       readonly "unsupported": string
     }
+    /** 切り替えられませんでした: {reason} */
+    readonly "keepRunningFailed": ParameterizedString<'reason'>
+    readonly "_keepRunningFailed": {
+      /** ログイン時タスクを OS に登録できませんでした。AI は今までどおりアプリと一緒に動きます。 */
+      readonly "registerFailed": string
+      /** ログイン時タスクは登録できましたが、常駐した AI が応答しなかったので元に戻しました。もう一度試してください。 */
+      readonly "noAnswer": string
+      /** ログイン時タスクの登録を解除できませんでした。もう一度試してください。 */
+      readonly "unregisterFailed": string
+      /** AI のプロセスを起動し直せませんでした。アプリを再起動してください。 */
+      readonly "childFailed": string
+    }
     /** AI はアプリの中で動いています */
     readonly "runtimeEmbedded": string
     /** AI はアプリの子プロセスで動いています */
@@ -1748,6 +1760,14 @@ export interface Locale {
     readonly "runtimeConnecting": string
     /** AI のプロセスに繋がっていません: {reason} */
     readonly "runtimeDisconnected": ParameterizedString<'reason'>
+    readonly "_runtimeDisconnected": {
+      /** AI のプロセスが動いていません。繋ぎ直しを続けています。続く場合はアプリを再起動してください。 */
+      readonly "notRunning": string
+      /** AI のプロセスへの接続を OS に拒否されました。アプリを再起動してください。 */
+      readonly "denied": string
+      /** AI のプロセスとの接続が切れました。繋ぎ直しています。 */
+      readonly "closed": string
+    }
     /** 常駐タスクは停止中 */
     readonly "residentStopped": string
     /** AI のプロセスの版がこのアプリと一致していません。アップデートしてください。 */
