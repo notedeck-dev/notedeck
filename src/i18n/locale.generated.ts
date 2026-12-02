@@ -6209,6 +6209,92 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "read:chat": string
     /** メッセージを操作する */
     readonly "write:chat": string
+    /** ユーザーからの通報を見る */
+    readonly "read:admin:abuse-user-reports": string
+    /** ユーザーアカウントを削除する */
+    readonly "write:admin:delete-account": string
+    /** ユーザーのすべてのファイルを削除する */
+    readonly "write:admin:delete-all-files-of-a-user": string
+    /** データベースインデックスに関する情報を見る */
+    readonly "read:admin:index-stats": string
+    /** データベーステーブルに関する情報を見る */
+    readonly "read:admin:table-stats": string
+    /** ユーザーの IP アドレスを見る */
+    readonly "read:admin:user-ips": string
+    /** インスタンスのメタデータを見る */
+    readonly "read:admin:meta": string
+    /** ユーザーのパスワードをリセットする */
+    readonly "write:admin:reset-password": string
+    /** ユーザーからの通報を解決する */
+    readonly "write:admin:resolve-abuse-user-report": string
+    /** メールを送る */
+    readonly "write:admin:send-email": string
+    /** サーバーの情報を見る */
+    readonly "read:admin:server-info": string
+    /** モデレーションログを見る */
+    readonly "read:admin:show-moderation-log": string
+    /** ユーザーのプライベートな情報を見る */
+    readonly "read:admin:show-user": string
+    /** ユーザーを凍結する */
+    readonly "write:admin:suspend-user": string
+    /** ユーザーの二要素認証を解除する */
+    readonly "write:admin:unset-mfa": string
+    /** ユーザーのアバターを削除する */
+    readonly "write:admin:unset-user-avatar": string
+    /** ユーザーのバーナーを削除する */
+    readonly "write:admin:unset-user-banner": string
+    /** ユーザーの凍結を解除する */
+    readonly "write:admin:unsuspend-user": string
+    /** インスタンスのメタデータを操作する */
+    readonly "write:admin:meta": string
+    /** モデレーションノートを操作する */
+    readonly "write:admin:user-note": string
+    /** ロールを操作する */
+    readonly "write:admin:roles": string
+    /** ロールを見る */
+    readonly "read:admin:roles": string
+    /** リレーを操作する */
+    readonly "write:admin:relays": string
+    /** リレーを見る */
+    readonly "read:admin:relays": string
+    /** 招待コードを操作する */
+    readonly "write:admin:invite-codes": string
+    /** 招待コードを見る */
+    readonly "read:admin:invite-codes": string
+    /** お知らせを操作する */
+    readonly "write:admin:announcements": string
+    /** お知らせを見る */
+    readonly "read:admin:announcements": string
+    /** アバターデコレーションを操作する */
+    readonly "write:admin:avatar-decorations": string
+    /** アバターデコレーションを見る */
+    readonly "read:admin:avatar-decorations": string
+    /** 連合に関する情報を操作する */
+    readonly "write:admin:federation": string
+    /** ユーザーアカウントを操作する */
+    readonly "write:admin:account": string
+    /** ユーザーに関する情報を見る */
+    readonly "read:admin:account": string
+    /** 絵文字を操作する */
+    readonly "write:admin:emoji": string
+    /** 絵文字を見る */
+    readonly "read:admin:emoji": string
+    /** ジョブキューを操作する */
+    readonly "write:admin:queue": string
+    /** ジョブキューに関する情報を見る */
+    readonly "read:admin:queue": string
+    /** プロモーションノートを操作する */
+    readonly "write:admin:promo": string
+    /** ユーザーのドライブを操作する */
+    readonly "write:admin:drive": string
+    /** ユーザーのドライブの関する情報を見る */
+    readonly "read:admin:drive": string
+    /** 管理者用の WebSocket API を使う */
+    readonly "read:admin:stream": string
+    /** 広告を操作する */
+    readonly "write:admin:ad": string
+    /** 広告を見る */
+    readonly "read:admin:ad": string
   }
   readonly "_pet": {
     /** slug か petdex.dev のペット URL を入れてください */
