@@ -270,6 +270,7 @@ async function createClipAndAdd() {
   const name = await prompt({
     title: i18n.ts._noteMoreMenu.createClip,
     placeholder: i18n.ts._noteMoreMenu.clipNamePlaceholder,
+    okLabel: i18n.ts._common.create,
   })
   if (!name) return
   try {
