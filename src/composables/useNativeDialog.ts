@@ -5,6 +5,31 @@ import { pushOverlay } from '@/utils/overlayBackStack'
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+/**
+ * Tab を container の中で折り返す。
+ *
+ * WebKitGTK は modal な dialog の最後の要素で Tab を押すとフォーカスを WebView の
+ * 外へ出し、次の Tab で dialog 自身に載せる。どちらもリングの出ない空の一歩に
+ * なるので、端では自分で折り返す。dialog でない覆い (投稿フォーム) も同じ規則を使う
+ */
+export function wrapTabFocus(container: HTMLElement, e: KeyboardEvent) {
+  if (e.key !== 'Tab') return
+  const focusable = Array.from(
+    container.querySelectorAll<HTMLElement>(FOCUSABLE),
+  ).filter((node) => node.checkVisibility?.() ?? true)
+  const first = focusable[0]
+  const last = focusable[focusable.length - 1]
+  if (!first || !last) {
+    e.preventDefault()
+    return
+  }
+  const active = document.activeElement
+  if (e.shiftKey ? active === first || active === container : active === last) {
+    e.preventDefault()
+    ;(e.shiftKey ? last : first).focus()
+  }
+}
+
 interface NativeDialogOptions {
   /** Called when user presses Escape (cancel event) */
   onCancel?: () => void
@@ -47,27 +72,9 @@ export function useNativeDialog(
     }
   }
 
-  // WebKitGTK は modal な dialog の最後の要素で Tab を押すとフォーカスを WebView の
-  // 外へ出し、次の Tab で dialog 自身に載せる。どちらもリングの出ない空の一歩に
-  // なるので、端では自分で折り返す
   function onKeydown(e: KeyboardEvent) {
-    if (e.key !== 'Tab') return
     const el = dialogRef.value
-    if (!el) return
-    const focusable = Array.from(
-      el.querySelectorAll<HTMLElement>(FOCUSABLE),
-    ).filter((node) => node.checkVisibility?.() ?? true)
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-    if (!first || !last) {
-      e.preventDefault()
-      return
-    }
-    const active = document.activeElement
-    if (e.shiftKey ? active === first || active === el : active === last) {
-      e.preventDefault()
-      ;(e.shiftKey ? last : first).focus()
-    }
+    if (el) wrapTabFocus(el, e)
   }
 
   watch(show, (val) => {

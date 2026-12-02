@@ -29,6 +29,7 @@ import type { StoredDraft } from '@/composables/useDrafts'
 import { showLoginPrompt } from '@/composables/useLoginPrompt'
 import type { StoredMemo } from '@/composables/useMemos'
 import { useMfmInsert } from '@/composables/useMfmInsert'
+import { wrapTabFocus } from '@/composables/useNativeDialog'
 import { usePopupControl } from '@/composables/usePopupControl'
 import { usePostFormState } from '@/composables/usePostFormState'
 import { useScheduleDialog } from '@/composables/useScheduleDialog'
@@ -613,6 +614,15 @@ useBackButton(backRegistered, async () => {
   if (!(await requestClose())) backRegistered.value = true
 })
 
+// 画面を覆うフォームから Tab で外へ出ると、暗転の裏の操作に焦点が移り
+// Escape も届かなくなるので、中で折り返す。Escape はボタンに焦点があっても効かせる
+// (本文は補完の Escape を先に見るので onKeydown に任せる)
+function onFormKeydown(e: KeyboardEvent) {
+  if (props.inline) return
+  wrapTabFocus(e.currentTarget as HTMLElement, e)
+  if (e.key === 'Escape' && e.target !== textareaRef.value) requestClose()
+}
+
 function onKeydown(e: KeyboardEvent) {
   if (acHandleKeydown(e)) return
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -635,7 +645,7 @@ function onPaste(e: ClipboardEvent) {
 
 <template>
   <div :class="[inline ? $style.postInlineWrapper : $style.postOverlay, { [$style.mobile]: isCompact }]" @pointerdown="!inline && onOverlayPointerDown($event)" @click="!inline && onOverlayClick($event)">
-    <div data-post-form :class="[$style.postForm, { [$style.postFormInline]: inline }]" :style="formThemeVars" @click.stop="closePopups">
+    <div data-post-form :class="[$style.postForm, { [$style.postFormInline]: inline }]" :style="formThemeVars" @click.stop="closePopups" @keydown="onFormKeydown">
       <!-- Header -->
       <header :class="$style.header">
         <div v-if="!inline" :class="$style.headerLeft">
