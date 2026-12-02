@@ -13,7 +13,6 @@
 import { computed, ref, toRef, watch } from 'vue'
 import AccountAvatar from '@/components/common/AccountAvatar.vue'
 import AccountPickerRow from '@/components/common/AccountPickerRow.vue'
-import { useBackButton } from '@/composables/useBackButton'
 import { useNativeDialog } from '@/composables/useNativeDialog'
 import {
   useVaporTransition,
@@ -83,11 +82,6 @@ useNativeDialog(
     onCancel: () => emit('close'),
     leaveDuration: 200,
   },
-)
-
-useBackButton(
-  computed(() => props.show),
-  () => emit('close'),
 )
 </script>
 

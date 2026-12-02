@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import type { DriveFolder } from '@/adapters/types'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkFolderGrid from '@/components/common/MkFolderGrid.vue'
-import { useBackButton } from '@/composables/useBackButton'
 import { useDriveActions } from '@/composables/useDriveActions'
 import { useDriveFolder } from '@/composables/useDriveFolder'
 import { useNativeDialog } from '@/composables/useNativeDialog'
@@ -73,9 +72,6 @@ useNativeDialog(dialogRef, visible, {
   onCancel: () => close('cancel'),
   leaveDuration: LEAVE_DURATION,
 })
-
-// Android 戻るボタンは即 close（階層 up にしない — §8-8）
-useBackButton(show, () => close('cancel'))
 
 const currentName = computed(
   () => folderStack.value[folderStack.value.length - 1]?.name ?? null,
