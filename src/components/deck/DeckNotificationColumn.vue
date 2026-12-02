@@ -1653,6 +1653,7 @@ onUnmounted(() => {
             />
             <div
               :class="$style.notifItem"
+              tabindex="0"
               @contextmenu.prevent="openNotifMenu(notif, $event)"
             >
               <div :class="$style.notifLayout">
