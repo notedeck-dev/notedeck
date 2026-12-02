@@ -440,7 +440,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "antenna.notes",
-        label: "アンテナの note",
+        label: "アンテナのノート",
         category: Category::Note,
         icon: "ti-antenna-bars-5",
         permissions: &["notes.read"],
@@ -591,7 +591,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "channel.list",
-        label: "自分のフォロー中チャネル",
+        label: "自分のフォロー中チャンネル",
         category: Category::Account,
         icon: "ti-device-tv",
         permissions: &["account.read"],
@@ -624,7 +624,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "channel.notes",
-        label: "チャネルの note",
+        label: "チャンネルのノート",
         category: Category::Note,
         icon: "ti-message-circle",
         permissions: &["notes.read"],
@@ -2153,7 +2153,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "gallery.list",
-        label: "Gallery 一覧",
+        label: "ギャラリー一覧",
         category: Category::Note,
         icon: "ti-photo",
         permissions: &["account.read"],
@@ -2326,7 +2326,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "keybinds.reset",
-        label: "キーバインドを default に戻す",
+        label: "キーバインドをデフォルトに戻す",
         category: Category::General,
         icon: "ti-arrow-back-up",
         permissions: &["keybinds.write"],
@@ -2359,7 +2359,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "keybinds.resetAll",
-        label: "全キーバインドを default に戻す",
+        label: "全キーバインドをデフォルトに戻す",
         category: Category::General,
         icon: "ti-arrow-back-up",
         permissions: &["keybinds.write"],
@@ -3042,7 +3042,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "meta.permissions",
-        label: "現在の permission を取得",
+        label: "現在の権限を取得",
         category: Category::General,
         icon: "ti-shield-check",
         permissions: &[],
@@ -3189,7 +3189,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "navbar.reset",
-        label: "ナビバー構成を default に戻す",
+        label: "ナビバー構成をデフォルトに戻す",
         category: Category::General,
         icon: "ti-arrow-back-up",
         permissions: &["navbar.write"],
@@ -3247,7 +3247,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "notes.children",
-        label: "リプライ取得",
+        label: "返信取得",
         category: Category::Note,
         icon: "ti-corner-down-right",
         permissions: &["notes.read"],
@@ -3409,7 +3409,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "notes.pin",
-        label: "ノートをプロファイルに pin",
+        label: "ノートをプロフィールにピン留め",
         category: Category::Note,
         icon: "ti-pin",
         permissions: &["notes.write"],
@@ -3726,7 +3726,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "notes.unpin",
-        label: "ノートの pin を解除",
+        label: "ノートのピン留めを解除",
         category: Category::Note,
         icon: "ti-pinned-off",
         permissions: &["notes.write"],
@@ -3940,7 +3940,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "pages.list",
-        label: "Pages 一覧",
+        label: "ページ一覧",
         category: Category::Note,
         icon: "ti-news",
         permissions: &["account.read"],
@@ -3987,7 +3987,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "pages.show",
-        label: "Page 詳細",
+        label: "ページ詳細",
         category: Category::Note,
         icon: "ti-file-text",
         permissions: &["account.read"],
@@ -4085,7 +4085,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "performance.reset",
-        label: "パフォーマンス値を default に戻す",
+        label: "パフォーマンス値をデフォルトに戻す",
         category: Category::General,
         icon: "ti-arrow-back-up",
         permissions: &["performance.write"],
@@ -4118,7 +4118,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "performance.resetAll",
-        label: "全パフォーマンス値を default に戻す",
+        label: "全パフォーマンス値をデフォルトに戻す",
         category: Category::General,
         icon: "ti-arrow-back-up",
         permissions: &["performance.write"],
@@ -4455,7 +4455,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "plugins.setEnabled",
-        label: "プラグインの有効/無効を切替",
+        label: "プラグインの有効/無効を切り替え",
         category: Category::General,
         icon: "ti-toggle-left",
         permissions: &["plugins.write"],
@@ -4847,7 +4847,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "registry.delete",
-        label: "registry の値を削除",
+        label: "レジストリの値を削除",
         category: Category::Account,
         icon: "ti-database-x",
         permissions: &["account.write"],
@@ -4894,7 +4894,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "registry.get",
-        label: "registry の値を取得",
+        label: "レジストリの値を取得",
         category: Category::Account,
         icon: "ti-database",
         permissions: &["account.read"],
@@ -4941,7 +4941,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "registry.listKeys",
-        label: "registry の key 一覧",
+        label: "レジストリのキー一覧",
         category: Category::Account,
         icon: "ti-database",
         permissions: &["account.read"],
@@ -4981,7 +4981,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "registry.set",
-        label: "registry に値を書込",
+        label: "レジストリに値を書き込む",
         category: Category::Account,
         icon: "ti-database-edit",
         permissions: &["account.write"],
@@ -5035,7 +5035,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "role.notes",
-        label: "ロールの note",
+        label: "ロールのノート",
         category: Category::Note,
         icon: "ti-badges",
         permissions: &["notes.read"],
@@ -5502,7 +5502,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "skills.setEnabled",
-        label: "スキルの有効/無効を切替",
+        label: "スキルの有効/無効を切り替え",
         category: Category::General,
         icon: "ti-toggle-left",
         permissions: &["skills.write"],
@@ -7078,7 +7078,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "widgets.setAutoRun",
-        label: "ウィジェットの自動実行を切替",
+        label: "ウィジェットの自動実行を切り替え",
         category: Category::General,
         icon: "ti-player-play",
         permissions: &["widgets.write"],

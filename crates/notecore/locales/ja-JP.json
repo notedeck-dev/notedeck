@@ -459,14 +459,14 @@
     },
     "antenna": {
       "list": "自分のアンテナ一覧",
-      "notes": "アンテナの note"
+      "notes": "アンテナのノート"
     },
     "backup": {
       "create": "バックアップを作成"
     },
     "channel": {
-      "list": "自分のフォロー中チャネル",
-      "notes": "チャネルの note"
+      "list": "自分のフォロー中チャンネル",
+      "notes": "チャンネルのノート"
     },
     "chat": {
       "react": "チャットメッセージにリアクション",
@@ -518,7 +518,7 @@
       "show": "Misskey Play 詳細"
     },
     "gallery": {
-      "list": "Gallery 一覧"
+      "list": "ギャラリー一覧"
     },
     "heartbeat": {
       "report": "HEARTBEAT の報告"
@@ -531,8 +531,8 @@
     },
     "keybinds": {
       "list": "キーバインド一覧",
-      "reset": "キーバインドを default に戻す",
-      "resetAll": "全キーバインドを default に戻す",
+      "reset": "キーバインドをデフォルトに戻す",
+      "resetAll": "全キーバインドをデフォルトに戻す",
       "set": "キーバインドを設定"
     },
     "list": {
@@ -556,7 +556,7 @@
       "activeSkills": "有効なスキル一覧",
       "config": "現在の AI 設定スナップショット",
       "heartbeat": "HEARTBEAT 設定スナップショット",
-      "permissions": "現在の permission を取得",
+      "permissions": "現在の権限を取得",
       "persona": "現在の AI のキャラクター"
     },
     "metrics": {
@@ -567,20 +567,20 @@
     },
     "navbar": {
       "list": "ナビバー構成を読む",
-      "reset": "ナビバー構成を default に戻す",
+      "reset": "ナビバー構成をデフォルトに戻す",
       "set": "ナビバー構成を上書き"
     },
     "notes": {
-      "children": "リプライ取得",
+      "children": "返信取得",
       "create": "ノートを投稿",
       "delete": "ノートを削除",
-      "pin": "ノートをプロファイルに pin",
+      "pin": "ノートをプロフィールにピン留め",
       "react": "リアクションする",
       "search": "ノート検索",
       "searchArchive": "手元の索引を検索",
       "show": "ノート取得",
       "timeline": "タイムライン取得",
-      "unpin": "ノートの pin を解除",
+      "unpin": "ノートのピン留めを解除",
       "unreact": "リアクションを解除",
       "user": "ユーザーのノート取得"
     },
@@ -589,14 +589,14 @@
       "markRead": "通知をすべて既読化"
     },
     "pages": {
-      "list": "Pages 一覧",
-      "show": "Page 詳細"
+      "list": "ページ一覧",
+      "show": "ページ詳細"
     },
     "performance": {
       "applySlider": "パフォーマンススライダーを適用",
       "list": "パフォーマンス設定一覧",
-      "reset": "パフォーマンス値を default に戻す",
-      "resetAll": "全パフォーマンス値を default に戻す",
+      "reset": "パフォーマンス値をデフォルトに戻す",
+      "resetAll": "全パフォーマンス値をデフォルトに戻す",
       "set": "パフォーマンス値を設定"
     },
     "plugins": {
@@ -607,7 +607,7 @@
       "list": "プラグイン一覧",
       "read": "プラグインの AiScript を読む",
       "revert": "プラグインを過去の状態に戻す",
-      "setEnabled": "プラグインの有効/無効を切替",
+      "setEnabled": "プラグインの有効/無効を切り替え",
       "uninstall": "プラグインを削除",
       "update": "プラグインの AiScript を更新"
     },
@@ -621,13 +621,13 @@
       "revert": "クエリを過去の状態に戻す"
     },
     "registry": {
-      "delete": "registry の値を削除",
-      "get": "registry の値を取得",
-      "listKeys": "registry の key 一覧",
-      "set": "registry に値を書込"
+      "delete": "レジストリの値を削除",
+      "get": "レジストリの値を取得",
+      "listKeys": "レジストリのキー一覧",
+      "set": "レジストリに値を書き込む"
     },
     "role": {
-      "notes": "ロールの note"
+      "notes": "ロールのノート"
     },
     "sidebar": {
       "toggle": "サイドバーで開閉"
@@ -642,7 +642,7 @@
       "read": "スキル本文を読む",
       "replaceSection": "スキルのセクションを置換",
       "revert": "スキルを過去の編集前状態に戻す",
-      "setEnabled": "スキルの有効/無効を切替",
+      "setEnabled": "スキルの有効/無効を切り替え",
       "uninstall": "スキルを削除"
     },
     "styles": {
@@ -700,7 +700,7 @@
       "list": "ウィジェット一覧",
       "read": "ウィジェットの AiScript を読む",
       "revert": "ウィジェットを過去の状態に戻す",
-      "setAutoRun": "ウィジェットの自動実行を切替",
+      "setAutoRun": "ウィジェットの自動実行を切り替え",
       "uninstall": "ウィジェットを削除",
       "update": "ウィジェットの AiScript を更新"
     },

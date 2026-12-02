@@ -199,12 +199,12 @@ builtin capability の実体は `src/capabilities/builtins/` 配下にあり、�
 | aiscript | `aiscript.validate` | AiScript を構文検証する | — | — |
 | announcements | `announcements.list` | サーバーアナウンス一覧 | `account.read` | — |
 | antenna | `antenna.list` | 自分のアンテナ一覧 | `account.read` | — |
-| antenna | `antenna.notes` | アンテナの note | `notes.read` | — |
+| antenna | `antenna.notes` | アンテナのノート | `notes.read` | — |
 | app | `app.hide` | ウィンドウを隠す | — | — |
 | app | `app.show` | ウィンドウを前に出す | — | — |
 | backup | `backup.create` | バックアップを作成 | `backup.create` | あり |
-| channel | `channel.list` | 自分のフォロー中チャネル | `account.read` | — |
-| channel | `channel.notes` | チャネルの note | `notes.read` | — |
+| channel | `channel.list` | 自分のフォロー中チャンネル | `account.read` | — |
+| channel | `channel.notes` | チャンネルのノート | `notes.read` | — |
 | chat | `chat.react` | チャットメッセージにリアクション | `notes.react` | あり |
 | chat | `chat.unreact` | チャットメッセージのリアクションを解除 | `notes.react` | あり |
 | clipboard | `clipboard.read` | クリップボードを読む | `clipboard` | — |
@@ -235,12 +235,12 @@ builtin capability の実体は `src/capabilities/builtins/` 配下にあり、�
 | files | `files.export` | ファイルをローカルに保存 | `files.export` | あり |
 | flash | `flash.list` | Misskey Play 一覧 | `account.read` | — |
 | flash | `flash.show` | Misskey Play 詳細 | `account.read` | — |
-| gallery | `gallery.list` | Gallery 一覧 | `account.read` | — |
+| gallery | `gallery.list` | ギャラリー一覧 | `account.read` | — |
 | heartbeat | `heartbeat.report` | HEARTBEAT の報告 | — | — |
 | http | `http.fetch` | 外部 HTTP リクエスト | `network.external` | あり |
 | keybinds | `keybinds.list` | キーバインド一覧 | — | — |
-| keybinds | `keybinds.reset` | キーバインドを default に戻す | `keybinds.write` | あり |
-| keybinds | `keybinds.resetAll` | 全キーバインドを default に戻す | `keybinds.write` | あり |
+| keybinds | `keybinds.reset` | キーバインドをデフォルトに戻す | `keybinds.write` | あり |
+| keybinds | `keybinds.resetAll` | 全キーバインドをデフォルトに戻す | `keybinds.write` | あり |
 | keybinds | `keybinds.set` | キーバインドを設定 | `keybinds.write` | あり |
 | list | `list.addUser` | リストにユーザーを追加 | `account.write` | あり |
 | list | `list.list` | 自分のリスト一覧 | `account.read` | — |
@@ -257,33 +257,33 @@ builtin capability の実体は `src/capabilities/builtins/` 配下にあり、�
 | meta | `meta.activeSkills` | 有効なスキル一覧 | — | — |
 | meta | `meta.config` | 現在の AI 設定スナップショット | — | — |
 | meta | `meta.heartbeat` | HEARTBEAT 設定スナップショット | — | — |
-| meta | `meta.permissions` | 現在の permission を取得 | — | — |
+| meta | `meta.permissions` | 現在の権限を取得 | — | — |
 | meta | `meta.persona` | 現在の AI のキャラクター | — | — |
 | metrics | `metrics.read` | 実行時メトリクスを取得 | `deck.read` | — |
 | misstore | `misstore.search` | MisStore を検索 | `network.external` | — |
 | navbar | `navbar.list` | ナビバー構成を読む | — | — |
-| navbar | `navbar.reset` | ナビバー構成を default に戻す | `navbar.write` | あり |
+| navbar | `navbar.reset` | ナビバー構成をデフォルトに戻す | `navbar.write` | あり |
 | navbar | `navbar.set` | ナビバー構成を上書き | `navbar.write` | あり |
-| notes | `notes.children` | リプライ取得 | `notes.read` | — |
+| notes | `notes.children` | 返信取得 | `notes.read` | — |
 | notes | `notes.create` | ノートを投稿 | `notes.write` | あり |
 | notes | `notes.delete` | ノートを削除 | `notes.write` | あり |
-| notes | `notes.pin` | ノートをプロファイルに pin | `notes.write` | あり |
+| notes | `notes.pin` | ノートをプロフィールにピン留め | `notes.write` | あり |
 | notes | `notes.react` | リアクションする | `notes.react` | あり |
 | notes | `notes.search` | ノート検索 | `notes.read` | — |
 | notes | `notes.searchArchive` | 手元の索引を検索 | `notes.readArchive` | — |
 | notes | `notes.show` | ノート取得 | `notes.read` | — |
 | notes | `notes.timeline` | タイムライン取得 | `notes.read` | — |
-| notes | `notes.unpin` | ノートの pin を解除 | `notes.write` | あり |
+| notes | `notes.unpin` | ノートのピン留めを解除 | `notes.write` | あり |
 | notes | `notes.unreact` | リアクションを解除 | `notes.react` | あり |
 | notes | `notes.user` | ユーザーのノート取得 | `notes.read` | — |
 | notifications | `notifications.list` | 通知一覧 | `notifications` | — |
 | notifications | `notifications.markRead` | 通知をすべて既読化 | `notifications` | あり |
-| pages | `pages.list` | Pages 一覧 | `account.read` | — |
-| pages | `pages.show` | Page 詳細 | `account.read` | — |
+| pages | `pages.list` | ページ一覧 | `account.read` | — |
+| pages | `pages.show` | ページ詳細 | `account.read` | — |
 | performance | `performance.applySlider` | パフォーマンススライダーを適用 | `performance.write` | あり |
 | performance | `performance.list` | パフォーマンス設定一覧 | — | — |
-| performance | `performance.reset` | パフォーマンス値を default に戻す | `performance.write` | あり |
-| performance | `performance.resetAll` | 全パフォーマンス値を default に戻す | `performance.write` | あり |
+| performance | `performance.reset` | パフォーマンス値をデフォルトに戻す | `performance.write` | あり |
+| performance | `performance.resetAll` | 全パフォーマンス値をデフォルトに戻す | `performance.write` | あり |
 | performance | `performance.set` | パフォーマンス値を設定 | `performance.write` | あり |
 | plugins | `plugins.create` | プラグインを作成 | `plugins.write` | あり |
 | plugins | `plugins.delete` | プラグインを削除 | `plugins.write` | あり |
@@ -292,7 +292,7 @@ builtin capability の実体は `src/capabilities/builtins/` 配下にあり、�
 | plugins | `plugins.list` | プラグイン一覧 | `plugins.read` | — |
 | plugins | `plugins.read` | プラグインの AiScript を読む | `plugins.read` | — |
 | plugins | `plugins.revert` | プラグインを過去の状態に戻す | `plugins.write` | あり |
-| plugins | `plugins.setEnabled` | プラグインの有効/無効を切替 | `plugins.write` | あり |
+| plugins | `plugins.setEnabled` | プラグインの有効/無効を切り替え | `plugins.write` | あり |
 | plugins | `plugins.uninstall` | プラグインを削除 | `plugins.write` | あり |
 | plugins | `plugins.update` | プラグインの AiScript を更新 | `plugins.write` | あり |
 | queries | `queries.create` | クエリを作成 | `queries.write` | あり |
@@ -302,11 +302,11 @@ builtin capability の実体は `src/capabilities/builtins/` 配下にあり、�
 | queries | `queries.read` | クエリのソースを読む | `queries.read` | — |
 | queries | `queries.revert` | クエリを過去の状態に戻す | `queries.write` | あり |
 | queries | `queries.update` | クエリのソースを更新 | `queries.write` | あり |
-| registry | `registry.delete` | registry の値を削除 | `account.write` | あり |
-| registry | `registry.get` | registry の値を取得 | `account.read` | — |
-| registry | `registry.listKeys` | registry の key 一覧 | `account.read` | — |
-| registry | `registry.set` | registry に値を書込 | `account.write` | あり |
-| role | `role.notes` | ロールの note | `notes.read` | — |
+| registry | `registry.delete` | レジストリの値を削除 | `account.write` | あり |
+| registry | `registry.get` | レジストリの値を取得 | `account.read` | — |
+| registry | `registry.listKeys` | レジストリのキー一覧 | `account.read` | — |
+| registry | `registry.set` | レジストリに値を書き込む | `account.write` | あり |
+| role | `role.notes` | ロールのノート | `notes.read` | — |
 | sidebar | `sidebar.toggle` | サイドバーで開閉 | `deck.write` | — |
 | skills | `skills.append` | スキル本文に追記 | `skills.write` | あり |
 | skills | `skills.create` | スキルを作成 | `skills.write` | あり |
@@ -317,7 +317,7 @@ builtin capability の実体は `src/capabilities/builtins/` 配下にあり、�
 | skills | `skills.read` | スキル本文を読む | `skills.read` | — |
 | skills | `skills.replaceSection` | スキルのセクションを置換 | `skills.write` | あり |
 | skills | `skills.revert` | スキルを過去の編集前状態に戻す | `skills.write` | あり |
-| skills | `skills.setEnabled` | スキルの有効/無効を切替 | `skills.write` | — |
+| skills | `skills.setEnabled` | スキルの有効/無効を切り替え | `skills.write` | — |
 | skills | `skills.uninstall` | スキルを削除 | `skills.write` | あり |
 | soul | `soul.propose` | 人格の書き換えを提案 | `ai.persona.write` | あり |
 | styles | `styles.append` | カスタム CSS に追記 | `styles.write` | あり |
@@ -356,7 +356,7 @@ builtin capability の実体は `src/capabilities/builtins/` 配下にあり、�
 | widgets | `widgets.list` | ウィジェット一覧 | `widgets.read` | — |
 | widgets | `widgets.read` | ウィジェットの AiScript を読む | `widgets.read` | — |
 | widgets | `widgets.revert` | ウィジェットを過去の状態に戻す | `widgets.write` | あり |
-| widgets | `widgets.setAutoRun` | ウィジェットの自動実行を切替 | `widgets.write` | — |
+| widgets | `widgets.setAutoRun` | ウィジェットの自動実行を切り替え | `widgets.write` | — |
 | widgets | `widgets.uninstall` | ウィジェットを削除 | `widgets.write` | あり |
 | widgets | `widgets.update` | ウィジェットの AiScript を更新 | `widgets.write` | あり |
 | windows | `windows.close` | ウィンドウを閉じる | `deck.write` | — |
