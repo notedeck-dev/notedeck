@@ -13,19 +13,28 @@
       <stop offset="0%" stop-color="#5f9a08"/>
       <stop offset="100%" stop-color="#3f7a0c"/>
     </linearGradient>
+    <!-- 葉: 先端 (スロットの頂点) は載っている面になじませ、付け根に向かって少し明るくする -->
+    <linearGradient id="leaf1" gradientUnits="userSpaceOnUse" x1="176" y1="168" x2="258" y2="90">
+      <stop offset="0%" stop-color="#c9f33c"/>
+      <stop offset="100%" stop-color="#e0fc74"/>
+    </linearGradient>
+    <linearGradient id="leaf2" gradientUnits="userSpaceOnUse" x1="332" y1="168" x2="414" y2="90">
+      <stop offset="0%" stop-color="#92c804"/>
+      <stop offset="100%" stop-color="#b0e218"/>
+    </linearGradient>
     <!-- m のシルエット: 3 カラムを 1 本のパスにしたもの -->
     <clipPath id="mark">
       <path d="M104,84 H408 A56,56 0 0 1 464,140 V400 A28,28 0 0 1 436,428 H388 A28,28 0 0 1 360,400 V190 A26,26 0 0 0 308,190 V400 A28,28 0 0 1 280,428 H232 A28,28 0 0 1 204,400 V190 A26,26 0 0 0 152,190 V400 A28,28 0 0 1 124,428 H76 A28,28 0 0 1 48,400 V140 A56,56 0 0 1 104,84 Z"/>
     </clipPath>
   </defs>
 
-  <!-- m: 3 トーンの面をシルエットで抜く。カラムの継ぎ目は、明るい側の面が葉の形で
-       隣へ張り出し、その縁に一段明るい葉を重ねる -->
+  <!-- m: 3 トーンの面を斜めの折り目で切り、シルエットで抜く。折り目ごとに、
+       スロットの頂点から上辺へ向かう葉を 1 枚載せる -->
   <g clip-path="url(#mark)">
     <rect x="40" y="78" width="432" height="356" fill="url(#col3)"/>
-    <path d="M40,78 H418 C418,128 382,160 332,168 V434 H40 Z" fill="url(#col2)"/>
-    <path d="M332,168 C382,160 418,128 418,78 H392 C356,96 336,128 332,168 Z" fill="#b0e012"/>
-    <path d="M40,78 H262 C262,128 226,160 176,168 V434 H40 Z" fill="url(#col1)"/>
-    <path d="M176,168 C226,160 262,128 262,78 H236 C200,96 180,128 176,168 Z" fill="#e2fd7a"/>
+    <path d="M40,78 H424 L332,168 V434 H40 Z" fill="url(#col2)"/>
+    <path d="M332,168 Q405,162 414,90 Q341,96 332,168 Z" fill="url(#leaf2)"/>
+    <path d="M40,78 H268 L176,168 V434 H40 Z" fill="url(#col1)"/>
+    <path d="M176,168 Q249,162 258,90 Q185,96 176,168 Z" fill="url(#leaf1)"/>
   </g>
 </svg>
