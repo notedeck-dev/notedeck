@@ -966,7 +966,16 @@ function onKeydown(e: KeyboardEvent) {
     @header-click="scrollToTop"
   >
     <template #header-icon>
-      <i class="ti ti-brain" />
+      <button
+        v-if="viewMode === 'chat'"
+        class="_button"
+        :class="$style.headerAction"
+        :title="i18n.ts._deckAiColumn.backToSessions"
+        @click="backToSessions"
+      >
+        <i class="ti ti-arrow-left" />
+      </button>
+      <i v-else class="ti ti-brain" />
     </template>
 
     <template v-if="viewMode === 'chat'" #header-meta>
@@ -983,14 +992,6 @@ function onKeydown(e: KeyboardEvent) {
         />
         <i v-else class="ti ti-user-circle" />
       </div>
-      <button
-        class="_button"
-        :class="$style.headerAction"
-        :title="i18n.ts._deckAiColumn.backToSessions"
-        @click="backToSessions"
-      >
-        <i class="ti ti-arrow-left" />
-      </button>
     </template>
 
     <template v-if="viewMode === 'sessions'" #header-extra>
