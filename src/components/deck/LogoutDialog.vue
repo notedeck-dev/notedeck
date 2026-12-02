@@ -80,7 +80,7 @@ useNativeDialog(dialogRef, visible, {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 16px 20px 4px;
+  padding: 32px 32px 0;
 }
 
 .icon {
@@ -90,22 +90,20 @@ useNativeDialog(dialogRef, visible, {
 }
 
 .title {
-  font-size: 1em;
+  font-size: var(--nd-font-lg);
   font-weight: var(--nd-weight-bold);
   color: var(--nd-fg);
 }
 
 .body {
-  padding: 4px 20px 12px;
+  padding: 8px 32px 0;
   text-align: center;
 }
 
 .message {
   margin: 0;
   color: var(--nd-fg);
-  font-size: var(--nd-font-md);
   line-height: 1.5;
-  opacity: 0.8;
 }
 
 .hint {
@@ -117,13 +115,20 @@ useNativeDialog(dialogRef, visible, {
 
 .actions {
   display: flex;
-  gap: 6px;
-  padding: 0 16px 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 32px 32px;
   justify-content: center;
 }
 
 .btnCancel { @include btn-secondary; }
 .btnDelete { @include btn-danger; }
 .btnKeep { @include btn-primary; }
+
+.btnCancel,
+.btnDelete,
+.btnKeep {
+  @include btn-dialog-shape;
+}
 
 </style>

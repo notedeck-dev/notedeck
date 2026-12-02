@@ -135,6 +135,15 @@
   }
 }
 
+// ダイアログ (._dialog) のボタンの形。本家 MkDialog のボタン (MkButton の
+// inline rounded = 最小幅 100px の丸いボタン) に合わせる。色の mixin の後に include する
+@mixin btn-dialog-shape {
+  min-width: 100px;
+  padding: 8px 14px;
+  border-radius: var(--nd-radius-full);
+  font-size: var(--nd-font-body);
+}
+
 @mixin btn-danger-ghost {
   @include btn-base;
   width: 100%;

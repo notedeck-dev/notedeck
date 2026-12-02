@@ -661,11 +661,14 @@ dialog._nativeDialog[open] {
   background: var(--nd-modalBg);
 }
 
+/* 寸法は本家 MkDialog (min-width 320px / max-width 480px / 角丸 16px)。
+   狭い画面では幅からはみ出さないよう 90vw で抑える */
 ._dialog {
-  width: 300px;
-  max-width: 90vw;
+  width: fit-content;
+  min-width: min(320px, 90vw);
+  max-width: min(480px, 90vw);
   background: var(--nd-panel, var(--nd-bg));
-  border-radius: var(--nd-radius);
+  border-radius: var(--nd-radius-sheet);
   box-shadow: var(--nd-shadow-l);
   overflow: hidden;
 }
