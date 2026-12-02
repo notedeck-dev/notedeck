@@ -509,6 +509,7 @@ function primaryShortcut(cmd: Command): string | null {
       <div v-if="currentQuickPickStep" :class="$style.quickPickHeader">
         <button
           v-if="commandStore.quickPickStack.length > 1"
+          :aria-label="i18n.ts._common.back"
           :class="$style.backBtn"
           @click="commandStore.popQuickPick(); selectedIndex = 0"
         >
@@ -779,7 +780,7 @@ function primaryShortcut(cmd: Command): string | null {
 .itemIcon {
   font-size: 14px;
   opacity: 0.5;
-  width: 18px;
+  width: 24px;
   text-align: center;
   flex-shrink: 0;
 }

@@ -175,11 +175,7 @@ function closeLightbox() {
   <!-- Banner: Audio files (outside grid, like Misskey's MkMediaBanner) -->
   <div v-for="file in audioFiles" :key="file.id" :class="$style.mediaBanner">
     <div v-if="file.isSensitive && !revealedIds.has(file.id)" :class="$style.bannerSensitive" @click="toggleSensitive(file, $event)">
-      <svg viewBox="0 0 24 24" width="16" height="16">
-        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-            stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-        <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-      </svg>
+      <i class="ti ti-eye-off" :class="$style.bannerSensitiveIcon" />
       <b>NSFW</b>
       <span>{{ file.name }}</span>
     </div>
@@ -258,29 +254,22 @@ function closeLightbox() {
       </button>
 
       <!-- NSFW overlay -->
-      <div
+      <button
         v-else-if="file.isSensitive && !revealedIds.has(file.id)"
-        class="_sensitiveOverlay"
+        type="button"
+        class="_sensitiveOverlay _button"
         @click.stop="toggleSensitive(file, $event)"
       >
-        <svg viewBox="0 0 24 24" width="24" height="24">
-          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-              stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-          <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        </svg>
+        <i class="ti ti-eye-off" :class="$style.overlayIcon" />
         <span>NSFW</span>
-      </div>
+      </button>
 
       <!-- Indicators (GIF / ALT / Sensitive) -->
       <div v-if="!file.isSensitive || revealedIds.has(file.id)" :class="$style.indicators">
         <span v-if="isAnimatedImage(file)" :class="$style.indicator">GIF</span>
         <span v-if="file.comment" :class="$style.indicator">ALT</span>
         <span v-if="file.isSensitive" :class="$style.indicatorWarn">
-          <svg viewBox="0 0 24 24" width="12" height="12">
-            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
+          <i class="ti ti-eye-off" :class="$style.indicatorIcon" />
         </span>
       </div>
 
@@ -534,6 +523,18 @@ function closeLightbox() {
   font-weight: var(--nd-weight-bold);
   font-size: var(--nd-font-sm);
   padding: 2px 6px;
+}
+
+.bannerSensitiveIcon {
+  font-size: 16px;
+}
+
+.overlayIcon {
+  font-size: 24px;
+}
+
+.indicatorIcon {
+  font-size: 12px;
 }
 
 .indicatorWarn {
