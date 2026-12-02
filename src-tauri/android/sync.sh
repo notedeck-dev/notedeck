@@ -31,11 +31,13 @@ cp "$SCRIPT_DIR/data_extraction_rules.xml" "$GEN_DIR/res/xml/data_extraction_rul
 # adaptive icon。`tauri icon` の foreground はロゴを 108dp キャンバス全面に
 # 置くため丸マスクで大きく見切れ、背景も白になる。セーフゾーンに収めた
 # foreground (scripts/gen-android-foreground.mjs) と背景色で上書きする。
-# legacy の ic_launcher.png は `tauri icon` の出力のまま使う
+# legacy (Android 7 以前) の ic_launcher.png / ic_launcher_round.png も同じスクリプトの出力で上書きする
 ICONS_DIR="$SCRIPT_DIR/../icons/android"
 for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
     mkdir -p "$GEN_DIR/res/mipmap-$density"
     cp "$ICONS_DIR/mipmap-$density/ic_launcher_foreground.png" "$GEN_DIR/res/mipmap-$density/ic_launcher_foreground.png"
+    cp "$ICONS_DIR/mipmap-$density/ic_launcher.png" "$GEN_DIR/res/mipmap-$density/ic_launcher.png"
+    cp "$ICONS_DIR/mipmap-$density/ic_launcher_round.png" "$GEN_DIR/res/mipmap-$density/ic_launcher_round.png"
 done
 mkdir -p "$GEN_DIR/res/mipmap-anydpi-v26" "$GEN_DIR/res/values"
 cp "$ICONS_DIR/mipmap-anydpi-v26/ic_launcher.xml" "$GEN_DIR/res/mipmap-anydpi-v26/ic_launcher.xml"

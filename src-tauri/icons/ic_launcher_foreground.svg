@@ -1,43 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
   <defs>
-    <!-- Column gradients: each column has its own color range -->
-    <linearGradient id="col1" gradientUnits="userSpaceOnUse" x1="122" y1="136" x2="122" y2="416">
-      <stop offset="0%" stop-color="#c6f430"/>
-      <stop offset="100%" stop-color="#8bc34a"/>
+    <!-- 明・中・暗の 3 トーン。左から右へ暗くなる -->
+    <linearGradient id="col1" gradientUnits="userSpaceOnUse" x1="0" y1="84" x2="0" y2="428">
+      <stop offset="0%" stop-color="#cdf53f"/>
+      <stop offset="100%" stop-color="#a6dc2b"/>
     </linearGradient>
-    <linearGradient id="col2" gradientUnits="userSpaceOnUse" x1="256" y1="136" x2="256" y2="416">
+    <linearGradient id="col2" gradientUnits="userSpaceOnUse" x1="0" y1="84" x2="0" y2="428">
       <stop offset="0%" stop-color="#96cc00"/>
-      <stop offset="100%" stop-color="#5d9e1b"/>
+      <stop offset="100%" stop-color="#74ae0e"/>
     </linearGradient>
-    <linearGradient id="col3" gradientUnits="userSpaceOnUse" x1="390" y1="136" x2="390" y2="416">
-      <stop offset="0%" stop-color="#6b9b00"/>
-      <stop offset="100%" stop-color="#3d7a0a"/>
+    <linearGradient id="col3" gradientUnits="userSpaceOnUse" x1="0" y1="84" x2="0" y2="428">
+      <stop offset="0%" stop-color="#5f9a08"/>
+      <stop offset="100%" stop-color="#3f7a0c"/>
     </linearGradient>
-    <!-- Bridge gradients: transition between adjacent column colors -->
-    <linearGradient id="br1" gradientUnits="userSpaceOnUse" x1="136" y1="136" x2="242" y2="136">
-      <stop offset="0%" stop-color="#c6f430"/>
-      <stop offset="100%" stop-color="#96cc00"/>
+    <!-- 葉: 先端 (スロットの頂点) は載っている面になじませ、付け根に向かって少し明るくする -->
+    <linearGradient id="leaf1" gradientUnits="userSpaceOnUse" x1="176" y1="168" x2="258" y2="90">
+      <stop offset="0%" stop-color="#c9f33c"/>
+      <stop offset="100%" stop-color="#e0fc74"/>
     </linearGradient>
-    <linearGradient id="br2" gradientUnits="userSpaceOnUse" x1="270" y1="136" x2="376" y2="136">
-      <stop offset="0%" stop-color="#96cc00"/>
-      <stop offset="100%" stop-color="#6b9b00"/>
+    <linearGradient id="leaf2" gradientUnits="userSpaceOnUse" x1="332" y1="168" x2="414" y2="90">
+      <stop offset="0%" stop-color="#92c804"/>
+      <stop offset="100%" stop-color="#b0e218"/>
     </linearGradient>
+    <!-- m のシルエット: 3 カラムを 1 本のパスにしたもの -->
+    <clipPath id="mark">
+      <path d="M104,84 H408 A56,56 0 0 1 464,140 V400 A28,28 0 0 1 436,428 H388 A28,28 0 0 1 360,400 V190 A26,26 0 0 0 308,190 V400 A28,28 0 0 1 280,428 H232 A28,28 0 0 1 204,400 V190 A26,26 0 0 0 152,190 V400 A28,28 0 0 1 124,428 H76 A28,28 0 0 1 48,400 V140 A56,56 0 0 1 104,84 Z"/>
+    </clipPath>
   </defs>
 
   <!-- Android Adaptive Icon: 108dp canvas, 66dp safe zone circle -->
-  <!-- The logo's minimum enclosing circle (center (237.4,230), r 260.2,
-       pinned by the leaf tip and the bottom-right corner of column 3) is
-       scaled to the safe zone: 33 / 260.2 = 0.1268 -->
-  <g transform="translate(54,54) scale(0.1268) translate(-237.4,-230)">
-    <!-- Columns -->
-    <rect x="72" y="136" width="100" height="280" rx="36" fill="url(#col1)"/>
-    <rect x="206" y="136" width="100" height="280" rx="36" fill="url(#col2)"/>
-    <rect x="340" y="136" width="100" height="280" rx="36" fill="url(#col3)"/>
-    <!-- V-notch bridges -->
-    <path d="M136,136 L168,200 Q189,236 210,200 L242,136 Z" fill="url(#br1)"/>
-    <path d="M270,136 L302,200 Q323,236 344,200 L376,136 Z" fill="url(#br2)"/>
-    <!-- Pikmin-style sprout with Apple-leaf shape on top of leftmost column -->
-    <path d="M122,140 L120,118" fill="none" stroke="#4a8b1a" stroke-width="7" stroke-linecap="round"/>
-    <path d="M120,118 Q 148,60 44,56 Q 80,118 120,118 Z" fill="#7cb342"/>
+  <!-- The mark's minimum enclosing circle (center (256,256), r 258.5,
+       pinned by the bottom corners) is scaled to the safe zone:
+       33 / 258.5 = 0.1277 -->
+  <g transform="translate(54,54) scale(0.1277) translate(-256,-256)">
+    <!-- m: 3 トーンの面を斜めの折り目で切り、シルエットで抜く。折り目ごとに、
+         スロットの頂点から上辺へ向かう葉を 1 枚載せる -->
+    <g clip-path="url(#mark)">
+      <rect x="40" y="78" width="432" height="356" fill="url(#col3)"/>
+      <path d="M40,78 H424 L332,168 V434 H40 Z" fill="url(#col2)"/>
+      <path d="M332,168 Q405,162 414,90 Q341,96 332,168 Z" fill="url(#leaf2)"/>
+      <path d="M40,78 H268 L176,168 V434 H40 Z" fill="url(#col1)"/>
+      <path d="M176,168 Q249,162 258,90 Q185,96 176,168 Z" fill="url(#leaf1)"/>
+    </g>
   </g>
 </svg>

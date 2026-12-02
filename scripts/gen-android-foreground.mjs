@@ -25,3 +25,15 @@ for (const [density, size] of Object.entries(DENSITIES)) {
 	execFileSync('rsvg-convert', ['-w', String(size), '-h', String(size), '-o', out, src])
 	console.log(`${density}: ${size}x${size} -> ${out}`)
 }
+
+// legacy (Android 7 以前) の ic_launcher / ic_launcher_round。`tauri icon -o` は
+// Android の mipmap を出さないので、icon.svg から 48dp 相当で描く
+const legacySrc = join(iconsDir, 'icon.svg')
+for (const [density, fg] of Object.entries(DENSITIES)) {
+	const size = String((fg * 48) / 108)
+	for (const name of ['ic_launcher', 'ic_launcher_round']) {
+		const out = join(iconsDir, 'android', `mipmap-${density}`, `${name}.png`)
+		execFileSync('rsvg-convert', ['-w', size, '-h', size, '-o', out, legacySrc])
+		console.log(`${density}: ${size}x${size} -> ${out}`)
+	}
+}
