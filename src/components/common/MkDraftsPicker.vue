@@ -471,6 +471,16 @@ async function onDeleteAll() {
               </span>
             </span>
           </div>
+          <!-- 削除 / 予約の取り消しは右クリック・長押しのメニューにしか無かった。見える入口を置く -->
+          <button
+            class="_button"
+            :class="[$style.dpHeaderBtn, $style.itemMenuBtn]"
+            :aria-label="i18n.ts._common.menu"
+            :title="i18n.ts._common.menu"
+            @click="onContextMenu($event, entry)"
+          >
+            <i class="ti ti-dots" />
+          </button>
         </div>
       </div>
     </div>
@@ -547,6 +557,9 @@ async function onDeleteAll() {
 .item {
   @include nd-interactive;
   position: relative;
+  // 右端に「…」ボタンの列を取る (meta は 2 列ぶち抜き)
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   border-bottom: 1px solid var(--nd-divider);
 
   &:last-child {
@@ -566,6 +579,11 @@ async function onDeleteAll() {
   padding: 8px 14px 0;
   font-size: var(--nd-font-xs);
   opacity: 0.8;
+  grid-column: 1 / -1;
+}
+
+.itemMenuBtn {
+  margin: 8px 8px 0 0;
 }
 
 .metaCtx {
