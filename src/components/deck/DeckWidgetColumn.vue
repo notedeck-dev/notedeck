@@ -415,6 +415,9 @@ function openStoreDetail(entry: StoreWidgetEntry) {
           v-if="showEmptyState"
           :message="i18n.ts._deckWidgetColumn.empty"
           :image-url="serverInfoImageUrl"
+          :cta-label="i18n.ts._common.browseStore"
+          cta-icon="ti-building-store"
+          @cta="shell?.showTab('store')"
         />
 
         <div

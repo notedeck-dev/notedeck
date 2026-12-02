@@ -186,6 +186,7 @@ _common:
   previous: "前へ"
   next: "次へ"
   retry: "再試行"
+  noDescription: "(説明なし)"
   cancel: "キャンセル"
   create: "作成"
   delete: "削除"

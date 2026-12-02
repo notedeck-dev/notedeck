@@ -340,6 +340,8 @@ export interface Locale {
     readonly "next": string
     /** 再試行 */
     readonly "retry": string
+    /** (説明なし) */
+    readonly "noDescription": string
     /** キャンセル */
     readonly "cancel": string
     /** 作成 */

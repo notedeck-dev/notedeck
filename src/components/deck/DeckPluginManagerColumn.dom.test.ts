@@ -153,8 +153,10 @@ async function mountColumn(column: Partial<DeckColumnType> = {}) {
         },
         SafeModeNotice: true,
         ColumnEmptyState: {
-          props: ['message'],
-          template: '<div>{{ message }}</div>',
+          props: ['message', 'ctaLabel'],
+          emits: ['cta'],
+          template:
+            '<div>{{ message }}<button v-if="ctaLabel" @click="$emit(\'cta\')">{{ ctaLabel }}</button></div>',
         },
       },
     },
