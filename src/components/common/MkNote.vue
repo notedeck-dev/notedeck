@@ -1105,7 +1105,6 @@ function handlePickerReaction(reaction: string) {
           <span :class="$style.username">{{ acct }}</span>
           <span v-if="effectiveNote.user.isBot" :class="$style.isBot">Bot</span>
           <span :class="$style.info">
-            <AppTime :class="$style.time" :at="effectiveNote.createdAt" />
             <button
               v-if="isBundled"
               type="button"
@@ -1117,6 +1116,7 @@ function handlePickerReaction(reaction: string) {
               <i class="ti ti-stack-2" />
               <span>{{ bundleCount }}</span>
             </button>
+            <AppTime :class="$style.time" :at="effectiveNote.createdAt" />
             <span
               v-if="effectiveNote.updatedAt"
               :class="$style.edited"
@@ -1507,7 +1507,6 @@ function handlePickerReaction(reaction: string) {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin-left: 2px;
   padding: 1px 6px;
   border: solid 0.5px var(--nd-divider);
   border-radius: var(--nd-radius-xs);
