@@ -3883,7 +3883,12 @@ status: string; error: string | null;
  */
 done: number; total: number }
 export type ExportProgressEvent = ExportProgress
-export type FailureRecord = { at: number; source: string; signature: string; message: string }
+export type FailureRecord = { at: number; source: string; signature: string; message: string; 
+/**
+ * `{ message: { key, params } }`。失敗が表示言語の手がかりを持っていたときだけ
+ * (デバイスは `localizeNative` で描き直す。無ければ `message` をそのまま出す)
+ */
+i18n?: JsonValue | null }
 /**
  * `charts/federation`
  */
