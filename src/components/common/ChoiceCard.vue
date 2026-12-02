@@ -102,10 +102,14 @@ const emit = defineEmits<{
   background: transparent;
 }
 
+// 収まらない名前は語の切れ目で 2 行まで折り返す ("DeepSeek Harness" など)
 .label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 

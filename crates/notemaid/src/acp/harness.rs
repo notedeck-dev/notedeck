@@ -82,13 +82,14 @@ const BUILTINS: &[Builtin] = &[
         blocked: None,
     },
     Builtin {
-        id: "opencode",
-        name: "OpenCode",
-        command: "opencode",
-        args: &["acp"],
+        id: "grok-build",
+        name: "Grok Build",
+        command: "grok",
+        // `--always-approve` は付けない (許可要求を確認ダイアログに出す)
+        args: &["agent", "stdio"],
         requires: &[],
-        hint: "needs the `opencode` CLI",
-        homepage: "https://opencode.ai",
+        hint: "needs the `grok` CLI (logged in)",
+        homepage: "https://x.ai",
         blocked: None,
     },
     Builtin {
@@ -114,6 +115,16 @@ const BUILTINS: &[Builtin] = &[
         blocked: None,
     },
     Builtin {
+        id: "opencode",
+        name: "OpenCode",
+        command: "opencode",
+        args: &["acp"],
+        requires: &[],
+        hint: "needs the `opencode` CLI",
+        homepage: "https://opencode.ai",
+        blocked: None,
+    },
+    Builtin {
         // DeepSeek Harness。MCP の tool を許可要求なしで呼び、tool の待ち時間 (60 秒) は
         // 外から延ばせない。確認が間に合わなかった呼び出しは CLI が取り消しを送ってくるので、
         // MCP サーバーがそこで確認を閉じる (`notecore::mcp::InFlight`)
@@ -124,17 +135,6 @@ const BUILTINS: &[Builtin] = &[
         requires: &[],
         hint: "needs the `dsh` CLI (logged in, or DEEPSEEK_API_KEY set)",
         homepage: "https://www.deepseek.com",
-        blocked: None,
-    },
-    Builtin {
-        id: "grok-build",
-        name: "Grok Build",
-        command: "grok",
-        // `--always-approve` は付けない (許可要求を確認ダイアログに出す)
-        args: &["agent", "stdio"],
-        requires: &[],
-        hint: "needs the `grok` CLI (logged in)",
-        homepage: "https://x.ai",
         blocked: None,
     },
 ];
