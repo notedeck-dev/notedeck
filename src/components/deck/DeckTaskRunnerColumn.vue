@@ -104,18 +104,18 @@ const groupedDefinitions = computed<TaskSection[]>(() => {
   if (pinned.length > 0) {
     sections.push({
       key: PINNED_KEY,
-      title: 'Pinned',
+      title: i18n.ts._deckTaskRunnerColumn.pinned,
       pinned: true,
       items: pinned,
     })
   }
-  // グループ未指定は最下段の "General" に送る（VSCode の none に相当）
+  // グループ未指定は最下段の「その他」に送る（VSCode の none に相当）
   const keys = [...groups.keys()].filter((k) => k !== UNGROUPED_KEY)
   if (groups.has(UNGROUPED_KEY)) keys.push(UNGROUPED_KEY)
   for (const k of keys) {
     sections.push({
       key: k,
-      title: k === UNGROUPED_KEY ? 'General' : k,
+      title: k === UNGROUPED_KEY ? i18n.ts._deckTaskRunnerColumn.ungrouped : k,
       pinned: false,
       items: groups.get(k) ?? [],
     })

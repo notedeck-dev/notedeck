@@ -3142,7 +3142,7 @@ export interface Locale {
     readonly "externalFloorReason": string
     /** AI チャット */
     readonly "aiChat": string
-    /** AI の tool calling (チャット / コマンド / タスク) に許可する操作 */
+    /** AI のチャット / コマンド / タスクに許可する操作 */
     readonly "aiChatHint": string
     /** 無人で定期実行される AI daemon に許可する操作 (チャットとは独立) */
     readonly "heartbeatHint": string
@@ -3880,6 +3880,10 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "noHistory": string
     /** AI 接続が未選択、または model が未設定のため AI 実行できません */
     readonly "aiNotConfigured": string
+    /** ピン留め */
+    readonly "pinned": string
+    /** その他 */
+    readonly "ungrouped": string
   }
   readonly "_queryCard": {
     /** 本体を無効にしています。適用先のカラムでは評価されません */

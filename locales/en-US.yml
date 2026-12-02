@@ -1958,7 +1958,7 @@ _permissionsContent:
   tasksRuleReason: "Only you and the AI can run tasks"
   externalFloorReason: "Misskey read access is always allowed in the External apps permissions — narrow it per token, or revoke the token"
   aiChat: "AI chat"
-  aiChatHint: "Operations allowed for AI tool calling (chat / commands / tasks)"
+  aiChatHint: "Operations allowed for AI chat, commands, and tasks"
   heartbeatHint: "Operations allowed for the AI daemon that runs unattended on a schedule (independent of chat)"
   pluginHint: "Operations allowed for AiScript plugins / widgets / Play"
   external: "External apps"
@@ -2373,6 +2373,8 @@ _deckTaskRunnerColumn:
   runningCount: "{n} running"
   noHistory: "No run history yet"
   aiNotConfigured: "Cannot run with AI: no AI connection is selected or no model is set"
+  pinned: "Pinned"
+  ungrouped: "Other"
 
 _queryCard:
   disabledHint: "The query itself is disabled. Columns that use it won’t evaluate it"
