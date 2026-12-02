@@ -12,6 +12,7 @@ import { saveImageToFile } from '@/composables/imageFiles'
 import { useBackButton } from '@/composables/useBackButton'
 import {
   copyWithToast,
+  shareWithToast,
   writeClipboardText,
 } from '@/composables/useClipboardFeedback'
 import { useLongPress } from '@/composables/useLongPress'
@@ -323,11 +324,7 @@ async function copyImageLink() {
 async function shareImage() {
   const f = file.value
   if (!f?.url) return
-  try {
-    await navigator.share({ url: f.url })
-  } catch {
-    // User cancelled
-  }
+  await shareWithToast({ url: f.url })
   menuRef.value?.close()
 }
 

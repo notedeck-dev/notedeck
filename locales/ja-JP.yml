@@ -199,6 +199,7 @@ _common:
   copied: "コピー済み"
   copiedToClipboard: "コピーしました"
   copyFailed: "コピーに失敗しました"
+  shareFailed: "共有に失敗しました"
   importFailed: "インポートに失敗しました"
   code: "コード"
   visual: "ビジュアル"

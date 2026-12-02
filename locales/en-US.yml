@@ -407,6 +407,7 @@ _capabilities:
 _common:
   importFailed: "Failed to import"
   copyFailed: "Failed to copy"
+  shareFailed: "Failed to share"
   noDescription: "(No description)"
   skipToMain: "Skip to main content"
   more: "More"

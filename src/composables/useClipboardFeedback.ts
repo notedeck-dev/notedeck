@@ -31,6 +31,16 @@ export async function copyWithToast(
   return ok
 }
 
+/** メニュー項目からの共有用。利用者のキャンセルは黙って終え、失敗だけ toast で知らせる */
+export async function shareWithToast(data: ShareData): Promise<void> {
+  try {
+    await navigator.share(data)
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return
+    useToast().show(i18n.ts._common.shareFailed, 'error')
+  }
+}
+
 /**
  * Clipboard copy/import with timed feedback state.
  *

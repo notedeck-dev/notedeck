@@ -366,6 +366,8 @@ export interface Locale {
     readonly "copiedToClipboard": string
     /** コピーに失敗しました */
     readonly "copyFailed": string
+    /** 共有に失敗しました */
+    readonly "shareFailed": string
     /** インポートに失敗しました */
     readonly "importFailed": string
     /** コード */
