@@ -2427,6 +2427,8 @@ _deckWindow:
   minimize: "最小化"
   maximize: "最大化"
   followListTitle: "@{username} のフォロー / フォロワー"
+  openFailed: "開けませんでした: {reason}"
+  editFailed: "編集を始められませんでした: {reason}"
 
 _logoutDialog:
   removeGuest: "ゲストを削除"

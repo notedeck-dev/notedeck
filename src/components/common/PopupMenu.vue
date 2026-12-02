@@ -73,8 +73,11 @@ useNativeDialog(
   },
 )
 
-// Android back button / gesture でシートを閉じる
-useBackButton(showMenu, () => close())
+// Android back button / gesture で閉じる。シートは useNativeDialog が登録する
+useBackButton(
+  computed(() => showMenu.value && !isCompact.value),
+  () => close(),
+)
 
 function open(e: MouseEvent) {
   const el = e.currentTarget as HTMLElement | null

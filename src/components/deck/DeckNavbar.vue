@@ -358,14 +358,17 @@ function showLogoutDialog(id: string) {
 function logoutKeepData() {
   if (!logoutTargetId.value) return
   const acc = accountsStore.accountMap.get(logoutTargetId.value)
-  if (acc) accountActions.logoutKeepData(acc)
+  if (acc) accountActions.logoutConfirmed(acc)
   logoutTargetId.value = null
 }
 
 function logoutDeleteAll() {
   if (!logoutTargetId.value) return
   const acc = accountsStore.accountMap.get(logoutTargetId.value)
-  if (acc) accountActions.deleteAccountData(acc)
+  // ゲストは LogoutDialog が削除の確認そのもの。それ以外は取り消せない削除なので
+  // デスクトップと同じ確認とオフライン中の保護を通す
+  if (acc && isGuestAccount(acc)) accountActions.deleteAccountData(acc)
+  else if (acc) accountActions.deleteAccount(acc)
   logoutTargetId.value = null
 }
 

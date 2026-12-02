@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import type { NormalizedUserDetail } from '@/adapters/types'
 import MkMfm from '@/components/common/MkMfm.vue'
 import { fetchImageBase64 } from '@/composables/imageFiles'
+import { useBackButton } from '@/composables/useBackButton'
 import { i18n } from '@/i18n'
 import { useServersStore } from '@/stores/servers'
 import { proxyUrl } from '@/utils/mediaProxy'
@@ -16,6 +17,21 @@ const serversStore = useServersStore()
 
 const showQrCode = ref(false)
 const qrCodeContainerEl = ref<HTMLDivElement | null>(null)
+
+// Esc はここで受けて、下のプロフィールのウィンドウまで閉じないようにする
+function onKeydown(e: KeyboardEvent) {
+  if (e.key !== 'Escape') return
+  e.preventDefault()
+  showQrCode.value = false
+}
+watch(showQrCode, (open, _, onCleanup) => {
+  if (!open) return
+  document.addEventListener('keydown', onKeydown)
+  onCleanup(() => document.removeEventListener('keydown', onKeydown))
+})
+useBackButton(showQrCode, () => {
+  showQrCode.value = false
+})
 
 async function fetchImageAsDataUrl(url: string): Promise<string | undefined> {
   try {

@@ -202,6 +202,21 @@ describe('手動のオフラインモード中のログアウトとデータの�
     expect(h.toast.show).toHaveBeenCalledTimes(2)
   })
 
+  it('確認済みのログアウト (モバイルの選択ダイアログ) もオフライン中は止める', async () => {
+    h.offline.isManualOffline = true
+    const actions = useAccountActions()
+    await actions.logoutConfirmed(acc)
+    expect(h.accountsStore.logoutAccount).not.toHaveBeenCalled()
+    expect(h.toast.show).toHaveBeenCalledTimes(1)
+  })
+
+  it('確認済みのログアウトは、オフラインでなければ確認を重ねずにログアウトする', async () => {
+    const actions = useAccountActions()
+    await actions.logoutConfirmed(acc)
+    expect(h.confirm).not.toHaveBeenCalled()
+    expect(h.accountsStore.logoutAccount).toHaveBeenCalledWith(acc.id)
+  })
+
   it('オフラインでなければ今までどおり確認してログアウトする', async () => {
     const actions = useAccountActions()
     await actions.logout(acc)

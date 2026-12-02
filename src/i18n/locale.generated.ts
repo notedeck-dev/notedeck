@@ -4403,6 +4403,10 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "maximize": string
     /** @{username} のフォロー / フォロワー */
     readonly "followListTitle": ParameterizedString<'username'>
+    /** 開けませんでした: {reason} */
+    readonly "openFailed": ParameterizedString<'reason'>
+    /** 編集を始められませんでした: {reason} */
+    readonly "editFailed": ParameterizedString<'reason'>
   }
   readonly "_logoutDialog": {
     /** ゲストを削除 */

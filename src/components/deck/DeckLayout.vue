@@ -97,9 +97,7 @@ if (uiStore.isMobilePlatform) {
     mobileDrawerOpen.value = false
   })
   useBackButton(showCompose, closeCompose)
-  useBackButton(showAddMenu, () => {
-    showAddMenu.value = false
-  })
+  // カラム追加 (AddColumnDialog) は useNativeDialog が登録する
 }
 
 const wallpaperStyle = computed(() =>

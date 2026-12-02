@@ -1,5 +1,6 @@
 import { nextTick, onScopeDispose, type Ref, watch } from 'vue'
 import { waitForAnimations } from '@/utils/motion'
+import { pushOverlay } from '@/utils/overlayBackStack'
 
 interface NativeDialogOptions {
   /** Called when user presses Escape (cancel event) */
@@ -72,6 +73,23 @@ export function useNativeDialog(
     }
   })
 
+  // Android の戻るは overlayBackStack に登録した面しか閉じない。ここで登録すれば
+  // useNativeDialog を使う面すべてに効く (Esc と同じ onCancel を呼ぶ)
+  let unregisterBack: (() => void) | null = null
+  watch(
+    show,
+    (val) => {
+      if (val) {
+        const cancel = options.onCancel
+        if (cancel && !unregisterBack) unregisterBack = pushOverlay(cancel)
+      } else {
+        unregisterBack?.()
+        unregisterBack = null
+      }
+    },
+    { immediate: true },
+  )
+
   watch(dialogRef, (el, oldEl) => {
     oldEl?.removeEventListener('cancel', onCancel)
     oldEl?.removeEventListener('click', onClick)
@@ -93,6 +111,8 @@ export function useNativeDialog(
 
   onScopeDispose(() => {
     closeSeq++
+    unregisterBack?.()
+    unregisterBack = null
     dialogRef.value?.removeEventListener('cancel', onCancel)
     dialogRef.value?.removeEventListener('click', onClick)
     if (dialogRef.value?.open) dialogRef.value.close()

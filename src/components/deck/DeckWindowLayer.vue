@@ -27,6 +27,14 @@ function closeWindow(id: string) {
 
 function onKeydown(e: KeyboardEvent) {
   if (e.key !== 'Escape') return
+  // 上に開いている面 (確認 / メニュー / ライトボックス) の Esc で、下のウィンドウまで
+  // 閉じない。window で受けるのは、document に登録した面の preventDefault を先に走らせるため
+  if (e.defaultPrevented) return
+  try {
+    if (document.querySelector('dialog:modal, :popover-open')) return
+  } catch {
+    // セレクタ未対応環境は従来どおり閉じる
+  }
   if (windowsStore.windows.length === 0) return
   const topWin = [...windowsStore.windows].sort(
     (a, b) => b.zIndex - a.zIndex,
@@ -34,8 +42,8 @@ function onKeydown(e: KeyboardEvent) {
   if (topWin) windowsStore.close(topWin.id)
 }
 
-onMounted(() => document.addEventListener('keydown', onKeydown))
-onUnmounted(() => document.removeEventListener('keydown', onKeydown))
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>

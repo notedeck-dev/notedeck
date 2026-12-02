@@ -8,6 +8,9 @@
 :global(dialog._nativeDialog[open]).mobileBackdrop {
   align-items: flex-end;
   justify-content: stretch;
+  // ソフトキーボード表示中はシートを押し上げる。safe-area はシート側が持つので
+  // ここには足さない (キーボードが閉じている間 / 変数が無い環境は 0px)
+  padding-bottom: var(--nd-keyboard-inset, 0px);
 }
 
 .sheetBackdropEnter {
