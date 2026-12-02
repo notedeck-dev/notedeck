@@ -98,6 +98,8 @@ const ALLOWED: Record<string, string> = {
   'src/aiscript/lsp/worker.ts:documents': 'lifecycle: エディタを閉じると削除',
   'src/aiscript/lsp/worker.ts:diagnosticTimers': 'lifecycle: 発火で削除',
   'src/core/queryDeltaBus.ts:handlers': 'lifecycle: 購読解除で削除',
+  'src/core/apiBridge.ts:inFlight':
+    'lifecycle: 問いの処理が終わると finally で削除 (成功 / 失敗 / 打ち切り)',
 
   // keyed — キー空間が有限
   'src/adapters/registry.ts:registry': 'keyed: サーバーソフトウェアの種類',
