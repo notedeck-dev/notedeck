@@ -155,6 +155,7 @@ void tutorial.loadProgress()
       <div v-else-if="isLoading && achievements.length === 0 && !isLoggedOut" :class="$style.columnLoading"><LoadingSpinner /></div>
       <ColumnEmptyState
         v-else-if="error && !isLoggedOut"
+        :class="$style.achievementsState"
         :error="error"
         :account-id="column.accountId"
         is-error
@@ -163,7 +164,7 @@ void tutorial.loadProgress()
         cta-icon="ti-refresh"
         @cta="fetchAchievements"
       />
-      <ColumnEmptyState v-else-if="achievements.length === 0 && !isLoading" :message="i18n.ts._deckAchievementsColumn.empty" :image-url="serverInfoImageUrl" />
+      <ColumnEmptyState v-else-if="achievements.length === 0 && !isLoading" :class="$style.achievementsState" :message="i18n.ts._deckAchievementsColumn.empty" :image-url="serverInfoImageUrl" />
       <MkAchievementsGrid v-else :achievements="achievements" />
     </div>
   </DeckColumn>
@@ -181,5 +182,10 @@ void tutorial.loadProgress()
 .achievementsScroll {
   composes: columnScroller from './column-common.module.scss';
   position: relative;
+}
+
+/* 他のカラムの空・エラー表示と同じく面の縦中央に置く (スクロール容器は flex ではないので高さで埋める) */
+.achievementsState {
+  height: 100%;
 }
 </style>

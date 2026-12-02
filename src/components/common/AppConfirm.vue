@@ -286,6 +286,8 @@ useNativeDialog(dialogRef, visible, {
   white-space: pre-wrap;
   word-break: break-word;
   text-wrap: pretty;
+  // 小書きの仮名と長音の前で折り返さない (「キャッシ / ュ」を避ける)
+  line-break: strict;
 }
 
 // 編集の理由 (#1052): diff が示す「何を」に対する「なぜ」。承認後そのまま

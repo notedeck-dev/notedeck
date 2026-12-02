@@ -106,6 +106,7 @@ fetchGallery()
       <div v-if="isLoading && posts.length === 0 && !isLoggedOut" :class="$style.columnLoading"><LoadingSpinner /></div>
       <ColumnEmptyState
         v-else-if="error && !isLoggedOut"
+        :class="$style.galleryState"
         :error="error"
         :account-id="column.accountId"
         is-error
@@ -114,7 +115,7 @@ fetchGallery()
         cta-icon="ti-refresh"
         @cta="fetchGallery()"
       />
-      <ColumnEmptyState v-else-if="posts.length === 0" :message="i18n.ts._deckGalleryColumn.empty" :image-url="serverInfoImageUrl" />
+      <ColumnEmptyState v-else-if="posts.length === 0" :class="$style.galleryState" :message="i18n.ts._deckGalleryColumn.empty" :image-url="serverInfoImageUrl" />
       <template v-else>
         <div :class="$style.galleryGrid">
           <div v-for="post in posts" :key="post.id" :class="$style.cellWrap">
@@ -191,6 +192,11 @@ fetchGallery()
 .galleryGridScroll {
   composes: columnScroller from './column-common.module.scss';
   position: relative;
+}
+
+/* 他のカラムの空・エラー表示と同じく面の縦中央に置く (スクロール容器は flex ではないので高さで埋める) */
+.galleryState {
+  height: 100%;
 }
 
 .galleryGrid {
