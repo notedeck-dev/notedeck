@@ -9,6 +9,7 @@ import {
 } from 'vue'
 import type { CapabilityId } from '@/capabilities/declarations.generated'
 import { CAPABILITY_DECLARATIONS } from '@/capabilities/declarations.generated'
+import { capabilityLabel } from '@/capabilities/declare'
 import { dispatchCapability } from '@/capabilities/dispatcher'
 import AppTime from '@/components/common/AppTime.vue'
 import CollapseBox from '@/components/common/CollapseBox.vue'
@@ -774,10 +775,9 @@ function toggleToolDetail(msgId: string) {
 const intentBusy = ref<string | null>(null)
 
 function intentLabel(intent: AiIntent): string {
-  return (
-    CAPABILITY_DECLARATIONS[intent.capabilityId as CapabilityId]?.label ??
-    intent.capabilityId
-  )
+  return Object.hasOwn(CAPABILITY_DECLARATIONS, intent.capabilityId)
+    ? capabilityLabel(intent.capabilityId as CapabilityId)
+    : intent.capabilityId
 }
 
 function intentStatusLabel(intent: AiIntent): string {

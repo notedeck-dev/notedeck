@@ -8,7 +8,10 @@ import {
 import { useCommandStore } from '@/commands/registry'
 import { loadTranslatorAvailable } from '@/composables/noteTranslation'
 import { useAccountMode } from '@/composables/useAccountMode'
-import { copyWithToast } from '@/composables/useClipboardFeedback'
+import {
+  copyWithToast,
+  shareWithToast,
+} from '@/composables/useClipboardFeedback'
 import { showLoginPrompt } from '@/composables/useLoginPrompt'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
 import { useVaporTransitionSwitch } from '@/composables/useVaporTransition'
@@ -199,11 +202,7 @@ const canShare = typeof navigator.share === 'function'
 
 async function shareNote() {
   const url = noteWebUrl.value
-  try {
-    await navigator.share({ url })
-  } catch {
-    // User cancelled or share failed — ignore
-  }
+  await shareWithToast({ url })
   close()
 }
 

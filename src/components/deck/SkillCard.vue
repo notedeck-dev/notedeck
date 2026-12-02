@@ -50,11 +50,11 @@ const emit = defineEmits<{
 const modeLabel = computed(() => {
   switch (props.skillMode) {
     case 'always':
-      return i18n.ts._deckSkillColumn.modeAlways
+      return i18n.ts._native.preview.skills.modes.always
     case 'manual':
-      return i18n.ts._deckSkillColumn.modeManual
+      return i18n.ts._native.preview.skills.modes.manual
     case 'trigger':
-      return i18n.ts._deckSkillColumn.modeTrigger
+      return i18n.ts._native.preview.skills.modes.trigger
     case 'heartbeat':
       return i18n.ts._native.preview.skills.modes.heartbeat
     default:

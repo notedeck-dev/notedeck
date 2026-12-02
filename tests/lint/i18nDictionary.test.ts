@@ -36,6 +36,8 @@ const SRC = join(ROOT, 'src')
 const DYNAMIC_SECTIONS = [
   // capability id から引く (capabilityLabel)。正本は capabilities.json5
   '_capabilities',
+  // Misskey の権限キーから引く (misskeyPermissionLabel)
+  '_misskeyPermissions',
 ]
 
 function collect(dir: string, exts: string[]): string[] {

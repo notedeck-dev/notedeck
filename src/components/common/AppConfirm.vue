@@ -6,6 +6,7 @@ import SystemIcon from '@/components/common/SystemIcon.vue'
 import { useNativeDialog } from '@/composables/useNativeDialog'
 import { useVaporTransition } from '@/composables/useVaporTransition'
 import { i18n } from '@/i18n'
+import { misskeyPermissionLabel } from '@/permissions/misskeyPermissionLabel'
 import { type ConfirmIcon, useConfirm } from '@/stores/confirm'
 import { highlightCode, highlightRevision } from '@/utils/highlight'
 
@@ -131,7 +132,8 @@ useNativeDialog(dialogRef, visible, {
                   v-for="p in options.installPreview.permissions"
                   :key="p"
                   :class="$style.installPermChip"
-                >{{ p }}</span>
+                  :title="p"
+                >{{ misskeyPermissionLabel(p) }}</span>
               </div>
             </div>
           </div>

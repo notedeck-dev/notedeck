@@ -733,7 +733,7 @@ describe('installPlugin', () => {
       },
     ])
     const opts = h.confirm.mock.calls[0]?.[0] as Record<string, unknown>
-    expect(opts.message).toContain('新しい権限: write:notes')
+    expect(opts.message).toContain('新しい権限: ノートを作成・削除する')
     expect(opts.type).toBe('warning')
     expect(h.pluginsStore.applyStoreUpdate).toHaveBeenCalledWith(
       'p1',
@@ -1475,7 +1475,7 @@ describe('更新適用 (#1040)', () => {
       store.update('plugin', pluginEntry({ sha512: sha512Hex(newSrc) })),
     ).resolves.toBe(true)
     const opts = h.confirm.mock.calls[0]?.[0] as Record<string, unknown>
-    expect(opts.message).toContain('新しい権限: write:notes')
+    expect(opts.message).toContain('新しい権限: ノートを作成・削除する')
     expect(opts.type).toBe('warning')
     expect(opts.diff).toMatchObject({ new: newSrc, language: 'aiscript' })
     expect(h.pluginsStore.applyStoreUpdate).toHaveBeenCalledWith(

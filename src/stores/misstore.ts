@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { type Ref, ref, type ShallowRef, shallowRef } from 'vue'
 import { type ParsedPluginMeta, parsePluginMeta } from '@/aiscript/plugin-api'
 import { i18n } from '@/i18n'
+import { misskeyPermissionLabel } from '@/permissions/misskeyPermissionLabel'
 import {
   type DistributableKind,
   type DistributableMeta,
@@ -646,7 +647,9 @@ export const useMisStoreStore = defineStore('misstore', () => {
       const before = new Set(existing.extra.permissions ?? [])
       const added = (meta.permissions ?? []).filter((p) => !before.has(p))
       return added.length > 0
-        ? i18n.tsx._misstore.newPermissions({ permissions: added.join(', ') })
+        ? i18n.tsx._misstore.newPermissions({
+            permissions: added.map(misskeyPermissionLabel).join(', '),
+          })
         : null
     },
     diff: (existing, { source }) => ({ old: existing.content, new: source }),

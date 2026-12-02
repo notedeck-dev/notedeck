@@ -219,6 +219,7 @@ store は「購読 + キャッシュ + UI 状態」だけを持つ。純ロジ�
 | [`src/services/reactionToggle.ts`](src/services/reactionToggle.ts) | [`src/services/reactionToggle.test.ts`](src/services/reactionToggle.test.ts) |
 | [`src/services/remoteReaction.ts`](src/services/remoteReaction.ts) | [`src/services/remoteReaction.test.ts`](src/services/remoteReaction.test.ts) |
 | [`src/services/renderCache.ts`](src/services/renderCache.ts) | [`src/services/renderCache.test.ts`](src/services/renderCache.test.ts) |
+| [`src/services/residentUnavailable.ts`](src/services/residentUnavailable.ts) | [`src/services/residentUnavailable.test.ts`](src/services/residentUnavailable.test.ts) |
 | [`src/services/safeModeSources.ts`](src/services/safeModeSources.ts) | [`src/services/safeModeSources.test.ts`](src/services/safeModeSources.test.ts) |
 | [`src/services/safeUrl.ts`](src/services/safeUrl.ts) | [`src/services/safeUrl.test.ts`](src/services/safeUrl.test.ts) |
 | [`src/services/scheduleTime.ts`](src/services/scheduleTime.ts) | [`src/services/scheduleTime.test.ts`](src/services/scheduleTime.test.ts) |
