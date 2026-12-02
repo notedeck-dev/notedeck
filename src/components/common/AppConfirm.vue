@@ -283,6 +283,7 @@ useNativeDialog(dialogRef, visible, {
   opacity: 0.8;
   white-space: pre-wrap;
   word-break: break-word;
+  text-wrap: pretty;
 }
 
 // 編集の理由 (#1052): diff が示す「何を」に対する「なぜ」。承認後そのまま

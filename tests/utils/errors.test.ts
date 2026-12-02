@@ -204,6 +204,13 @@ describe('AppError.hint: 失敗 toast に添える「次の手」', () => {
     )
   })
 
+  it('サーバー側の内部エラーと読めない応答は生のコードではなく一文にする', () => {
+    expect(new AppError('API', 'x', 'INTERNAL_ERROR').hint).toBe(
+      i18n.ts._errors.serverError,
+    )
+    expect(new AppError('JSON', 'x').hint).toBe(i18n.ts._errors.invalidResponse)
+  })
+
   it('knownErrorHint は未知のコードで null', () => {
     expect(knownErrorHint(new AppError('INTERNAL', 'x'))).toBeNull()
     expect(knownErrorHint(new AppError('NETWORK', 'x'))).toBe(

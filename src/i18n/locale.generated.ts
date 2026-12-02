@@ -3692,7 +3692,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "create": string
     /** プラグイン */
     readonly "safeModeSubject": string
-    /** インストール済みを探す */
+    /** プラグインを探す */
     readonly "searchInstalled": string
     /** 有効なプラグイン */
     readonly "enabledPlugins": string
@@ -4327,7 +4327,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "createTheme": string
     /** テーマ */
     readonly "safeModeSubject": string
-    /** インストール済みを探す */
+    /** テーマを探す */
     readonly "searchInstalled": string
     /** ライブラリに追加可能なテーマがありません。 */
     readonly "noLibraryThemes": string
@@ -6207,6 +6207,10 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "rateLimited": string
     /** オフラインモード中です。解除すると操作できます。 */
     readonly "offlineModeHint": string
+    /** サーバーで問題が起きています。しばらく待ってからやり直してください。 */
+    readonly "serverError": string
+    /** サーバーの応答を読み取れませんでした。しばらく待ってからやり直してください。 */
+    readonly "invalidResponse": string
     /** エラーコード: {code} */
     readonly "unknownCode": ParameterizedString<'code'>
   }

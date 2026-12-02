@@ -2271,7 +2271,7 @@ _noteSummary:
 _deckPluginManagerColumn:
   create: "Create new plugin"
   safeModeSubject: "plugins"
-  searchInstalled: "Search installed"
+  searchInstalled: "Search plugins"
   enabledPlugins: "Enabled plugins"
   disabledPlugins: "Disabled plugins"
   noMatches: "No matching plugins"
@@ -2648,7 +2648,7 @@ _deckStreamInspectorColumn:
 _deckThemeManagerColumn:
   createTheme: "Create new theme"
   safeModeSubject: "themes"
-  searchInstalled: "Search installed"
+  searchInstalled: "Search themes"
   noLibraryThemes: "No themes in the library to add."
   noMatches: "No matching themes"
   noThemes: "No themes"
@@ -3707,6 +3707,8 @@ _errors:
   network: "Can't connect to the server. Check your network connection."
   rateLimited: "Too many requests. Wait a moment and try again."
   offlineModeHint: "Offline mode is on. Turn it off to do this."
+  serverError: "The server is having problems. Wait a moment and try again."
+  invalidResponse: "Couldn't read the server's response. Wait a moment and try again."
   unknownCode: "Error code: {code}"
 
 _restrictedAccess:

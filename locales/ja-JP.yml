@@ -2018,7 +2018,7 @@ _noteSummary:
 _deckPluginManagerColumn:
   create: "新規プラグインを作成"
   safeModeSubject: "プラグイン"
-  searchInstalled: "インストール済みを探す"
+  searchInstalled: "プラグインを探す"
   enabledPlugins: "有効なプラグイン"
   disabledPlugins: "無効なプラグイン"
   noMatches: "一致するプラグインがありません"
@@ -2387,7 +2387,7 @@ _deckStreamInspectorColumn:
 _deckThemeManagerColumn:
   createTheme: "新規テーマを作成"
   safeModeSubject: "テーマ"
-  searchInstalled: "インストール済みを探す"
+  searchInstalled: "テーマを探す"
   noLibraryThemes: "ライブラリに追加可能なテーマがありません。"
   noMatches: "一致するテーマがありません"
   noThemes: "テーマがありません"
@@ -3431,6 +3431,8 @@ _errors:
   network: "サーバーに接続できません。ネットワークを確認してください。"
   rateLimited: "操作の回数制限に達しました。しばらく待ってからやり直してください。"
   offlineModeHint: "オフラインモード中です。解除すると操作できます。"
+  serverError: "サーバーで問題が起きています。しばらく待ってからやり直してください。"
+  invalidResponse: "サーバーの応答を読み取れませんでした。しばらく待ってからやり直してください。"
   unknownCode: "エラーコード: {code}"
 
 _restrictedAccess:

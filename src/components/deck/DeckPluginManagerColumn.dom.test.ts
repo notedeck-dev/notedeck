@@ -262,7 +262,7 @@ describe('DeckPluginManagerColumn — タブとスコープ', () => {
     wrapper = await mountColumn()
 
     expect(wrapper.find('input').attributes('placeholder')).toBe(
-      'インストール済みを探す',
+      'プラグインを探す',
     )
     expect(cardNames(wrapper, 'installed')).toEqual(['alpha'])
     expect(cards(wrapper, 'store')).toHaveLength(0)

@@ -41,6 +41,10 @@ export function knownErrorHint(err: AppError): string | null {
   if (err.isAuth) return authErrorMessage()
   if (err.isRateLimited) return i18n.ts._errors.rateLimited
   if (err.isNetwork) return i18n.ts._errors.network
+  // Misskey が 5xx で返す内部エラーと、応答を解釈できなかった場合。利用者が
+  // 打てる手は同じ (待つ) なので、コードは見せない
+  if (err.apiCode === 'INTERNAL_ERROR') return i18n.ts._errors.serverError
+  if (err.code === 'JSON') return i18n.ts._errors.invalidResponse
   return null
 }
 
