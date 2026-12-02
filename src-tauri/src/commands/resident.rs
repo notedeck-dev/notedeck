@@ -7,11 +7,32 @@ use tauri::Manager;
 #[cfg(desktop)]
 pub use crate::maid_launcher::ResidentStatus;
 
+/// 常駐できない理由の種別。文は端末が辞書で引く (`_aiHeartbeatSection._keepRunningUnavailable`)
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+// デスクトップは Unsupported を作らず、モバイルは Unsupported しか作らない
+#[allow(dead_code)]
+pub enum ResidentUnavailable {
+    /// Microsoft Store 版 (自分で自分を登録できない)
+    StoreVersion,
+    /// 同梱の sidecar が無い (開発時 / 未同梱のビルド)
+    NoSidecar,
+    /// sidecar の場所が起動のたびに変わる (AppImage のマウント先など)
+    TemporaryPath,
+    /// sidecar が Nix store にある (更新で場所が変わる)
+    NixStore,
+    /// この OS には常駐の仕組みが無い (モバイル)
+    Unsupported,
+    /// 分類できない失敗 (OS のエラーなど)。`reason` に詳細
+    Other,
+}
+
 #[cfg(not(desktop))]
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ResidentStatus {
     pub available: bool,
+    pub unavailable: Option<ResidentUnavailable>,
     pub reason: Option<String>,
     pub sidecar: Option<String>,
     pub installed: bool,
@@ -33,6 +54,7 @@ pub async fn core_resident_status() -> ResidentStatus {
     {
         ResidentStatus {
             available: false,
+            unavailable: Some(ResidentUnavailable::Unsupported),
             reason: Some("resident notemaid is not available on this platform".into()),
             ..Default::default()
         }

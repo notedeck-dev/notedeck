@@ -4842,9 +4842,41 @@ export type ResidentStatus = {
  */
 available: boolean; 
 /**
- * 使えないときの理由 (英語のまま。開発者向け)
+ * 使えないときの理由の種別。画面はこれで辞書を引く
+ */
+unavailable: ResidentUnavailable | null; 
+/**
+ * 使えないときの理由 (英語のまま。開発者向け。画面に出すのは種別が `other` のときだけ)
  */
 reason: string | null; sidecar: string | null; installed: boolean; active: boolean; detail: string | null }
+/**
+ * 常駐できない理由の種別。文は端末が辞書で引く (`_aiHeartbeatSection._keepRunningUnavailable`)
+ */
+export type ResidentUnavailable = 
+/**
+ * Microsoft Store 版 (自分で自分を登録できない)
+ */
+"storeVersion" | 
+/**
+ * 同梱の sidecar が無い (開発時 / 未同梱のビルド)
+ */
+"noSidecar" | 
+/**
+ * sidecar の場所が起動のたびに変わる (AppImage のマウント先など)
+ */
+"temporaryPath" | 
+/**
+ * sidecar が Nix store にある (更新で場所が変わる)
+ */
+"nixStore" | 
+/**
+ * この OS には常駐の仕組みが無い (モバイル)
+ */
+"unsupported" | 
+/**
+ * 分類できない失敗 (OS のエラーなど)。`reason` に詳細
+ */
+"other"
 export type SearchOptions = { limit?: number; sinceId: string | null; untilId: string | null; sinceDate: number | null; untilDate: number | null; 
 /**
  * 指定ユーザーのノートのみに絞る (notes/search の userId)

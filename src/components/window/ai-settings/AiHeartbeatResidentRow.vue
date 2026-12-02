@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import FormSwitchRow from '@/components/common/form/FormSwitchRow.vue'
 import { i18n } from '@/i18n'
+import { residentUnavailableText } from '@/services/residentUnavailable'
 import { useClientLayerStore } from '@/stores/clientLayer'
 
 /**
@@ -85,7 +86,7 @@ async function toggleResident(): Promise<void> {
   </p>
   <p v-if="resident && !resident.available" :class="$style.hint">
     <i class="ti ti-info-circle" />
-    {{ i18n.tsx._aiHeartbeatSection.keepRunningUnavailable({ reason: resident.reason ?? '' }) }}
+    {{ residentUnavailableText(resident) }}
   </p>
   <p v-else :class="$style.hint">
     <i class="ti" :class="relayed && state?.connected ? 'ti-plug-connected' : 'ti-box'" />

@@ -1724,6 +1724,18 @@ export interface Locale {
     readonly "keepRunningSwitching": string
     /** この環境では常駐できません: {reason} */
     readonly "keepRunningUnavailable": ParameterizedString<'reason'>
+    readonly "_keepRunningUnavailable": {
+      /** Microsoft Store 版は、アプリを終了した後も AI を動かし続けることにまだ対応していません。公式サイトで配布している版なら使えます。 */
+      readonly "storeVersion": string
+      /** このビルドには AI をアプリの外で動かすための部品が入っていないため、常駐できません。公式の配布版を使ってください。 */
+      readonly "noSidecar": string
+      /** AppImage は起動のたびにアプリの場所が変わるため、常駐できません。deb など、インストールして使う版なら使えます。 */
+      readonly "temporaryPath": string
+      /** Nix で入れたアプリは更新のたびに場所が変わるため、ここからは常駐できません。flake の home-manager モジュールで常駐させてください。 */
+      readonly "nixStore": string
+      /** この OS では、アプリを終了した後も AI を動かし続けることはできません。 */
+      readonly "unsupported": string
+    }
     /** AI はアプリの中で動いています */
     readonly "runtimeEmbedded": string
     /** AI はアプリの子プロセスで動いています */
