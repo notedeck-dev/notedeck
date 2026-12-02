@@ -450,18 +450,13 @@ const {
   copied: copiedMessage,
   imported: importedMessage,
   importError,
-  showCopied,
+  copyToClipboard,
   showImported,
   showImportError,
 } = useClipboardFeedback()
 
 async function exportKeybinds() {
-  try {
-    await navigator.clipboard.writeText(overridesToJson())
-    showCopied()
-  } catch {
-    useToast().show(i18n.ts._common.copyFailed, 'error')
-  }
+  await copyToClipboard(overridesToJson())
 }
 
 async function importKeybinds() {

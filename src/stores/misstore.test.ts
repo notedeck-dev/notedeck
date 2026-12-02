@@ -239,7 +239,9 @@ describe('useMisStoreStore registry fetch', () => {
     const store = useMisStoreStore()
     fetchMock.mockResolvedValue(httpError(500))
     await store.feed('plugin').fetch()
-    expect(store.feed('plugin').error).toBe('HTTP 500')
+    expect(store.feed('plugin').error).toMatch(
+      /^配布元から取得できませんでした。/,
+    )
     expect(store.feed('plugin').entries).toHaveLength(0)
     expect(store.feed('plugin').loading).toBe(false)
   })
@@ -248,7 +250,10 @@ describe('useMisStoreStore registry fetch', () => {
     const store = useMisStoreStore()
     fetchMock.mockRejectedValue(new Error('offline'))
     await store.feed('plugin').fetch()
-    expect(store.feed('plugin').error).toBe('offline')
+    expect(store.feed('plugin').error).toMatch(
+      /^配布元から取得できませんでした。/,
+    )
+    expect(store.feed('plugin').error).not.toContain('offline')
     expect(store.feed('plugin').loading).toBe(false)
   })
 

@@ -465,7 +465,7 @@ function storeEntryToTheme(entry: StoreThemeEntry): MisskeyTheme {
           <ColumnEmptyState
             :message="i18n.ts._deckThemeManagerColumn.noThemes"
             :image-url="serverInfoImageUrl"
-            :cta-label="i18n.ts._deckThemeManagerColumn.installFromStore"
+            :cta-label="i18n.ts._common.browseStore"
             cta-icon="ti-building-store"
             @cta="shell?.showTab('store')"
           />

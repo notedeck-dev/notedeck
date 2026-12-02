@@ -15,7 +15,6 @@ import {
   translateNote,
 } from '@/composables/noteTranslation'
 import { useAccountMode } from '@/composables/useAccountMode'
-import { useBackButton } from '@/composables/useBackButton'
 import {
   type QuoteAsTarget,
   useCrossAccountNoteActions,
@@ -934,13 +933,6 @@ async function openCrossAccountQuote(accountId: string) {
 
 const crossQuotePortalRef = useTemplateRef<HTMLElement>('crossQuotePortalRef')
 usePortal(crossQuotePortalRef)
-// Android back button / gesture で閉じる (MkPostForm は自分では登録しない)
-useBackButton(
-  computed(() => crossQuoteTarget.value != null),
-  () => {
-    crossQuoteTarget.value = null
-  },
-)
 
 function handlePickerReaction(reaction: string) {
   const crossTarget = pickerAccount.value

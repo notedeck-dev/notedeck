@@ -12,6 +12,7 @@ import {
   withPluginAccountContext,
 } from '@/aiscript/plugin-api'
 import PopupMenu from '@/components/common/PopupMenu.vue'
+import { copyWithToast } from '@/composables/useClipboardFeedback'
 import { i18n } from '@/i18n'
 import { generateUserEmbedCode } from '@/services/embedCode'
 import { useDeckStore } from '@/stores/deck'
@@ -328,15 +329,8 @@ async function handleReportUser() {
 }
 
 async function copyText(text: string, successMessage: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-    toast.show(successMessage)
-  } catch (e) {
-    console.error('[user:copy]', e)
-    toast.show(i18n.ts._common.copyFailed, 'error')
-  } finally {
-    closeUserMenu()
-  }
+  await copyWithToast(text, successMessage)
+  closeUserMenu()
 }
 
 function handleCopyUsername() {

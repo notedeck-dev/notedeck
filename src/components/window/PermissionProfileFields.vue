@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import FormSwitch from '@/components/common/form/FormSwitch.vue'
 import { useClickOutside } from '@/composables/useClickOutside'
+import { useMenuKeyboard } from '@/composables/useMenuKeyboard'
 import { i18n } from '@/i18n'
 import {
   FALLBACK_PRESET_OPTION,
@@ -58,10 +59,28 @@ useClickOutside(dropdownRef, () => {
   showDropdown.value = false
 })
 
+const triggerRef = ref<HTMLElement | null>(null)
+const panelRef = ref<HTMLElement | null>(null)
+
+function closeToTrigger() {
+  showDropdown.value = false
+  triggerRef.value?.focus()
+}
+
 function selectPreset(next: PresetKey) {
   emit('update:modelValue', setPermissionPreset(props.modelValue, next))
-  showDropdown.value = false
+  closeToTrigger()
 }
+
+const { activate, deactivate } = useMenuKeyboard({
+  containerRef: panelRef,
+  itemSelector: 'button',
+  onClose: closeToTrigger,
+})
+watch(showDropdown, (v) => {
+  if (v) nextTick(activate)
+  else deactivate()
+})
 
 const disabledRuleByKey = computed(() => {
   const map = new Map<PermissionKey, { reason: string; fixedValue: boolean }>()
@@ -99,20 +118,25 @@ function toggle(key: PermissionKey) {
   <div>
     <div ref="dropdownRef" :class="$style.dropdown">
       <button
+        ref="triggerRef"
         class="_button"
         :class="$style.dropdownTrigger"
+        aria-haspopup="listbox"
+        :aria-expanded="showDropdown"
         @click="showDropdown = !showDropdown"
       >
         <i :class="'ti ' + currentPresetOption.icon" />
         <span>{{ currentPresetOption.label }}</span>
         <i class="ti ti-chevron-down" :class="$style.dropdownChevron" />
       </button>
-      <div v-if="showDropdown" :class="$style.dropdownPanel">
+      <div v-if="showDropdown" ref="panelRef" :class="$style.dropdownPanel" role="listbox">
         <button
           v-for="opt in PRESET_OPTIONS"
           :key="opt.value"
           class="_button"
           :class="[$style.dropdownItem, { [$style.selected]: preset === opt.value }]"
+          role="option"
+          :aria-selected="preset === opt.value"
           @click="selectPreset(opt.value)"
         >
           <i :class="'ti ' + opt.icon" />

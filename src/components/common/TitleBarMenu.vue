@@ -12,6 +12,8 @@ import { usePortal } from '@/composables/usePortal'
 import { useVaporTransition } from '@/composables/useVaporTransition'
 import { i18n } from '@/i18n'
 import { useKeybindsStore } from '@/stores/keybinds'
+import { useToast } from '@/stores/toast'
+import { AppError } from '@/utils/errors'
 import { getLogDir, getSettingsDir } from '@/utils/settingsFs'
 import { shortcutLabel } from '@/utils/shortcutLabel'
 
@@ -133,40 +135,31 @@ async function toggleAutostart() {
       await enable()
     }
     autostartEnabled.value = await isEnabled()
-  } catch {
-    // ignore
+  } catch (e) {
+    useToast().show(
+      i18n.tsx._titleBarMenu.autostartFailed({ hint: AppError.from(e).hint }),
+      'error',
+    )
   }
 }
 
-async function openSettingsDir() {
-  const dir = await getSettingsDir()
-  if (dir) await revealItemInDir(dir)
-  closeMenu()
-}
-
-async function openLogDir() {
-  const dir = await getLogDir()
-  if (dir) await revealItemInDir(dir)
-  closeMenu()
-}
-
-async function openBackupDir() {
+async function openDir(resolve: () => Promise<string>) {
   try {
-    await revealItemInDir(await backupDirPath())
-  } catch {
-    // バックアップディレクトリが解決できない環境では何もしない
+    const dir = await resolve()
+    if (dir) await revealItemInDir(dir)
+  } catch (e) {
+    useToast().show(
+      i18n.tsx._titleBarMenu.openFolderFailed({ hint: AppError.from(e).hint }),
+      'error',
+    )
   }
   closeMenu()
 }
 
-async function openDownloadDir() {
-  try {
-    await revealItemInDir(await exportDirPath())
-  } catch {
-    // ダウンロードディレクトリが解決できない環境では何もしない
-  }
-  closeMenu()
-}
+const openSettingsDir = () => openDir(getSettingsDir)
+const openLogDir = () => openDir(getLogDir)
+const openBackupDir = () => openDir(backupDirPath)
+const openDownloadDir = () => openDir(exportDirPath)
 
 // ── Actions ──
 // ズームはコマンド経由 (キーバインドと同じ経路で settings.json5 に残る, #704)。

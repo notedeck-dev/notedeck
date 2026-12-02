@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useClickOutside } from '@/composables/useClickOutside'
+import { useMenuKeyboard } from '@/composables/useMenuKeyboard'
 import { useVaporTransition } from '@/composables/useVaporTransition'
 import { i18n } from '@/i18n'
 
@@ -43,10 +44,28 @@ function fontStyle(value: string) {
   return { fontFamily: `'${value}', ${props.fontFallback}` }
 }
 
+const triggerRef = ref<HTMLElement | null>(null)
+const panelRef = ref<HTMLElement | null>(null)
+
+function closeToTrigger() {
+  show.value = false
+  triggerRef.value?.focus()
+}
+
 function select(value: string) {
   model.value = value
-  show.value = false
+  closeToTrigger()
 }
+
+const { activate, deactivate } = useMenuKeyboard({
+  containerRef: panelRef,
+  itemSelector: 'button',
+  onClose: closeToTrigger,
+})
+watch(show, (v) => {
+  if (v) nextTick(activate)
+  else deactivate()
+})
 
 useClickOutside(rootRef, () => {
   show.value = false
@@ -55,7 +74,14 @@ useClickOutside(rootRef, () => {
 
 <template>
   <div ref="rootRef" :class="$style.dropdown">
-    <button class="_button" :class="$style.dropdownTrigger" @click="show = !show">
+    <button
+      ref="triggerRef"
+      class="_button"
+      :class="$style.dropdownTrigger"
+      aria-haspopup="listbox"
+      :aria-expanded="show"
+      @click="show = !show"
+    >
       <span :class="{ [$style.fontPreviewLabel]: fontPreview }" :style="fontStyle(model)">
         {{ selectedLabel }}
       </span>
@@ -63,6 +89,8 @@ useClickOutside(rootRef, () => {
     </button>
     <div
       v-if="panelT.visible.value"
+      ref="panelRef"
+      role="listbox"
       :class="[$style.dropdownPanel, panelT.leaving.value ? $style.menuLeave : $style.menuEnter]"
     >
       <button
@@ -70,6 +98,8 @@ useClickOutside(rootRef, () => {
         :key="opt.value"
         class="_button"
         :class="[$style.dropdownItem, { [$style.selected]: model === opt.value }]"
+        role="option"
+        :aria-selected="model === opt.value"
         @click="select(opt.value)"
       >
         <span :class="{ [$style.fontPreviewLabel]: fontPreview }" :style="fontStyle(opt.value)">

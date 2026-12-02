@@ -211,7 +211,7 @@ function applyFromCode() {
 }
 
 // ── Actions ──
-const { copied: copiedMessage, showCopied } = useClipboardFeedback()
+const { copied: copiedMessage, copyToClipboard } = useClipboardFeedback()
 const { confirming: confirmingReset, trigger: triggerReset } =
   useDoubleConfirm()
 
@@ -229,12 +229,7 @@ function handleReset() {
 }
 
 async function exportNav() {
-  try {
-    await navigator.clipboard.writeText(itemsToJson())
-    showCopied()
-  } catch {
-    useToast().show(i18n.ts._common.copyFailed, 'error')
-  }
+  await copyToClipboard(itemsToJson())
 }
 
 async function importNav() {

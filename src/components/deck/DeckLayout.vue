@@ -96,7 +96,7 @@ if (uiStore.isMobilePlatform) {
   useBackButton(mobileDrawerOpen, () => {
     mobileDrawerOpen.value = false
   })
-  useBackButton(showCompose, closeCompose)
+  // 投稿フォーム (MkPostForm) は自分で登録する
   // カラム追加 (AddColumnDialog) は useNativeDialog が登録する
 }
 

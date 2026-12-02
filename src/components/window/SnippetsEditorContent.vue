@@ -159,18 +159,13 @@ const {
   copied: copiedMessage,
   imported: importedMessage,
   importError,
-  showCopied,
+  copyToClipboard,
   showImported,
   showImportError,
 } = useClipboardFeedback()
 
 async function exportSnippets() {
-  try {
-    await navigator.clipboard.writeText(code.value)
-    showCopied()
-  } catch {
-    useToast().show(i18n.ts._common.copyFailed, 'error')
-  }
+  await copyToClipboard(code.value)
 }
 
 async function importSnippets() {

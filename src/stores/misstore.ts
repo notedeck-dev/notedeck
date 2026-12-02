@@ -411,15 +411,17 @@ function createRegistryFeed<E extends StoreEntryBase>(
     }
     loading.value = true
     error.value = null
+    const url = `${STORE_BASE_URL}/registry/${registryKey}.json`
     try {
-      const res = await fetch(`${STORE_BASE_URL}/registry/${registryKey}.json`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const res = await fetch(url)
+      if (!res.ok) throw new AppError('API', url, `HTTP ${res.status}`)
       const data = await res.json()
       entries.value = data[registryKey] ?? []
       lastFetchedAt = Date.now()
       recordBaselines(entries.value)
     } catch (e) {
-      error.value = e instanceof Error ? e.message : 'fetch failed'
+      const failure = e instanceof AppError ? e : new AppError('NETWORK', url)
+      error.value = i18n.tsx._misstore.sourceFetchFailed({ hint: failure.hint })
     } finally {
       loading.value = false
     }

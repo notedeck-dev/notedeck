@@ -18,6 +18,9 @@ vi.mock('@tauri-apps/plugin-autostart', () => ({
 }))
 vi.mock('@tauri-apps/plugin-opener', () => ({ revealItemInDir: vi.fn() }))
 
+const toastShow = vi.hoisted(() => vi.fn())
+vi.mock('@/stores/toast', () => ({ useToast: () => ({ show: toastShow }) }))
+
 const buttonWith = (text: string) =>
   [...document.querySelectorAll('button')].find(
     (b) => b.textContent?.trim() === text,
@@ -116,5 +119,42 @@ describe('TitleBarMenu のキーボード操作', () => {
     await nextTick()
     expect(document.activeElement).toBe(trigger)
     trigger.remove()
+  })
+})
+
+describe('TitleBarMenu の失敗の知らせ', () => {
+  beforeEach(() => {
+    toastShow.mockClear()
+  })
+
+  async function openFileCategory() {
+    await mountOpened()
+    buttonWith('ファイル')?.click()
+    await nextTick()
+  }
+
+  it('フォルダーを開けなかったら知らせる', async () => {
+    // テスト環境では保存先を解決する IPC が失敗する
+    await openFileCategory()
+    buttonWith('バックアップフォルダーを開く')?.click()
+    await vi.waitFor(() =>
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.stringMatching(/^フォルダーを開けませんでした。/),
+        'error',
+      ),
+    )
+  })
+
+  it('自動起動を切り替えられなかったら知らせる', async () => {
+    const { enable } = await import('@tauri-apps/plugin-autostart')
+    vi.mocked(enable).mockRejectedValueOnce(new Error('denied'))
+    await openFileCategory()
+    buttonWith('OS 起動時に自動起動')?.click()
+    await vi.waitFor(() =>
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.stringMatching(/^自動起動を切り替えられませんでした。/),
+        'error',
+      ),
+    )
   })
 })
