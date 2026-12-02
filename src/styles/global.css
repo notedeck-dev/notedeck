@@ -213,8 +213,9 @@
     'Hiragino Sans', 'Hiragino Maru Gothic Pro', 'BIZ UDGothic',
     Roboto, HelveticaNeue, Arial, sans-serif;
   /* Non-theme layout constants */
-  /* Radius: xs 小物 (チップ・kbd) / sm ボタン・入力 / md カード・メニュー /
-     lg カラムの面 / (無印) ウィンドウ・ポップアップ / sheet ボトムシート上端 */
+  /* Radius: xs 小物 (チップ・kbd) / sm ボタン・入力 / md カード・入力欄から開く
+     候補の面 (dropdown-panel) / lg カラムの面 / (無印) ウィンドウ・ポップアップ・
+     メニュー (本家の ._popup = --MI-radius と同じ 12px) / sheet ボトムシート上端 */
   --nd-radius-xs: 4px;
   --nd-radius-sm: 6px;
   --nd-radius-md: 8px;
@@ -464,7 +465,7 @@ summary,
   background: var(--nd-glassBg);
   backdrop-filter: var(--nd-vibrancy);
   -webkit-backdrop-filter: var(--nd-vibrancy);
-  border-radius: var(--nd-radius-md);
+  border-radius: var(--nd-radius);
   box-shadow: var(--nd-shadow-m);
   padding: 6px 0;
   z-index: var(--nd-z-menu);
