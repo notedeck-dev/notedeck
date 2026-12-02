@@ -221,6 +221,8 @@ dialog.overlay::backdrop {
   word-break: break-word;
   /* 小書きの仮名と長音の前で折り返さない (「スクラッチパ / ッド」を避ける) */
   line-break: strict;
+  /* 2 行になるときは長さを揃え、1 文字だけ次の行に残さない (「API ドキュメン / ト」) */
+  text-wrap: balance;
 }
 
 /* Desktop popup content — scale + fade (no anchor) */
