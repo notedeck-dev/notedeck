@@ -22,7 +22,9 @@ function retry() {
 </script>
 
 <template>
-  <div v-if="error" :class="$style.boundary">
+  <!-- key が無いと v-if の自動 key (0) が下の retryKey の初期値と重なり、別物の
+       div を同じ要素として patch して例外になる -->
+  <div v-if="error" key="boundary" :class="$style.boundary">
     <i class="ti ti-alert-triangle" :class="$style.icon" />
     <div :class="$style.title">{{ i18n.ts._columnErrorBoundary.title }}</div>
     <button class="_button" :class="$style.retryBtn" @click="retry">

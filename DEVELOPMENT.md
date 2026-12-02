@@ -185,6 +185,12 @@ nix develop -c pnpm test:e2e           # WSL2 では nix develop 必須 (EGL 対
   `NOTEDECK_E2E_CONTROL=1` で起動したときだけルートが足される。配布版には無い。
   永続トークン（外部アプリ）からは使えない
 - 権限ウィンドウで発行する外部トークンは、起動前に仕込む（`seedApiTokens`）
+- 見た目を撮って確かめるときは `tests/e2e/visual/` を使う。`node tests/e2e/visual/launch.mjs`
+  が隔離プロファイル + 中身のある mock Misskey（TL / 通知 / ドライブ / ユーザー一覧）+ seed
+  アカウントで常駐起動し（`[visual] READY` が出るまで待つ）、`tests/e2e/visual/nd.sh` で
+  capability の実行・クリック・キー入力・撮影（保存先は `ND_SHOTS`）をする。使い方は `nd.sh` の
+  冒頭。xdotool と ImageMagick が要る。合成を切って撮るので `backdrop-filter` のぼかしは写らない。
+  起動直後に vite の依存最適化が走るとカラムの読み込みが失敗するので、そのときは起動し直す
 - CI では `xvfb-run` で実行する。視覚スモーク（`NOTEDECK_E2E_SCREENSHOT=1`
   でスクリーンショットをアーティファクト保存）は develop / main への push の
   ときだけ有効にしている。GPU なしランナーではソフトウェアレンダリングを
