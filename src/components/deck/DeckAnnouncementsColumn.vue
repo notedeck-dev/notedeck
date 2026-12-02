@@ -2,11 +2,14 @@
 import { onMounted, ref } from 'vue'
 import AppTime from '@/components/common/AppTime.vue'
 import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkMfm from '@/components/common/MkMfm.vue'
 import { useColumnPullScroller } from '@/composables/useColumnPullScroller'
 import { useColumnSetup } from '@/composables/useColumnSetup'
 import { i18n } from '@/i18n'
 import type { DeckColumn as DeckColumnType } from '@/stores/deck'
+import { useToast } from '@/stores/toast'
+import { AppError } from '@/utils/errors'
 import { proxyUrl } from '@/utils/mediaProxy'
 import DeckColumn from './DeckColumn.vue'
 
@@ -73,19 +76,31 @@ async function fetchAnnouncements() {
   })
 }
 
+const readingIds = ref<Set<string>>(new Set())
+
 async function markAsRead(announcement: Announcement) {
-  if (announcement.isRead) return
+  if (announcement.isRead || readingIds.value.has(announcement.id)) return
   const acc = account.value
   if (!acc) return
 
+  readingIds.value = new Set(readingIds.value).add(announcement.id)
   try {
     const adapter = await initAdapter()
     if (!adapter) return
     await adapter.api.readAnnouncement(announcement.id)
     announcement.isRead = true
     announcements.value = [...announcements.value]
-  } catch {
-    // non-critical
+  } catch (e) {
+    useToast().show(
+      i18n.tsx._deckAnnouncementsColumn.markAsReadFailed({
+        code: AppError.from(e).displayCode,
+      }),
+      'error',
+    )
+  } finally {
+    const next = new Set(readingIds.value)
+    next.delete(announcement.id)
+    readingIds.value = next
   }
 }
 
@@ -123,8 +138,10 @@ onMounted(() => {
     />
 
     <div v-else :class="$style.announcementsBody">
+      <div v-if="isLoading && announcements.length === 0" :class="$style.columnLoading"><LoadingSpinner /></div>
+
       <ColumnEmptyState
-        v-if="announcements.length === 0 && !isLoading"
+        v-else-if="announcements.length === 0"
         :message="i18n.ts._deckAnnouncementsColumn.empty"
         :image-url="serverInfoImageUrl"
       />
@@ -153,8 +170,8 @@ onMounted(() => {
           </div>
 
           <div v-if="!item.isRead" :class="$style.announcementActions">
-            <button class="_button" :class="$style.announcementReadBtn" @click="markAsRead(item)">
-              <i class="ti ti-check" /> {{ i18n.ts._deckAnnouncementsColumn.markAsRead }}
+            <button class="_button" :class="$style.announcementReadBtn" :disabled="readingIds.has(item.id)" @click="markAsRead(item)">
+              <i :class="readingIds.has(item.id) ? 'ti ti-loader-2 nd-spin' : 'ti ti-check'" /> {{ i18n.ts._deckAnnouncementsColumn.markAsRead }}
             </button>
           </div>
         </div>

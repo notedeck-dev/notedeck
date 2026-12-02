@@ -4,6 +4,7 @@ import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import EditorTabs from '@/components/common/EditorTabs.vue'
 import I18n from '@/components/common/I18n.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import RawJsonView from '@/components/common/RawJsonView.vue'
 import { useColumnPullScroller } from '@/composables/useColumnPullScroller'
 import { useColumnSetup } from '@/composables/useColumnSetup'
@@ -53,6 +54,7 @@ const {
   serverInfoImageUrl,
   serverErrorImageUrl,
   error,
+  isLoading,
   withLoading,
   scroller,
   scrollToTop,
@@ -283,11 +285,11 @@ onMounted(() => {
 
           <!-- Server Rules -->
           <div v-if="meta.serverRules && meta.serverRules.length > 0" :class="[$style.rulesContainer, { [$style.rulesOpen]: rulesOpen }]">
-            <div :class="[$style.formLink, $style.rulesToggle]" @click="rulesOpen = !rulesOpen">
+            <button type="button" class="_button" :class="[$style.formLink, $style.rulesToggle]" :aria-expanded="rulesOpen" @click="rulesOpen = !rulesOpen">
               <i class="ti ti-checkup-list" :class="$style.formLinkIcon" />
               <span>{{ i18n.ts._deckServerInfoColumn.serverRules }}</span>
               <span :class="$style.formLinkSuffix"><i class="ti ti-chevron-down" :class="$style.rulesChevron" /></span>
-            </div>
+            </button>
             <ol :class="$style.rulesList">
               <li v-for="(rule, i) in meta.serverRules" :key="i" :class="$style.ruleItem">
                 <span :class="$style.ruleNumber">{{ i + 1 }}</span>
@@ -398,6 +400,8 @@ onMounted(() => {
       </RawJsonView>
       </div>
     </div>
+
+    <div v-else-if="isLoading" :class="$style.columnLoading"><LoadingSpinner /></div>
 
     <ColumnEmptyState v-else :message="i18n.ts._deckServerInfoColumn.fetchFailed" :image-url="serverInfoImageUrl" />
   </DeckColumn>

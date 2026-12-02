@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { ServerEmoji } from '@/adapters/types'
 import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import PopupMenu from '@/components/common/PopupMenu.vue'
 import { useColumnPullScroller } from '@/composables/useColumnPullScroller'
 import { useColumnSetup } from '@/composables/useColumnSetup'
@@ -245,7 +246,9 @@ function getRowItems(index: number): ServerEmoji[] {
         </button>
       </div>
 
-      <ColumnEmptyState v-if="filteredEmojis.length === 0 && !isLoading" :message="i18n.ts._deckEmojiColumn.noEmoji" :image-url="serverInfoImageUrl" />
+      <div v-if="isLoading && allEmojis.length === 0" :class="$style.columnLoading"><LoadingSpinner /></div>
+
+      <ColumnEmptyState v-else-if="filteredEmojis.length === 0" :message="i18n.ts._deckEmojiColumn.noEmoji" :image-url="serverInfoImageUrl" />
 
       <!-- Virtualized emoji grid -->
       <div v-else ref="scroller" :class="$style.emojiScroller">

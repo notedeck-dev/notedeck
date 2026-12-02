@@ -1896,6 +1896,8 @@ _deckDriveColumn:
   root: "ルート"
   select: "選択"
   upload: "アップロード"
+  uploadFailed: "アップロードに失敗しました ({code})"
+  empty: "このフォルダは空です"
   deselectFolder: "このフォルダの選択を解除"
   selectFolder: "このフォルダを全選択"
   selectedCount_plural:
@@ -1950,6 +1952,7 @@ _deckNotificationColumn:
   rejected: "拒否済み"
   accept: "承認"
   reject: "拒否"
+  followRequestFailed: "操作に失敗しました ({code})"
   createTokenWarning: "心当たりがない場合は{link}を通じてアクセストークンを削除してください。"
   manageAccessTokens: "アクセストークンの管理"
   openUserProfile: "ユーザープロフィール"
@@ -2117,6 +2120,8 @@ _addColumnDialog:
   create: "作成"
   createNew: "新しい{label}を作成"
   notFound: "{label}が見つかりません"
+  fetchFailed: "{label}を取得できませんでした ({code})"
+  createFailed: "{label}の作成に失敗しました ({code})"
   noAccount: "アカウントなし"
   guestUnavailable: "ゲストアカウントではこのカラムを使えません"
   loginRequired: "ログインすると利用できます"
@@ -2183,6 +2188,7 @@ _deckAiScriptColumn:
 _deckAnnouncementsColumn:
   empty: "お知らせはありません"
   markAsRead: "既読にする"
+  markAsReadFailed: "既読にできませんでした ({code})"
 
 
 
@@ -2220,6 +2226,7 @@ _deckChatColumn:
   noMatchingMessages: "一致するメッセージがありません"
   messagePlaceholder: "メッセージ..."
   unread: "未読"
+  failed: "操作に失敗しました ({code})"
 
 _deckColumnsArea:
   noColumns: "カラムがありません"
@@ -2269,6 +2276,7 @@ _deckFollowRequestsColumn:
   sent: "送った申請"
   noSentRequests: "送信中のフォローリクエストはありません"
   noRequests: "フォローリクエストはありません"
+  failed: "操作に失敗しました ({code})"
 
 _deckGalleryColumn:
   empty: "ギャラリーの投稿がありません"
@@ -2353,6 +2361,7 @@ _deckProfileMenu:
   deleteTitle: "プロファイルを削除"
   deleteConfirm: "このプロファイルを削除しますか？"
   deleted: "プロファイルを削除しました"
+  switchFailed: "プロファイルを切り替えられませんでした"
 
 _deckSearchColumn:
   placeholder: "ノートを検索 (Enter で検索)"
