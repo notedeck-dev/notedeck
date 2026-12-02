@@ -16,6 +16,7 @@ import CollapseBox from '@/components/common/CollapseBox.vue'
 import EditorTabs from '@/components/common/EditorTabs.vue'
 import FormInput from '@/components/common/form/FormInput.vue'
 import FormSelect from '@/components/common/form/FormSelect.vue'
+import FormSwitchRow from '@/components/common/form/FormSwitchRow.vue'
 import { useClipboardFeedback } from '@/composables/useClipboardFeedback'
 import { useDoubleConfirm } from '@/composables/useDoubleConfirm'
 import { useEditorTabs } from '@/composables/useEditorTabs'
@@ -643,26 +644,18 @@ function handleReset() {
                 </label>
               </div>
 
-              <div :class="$style.row">
-                <label :class="$style.checkboxRow">
-                  <input
-                    type="checkbox"
-                    :checked="t.pinned === true"
-                    @change="(e) => setFlag(t, 'pinned', (e.target as HTMLInputElement).checked)"
-                  />
-                  <i class="ti ti-pin" :class="$style.inlineIcon" />
-                  Pinned
-                </label>
-                <label :class="$style.checkboxRow">
-                  <input
-                    type="checkbox"
-                    :checked="t.isDefault === true"
-                    @change="(e) => setIsDefault(t, (e.target as HTMLInputElement).checked)"
-                  />
-                  <i class="ti ti-player-play" :class="$style.inlineIcon" />
-                  {{ i18n.ts._tasksEditorContent.defaultTaskOnlyOne }}
-                </label>
-              </div>
+              <FormSwitchRow
+                label="Pinned"
+                icon="ti-pin"
+                :on="t.pinned === true"
+                @toggle="setFlag(t, 'pinned', t.pinned !== true)"
+              />
+              <FormSwitchRow
+                :label="i18n.ts._tasksEditorContent.defaultTaskOnlyOne"
+                icon="ti-player-play"
+                :on="t.isDefault === true"
+                @toggle="setIsDefault(t, t.isDefault !== true)"
+              />
 
               <fieldset :class="$style.fieldset">
                 <legend :class="$style.legend">{{ i18n.ts._common.account }}</legend>
@@ -726,22 +719,16 @@ function handleReset() {
 
               <fieldset :class="$style.fieldset">
                 <legend :class="$style.legend">{{ i18n.ts._tasksEditorContent.presentation }}</legend>
-                <label :class="$style.checkboxRow">
-                  <input
-                    type="checkbox"
-                    :checked="t.presentation?.revealOnRun !== false"
-                    @change="(e) => setPresentation(t, 'revealOnRun', (e.target as HTMLInputElement).checked ? null : false)"
-                  />
-                  {{ i18n.ts._tasksEditorContent.revealOnRun }}
-                </label>
-                <label :class="$style.checkboxRow">
-                  <input
-                    type="checkbox"
-                    :checked="t.presentation?.clearHistoryOnRun === true"
-                    @change="(e) => setPresentation(t, 'clearHistoryOnRun', (e.target as HTMLInputElement).checked ? true : null)"
-                  />
-                  {{ i18n.ts._tasksEditorContent.clearHistoryOnRun }}
-                </label>
+                <FormSwitchRow
+                  :label="i18n.ts._tasksEditorContent.revealOnRun"
+                  :on="t.presentation?.revealOnRun !== false"
+                  @toggle="setPresentation(t, 'revealOnRun', t.presentation?.revealOnRun !== false ? false : null)"
+                />
+                <FormSwitchRow
+                  :label="i18n.ts._tasksEditorContent.clearHistoryOnRun"
+                  :on="t.presentation?.clearHistoryOnRun === true"
+                  @toggle="setPresentation(t, 'clearHistoryOnRun', t.presentation?.clearHistoryOnRun === true ? null : true)"
+                />
               </fieldset>
 
               <fieldset :class="$style.fieldset">
@@ -1193,14 +1180,6 @@ function handleReset() {
   cursor: pointer;
 }
 
-.checkboxRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--nd-font-md);
-  cursor: pointer;
-}
-
 .row {
   display: flex;
   gap: 10px;
@@ -1210,11 +1189,6 @@ function handleReset() {
 .grow {
   flex: 1;
   min-width: 120px;
-}
-
-.inlineIcon {
-  font-size: var(--nd-font-body);
-  opacity: 0.7;
 }
 
 .inputItem {

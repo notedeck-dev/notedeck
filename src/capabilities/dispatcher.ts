@@ -836,8 +836,8 @@ async function buildConfirmOptions(
   if (typeof cap.requiresConfirmation === 'function') {
     // core が組んだ確認は英語の正本文 + 辞書の手がかり。前後に行を足す前に表示言語に
     // する (後から描き直すと、足した行が本文ごと上書きされる)
-    const opts = await cap.requiresConfirmation(params, ctx)
-    return opts ? localizeNative(opts) : opts
+    const built = await cap.requiresConfirmation(params, ctx)
+    return built ? localizeNative(built) : built
   }
   // boolean true → 汎用モーダル。signature.description は AI 向けの tool 説明で
   // 人間向けの確認には冗長 — 出さない (タイトル + 引数 JSON で足りる)。
