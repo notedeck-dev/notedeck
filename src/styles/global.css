@@ -740,6 +740,12 @@ button:disabled {
   outline-offset: -2px;
 }
 
+/* リンクも同じ色にする (本文中のリンクだけエンジン既定の青いリングが残っていた) */
+:where(a):focus-visible {
+  outline: 2px solid var(--nd-focusRing);
+  outline-offset: 0;
+}
+
 ._buttonPrimary {
   appearance: none;
   display: inline-block;

@@ -142,6 +142,12 @@ function onWheel(e: WheelEvent) {
       display: inline;
     }
   }
+
+  /* .tabs の overflow で外側のリングは上下左が切れて右の 1 辺しか見えない */
+  &:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
 }
 
 .indicator {
