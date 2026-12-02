@@ -492,7 +492,7 @@ function onDeniedClick() {
   border-radius: var(--nd-radius-xs);
   color: var(--nd-fg);
   font-size: 13px;
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity-strong);
   transition:
     background var(--nd-duration-fast),
     color var(--nd-duration-fast),

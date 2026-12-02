@@ -931,7 +931,7 @@ async function importPlugin() {
   height: 20px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.4;
+  opacity: var(--nd-icon-opacity-dim);
   font-size: var(--nd-font-sm);
   transition:
     opacity var(--nd-duration-fast),

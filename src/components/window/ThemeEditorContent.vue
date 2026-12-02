@@ -1259,7 +1259,7 @@ onUnmounted(() => {
   height: 20px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.3;
+  opacity: var(--nd-icon-opacity-dim);
   flex-shrink: 0;
   transition: opacity var(--nd-duration-base), color var(--nd-duration-base);
 
@@ -1404,7 +1404,7 @@ onUnmounted(() => {
   height: 22px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.3;
+  opacity: var(--nd-icon-opacity-dim);
   flex-shrink: 0;
   transition: opacity var(--nd-duration-base), color var(--nd-duration-base);
 

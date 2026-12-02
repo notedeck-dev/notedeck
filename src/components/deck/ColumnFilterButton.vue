@@ -183,7 +183,7 @@ function openQueryManager(): void {
   padding: 8px 12px;
   // タブ行と同じ下線でつなぐ (タブが無いカラムではここだけが行を作る)
   border-bottom: 1px solid var(--nd-divider);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   color: var(--nd-fg);
   transition:
     opacity var(--nd-duration-base),

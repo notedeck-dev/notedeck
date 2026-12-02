@@ -520,7 +520,7 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   height: 28px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   transition:
     background var(--nd-duration-fast),
     opacity var(--nd-duration-fast);

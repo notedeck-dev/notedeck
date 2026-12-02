@@ -435,7 +435,7 @@ usePortal(mentionPortalRef)
   border-radius: 50%;
   background: var(--nd-panelHighlight);
   color: var(--nd-fg);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   cursor: pointer;
   font-size: var(--nd-font-sm);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);

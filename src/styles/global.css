@@ -270,6 +270,13 @@
      (平常時と同じ 0.5 では無効と見分けられない) */
   --nd-disabled-opacity: 0.5;
   --nd-disabled-opacity-dim: 0.3;
+  /* アイコンボタンの静止時の薄さ (hover / focus で 1 に戻す)。無印が標準で、
+     -strong は面の主な操作、-soft は本文に添える補助の操作、-dim は行ごとに
+     並ぶ「戻す / 外す」のように普段は目立たせない操作 */
+  --nd-icon-opacity-strong: 0.7;
+  --nd-icon-opacity: 0.6;
+  --nd-icon-opacity-soft: 0.5;
+  --nd-icon-opacity-dim: 0.35;
   /* Header vibrancy */
   --nd-header-opacity: 0.75;
   --nd-hairline: rgba(255, 255, 255, 0.08);

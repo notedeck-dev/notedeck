@@ -672,7 +672,7 @@ onMounted(async () => {
   width: 28px;
   height: 28px;
   border-radius: var(--nd-radius-xs);
-  opacity: 0.35;
+  opacity: var(--nd-icon-opacity-dim);
   font-size: var(--nd-font-body);
   flex-shrink: 0;
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base), color var(--nd-duration-base);

@@ -1556,7 +1556,7 @@ onBeforeUnmount(() => {
   border: none;
   background: none;
   color: inherit;
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1850,7 +1850,7 @@ onBeforeUnmount(() => {
   border: none;
   background: none;
   color: var(--nd-fg);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   cursor: pointer;
   display: flex;
   align-items: center;

@@ -419,7 +419,7 @@ onMounted(() => {
   color: var(--nd-fg);
   cursor: pointer;
   border-radius: var(--nd-radius-sm);
-  opacity: 0.35;
+  opacity: var(--nd-icon-opacity-dim);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {
@@ -473,7 +473,7 @@ onMounted(() => {
   color: var(--nd-fg);
   cursor: pointer;
   font-size: var(--nd-font-md);
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {

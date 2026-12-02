@@ -930,7 +930,7 @@ function close() {
   width: 44px;
   height: 44px;
   border-radius: var(--nd-radius-sm);
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity-strong);
   transition: background var(--nd-duration-base), opacity var(--nd-duration-base);
 
   &:hover {

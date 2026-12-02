@@ -433,7 +433,7 @@ defineExpose({ closePicker, showTab })
   height: 28px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   transition:
     background var(--nd-duration-fast),
     opacity 0.1s;
@@ -496,7 +496,7 @@ defineExpose({ closePicker, showTab })
   height: 22px;
   border-radius: var(--nd-radius-xs);
   color: var(--nd-fg);
-  opacity: 0.45;
+  opacity: var(--nd-icon-opacity-soft);
   font-size: 13px;
   transition:
     opacity var(--nd-duration-fast),
@@ -613,7 +613,7 @@ defineExpose({ closePicker, showTab })
   width: 18px;
   height: 18px;
   border-radius: var(--nd-radius-xs);
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   font-size: 12px;
 
   &:hover {

@@ -16,6 +16,8 @@
 //   小さい方が 28px 未満なら `@include touch-target` を持つ (タッチ環境でだけ
 //   当たり判定を広げる。src/styles/_buttons.scss)。行ベースの近似で、入れ子の規則と
 //   幅が成り行きのピル型は見ない。こちらの凍結は "パス: クラス名"
+// - icon-opacity: 同じく <button> に付く固定寸法のクラスの規則で、静止時の opacity を
+//   数値で直書きしない (--nd-icon-opacity*。0 と 1 は可)
 //
 // 方針はラチェット。直しきれない既存分は ALLOWED に "パス: 規則" で凍結する。
 
@@ -87,6 +89,13 @@ const ALLOWED_TOUCH: Record<string, string> = {
   'src/components/window/NavEditorContent.vue: tabRemoveBtn': CORNER,
   'src/components/window/PostFormEditorContent.vue: removeBtn': CORNER,
   'src/components/window/ProfileEditorContent.vue: removeBtn': CORNER,
+}
+
+const ALLOWED_ICON_OPACITY: Record<string, string> = {
+  'src/components/deck/DeckStreamInspectorColumn.vue: mark':
+    '購読の印。有効 / 無効を濃さで見分けるので、アイコンボタンの段より濃い',
+  'src/components/dev/DevDashboard.vue: navToggle':
+    '開発用のダッシュボード (ブラウザでだけ開く)',
 }
 
 interface Decl {
@@ -235,9 +244,13 @@ describe('状態の見た目の一貫性', () => {
   })
 })
 
-/** <button> に付くクラスのうち、固定寸法が小さいのに touch-target を持たないもの */
-function findSmallButtons(): Set<string> {
+/**
+ * <button> に付く固定寸法のクラスのうち、小さいのに touch-target を持たないもの (small) と、
+ * 静止時の opacity を数値で直書きしているもの (opacity)
+ */
+function findFixedSizeButtons(): { small: Set<string>; opacity: Set<string> } {
   const found = new Set<string>()
+  const opacity = new Set<string>()
   const px = (d?: Decl) =>
     d && /^\d+px$/.test(d.value) ? Number.parseInt(d.value, 10) : null
   for (const file of styleFiles(SRC)) {
@@ -258,19 +271,22 @@ function findSmallButtons(): Set<string> {
     for (const [name, decls] of rules) {
       const width = px(decls.find((d) => d.prop === 'width'))
       const height = px(decls.find((d) => d.prop === 'height'))
-      if (width === null || height === null || Math.min(width, height) >= 28)
-        continue
+      if (width === null || height === null) continue
+      const resting = decls.find((d) => d.prop === 'opacity')?.value ?? ''
+      if (/^0?\.\d+$/.test(resting))
+        opacity.add(`${relative(ROOT, file)}: ${name}`)
+      if (Math.min(width, height) >= 28) continue
       const widened = decls.some(
         (d) => d.prop === '@include' && d.value.startsWith('touch-target'),
       )
       if (!widened) found.add(`${relative(ROOT, file)}: ${name}`)
     }
   }
-  return found
+  return { small: found, opacity }
 }
 
-describe('小さいボタンの当たり判定', () => {
-  const found = findSmallButtons()
+describe('固定寸法のボタン', () => {
+  const { small: found, opacity } = findFixedSizeButtons()
 
   it('28px 未満の固定寸法のボタンは touch-target を持つ (ALLOWED_TOUCH 以外)', () => {
     const fresh = [...found].filter((k) => !(k in ALLOWED_TOUCH)).sort()
@@ -279,6 +295,20 @@ describe('小さいボタンの当たり判定', () => {
 
   it('ALLOWED_TOUCH は実在する違反だけを挙げる (直したら消す)', () => {
     const stale = Object.keys(ALLOWED_TOUCH).filter((k) => !found.has(k))
+    expect(stale).toEqual([])
+  })
+
+  it('静止時の opacity は --nd-icon-opacity* を使う (ALLOWED_ICON_OPACITY 以外)', () => {
+    const fresh = [...opacity]
+      .filter((k) => !(k in ALLOWED_ICON_OPACITY))
+      .sort()
+    expect(fresh).toEqual([])
+  })
+
+  it('ALLOWED_ICON_OPACITY は実在する違反だけを挙げる (直したら消す)', () => {
+    const stale = Object.keys(ALLOWED_ICON_OPACITY).filter(
+      (k) => !opacity.has(k),
+    )
     expect(stale).toEqual([])
   })
 })

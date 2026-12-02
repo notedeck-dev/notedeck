@@ -67,9 +67,9 @@ const emit = defineEmits<{
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity);
 
   &:hover {
     background: var(--nd-buttonHoverBg);

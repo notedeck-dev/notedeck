@@ -492,7 +492,7 @@ onMounted(async () => {
   background: none;
   color: var(--nd-panelHeaderFg);
   border-radius: var(--nd-radius-sm);
-  opacity: 0.35;
+  opacity: var(--nd-icon-opacity-dim);
   cursor: pointer;
 
   &:hover {

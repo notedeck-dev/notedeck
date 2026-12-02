@@ -1355,7 +1355,7 @@ function onKeydown(e: KeyboardEvent) {
   height: 28px;
   line-height: 1;
   border-radius: var(--nd-radius-sm);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   flex-shrink: 0;
 
   &:hover {
@@ -1583,7 +1583,7 @@ function onKeydown(e: KeyboardEvent) {
   border-radius: var(--nd-radius-xs);
   color: var(--nd-fg);
   font-size: var(--nd-font-body);
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity-strong);
   transition: background var(--nd-duration-fast), opacity var(--nd-duration-fast), color var(--nd-duration-fast);
 
   &:hover {
