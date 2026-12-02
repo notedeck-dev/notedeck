@@ -324,7 +324,8 @@ onUnmounted(() => {
   color: #fff;
 
   &:focus-visible {
-    outline: none;
+    outline: 2px solid var(--nd-focusRing);
+    outline-offset: -2px;
   }
 
   &:fullscreen {

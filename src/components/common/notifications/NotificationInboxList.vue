@@ -188,8 +188,8 @@ onBeforeUnmount(() => {
         <div :class="$style.main">
           <span :class="[$style.text, $style.clamped]">{{ recentStatus.text }}</span>
           <div :class="$style.meta">
-            <span v-if="recentStatus.source" :class="$style.source">{{ recentStatus.source }}</span>
             <span :class="$style.time"><AppTime :at="recentStatus.time" /></span>
+            <span v-if="recentStatus.source" :class="$style.source">{{ recentStatus.source }}</span>
             <span :class="$style.time">{{ i18n.ts._notificationCenter.recentStatus }}</span>
           </div>
         </div>
@@ -217,8 +217,8 @@ onBeforeUnmount(() => {
             :class="[$style.text, !expanded.has(item.id) && $style.clamped]"
           ><span v-if="freshIds.has(item.id)" :class="$style.srOnly">{{ i18n.ts._notificationCenter.fresh }}: </span>{{ item.text }}</span>
           <div :class="$style.meta">
-            <span v-if="item.source" :class="$style.source">{{ item.source }}</span>
             <span :class="$style.time"><AppTime :at="item.time" /></span>
+            <span v-if="item.source" :class="$style.source">{{ item.source }}</span>
             <span
               v-if="item.count > 1"
               :class="$style.count"

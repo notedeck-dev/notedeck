@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { disable, enable, isEnabled } from '@tauri-apps/plugin-autostart'
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { QuickPickItem } from '@/commands/quickPick'
 import { getSettingsItems } from '@/commands/quickPickProviders'
 import { useCommandStore } from '@/commands/registry'
 import { backupDirPath, exportDirPath } from '@/composables/backupFiles'
 import { useAppDistribution } from '@/composables/useAppDistribution'
+import { useMenuKeyboard } from '@/composables/useMenuKeyboard'
 import { usePortal } from '@/composables/usePortal'
 import { useVaporTransition } from '@/composables/useVaporTransition'
 import { i18n } from '@/i18n'
@@ -25,12 +26,22 @@ const {
 const menuPortalRef = ref<HTMLElement | null>(null)
 usePortal(menuPortalRef)
 
+// 開く前に焦点のあった要素。キーボードで閉じたらここへ戻す
+let returnFocusEl: HTMLElement | null = null
+
 function toggleMenu() {
-  menuOpen.value = !menuOpen.value
-  if (!menuOpen.value) activeCategory.value = null
+  if (menuOpen.value) {
+    closeMenu()
+    return
+  }
+  returnFocusEl = document.activeElement as HTMLElement | null
+  menuOpen.value = true
 }
 
 function closeMenu() {
+  if (menuPanelRef.value?.contains(document.activeElement)) {
+    returnFocusEl?.focus()
+  }
   menuOpen.value = false
   activeCategory.value = null
   clearConeGuard()
@@ -38,6 +49,18 @@ function closeMenu() {
 
 // ── Prediction cone ──
 const menuPanelRef = ref<HTMLElement | null>(null)
+
+const { activate: activateKeyboard, deactivate: deactivateKeyboard } =
+  useMenuKeyboard({
+    containerRef: menuPanelRef,
+    itemSelector: 'button',
+    onClose: closeMenu,
+  })
+
+watch(menuVisible, (v) => {
+  if (v) nextTick(activateKeyboard)
+  else deactivateKeyboard()
+})
 const coneGuardRef = ref<HTMLElement | null>(null)
 
 function onCategoryEnter(cat: string) {

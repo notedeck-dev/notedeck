@@ -8,6 +8,7 @@ import {
 import { useCommandStore } from '@/commands/registry'
 import { loadTranslatorAvailable } from '@/composables/noteTranslation'
 import { useAccountMode } from '@/composables/useAccountMode'
+import { copyWithToast } from '@/composables/useClipboardFeedback'
 import { showLoginPrompt } from '@/composables/useLoginPrompt'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
 import { useVaporTransitionSwitch } from '@/composables/useVaporTransition'
@@ -207,17 +208,7 @@ async function shareNote() {
 }
 
 async function copyAndClose(text: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch {
-    const ta = document.createElement('textarea')
-    ta.value = text
-    ta.style.cssText = 'position:fixed;opacity:0'
-    document.body.appendChild(ta)
-    ta.select()
-    document.execCommand('copy')
-    document.body.removeChild(ta)
-  }
+  await copyWithToast(text)
   close()
 }
 
