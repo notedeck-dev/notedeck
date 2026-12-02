@@ -50,6 +50,7 @@ import {
   markTimelineDenied,
 } from '@/utils/customTimelines'
 import { AppError } from '@/utils/errors'
+import { markStartupDetail } from '@/utils/startupTrace'
 import ColumnCrossPostForm from './ColumnCrossPostForm.vue'
 import ColumnFilterButton from './ColumnFilterButton.vue'
 import ColumnPullFrame from './ColumnPullFrame.vue'
@@ -632,6 +633,7 @@ onMounted(async () => {
   if (!accountsStore.isLoaded) {
     await accountsStore.loadAccounts()
   }
+  markStartupDetail('column:accounts-ready')
 
   const host = accountId
     ? accountsStore.accountMap.get(accountId)?.host
@@ -645,6 +647,7 @@ onMounted(async () => {
   try {
     if (host && accountId) {
       await applyPolicies(accountId, host)
+      markStartupDetail('column:policies-ready')
       if (availableStandardTl.value.length === 0) {
         // Nothing reachable for this account (e.g. guest on a closed server).
         // Leave connectReady=false so useNoteColumn doesn't fire a doomed fetch.

@@ -828,6 +828,9 @@ pub async fn api_upload_file(
 
 // --- Cache ---
 
+/// これ以上かかったキャッシュ読取はログに残す (速い読取で起動ログを埋めない)
+const SLOW_CACHE_READ: std::time::Duration = std::time::Duration::from_millis(50);
+
 pub async fn api_get_cached_timeline(
     core: &Core,
     account_id: String,
@@ -836,10 +839,29 @@ pub async fn api_get_cached_timeline(
 ) -> Result<Vec<NormalizedNote>> {
     // 不正キーは黙殺せず Err で顕在化させる (フロントは catch → [] で安全)
     let key = TimelineKey::parse(&timeline_type)?;
-    core.blocking(move |db| {
-        db.get_cached_timeline(&account_id, &key, limit.unwrap_or(40).clamp(1, 200))
-    })
-    .await
+    // 起動計測: フロントの cache:ipc-sent → cache:ipc-returned と突き合わせる。
+    // total は blocking スレッドの空き待ちを含み、db は読取接続の順番待ち + 問い合わせ +
+    // JSON の復元。両方が短いのにフロントの区間が長ければ、詰まっているのは WebView 側
+    let started = std::time::Instant::now();
+    let result = core
+        .blocking(move |db| {
+            let db_started = std::time::Instant::now();
+            let notes =
+                db.get_cached_timeline(&account_id, &key, limit.unwrap_or(40).clamp(1, 200));
+            Ok((notes, db_started.elapsed()))
+        })
+        .await;
+    let (notes, db_elapsed) = result?;
+    let total = started.elapsed();
+    if total >= SLOW_CACHE_READ {
+        tracing::info!(
+            timeline = %timeline_type,
+            total_ms = total.as_millis() as u64,
+            db_ms = db_elapsed.as_millis() as u64,
+            "[cache] slow cached timeline read"
+        );
+    }
+    notes
 }
 
 pub async fn api_get_cached_timeline_before(

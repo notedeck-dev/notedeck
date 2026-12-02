@@ -34,6 +34,31 @@ export function markStartup(name: string): boolean {
   return true
 }
 
+/**
+ * 区間の内訳を記録する。計測点 (markStartup) は「前の点からの区間」として
+ * 一列に読むので、並行して走る処理の完了時刻や区間の途中経過をそこへ混ぜると
+ * 区間の意味が変わる。内訳は別の列に置き、累計の時刻だけを並べて見る。
+ * 同名は初回優先 (全カラムが打つ点は最初の 1 つだけ残る)
+ */
+const details = new Map<string, number>()
+
+export function markStartupDetail(name: string): void {
+  if (details.has(name)) return
+  details.set(name, performance.now())
+}
+
+/** 約束が決着した時刻を内訳に記録する (成否は変えずそのまま返す) */
+export function traceStartup<T>(name: string, p: Promise<T>): Promise<T> {
+  return p.finally(() => markStartupDetail(name))
+}
+
+/** 記録済みの内訳 (navigation 起点 ms) を時刻順で返す */
+export function getStartupDetails(): { name: string; at: number }[] {
+  return [...details.entries()]
+    .map(([name, at]) => ({ name, at }))
+    .sort((a, b) => a.at - b.at)
+}
+
 /** 記録済みの計測点 (navigation 起点 ms) を時刻順で返す */
 export function getStartupEntries(): { name: string; at: number }[] {
   return [...marks.entries()]
@@ -67,6 +92,10 @@ export function logStartupSummary(): void {
   const points = getStartupEntries()
     .map(({ name, at }) => `${name}=${Math.round(at)}ms`)
     .join(' ')
+  const detailPoints = getStartupDetails()
+    .map(({ name, at }) => `${name}=${Math.round(at)}ms`)
+    .join(' ')
+  if (detailPoints) console.info(`[startup:detail] ${detailPoints}`)
   console.info(
     `[startup] ${points}${webviewFixedCost !== null ? ` (webview fixed startup cost ~${webviewFixedCost}ms)` : ''}`,
   )

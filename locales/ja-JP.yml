@@ -1469,6 +1469,7 @@ _aboutContent:
   startupColumnConnect: "カラム接続開始"
   startupCacheLoaded: "DB キャッシュ到着"
   startupFirstNotes: "初回ノート表示"
+  startupDetails: "内訳 (完了時刻)"
   qualityLow: "低"
   qualityBalanced: "バランス"
   qualityHigh: "高"

@@ -78,6 +78,8 @@ const ALLOWED: Record<string, string> = {
   'src/utils/desktopNotification.ts:pendingContexts':
     'lifecycle: 通知のクリック/クローズで削除',
   'src/utils/startupTrace.ts:marks': 'lifecycle: 起動時の計測点のみ',
+  'src/utils/startupTrace.ts:details':
+    'lifecycle: 起動時の内訳のみ (名前は固定の集合で初回優先)',
   'src/composables/useMemos.ts:writeTimers': 'lifecycle: 書き込み完了で削除',
   'src/adapters/factory.ts:adapterPending': 'lifecycle: 初期化完了で削除',
   'src/aiscript/plugin-api.ts:pluginContexts':

@@ -32,6 +32,7 @@ import type { DeckColumn, DeckProfile, DeckWindowLayout } from '@/stores/deck'
 import { useWidgetsStore } from '@/stores/widgets'
 import { createDebouncedPersist } from '@/utils/debouncedPersist'
 import * as settingsFs from '@/utils/settingsFs'
+import { markStartupDetail } from '@/utils/startupTrace'
 import {
   getStorageJson,
   getStorageString,
@@ -754,7 +755,9 @@ export const useDeckProfileStore = defineStore('deckProfile', () => {
     if (!settingsFs.isTauri) return
     try {
       const { items: loaded } = await profileFiles.loadAll()
+      markStartupDetail('profiles:config-read')
       const states = await loadStateFiles()
+      markStartupDetail('profiles:state-read')
       // 状態ファイルがあれば重ねる (設定側に残った旧形の一時入力より優先)。
       // 設定側の本文を覚えておき、変わっていなければ書き直さない
       const items = loaded.map((item) => {

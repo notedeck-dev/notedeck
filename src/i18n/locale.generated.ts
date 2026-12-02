@@ -2674,6 +2674,8 @@ export interface Locale {
     readonly "startupCacheLoaded": string
     /** 初回ノート表示 */
     readonly "startupFirstNotes": string
+    /** 内訳 (完了時刻) */
+    readonly "startupDetails": string
     /** 低 */
     readonly "qualityLow": string
     /** バランス */

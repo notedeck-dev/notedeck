@@ -1699,6 +1699,7 @@ _aboutContent:
   startupColumnConnect: "Column connection start"
   startupCacheLoaded: "DB cache arrived"
   startupFirstNotes: "First notes shown"
+  startupDetails: "Breakdown (completion time)"
   qualityLow: "Low"
   qualityBalanced: "Balanced"
   qualityHigh: "High"

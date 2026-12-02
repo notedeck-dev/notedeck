@@ -28,7 +28,11 @@ import { useWindowsStore } from '@/stores/windows'
 import { AppError } from '@/utils/errors'
 import { formatBytes } from '@/utils/format'
 import { highlightCode, highlightRevision } from '@/utils/highlight'
-import { getStartupEntries, getWebviewFixedCost } from '@/utils/startupTrace'
+import {
+  getStartupDetails,
+  getStartupEntries,
+  getWebviewFixedCost,
+} from '@/utils/startupTrace'
 import { openSafeUrl } from '@/utils/url'
 import { isPipWindow } from '@/windows/kind'
 import { version as appVersion } from '../../../package.json'
@@ -478,6 +482,17 @@ const startupRows = computed<StartupRow[]>(() => {
   return rows
 })
 
+// 区間の内訳 (並行する処理の完了時刻や区間の途中経過)。上の表と同じ累計の
+// 時刻で並べる。名前は計測点の識別子のまま出す (開発者向けの面なので訳さない)
+const startupDetailRows = computed(() => {
+  void startupOpen.value
+  const base = webviewFixedCost ?? 0
+  return getStartupDetails().map((e) => ({
+    name: e.name,
+    cum: Math.round(base + e.at),
+  }))
+})
+
 const startupTotalMs = computed(() => {
   const last = startupRows.value[startupRows.value.length - 1]
   return last?.cum ?? null
@@ -721,6 +736,11 @@ function getStartupText(): string {
         time: fmtMs(startupTotalMs.value),
       }),
     )
+  if (startupDetailRows.value.length > 0) {
+    lines.push(i18n.ts._aboutContent.startupDetails)
+    for (const d of startupDetailRows.value)
+      lines.push(`  ${d.name}: ${fmtMs(d.cum)}`)
+  }
   return lines.join('\n')
 }
 
@@ -1066,6 +1086,17 @@ function reportViaMisskey() {
           <span :class="$style.startupDelta">{{ row.delta !== null ? `+${fmtMs(row.delta)}` : '—' }}</span>
           <span :class="$style.startupAt">{{ row.cum !== null ? fmtMs(row.cum) : '—' }}</span>
         </div>
+        <template v-if="startupDetailRows.length > 0">
+          <div :class="[$style.startupRow, $style.startupHeader]">
+            <span :class="$style.startupLabel">{{ i18n.ts._aboutContent.startupDetails }}</span>
+          </div>
+          <div v-for="d in startupDetailRows" :key="d.name" :class="$style.startupRow">
+            <span :class="$style.startupLabel">{{ d.name }}</span>
+            <span :class="$style.startupTrack" />
+            <span :class="$style.startupDelta" />
+            <span :class="$style.startupAt">{{ fmtMs(d.cum) }}</span>
+          </div>
+        </template>
         <div v-if="webviewFixedCost === null" :class="$style.startupNote">
           {{ i18n.ts._aboutContent.webviewStartupNote }}
         </div>
