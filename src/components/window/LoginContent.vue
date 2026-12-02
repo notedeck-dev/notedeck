@@ -369,11 +369,11 @@ onMounted(() => {
   }
 
   &:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(var(--nd-active-scale));
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: var(--nd-disabled-opacity);
     cursor: not-allowed;
   }
 }
@@ -401,11 +401,11 @@ onMounted(() => {
   }
 
   &:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(var(--nd-active-scale));
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: var(--nd-disabled-opacity);
     cursor: not-allowed;
   }
 }

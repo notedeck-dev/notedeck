@@ -2236,8 +2236,7 @@ onUnmounted(() => {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: -2px;
+    @include nd-focus-ring-inset;
   }
 }
 
@@ -2254,8 +2253,6 @@ onUnmounted(() => {
   min-height: 0;
   overflow-y: auto;
   padding: 12px 8px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--nd-divider) transparent;
 }
 
 .navGroup {
@@ -2309,8 +2306,7 @@ onUnmounted(() => {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: -2px;
+    @include nd-focus-ring-inset;
   }
 }
 
@@ -2369,8 +2365,6 @@ onUnmounted(() => {
   gap: 12px;
   padding: 18px 22px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--nd-divider) transparent;
   animation: viewIn var(--nd-duration-base) var(--nd-ease-pop);
 }
 
@@ -2724,12 +2718,11 @@ onUnmounted(() => {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: 1px;
+    @include nd-focus-ring;
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: var(--nd-disabled-opacity);
     cursor: default;
   }
 }
@@ -2740,8 +2733,6 @@ onUnmounted(() => {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  scrollbar-width: thin;
-  scrollbar-color: var(--nd-divider) transparent;
 }
 
 /* 新着ハイライト: 到着 1 秒間だけ着色し transition で退色する。

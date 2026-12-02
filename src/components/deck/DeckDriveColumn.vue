@@ -658,7 +658,7 @@ button.headerBtnActive {
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: var(--nd-disabled-opacity);
     cursor: default;
   }
 }

@@ -137,7 +137,7 @@ const lang = jsonLang()
   }
 
   &:disabled {
-    opacity: 0.3;
+    opacity: var(--nd-disabled-opacity-dim);
     cursor: not-allowed;
   }
 

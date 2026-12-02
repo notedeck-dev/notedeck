@@ -295,8 +295,6 @@ function handleReset() {
   padding: 8px 6px;
   border-right: 1px solid var(--nd-divider);
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .fileItem {

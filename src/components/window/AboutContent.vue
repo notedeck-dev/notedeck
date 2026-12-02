@@ -1168,7 +1168,6 @@ function reportViaMisskey() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 // 本家 about-misskey の hero (container) 踏襲: 中央寄せ、アイコンの下に
@@ -1273,17 +1272,12 @@ function reportViaMisskey() {
 }
 
 .updateAction {
+  @include btn-primary-fill;
   padding: 4px 12px;
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   font-weight: var(--nd-weight-bold);
   font-size: var(--nd-font-md);
   transition: background var(--nd-duration-base);
-
-  &:hover {
-    background: color-mix(in srgb, var(--nd-accent) 88%, white);
-  }
 }
 
 .progressTrack {
@@ -1435,20 +1429,15 @@ function reportViaMisskey() {
 // 本家 MkButton (primary rounded) と同じ色使い: accent 背景 + fgOnAccent 太字、
 // hover は明度 +5
 .pillBtn {
+  @include btn-primary-fill;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
   border-radius: var(--nd-radius-full);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   font-weight: var(--nd-weight-bold);
   font-size: var(--nd-font-md);
   transition: background var(--nd-duration-base);
-
-  &:hover {
-    background: color-mix(in srgb, var(--nd-accent) 88%, white);
-  }
 }
 
 .aboutInfo {
@@ -1517,7 +1506,7 @@ function reportViaMisskey() {
   padding: 2px 4px;
 
   &:hover { opacity: 1; }
-  &:disabled { opacity: 0.3; cursor: default; }
+  &:disabled { opacity: var(--nd-disabled-opacity-dim); cursor: default; }
 }
 
 .diagError {
@@ -1681,7 +1670,6 @@ function reportViaMisskey() {
     overflow: auto;
     background: var(--nd-codeEditorBg);
     color: var(--nd-codeEditorFg);
-    scrollbar-width: thin;
   }
 
   :global(code) {

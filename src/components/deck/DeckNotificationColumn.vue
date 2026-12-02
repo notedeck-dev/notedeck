@@ -1932,8 +1932,6 @@ onUnmounted(() => {
 .notifScroller {
   flex: 1;
   overflow-x: clip;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .notifItem {
@@ -2292,7 +2290,7 @@ onUnmounted(() => {
   transition: background var(--nd-duration-fast) ease, filter var(--nd-duration-base);
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: default;
   }
 }

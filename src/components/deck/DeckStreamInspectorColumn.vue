@@ -617,7 +617,7 @@ function onDetailWheel(e: WheelEvent) {
 }
 
 .rowSelected {
-  background: rgba(var(--nd-accentRgb, 100, 150, 255), 0.15);
+  background: var(--nd-accent-hover);
   border-bottom-color: var(--nd-divider);
 }
 

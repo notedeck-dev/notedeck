@@ -522,7 +522,7 @@ function acceptCrossWindowDrop() {
   }
 
   &:active {
-    transform: scale(0.92);
+    transform: scale(var(--nd-active-scale-sm));
   }
 }
 

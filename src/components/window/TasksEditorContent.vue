@@ -1028,7 +1028,7 @@ function handleReset() {
 
 .defaultIcon {
   font-size: var(--nd-font-md);
-  color: var(--nd-mfmSuccess, #4a8);
+  color: var(--nd-success);
 }
 
 .taskMeta {
@@ -1085,7 +1085,7 @@ function handleReset() {
   }
 
   &:disabled {
-    opacity: 0.2;
+    opacity: var(--nd-disabled-opacity-dim);
     cursor: not-allowed;
   }
 }

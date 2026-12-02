@@ -37,6 +37,8 @@ defineProps<{
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .track {
   position: relative;
   display: inline-block;
@@ -51,8 +53,7 @@ defineProps<{
   transition: background var(--nd-duration-base);
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: 2px;
+    @include nd-focus-ring;
   }
 
   // 薄くするのは行の側 (FormSwitchRow 等) に任せる。ここでも薄くすると二重にかかる

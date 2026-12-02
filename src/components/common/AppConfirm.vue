@@ -425,7 +425,6 @@ useNativeDialog(dialogRef, visible, {
     background: var(--nd-codeEditorBg);
     color: var(--nd-codeEditorFg);
     overflow-x: auto;
-    scrollbar-width: thin;
   }
 
   :global(code) {

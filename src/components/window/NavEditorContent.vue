@@ -422,7 +422,6 @@ async function importNav() {
   width: 56px;
   flex-shrink: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .navPreview {
@@ -520,7 +519,6 @@ async function importNav() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .mobileSectionHeader {
@@ -556,7 +554,6 @@ async function importNav() {
   flex: 1;
   min-width: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 // ── Code tab ──

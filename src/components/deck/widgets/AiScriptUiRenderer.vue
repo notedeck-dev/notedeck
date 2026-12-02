@@ -328,7 +328,7 @@ function handlePostFormButton(comp: UiComponent) {
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: var(--nd-disabled-opacity);
     cursor: not-allowed;
   }
 }

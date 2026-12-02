@@ -296,8 +296,6 @@ function resolvePendingFor(userId: string) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
 }
 
 .cardBadge {

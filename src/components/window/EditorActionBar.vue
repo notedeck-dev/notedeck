@@ -117,7 +117,7 @@ const emit = defineEmits<(e: 'action', key: string) => void>()
   @include btn-base;
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: not-allowed;
   }
 }
@@ -134,12 +134,7 @@ const emit = defineEmits<(e: 'action', key: string) => void>()
 }
 
 .btn.primary {
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
-
-  &:hover:not(:disabled) {
-    background: var(--nd-accentDarken);
-  }
+  @include btn-primary-fill;
 }
 
 .btn.danger {

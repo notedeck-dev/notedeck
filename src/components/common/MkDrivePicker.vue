@@ -177,6 +177,8 @@ fetchDrive()
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .drivePicker {
   width: 100%;
   max-width: 520px;
@@ -184,7 +186,7 @@ fetchDrive()
   margin: 0 16px 16px;
   display: flex;
   flex-direction: column;
-  background: var(--nd-panelBg, var(--nd-popup));
+  background: var(--nd-popup);
   border-radius: var(--nd-radius);
   box-shadow: var(--nd-shadow-l);
   overflow: hidden;
@@ -232,8 +234,6 @@ fetchDrive()
 .dpContent {
   flex: 1;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 /* フォルダ + ファイルを 3 列で連続配置（ドライブカラムと同型） */
@@ -258,25 +258,15 @@ fetchDrive()
 }
 
 .dpConfirm {
+  @include btn-primary-fill;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   font-size: var(--nd-font-sm);
   font-weight: var(--nd-weight-bold);
-  transition: opacity var(--nd-duration-base);
-
-  &:hover {
-    opacity: 0.85;
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
+  transition: background var(--nd-duration-base);
 }
 
 .dpConfirmCount {

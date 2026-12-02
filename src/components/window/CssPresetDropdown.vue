@@ -82,6 +82,7 @@ useClickOutside(rootRef, () => {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/inputs' as *;
 @use '@/styles/popup';
 
 .dropdown {
@@ -113,18 +114,7 @@ useClickOutside(rootRef, () => {
 }
 
 .dropdownPanel {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  max-height: 240px;
-  overflow-y: auto;
-  margin-top: 2px;
-  border: 1px solid var(--nd-divider);
-  border-radius: var(--nd-radius-sm);
-  background: var(--nd-panel);
-  box-shadow: var(--nd-shadow-m);
+  @include dropdown-panel;
 }
 
 .dropdownItem {

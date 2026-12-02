@@ -1694,7 +1694,7 @@ function onPaste(e: ClipboardEvent) {
   }
 
   &:disabled {
-    opacity: 0.35;
+    opacity: var(--nd-disabled-opacity);
     cursor: not-allowed;
   }
 }
@@ -1819,7 +1819,7 @@ function onPaste(e: ClipboardEvent) {
 .scheduleBtnClear {
   @include btn-secondary;
   margin-right: auto;
-  color: var(--nd-danger, #e64c4c);
+  color: var(--nd-error);
 }
 
 /* ── Note mode button ── */
@@ -1952,7 +1952,6 @@ function onPaste(e: ClipboardEvent) {
   border-top: 1px solid color-mix(in srgb, var(--nd-fg) 12%, transparent);
   max-height: 360px;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .previewEmpty {
@@ -2191,7 +2190,7 @@ function onPaste(e: ClipboardEvent) {
   max-width: 520px;
   max-height: min(60vh, 520px);
   margin: 0 16px 16px;
-  background: var(--nd-panelBg, var(--nd-popup));
+  background: var(--nd-popup);
   border-radius: var(--nd-radius);
   overflow: hidden;
   box-shadow: var(--nd-shadow-l);
@@ -2259,7 +2258,7 @@ function onPaste(e: ClipboardEvent) {
     max-height: 50vh;
     border-radius: var(--nd-radius-sheet) var(--nd-radius-sheet) 0 0;
     margin: 0;
-    z-index: 100;
+    z-index: var(--nd-z-menu);
     box-shadow: var(--nd-shadow-sheet);
     padding-bottom: var(--nd-safe-area-bottom, env(safe-area-inset-bottom));
   }

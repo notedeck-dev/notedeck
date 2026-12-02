@@ -277,7 +277,7 @@ async function onDelete() {
   padding: 10px 16px;
   border-bottom: 1px solid var(--nd-divider);
   font-size: var(--nd-font-xs);
-  background: var(--nd-panelBg, var(--nd-bg));
+  background: var(--nd-bg);
 }
 
 .metaRow {
@@ -307,8 +307,6 @@ async function onDelete() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 // NoteDetailContent.focalNote 風の装飾だが border-top は EditorTabs の

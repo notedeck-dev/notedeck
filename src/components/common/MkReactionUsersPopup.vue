@@ -350,7 +350,6 @@ onUnmounted(() => {
   min-width: 0;
   max-height: 96px;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .userRow {

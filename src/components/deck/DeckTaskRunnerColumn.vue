@@ -828,8 +828,7 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
 
   &:focus-visible {
     opacity: 1;
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: -2px;
+    @include nd-focus-ring-inset;
   }
 
   &:hover {
@@ -852,8 +851,8 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   opacity: 0.75;
 
   &.statusOk {
-    background: color-mix(in srgb, var(--nd-mfmSuccess, #4a8) 14%, transparent);
-    color: var(--nd-mfmSuccess, #4a8);
+    background: color-mix(in srgb, var(--nd-success) 14%, transparent);
+    color: var(--nd-success);
     opacity: 1;
   }
   &.statusError {
@@ -886,7 +885,7 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
 
 .runItemIcon { flex-shrink: 0; }
 .statusRunning .runItemIcon { color: var(--nd-accentText); }
-.statusOk .runItemIcon { color: var(--nd-mfmSuccess, #4a8); }
+.statusOk .runItemIcon { color: var(--nd-success); }
 .statusError .runItemIcon { color: var(--nd-love); }
 
 .runItemBody {
@@ -929,7 +928,7 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   font-size: var(--nd-font-md);
 
   &.statusRunning { background: color-mix(in srgb, var(--nd-accent) 18%, transparent); color: var(--nd-accentText); }
-  &.statusOk { background: color-mix(in srgb, var(--nd-mfmSuccess, #4a8) 18%, transparent); color: var(--nd-mfmSuccess, #4a8); }
+  &.statusOk { background: color-mix(in srgb, var(--nd-success) 18%, transparent); color: var(--nd-success); }
   &.statusError { background: color-mix(in srgb, var(--nd-love) 18%, transparent); color: var(--nd-love); }
 }
 

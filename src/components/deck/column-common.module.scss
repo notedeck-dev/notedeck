@@ -38,7 +38,7 @@ button.headerRefresh {
   }
 
   &:disabled {
-    opacity: 0.3;
+    opacity: var(--nd-disabled-opacity-dim);
   }
 }
 
@@ -57,8 +57,6 @@ button.headerRefresh {
   min-height: 0;
   overflow-x: clip;
   overscroll-behavior: contain;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
 
