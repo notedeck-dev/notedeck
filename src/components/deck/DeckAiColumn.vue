@@ -28,6 +28,7 @@ import {
 } from '@/composables/useAiSystemContext'
 import { isAiTurnRunning, useAiTurn } from '@/composables/useAiTurn'
 import { useBootstrapPending } from '@/composables/useAiWorkspace'
+import { writeClipboardText } from '@/composables/useClipboardFeedback'
 import { useColumnSetup } from '@/composables/useColumnSetup'
 import { isSlashCommand, runSlashCommand } from '@/composables/useSlashCommand'
 import { useTutorialStore } from '@/composables/useTutorial'
@@ -864,15 +865,14 @@ function looksLikeJson(s: string): boolean {
 const copiedMessageId = ref<string | null>(null)
 
 async function copyMessage(msg: ChatMessage) {
-  try {
-    await navigator.clipboard.writeText(nativeField(msg, 'content'))
-    copiedMessageId.value = msg.id
-    setTimeout(() => {
-      if (copiedMessageId.value === msg.id) copiedMessageId.value = null
-    }, 1500)
-  } catch (e) {
-    console.warn('[ai-chat] copy failed:', e)
+  if (!(await writeClipboardText(nativeField(msg, 'content')))) {
+    toast.show(i18n.ts._common.copyFailed, 'error')
+    return
   }
+  copiedMessageId.value = msg.id
+  setTimeout(() => {
+    if (copiedMessageId.value === msg.id) copiedMessageId.value = null
+  }, 1500)
 }
 
 /**

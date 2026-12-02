@@ -725,7 +725,9 @@ describe('DeckQueryManagerColumn', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('ストアに接続できません')
-    expect(useMisStoreStore().feed('query').error).toBe('HTTP 503')
+    expect(useMisStoreStore().feed('query').error).toMatch(
+      /^配布元から取得できませんでした。/,
+    )
 
     stubRegistry([makeStoreEntry()])
     await buttonByText(wrapper, '再試行').trigger('click')

@@ -23,7 +23,6 @@ import type { DeckColumn } from '@/stores/deck'
 import { useDeckStore } from '@/stores/deck'
 import { useDeckProfileStore } from '@/stores/deckProfile'
 import { useServersStore } from '@/stores/servers'
-import { useToast } from '@/stores/toast'
 import { useIsCompactLayout } from '@/stores/ui'
 import { createJson5Linter } from '@/utils/json5Linter'
 import { proxyThumbUrl } from '@/utils/mediaProxy'
@@ -320,7 +319,7 @@ const {
   copied: copiedMessage,
   imported: importedMessage,
   importError,
-  showCopied,
+  copyToClipboard,
   showImported,
   showImportError,
 } = useClipboardFeedback()
@@ -348,12 +347,7 @@ async function exportToClipboard() {
     columns: editingColumns.value,
     layout: editingLayout.value,
   }
-  try {
-    await navigator.clipboard.writeText(JSON5.stringify(data, null, 2))
-    showCopied()
-  } catch {
-    useToast().show(i18n.ts._common.copyFailed, 'error')
-  }
+  await copyToClipboard(JSON5.stringify(data, null, 2))
 }
 
 async function importFromClipboard() {

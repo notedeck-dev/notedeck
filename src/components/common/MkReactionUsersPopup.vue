@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { NoteReaction } from '@/adapters/types'
+import { useClipboardFeedback } from '@/composables/useClipboardFeedback'
 import { useEmojiMute } from '@/composables/useEmojiMute'
 import { useHoverPopupLeaving } from '@/composables/useHoverPopup'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
@@ -45,17 +46,9 @@ const isLeaving = useHoverPopupLeaving()
 
 // プレビュー内の軽量アクション (#612)。hover popup と右クリックメニューが
 // 重なるため、メニューは廃止してここに統合した
-const copiedCode = ref(false)
-async function copyReactionCode() {
-  try {
-    await navigator.clipboard.writeText(normalizeEmojiMuteKey(props.reaction))
-  } catch {
-    return // 権限拒否時に「コピーしました」と偽らない
-  }
-  copiedCode.value = true
-  setTimeout(() => {
-    copiedCode.value = false
-  }, 1500)
+const { copied: copiedCode, copyToClipboard } = useClipboardFeedback(1500)
+function copyReactionCode() {
+  void copyToClipboard(normalizeEmojiMuteKey(props.reaction))
 }
 
 function toggleMute() {
