@@ -9,6 +9,8 @@ import { useWindowExternalLink } from '@/composables/useWindowExternalLink'
 import { i18n } from '@/i18n'
 import { webUiUrl } from '@/services/safeUrl'
 import { useAccountsStore } from '@/stores/accounts'
+import { useToast } from '@/stores/toast'
+import { AppError } from '@/utils/errors'
 import { proxyThumbUrl, proxyUrl } from '@/utils/mediaProxy'
 
 interface GalleryFile {
@@ -59,6 +61,7 @@ const serverUrl = computed(() =>
 const detailPost = ref<GalleryPost>({ ...props.post })
 const detailImageIndex = ref(0)
 const liking = ref(false)
+const toast = useToast()
 
 const currentFile = computed(
   () => detailPost.value.files[detailImageIndex.value] ?? null,
@@ -153,8 +156,13 @@ async function toggleLike() {
     }
     detailPost.value.isLiked = !detailPost.value.isLiked
     detailPost.value.likedCount += detailPost.value.isLiked ? 1 : -1
-  } catch {
-    // ignore
+  } catch (e) {
+    toast.show(
+      i18n.tsx._galleryDetailContent.likeFailed({
+        code: AppError.from(e).displayCode,
+      }),
+      'error',
+    )
   } finally {
     liking.value = false
   }
@@ -182,7 +190,7 @@ function onKeydown(e: KeyboardEvent) {
                 :class="[$style.viewerImg, { [$style.blurred]: isBlurred(currentFile), [$style.zoomable]: !isBlurred(currentFile) }]"
                 @click="openLightbox(currentFile)"
               />
-              <div v-if="isBlurred(currentFile)" class="_sensitiveOverlay" @click.stop="toggleReveal(currentFile)">
+              <div v-if="isBlurred(currentFile)" class="_sensitiveOverlay" role="button" tabindex="0" @click.stop="toggleReveal(currentFile)" @keydown.enter.stop="toggleReveal(currentFile)" @keydown.space.prevent.stop="toggleReveal(currentFile)">
                 <i class="ti ti-eye-off" />
                 <span>NSFW</span>
               </div>
@@ -224,7 +232,13 @@ function onKeydown(e: KeyboardEvent) {
                 v-for="(_, i) in detailPost.files"
                 :key="i"
                 :class="[$style.dot, { [$style.active]: i === detailImageIndex }]"
+                role="button"
+                tabindex="0"
+                :aria-label="`${i + 1} / ${detailPost.files.length}`"
+                :aria-current="i === detailImageIndex"
                 @click="detailImageIndex = i"
+                @keydown.enter.stop="detailImageIndex = i"
+                @keydown.space.prevent.stop="detailImageIndex = i"
               />
             </div>
           </template>
@@ -253,6 +267,8 @@ function onKeydown(e: KeyboardEvent) {
             class="_button"
             :class="[$style.likeBtn, { [$style.liked]: detailPost.isLiked }]"
             :disabled="liking"
+            :aria-label="i18n.ts._galleryDetailContent.like"
+            :aria-pressed="detailPost.isLiked"
             @click="toggleLike"
           >
             <i class="ti ti-heart" />

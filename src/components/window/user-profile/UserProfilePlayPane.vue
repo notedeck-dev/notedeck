@@ -24,9 +24,10 @@ const windowsStore = useWindowsStore()
 const {
   items: userFlashes,
   isLoading,
-  error,
+  appError: error,
   load,
   loadMore,
+  retry,
 } = usePaginatedList<Flash>({
   fetch: async (untilId) => {
     return (await apiFor(props.accountId)).getUserFlashs(props.userId, {
@@ -69,9 +70,11 @@ function openUserPlay(flashId: string) {
       :cards="cards"
       :is-loading="isLoading"
       :error="error"
+      :account-id="accountId"
       :empty-message="i18n.ts._userProfilePlayPane.empty"
       :info-image-url="infoImageUrl"
       :error-image-url="errorImageUrl"
+      @retry="retry"
       @select="openUserPlay"
     />
   </div>

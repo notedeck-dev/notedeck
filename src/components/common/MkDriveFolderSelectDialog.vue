@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { DriveFolder } from '@/adapters/types'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkFolderGrid from '@/components/common/MkFolderGrid.vue'
 import { useBackButton } from '@/composables/useBackButton'
@@ -10,7 +11,6 @@ import { useNativeDialog } from '@/composables/useNativeDialog'
 import { useVaporTransition } from '@/composables/useVaporTransition'
 import { i18n } from '@/i18n'
 import { useThemeStore } from '@/stores/theme'
-import { authErrorMessage } from '@/utils/errors'
 
 const props = defineProps<{
   accountId: string
@@ -125,7 +125,15 @@ fetchDrive()
       <!-- Body: フォルダ一覧（クリック = 潜る） -->
       <div :class="$style.body">
         <div v-if="loading" :class="$style.empty"><LoadingSpinner /></div>
-        <div v-else-if="error" :class="[$style.empty, $style.error]">{{ error.isAuth ? authErrorMessage() : error.message }}</div>
+        <ColumnEmptyState
+          v-else-if="error"
+          :error="error"
+          :account-id="accountId"
+          is-error
+          :cta-label="i18n.ts._common.retry"
+          cta-icon="ti-refresh"
+          @cta="fetchDrive()"
+        />
         <MkFolderGrid v-else :folders="folders" @folder-click="openFolder" />
       </div>
 
@@ -207,11 +215,6 @@ fetchDrive()
   text-align: center;
   font-size: var(--nd-font-md);
   opacity: 0.5;
-}
-
-.error {
-  color: var(--nd-love);
-  opacity: 1;
 }
 
 .actions {

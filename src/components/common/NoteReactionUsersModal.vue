@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { ref, watch } from 'vue'
 import type { NoteReaction } from '@/adapters/types'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { useEmojiMute } from '@/composables/useEmojiMute'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
@@ -10,6 +11,7 @@ import { useNavigation } from '@/composables/useNavigation'
 import { useVaporTransition } from '@/composables/useVaporTransition'
 import { i18n } from '@/i18n'
 import { useUiStore } from '@/stores/ui'
+import { AppError } from '@/utils/errors'
 import { proxyEmojiUrl, proxyThumbUrl } from '@/utils/mediaProxy'
 import MkEmoji from './MkEmoji.vue'
 import MkMfm from './MkMfm.vue'
@@ -33,6 +35,7 @@ const selectedReaction = ref('')
 const users = ref<NoteReaction[]>([])
 const isLoading = ref(false)
 const hasMore = ref(false)
+const error = ref<AppError | null>(null)
 const scrollRef = ref<HTMLElement | null>(null)
 const dialogRef = ref<HTMLDialogElement | null>(null)
 
@@ -61,6 +64,7 @@ watch(selectedReaction, () => {
 async function fetchReactions(untilId?: string) {
   if (isLoading.value) return
   isLoading.value = true
+  error.value = null
   try {
     const adapter = await forView(props.accountId)
     if (!adapter) return
@@ -76,8 +80,8 @@ async function fetchReactions(untilId?: string) {
       users.value = result
     }
     hasMore.value = result.length === LIMIT
-  } catch {
-    // Non-critical modal
+  } catch (e) {
+    error.value = AppError.from(e)
   } finally {
     isLoading.value = false
   }
@@ -145,7 +149,7 @@ defineExpose({ open })
         <div ref="scrollRef" :class="$style.userList" @scroll.passive="onScroll">
           <div v-if="isLoading && users.length === 0" :class="$style.loading"><LoadingSpinner /></div>
           <template v-else>
-            <div v-if="users.length === 0" :class="$style.loading">{{ i18n.ts._noteReactionUsersModal.noReactions }}</div>
+            <div v-if="users.length === 0 && !error" :class="$style.loading">{{ i18n.ts._noteReactionUsersModal.noReactions }}</div>
             <button
               v-for="u in users"
               :key="u.id"
@@ -171,6 +175,15 @@ defineExpose({ open })
               </div>
             </button>
             <div v-if="isLoading && users.length > 0" :class="$style.loading"><LoadingSpinner /></div>
+            <ColumnEmptyState
+              v-else-if="error"
+              :error="error"
+              :account-id="accountId"
+              is-error
+              :cta-label="i18n.ts._common.retry"
+              cta-icon="ti-refresh"
+              @cta="fetchReactions(users.at(-1)?.id)"
+            />
           </template>
         </div>
       </div>

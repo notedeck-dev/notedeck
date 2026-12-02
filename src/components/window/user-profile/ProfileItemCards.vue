@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import { i18n } from '@/i18n'
+import type { AppError } from '@/utils/errors'
 
 export interface ProfileItemCard {
   id: string
@@ -11,13 +13,14 @@ export interface ProfileItemCard {
 defineProps<{
   cards: ProfileItemCard[]
   isLoading: boolean
-  error?: string | null
+  error?: AppError | null
+  accountId: string
   emptyMessage: string
   infoImageUrl?: string
   errorImageUrl?: string
 }>()
 
-const emit = defineEmits<{ select: [id: string] }>()
+const emit = defineEmits<{ select: [id: string]; retry: [] }>()
 </script>
 
 <template>
@@ -37,9 +40,13 @@ const emit = defineEmits<{ select: [id: string] }>()
   </div>
   <ColumnEmptyState
     v-else-if="error"
-    :message="error"
+    :error="error"
+    :account-id="accountId"
     is-error
     :image-url="errorImageUrl"
+    :cta-label="i18n.ts._common.retry"
+    cta-icon="ti-refresh"
+    @cta="emit('retry')"
   />
   <ColumnEmptyState
     v-else-if="cards.length === 0"

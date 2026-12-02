@@ -3,6 +3,7 @@ import DOMPurify from 'dompurify'
 import { computed, onMounted, reactive, ref, shallowRef } from 'vue'
 import type { FederationInstance } from '@/adapters/types'
 import AppTime from '@/components/common/AppTime.vue'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import EditorTabs from '@/components/common/EditorTabs.vue'
 import I18n from '@/components/common/I18n.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
@@ -48,7 +49,7 @@ const instance = shallowRef<FederationInstance | null>(
   props.initialInstance ?? null,
 )
 const isLoading = ref(!props.initialInstance)
-const error = ref<string | null>(null)
+const error = ref<AppError | null>(null)
 
 /**
  * リモートサーバーの /api/meta から取れるバナー/ヘッダー画像 URL 等を保持。
@@ -68,7 +69,10 @@ async function loadRemoteMeta() {
 async function loadInstance() {
   const acc = accountsStore.accounts.find((a) => a.id === props.accountId)
   if (!acc) {
-    error.value = i18n.ts._common.accountNotFound
+    error.value = new AppError(
+      'ACCOUNT_NOT_FOUND',
+      i18n.ts._common.accountNotFound,
+    )
     isLoading.value = false
     return
   }
@@ -79,7 +83,7 @@ async function loadInstance() {
     if (!adapter) throw new Error(i18n.ts._common.accountNotFound)
     instance.value = await adapter.api.getFederationInstance(props.host)
   } catch (e) {
-    error.value = AppError.from(e).message
+    error.value = AppError.from(e)
   } finally {
     isLoading.value = false
   }
@@ -227,9 +231,15 @@ const statusBadges = computed(() => {
       <LoadingSpinner />
     </div>
 
-    <div v-else-if="error && !instance" :class="[$style.stateMessage, $style.stateError]">
-      <p>{{ error }}</p>
-    </div>
+    <ColumnEmptyState
+      v-else-if="error && !instance"
+      :error="error"
+      :account-id="accountId"
+      is-error
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="loadInstance"
+    />
 
     <template v-else-if="instance">
       <EditorTabs v-model="tab" :tabs="TAB_DEFS" />
@@ -436,7 +446,7 @@ const statusBadges = computed(() => {
 
         <!-- Raw JSON -->
         <div v-show="tab === 'raw'" :class="$style.rawPane">
-          <RawJsonView :json="rawJson" :loading="isLoading" :error="error">
+          <RawJsonView :json="rawJson" :loading="isLoading" :error="error?.message">
             <template #hint>
               <i class="ti ti-info-circle" />
               <I18n :src="i18n.ts._common.rawResponse"><template #endpoint><code>/api/federation/show-instance</code></template></I18n>
@@ -463,11 +473,6 @@ const statusBadges = computed(() => {
   align-items: center;
   justify-content: center;
   padding: 40px 0;
-}
-
-.stateError {
-  color: var(--nd-love);
-  font-size: var(--nd-font-body);
 }
 
 .tabContent {

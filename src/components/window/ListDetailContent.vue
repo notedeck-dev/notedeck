@@ -45,12 +45,12 @@ interface UserSummary {
 }
 
 const list = ref<UserList | null>(null)
-const listError = ref<string | null>(null)
+const listError = ref<AppError | null>(null)
 const listLoading = ref(true)
 
 const members = shallowRef<UserSummary[]>([])
 const membersLoading = ref(false)
-const membersError = ref<string | null>(null)
+const membersError = ref<AppError | null>(null)
 
 const isOwnList = computed(
   () => !!list.value && list.value.userId === account.value?.userId,
@@ -83,7 +83,7 @@ async function loadList() {
       await loadMembers(fetched.userIds)
     }
   } catch (e) {
-    listError.value = AppError.from(e).message
+    listError.value = AppError.from(e)
   } finally {
     listLoading.value = false
   }
@@ -98,7 +98,7 @@ async function loadMembers(userIds: string[]) {
       members.value = raw as UserSummary[]
     }
   } catch (e) {
-    membersError.value = AppError.from(e).message
+    membersError.value = AppError.from(e)
   } finally {
     membersLoading.value = false
   }
@@ -154,7 +154,15 @@ onMounted(loadList)
 <template>
   <div :class="$style.root">
     <div v-if="listLoading" :class="$style.loading"><LoadingSpinner /></div>
-    <ColumnEmptyState v-else-if="listError" :message="listError" is-error />
+    <ColumnEmptyState
+      v-else-if="listError"
+      :error="listError"
+      :account-id="accountId"
+      is-error
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="loadList"
+    />
     <template v-else-if="list">
       <div :class="$style.header">
         <div :class="$style.titleRow">
@@ -176,6 +184,8 @@ onMounted(loadList)
             class="_button"
             :class="[$style.favBtn, { [$style.favActive]: list.isLiked }]"
             :disabled="togglingFavorite"
+            :aria-label="i18n.ts._listDetailContent.favorite"
+            :aria-pressed="list.isLiked === true"
             @click="toggleFavorite"
           >
             <i class="ti ti-star" />
@@ -197,8 +207,12 @@ onMounted(loadList)
         </div>
         <ColumnEmptyState
           v-else-if="membersError"
-          :message="membersError"
+          :error="membersError"
+          :account-id="accountId"
           is-error
+          :cta-label="i18n.ts._common.retry"
+          cta-icon="ti-refresh"
+          @cta="loadMembers(list.userIds ?? [])"
         />
         <ColumnEmptyState
           v-else-if="members.length === 0"

@@ -26,9 +26,10 @@ const windowsStore = useWindowsStore()
 const {
   items: userGalleryPosts,
   isLoading,
-  error,
+  appError: error,
   load,
   loadMore,
+  retry,
 } = usePaginatedList<GalleryPost>({
   fetch: async (untilId) => {
     return (await apiFor(props.accountId)).getUserGalleryBy(props.userId, {
@@ -101,9 +102,13 @@ function openUserGallery(post: GalleryPost) {
     </div>
     <ColumnEmptyState
       v-else-if="error"
-      :message="error"
+      :error="error"
+      :account-id="accountId"
       is-error
       :image-url="errorImageUrl"
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="retry"
     />
     <ColumnEmptyState
       v-else-if="userGalleryPosts.length === 0"

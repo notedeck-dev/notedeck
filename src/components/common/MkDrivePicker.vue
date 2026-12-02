@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { NormalizedDriveFile } from '@/adapters/types'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkFileGrid from '@/components/common/MkFileGrid.vue'
 import MkFolderGrid from '@/components/common/MkFolderGrid.vue'
@@ -9,7 +10,7 @@ import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
 import { i18n } from '@/i18n'
 import { useThemeStore } from '@/stores/theme'
 import { useUiStore } from '@/stores/ui'
-import { AppError, authErrorMessage } from '@/utils/errors'
+import { AppError } from '@/utils/errors'
 
 const props = defineProps<{
   accountId: string
@@ -146,7 +147,15 @@ fetchDrive()
     <!-- Content -->
     <div :class="$style.dpContent">
       <div v-if="loading" :class="$style.dpEmpty"><LoadingSpinner /></div>
-      <div v-else-if="error" :class="[$style.dpEmpty, $style.dpError]">{{ error.isAuth ? authErrorMessage() : error.message }}</div>
+      <ColumnEmptyState
+        v-else-if="error"
+        :error="error"
+        :account-id="accountId"
+        is-error
+        :cta-label="i18n.ts._common.retry"
+        cta-icon="ti-refresh"
+        @cta="fetchDrive()"
+      />
       <template v-else>
         <!-- ドライブカラムと同じ連続配置 (3 列固定)。アップロードはヘッダーに集約 -->
         <div :class="$style.dpItemsGrid">
@@ -240,11 +249,6 @@ fetchDrive()
   text-align: center;
   font-size: var(--nd-font-md);
   opacity: 0.5;
-}
-
-.dpError {
-  color: var(--nd-love);
-  opacity: 1;
 }
 
 .dpUploadError {

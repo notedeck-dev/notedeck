@@ -30,7 +30,7 @@ const account = computed(() =>
 )
 
 const clip = ref<Clip | null>(null)
-const clipError = ref<string | null>(null)
+const clipError = ref<AppError | null>(null)
 const clipLoading = ref(true)
 
 const NOTES_PAGE_SIZE = 20
@@ -40,9 +40,10 @@ let adapter: ServerAdapter | null = null
 const {
   items: notes,
   isLoading: notesLoading,
-  error: notesError,
+  appError: notesError,
   load: loadNotes,
   loadMore: loadMoreNotes,
+  retry: retryNotes,
 } = usePaginatedList<NormalizedNote>({
   fetch: (untilId) =>
     adapter
@@ -128,7 +129,7 @@ async function loadClip() {
   try {
     clip.value = await (await apiFor(props.accountId)).getClip(props.clipId)
   } catch (e) {
-    clipError.value = AppError.from(e).message
+    clipError.value = AppError.from(e)
   } finally {
     clipLoading.value = false
   }
@@ -168,28 +169,43 @@ async function toggleFavorite() {
   }
 }
 
-onMounted(async () => {
+async function init() {
+  clipLoading.value = true
+  clipError.value = null
   const acc = accountsStore.accounts.find((a) => a.id === props.accountId)
   if (!acc) {
-    clipError.value = i18n.ts._common.accountNotFound
+    clipError.value = new AppError(
+      'ACCOUNT_NOT_FOUND',
+      i18n.ts._common.accountNotFound,
+    )
     clipLoading.value = false
     return
   }
   try {
     adapter = await forView(acc.id)
   } catch (e) {
-    clipError.value = AppError.from(e).message
+    clipError.value = AppError.from(e)
     clipLoading.value = false
     return
   }
   await Promise.all([loadClip(), loadNotes()])
-})
+}
+
+onMounted(init)
 </script>
 
 <template>
   <div :class="$style.root" @scroll="onScroll">
     <div v-if="clipLoading" :class="$style.loading"><LoadingSpinner /></div>
-    <ColumnEmptyState v-else-if="clipError" :message="clipError" is-error />
+    <ColumnEmptyState
+      v-else-if="clipError"
+      :error="clipError"
+      :account-id="accountId"
+      is-error
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="init"
+    />
     <template v-else-if="clip">
       <div :class="$style.header">
         <div :class="$style.titleRow">
@@ -212,6 +228,8 @@ onMounted(async () => {
             class="_button"
             :class="[$style.favBtn, { [$style.favActive]: clip.isFavorited }]"
             :disabled="togglingFavorite"
+            :aria-label="i18n.ts._clipDetailContent.favorite"
+            :aria-pressed="clip.isFavorited === true"
             @click="toggleFavorite"
           >
             <i class="ti ti-star" />
@@ -238,8 +256,12 @@ onMounted(async () => {
         </div>
         <ColumnEmptyState
           v-else-if="notesError"
-          :message="notesError"
+          :error="notesError"
+          :account-id="accountId"
           is-error
+          :cta-label="i18n.ts._common.retry"
+          cta-icon="ti-refresh"
+          @cta="retryNotes"
         />
         <ColumnEmptyState
           v-else-if="visibleNotes.length === 0"

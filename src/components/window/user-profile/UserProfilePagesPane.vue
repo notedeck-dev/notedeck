@@ -24,9 +24,10 @@ const windowsStore = useWindowsStore()
 const {
   items: userPages,
   isLoading,
-  error,
+  appError: error,
   load,
   loadMore,
+  retry,
 } = usePaginatedList<Page>({
   fetch: async (untilId) => {
     return (await apiFor(props.accountId)).getUserPagesBy(props.userId, {
@@ -69,9 +70,11 @@ function openUserPage(pageId: string) {
       :cards="cards"
       :is-loading="isLoading"
       :error="error"
+      :account-id="accountId"
       :empty-message="i18n.ts._userProfilePagesPane.empty"
       :info-image-url="infoImageUrl"
       :error-image-url="errorImageUrl"
+      @retry="retry"
       @select="openUserPage"
     />
   </div>

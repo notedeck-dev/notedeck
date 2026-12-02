@@ -1426,7 +1426,6 @@ _driveFileDetailContent:
 
 _editHistoryContent:
   subtitle: "Edit history of {label}"
-  loading: "Loading…"
   empty: "No edit history yet"
   latest: "Latest"
   restore: "Restore to #{n}"
@@ -1444,8 +1443,6 @@ _followListContent:
   following: "Following"
   noFollowing: "Not following anyone"
   noFollowers: "No followers"
-  fetchFailed: "Failed to fetch ({code})"
-  loadFailed: "Failed to load ({code})"
 
 _instanceProfileContent:
   unknown: "Unknown"
@@ -1469,11 +1466,6 @@ _keybindsContent:
   osGlobalNeedsModifier: "A system-wide hotkey needs Ctrl, Shift or Alt"
   osGlobalRegisterFailed: "Could not register system-wide hotkeys (taken by another app or the OS): {keys}"
   codeHint: "Your customizations as JSON (differences from the defaults only)"
-  toggleDarkMode: "Toggle dark mode"
-  popOutColumn: "Pop out column to a window"
-  newWindow: "New window"
-  closeAllWindows: "Close all windows"
-  pipWindow: "PiP window"
   profileN: "Profile {n}"
   categoryGeneral: "General"
   categoryNavigation: "Navigation"
@@ -1490,7 +1482,6 @@ _listDetailContent:
   favoriteFailed: "Couldn’t update favorites ({code})"
 
 _memoEditorContent:
-  loading: "Loading…"
   notFound: "This memo was not found"
   deleteTitle: "Delete memo"
   deleteMessage: "Delete the selected memo?"

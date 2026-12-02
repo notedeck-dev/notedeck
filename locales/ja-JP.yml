@@ -196,6 +196,8 @@ _common:
   export: "エクスポート"
   copied: "コピー済み"
   copiedToClipboard: "コピーしました"
+  copyFailed: "コピーに失敗しました"
+  importFailed: "インポートに失敗しました"
   code: "コード"
   visual: "ビジュアル"
   back: "戻る"
@@ -332,6 +334,10 @@ _formNumber:
   outOfRange: "{min} から {max} までの値を入力してください"
   tooSmall: "{min} 以上の値を入力してください"
   tooLarge: "{max} 以下の値を入力してください"
+
+_galleryDetailContent:
+  like: "いいね"
+  likeFailed: "いいねに失敗しました ({code})"
 
 _galleryItemMenu:
   open: "開く"
@@ -1168,6 +1174,7 @@ _clipDetailContent:
   reactionFailed: "リアクションに失敗しました ({code})"
   voteFailed: "投票に失敗しました ({code})"
   favoriteFailed: "お気に入り操作に失敗しました ({code})"
+  favorite: "お気に入り"
 
 _connectionsContent:
   localBadge: "この端末の中で動くサービス (ローカル接続)"
@@ -1189,7 +1196,6 @@ _driveFileDetailContent:
 
 _editHistoryContent:
   subtitle: "{label}の編集履歴"
-  loading: "読み込み中..."
   empty: "編集履歴はまだありません"
   latest: "直前"
   restore: "#{n} の状態に戻す"
@@ -1207,8 +1213,6 @@ _followListContent:
   following: "フォロー"
   noFollowing: "フォローしているユーザーはいません"
   noFollowers: "フォロワーはいません"
-  fetchFailed: "取得に失敗しました ({code})"
-  loadFailed: "読み込みに失敗しました ({code})"
 
 _instanceProfileContent:
   unknown: "不明"
@@ -1232,11 +1236,6 @@ _keybindsContent:
   osGlobalNeedsModifier: "OS 全体のホットキーには Ctrl / Shift / Alt のいずれかが要ります"
   osGlobalRegisterFailed: "OS 全体のホットキーを登録できませんでした (他のアプリや OS が使用中): {keys}"
   codeHint: "ユーザーカスタマイズの JSON (デフォルトからの差分のみ)"
-  toggleDarkMode: "ダークモード切り替え"
-  popOutColumn: "カラムを別ウィンドウ"
-  newWindow: "新規ウィンドウ"
-  closeAllWindows: "全ウィンドウを閉じる"
-  pipWindow: "PiP ウィンドウ"
   profileN: "プロファイル {n}"
   categoryGeneral: "全般"
   categoryNavigation: "ナビゲーション"
@@ -1250,9 +1249,9 @@ _listDetailContent:
     other: "{count} メンバー"
   noMembers: "メンバーがいません"
   favoriteFailed: "お気に入り操作に失敗しました ({code})"
+  favorite: "お気に入り"
 
 _memoEditorContent:
-  loading: "読み込み中..."
   notFound: "このメモは見つかりません"
   deleteTitle: "メモを削除"
   deleteMessage: "選択したメモを削除しますか？"
@@ -1287,6 +1286,10 @@ _notificationInspectorContent:
   noApUri: "この通知には ActivityPub URI がありません"
   noNote: "この通知には紐づくノートがないため ActivityPub を解決できません"
 
+_pageDetailContent:
+  like: "いいね"
+  likeFailed: "いいねに失敗しました ({code})"
+
 _pageEditContent:
   title: "タイトル"
   summary: "概要"
@@ -1306,6 +1309,8 @@ _petSection:
 
 _playDetailContent:
   showSource: "ソースを表示"
+  like: "いいね"
+  likeFailed: "いいねに失敗しました ({code})"
 
 _playEditContent:
   title: "タイトル"
@@ -1396,6 +1401,7 @@ _userProfileContent:
   tabClips: "クリップ"
   tabAchievements: "実績"
   editProfile: "プロフィールを編集"
+  pinFailed: "ピン留めの変更に失敗しました ({code})"
 
 _widgetEditContent:
   autoRunOnTitle: "自動実行: 有効 (クリックで切り替え)"

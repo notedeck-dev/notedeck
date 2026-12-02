@@ -3,6 +3,7 @@ import { markdown } from '@codemirror/lang-markdown'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import EditorTabs from '@/components/common/EditorTabs.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MemoCard from '@/components/common/MemoCard.vue'
 import PopupMenu from '@/components/common/PopupMenu.vue'
 import { openEditHistoryWindow } from '@/composables/useEditHistoryWindow'
@@ -210,7 +211,7 @@ async function onDelete() {
 
     <!-- Visual tab: rendered preview -->
     <div v-show="tab === 'visual'" :class="$style.visualPanel">
-      <div v-if="!loaded" :class="$style.placeholder">{{ i18n.ts._memoEditorContent.loading }}</div>
+      <div v-if="!loaded" :class="$style.placeholder"><LoadingSpinner /></div>
       <ColumnEmptyState
         v-else-if="notFound"
         :message="i18n.ts._memoEditorContent.notFound"
@@ -230,7 +231,7 @@ async function onDelete() {
 
     <!-- Code tab: raw Markdown editor -->
     <div v-show="tab === 'code'" :class="$style.codePanel">
-      <div v-if="!loaded" :class="$style.placeholder">{{ i18n.ts._memoEditorContent.loading }}</div>
+      <div v-if="!loaded" :class="$style.placeholder"><LoadingSpinner /></div>
       <ColumnEmptyState
         v-else-if="notFound"
         :message="i18n.ts._memoEditorContent.notFound"

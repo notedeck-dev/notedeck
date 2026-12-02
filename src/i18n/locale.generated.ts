@@ -360,6 +360,10 @@ export interface Locale {
     readonly "copied": string
     /** コピーしました */
     readonly "copiedToClipboard": string
+    /** コピーに失敗しました */
+    readonly "copyFailed": string
+    /** インポートに失敗しました */
+    readonly "importFailed": string
     /** コード */
     readonly "code": string
     /** ビジュアル */
@@ -620,6 +624,12 @@ export interface Locale {
     readonly "tooSmall": ParameterizedString<'min'>
     /** {max} 以下の値を入力してください */
     readonly "tooLarge": ParameterizedString<'max'>
+  }
+  readonly "_galleryDetailContent": {
+    /** いいね */
+    readonly "like": string
+    /** いいねに失敗しました ({code}) */
+    readonly "likeFailed": ParameterizedString<'code'>
   }
   readonly "_galleryItemMenu": {
     /** 開く */
@@ -2138,6 +2148,8 @@ export interface Locale {
     readonly "voteFailed": ParameterizedString<'code'>
     /** お気に入り操作に失敗しました ({code}) */
     readonly "favoriteFailed": ParameterizedString<'code'>
+    /** お気に入り */
+    readonly "favorite": string
   }
   readonly "_connectionsContent": {
     /** この端末の中で動くサービス (ローカル接続) */
@@ -2174,8 +2186,6 @@ export interface Locale {
   readonly "_editHistoryContent": {
     /** {label}の編集履歴 */
     readonly "subtitle": ParameterizedString<'label'>
-    /** 読み込み中... */
-    readonly "loading": string
     /** 編集履歴はまだありません */
     readonly "empty": string
     /** 直前 */
@@ -2206,10 +2216,6 @@ export interface Locale {
     readonly "noFollowing": string
     /** フォロワーはいません */
     readonly "noFollowers": string
-    /** 取得に失敗しました ({code}) */
-    readonly "fetchFailed": ParameterizedString<'code'>
-    /** 読み込みに失敗しました ({code}) */
-    readonly "loadFailed": ParameterizedString<'code'>
   }
   readonly "_instanceProfileContent": {
     /** 不明 */
@@ -2252,16 +2258,6 @@ export interface Locale {
     readonly "osGlobalRegisterFailed": ParameterizedString<'keys'>
     /** ユーザーカスタマイズの JSON (デフォルトからの差分のみ) */
     readonly "codeHint": string
-    /** ダークモード切り替え */
-    readonly "toggleDarkMode": string
-    /** カラムを別ウィンドウ */
-    readonly "popOutColumn": string
-    /** 新規ウィンドウ */
-    readonly "newWindow": string
-    /** 全ウィンドウを閉じる */
-    readonly "closeAllWindows": string
-    /** PiP ウィンドウ */
-    readonly "pipWindow": string
     /** プロファイル {n} */
     readonly "profileN": ParameterizedString<'n'>
     /** 全般 */
@@ -2284,10 +2280,10 @@ export interface Locale {
     readonly "noMembers": string
     /** お気に入り操作に失敗しました ({code}) */
     readonly "favoriteFailed": ParameterizedString<'code'>
+    /** お気に入り */
+    readonly "favorite": string
   }
   readonly "_memoEditorContent": {
-    /** 読み込み中... */
-    readonly "loading": string
     /** このメモは見つかりません */
     readonly "notFound": string
     /** メモを削除 */
@@ -2347,6 +2343,12 @@ export interface Locale {
     /** この通知には紐づくノートがないため ActivityPub を解決できません */
     readonly "noNote": string
   }
+  readonly "_pageDetailContent": {
+    /** いいね */
+    readonly "like": string
+    /** いいねに失敗しました ({code}) */
+    readonly "likeFailed": ParameterizedString<'code'>
+  }
   readonly "_pageEditContent": {
     /** タイトル */
     readonly "title": string
@@ -2378,6 +2380,10 @@ export interface Locale {
   readonly "_playDetailContent": {
     /** ソースを表示 */
     readonly "showSource": string
+    /** いいね */
+    readonly "like": string
+    /** いいねに失敗しました ({code}) */
+    readonly "likeFailed": ParameterizedString<'code'>
   }
   readonly "_playEditContent": {
     /** タイトル */
@@ -2536,6 +2542,8 @@ export interface Locale {
     readonly "tabAchievements": string
     /** プロフィールを編集 */
     readonly "editProfile": string
+    /** ピン留めの変更に失敗しました ({code}) */
+    readonly "pinFailed": ParameterizedString<'code'>
   }
   readonly "_widgetEditContent": {
     /** 自動実行: 有効 (クリックで切り替え) */

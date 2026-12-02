@@ -27,9 +27,10 @@ const windowsStore = useWindowsStore()
 const {
   items: profileClips,
   isLoading,
-  error,
+  appError: error,
   load,
   loadMore,
+  retry,
 } = usePaginatedList<Clip>({
   fetch: async (untilId) => {
     if (props.isOwnProfile) {
@@ -81,9 +82,11 @@ function openClip(clipId: string) {
       :cards="cards"
       :is-loading="isLoading"
       :error="error"
+      :account-id="accountId"
       :empty-message="i18n.ts._userProfileClipsPane.empty"
       :info-image-url="infoImageUrl"
       :error-image-url="errorImageUrl"
+      @retry="retry"
       @select="openClip"
     />
   </div>
