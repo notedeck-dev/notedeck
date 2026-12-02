@@ -735,9 +735,9 @@ function onPaste(e: ClipboardEvent) {
 
           <!-- Local only (hidden in inline channel mode: always local-only) -->
           <button
-            v-if="!inline && visibility !== 'specified' && visibility !== 'private'"
+            v-if="!inline"
             class="_button"
-            :class="[$style.headerBtn, $style.localOnlyBtn, { [$style.active]: localOnly }]"
+            :class="[$style.headerBtn, $style.localOnlyBtn, { [$style.active]: localOnly, [$style.localOnlyHidden]: visibility === 'specified' || visibility === 'private' }]"
             :title="localOnly ? i18n.ts._mkPostForm.localOnly : i18n.ts._mkPostForm.federated"
             @click="localOnly = !localOnly"
           >
@@ -1704,6 +1704,11 @@ function onPaste(e: ClipboardEvent) {
   &.active {
     color: var(--nd-error);
   }
+}
+
+/* 連合を選べない公開範囲では出さないが、場所は残して隣の公開範囲ボタンを跳ばさない */
+.localOnlyHidden {
+  visibility: hidden;
 }
 
 /* ── More menu ── */
