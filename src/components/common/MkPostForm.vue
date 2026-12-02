@@ -24,6 +24,7 @@ import {
   type TriggerType,
   useAutocomplete,
 } from '@/composables/useAutocomplete'
+import { useBackButton } from '@/composables/useBackButton'
 import type { StoredDraft } from '@/composables/useDrafts'
 import { showLoginPrompt } from '@/composables/useLoginPrompt'
 import type { StoredMemo } from '@/composables/useMemos'
@@ -558,11 +559,11 @@ let closing = false
 
 /** ×・オーバーレイ・Esc の閉じ経路を集約。自動保存 OFF で書きかけが
  *  あるときだけ「保存して閉じる / 破棄 / キャンセル」を確認する */
-async function requestClose() {
-  if (closing) return
+async function requestClose(): Promise<boolean> {
+  if (closing) return false
   if (posted.value || autoSaveEnabled.value || !hasAnyContent()) {
     emit('close')
-    return
+    return true
   }
   closing = true
   try {
@@ -587,13 +588,30 @@ async function requestClose() {
     if (choice === 'save') {
       await saveCurrentSlot()
       emit('close')
-    } else if (choice === 'discard') {
-      emit('close')
+      return true
     }
+    if (choice === 'discard') {
+      emit('close')
+      return true
+    }
+    return false
   } finally {
     closing = false
   }
 }
+
+// Android back button / gesture。非 inline のフォームはどこから開いてもここで
+// 登録する (開く側では登録しない)。useBackButton は false → true の遷移で
+// 登録されるため mount 後に立てる
+const backRegistered = ref(false)
+onMounted(() => {
+  if (!props.inline) backRegistered.value = true
+})
+useBackButton(backRegistered, async () => {
+  backRegistered.value = false
+  // 確認でキャンセルされたら開いたままなので登録し直す
+  if (!(await requestClose())) backRegistered.value = true
+})
 
 function onKeydown(e: KeyboardEvent) {
   if (acHandleKeydown(e)) return
