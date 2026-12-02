@@ -179,12 +179,12 @@ _capabilities:
     list: "List accounts"
   ai:
     chat: "Ask AI"
-    listPersonas: "List persona skills"
+    listPersonas: "List character skills"
     sessions:
       list: "List AI sessions"
       read: "Read AI session"
       search: "Search AI session contents"
-    setPersona: "Switch AI persona"
+    setPersona: "Switch AI character"
   aiscript:
     logs: "Get AiScript logs"
     validate: "Validate AiScript syntax"
@@ -276,7 +276,7 @@ _capabilities:
     config: "Current AI settings snapshot"
     heartbeat: "HEARTBEAT settings snapshot"
     permissions: "Get current permissions"
-    persona: "Current AI persona"
+    persona: "Current AI character"
   metrics:
     read: "Get runtime metrics"
   misstore:
@@ -385,7 +385,7 @@ _capabilities:
     unmute: "Unmute user"
     unrenoteMute: "Unmute renotes"
   vault:
-    fetch: "HTTP request via Vault connection"
+    fetch: "HTTP request via external service connection"
   widgets:
     create: "Create widget"
     delete: "Delete widget"
@@ -3708,19 +3708,23 @@ _native:
     notesDelete:
       title: "Delete note"
       message: "Deletes the note (ID: {noteId}). This can’t be undone (renotes, quotes, favorites, clips and so on go with it)."
+      messageKnown: "Deletes the note by {author}. This can’t be undone (renotes, quotes, favorites, clips and so on go with it)."
       ok: "Delete"
     userFollow:
       title: "Send follow"
       message: "Sends a follow request to the user (ID: {userId}) (they get a “followed you” notification). Locked accounts need to approve it."
+      messageKnown: "Sends a follow request to {who} (they get a “followed you” notification). Locked accounts need to approve it."
       ok: "Follow"
     userUnfollow:
       title: "Unfollow"
       message: "Unfollows the user (ID: {userId}) (they are not notified)."
+      messageKnown: "Unfollows {who} (they are not notified)."
       ok: "Unfollow"
     markRead:
       title: "Mark all notifications as read"
       messageAll: "Marks every notification of all logged-in accounts as read."
       messageAccount: "Marks every notification of the account (ID: {accountId}) as read."
+      messageAccountKnown: "Marks every notification of {account} as read."
       ok: "Mark as read"
     registrySet:
       title: "Write to registry"
@@ -3767,6 +3771,12 @@ _native:
         title: "Delete skill"
         message: "Permanently deletes {name} (v{version} / mode: {mode}). Its settings, body and edit history are all removed. This can’t be undone."
         ok: "Delete"
+      modes:
+        always: "Always"
+        manual: "Manual"
+        trigger: "Auto"
+        heartbeat: "HEARTBEAT"
+      summary: "{mode} mode"
     themes:
       create:
         title: "Install theme"
@@ -3801,6 +3811,9 @@ _native:
       summary_plural:
         one: "{base} theme / {count} variable"
         other: "{base} theme / {count} variables"
+      bases:
+        light: "light"
+        dark: "dark"
     plugins:
       setEnabled:
         title: "Enable plugin"
@@ -3849,12 +3862,12 @@ _native:
       set:
         title: "Change keybinding"
         message_plural:
-          one: "Sets {count} shortcut for the command {commandId}. You can restore the default later."
-          other: "Sets {count} shortcuts for the command {commandId}. You can restore the default later."
+          one: "Sets {count} shortcut for the command “{commandId}”. You can restore the default later."
+          other: "Sets {count} shortcuts for the command “{commandId}”. You can restore the default later."
         ok: "Change"
       reset:
         title: "Reset keybinding to default"
-        message: "Discards the custom shortcuts of the command {commandId} and restores the default."
+        message: "Discards the custom shortcuts of the command “{commandId}” and restores the default."
       resetAll:
         title: "Reset all keybindings to default"
         message: "Discards the custom shortcuts of every command and restores all defaults."

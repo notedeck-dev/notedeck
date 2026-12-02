@@ -2143,6 +2143,60 @@ describe('notecore 発の確認要求 (#1133 縦切り 2)', () => {
     })
   })
 
+  it('core が組んだ確認 (英語の正本文 + 手がかり) は表示言語にしてから行を足す', async () => {
+    // notecore の `exec/preview.rs` が返す形。描き直しが後だと、前後に足した行
+    // (クロスアカウントの実行アカウントなど) が本文ごと上書きされて消える
+    setActivePinia(createPinia())
+    const corePreview = {
+      title: 'Delete note',
+      message: 'Deletes the note (ID: n1).',
+      i18n: {
+        title: { key: '_native.preview.notesDelete.title', params: {} },
+        message: {
+          key: '_native.preview.notesDelete.message',
+          params: { noteId: 'n1' },
+        },
+      },
+    }
+    registerCapability(
+      makeCapability({
+        id: 'notes.delete',
+        permissions: ['notes.write'],
+        actsAsAccount: true,
+        requiresConfirmation: () => structuredClone(corePreview),
+        execute: () => 'ok',
+      }),
+    )
+    const preview = await previewConfirmation(
+      'notes.delete',
+      { noteId: 'n1', accountId: 'acc-other' },
+      ctxWithPreset('full'),
+      { crossAccount: true },
+    )
+    expect(preview.options?.title).toBe('ノートを削除')
+    const lines = (preview.options?.message ?? '').split('\n')
+    expect(lines).toHaveLength(2)
+    expect(lines[0]).toContain('acc-other')
+    expect(lines[1]).toMatch(/^ノート \(ID: n1\) を削除します/)
+    expect(preview.options).not.toHaveProperty('i18n')
+
+    // 本人操作 (パレットの CLI) の確認も表示言語で出る
+    let shown: { title: string; message: string } | undefined
+    await dispatchCapability(
+      'notes.delete',
+      { noteId: 'n1' },
+      { principal: { kind: 'user' } },
+      {
+        confirmFn: async (o) => {
+          shown = o
+          return { accepted: false, remember: false }
+        },
+      },
+    )
+    expect(shown?.title).toBe('ノートを削除')
+    expect(shown?.message).toMatch(/^ノート \(ID: n1\) を削除します/)
+  })
+
   it('previewConfirmation: 宣言なし / no-op / 記憶済み / 未登録は確認不要', async () => {
     registerCapability(makeCapability({ id: 'a', execute: () => 'ok' }))
     registerCapability(

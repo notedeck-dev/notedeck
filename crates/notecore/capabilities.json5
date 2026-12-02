@@ -137,7 +137,7 @@
       },
     },
     'ai.listPersonas': {
-      label: 'persona 用 skill 一覧',
+      label: 'キャラクター用のスキル一覧',
       category: 'general',
       icon: 'ti-user-circle',
       permissions: [
@@ -216,7 +216,7 @@
       },
     },
     'ai.setPersona': {
-      label: 'AI persona を切替',
+      label: 'AI のキャラクターを切り替え',
       category: 'general',
       icon: 'ti-user-circle',
       permissions: [
@@ -2101,7 +2101,7 @@
       },
     },
     'meta.activeSkills': {
-      label: 'active な skill 一覧',
+      label: '有効なスキル一覧',
       category: 'general',
       icon: 'ti-book-2',
       permissions: [],
@@ -2153,7 +2153,7 @@
       },
     },
     'meta.persona': {
-      label: '現在の AI persona',
+      label: '現在の AI のキャラクター',
       category: 'general',
       icon: 'ti-user-circle',
       permissions: [],
@@ -4572,7 +4572,7 @@
     'vault.fetch': {
       destinations: ['path'],
       untrusted: true,
-      label: 'Vault 接続で HTTP リクエスト',
+      label: '外部サービス接続で HTTP リクエスト',
       category: 'general',
       icon: 'ti-plug-connected',
       permissions: [

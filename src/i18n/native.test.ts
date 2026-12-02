@@ -57,14 +57,16 @@ describe('localizeNative', () => {
         i18n: {
           description: {
             key: '_native.preview.themes.update.description',
-            params: { base: 'dark' },
+            params: {
+              base: { key: '_native.preview.themes.bases.dark', params: {} },
+            },
           },
         },
       },
     })
     expect(out).toEqual({
       title: 'x',
-      installPreview: { kind: 'theme', description: 'dark テーマ' },
+      installPreview: { kind: 'theme', description: 'ダークテーマ' },
     })
   })
 

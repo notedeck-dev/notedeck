@@ -203,7 +203,7 @@ pub async fn preview(
         return memory::preview(core, id, &params, ctx);
     }
     Ok(Some(
-        preview::custom(id, &params).unwrap_or_else(|| preview::generic(id, &params)),
+        preview::custom(core, id, &params).unwrap_or_else(|| preview::generic(id, &params)),
     ))
 }
 

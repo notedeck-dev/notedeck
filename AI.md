@@ -56,6 +56,8 @@ AI チャット、手元の CLI、人格と記憶、capability、資格情報、
 
 確認が要る core capability の表示内容は notemaid の `capability_preview` が組む (`exec/preview.rs`。固有の文面が無いものはラベル + 引数 JSON の汎用形)。AI のターンでは、デバイスが居るときは従来どおりデバイスの dispatcher が確認内容に帰属 / 理由の行を足す。デバイスが答えられないとき (`ai/confirm-preview` の失敗) に限り、core の capability なら `CoreExecutor::preview` (notemaid 自身) で組む。
 
+**確認には ID ではなく「何に対する操作か」を出す**: 口座 (`@user@host`) / skill のモード / テーマの明暗のように notemaid が知っているものは `exec/preview.rs` 側で表示名にする。ノートの作者と本文・ユーザーの名前・コマンドの表示名はデバイスにしか無いので、`implementCore` の第 3 引数 (`ConfirmDetail`) で本文を補う (`src/capabilities/confirmDetail.ts`)。**確認を出すためだけの通信はしない** — 読み込み済みのノート / 開いたプロフィールに無ければ ID のまま出す。他人由来の文字列は `confirmText` で 1 行に畳み (改行・制御文字・書字方向の制御を落とし、長さを切る)、ノートの本文はアプリの文に混ぜず引用の枠 (`code`) に出す。dispatcher は core の確認 (英語の正本文 + 辞書の手がかり) を表示言語にしてから帰属 / 実行アカウントなどの行を足す (後から描き直すと足した行が消える)。
+
 AI のターン経路は dispatcher を通らないので、dispatcher の実行後 hook (AI Spotlight) は core capability の AI 実行では光らない (プラグイン / 本人操作の経路では従来どおり)。
 
 ### 設定フォルダへの書込と変更通知

@@ -190,11 +190,11 @@ builtin capability の実体は `src/capabilities/builtins/` 配下にあり、�
 | account | `account.current` | 現在のアカウント情報 | `account.read` | — |
 | account | `account.list` | アカウント一覧 | `account.read` | — |
 | ai | `ai.chat` | AI に問い合わせる (AI からは呼べない) | `ai.invoke` | — |
-| ai | `ai.listPersonas` | persona 用 skill 一覧 | `skills.read` | — |
+| ai | `ai.listPersonas` | キャラクター用のスキル一覧 | `skills.read` | — |
 | ai | `ai.sessions.list` | AI セッション一覧 | `ai.sessions.read` | — |
 | ai | `ai.sessions.read` | AI セッションを読む | `ai.sessions.read` | — |
 | ai | `ai.sessions.search` | AI セッション本文を検索 | `ai.sessions.read` | — |
-| ai | `ai.setPersona` | AI persona を切替 | `ai.persona.write` | あり |
+| ai | `ai.setPersona` | AI のキャラクターを切り替え | `ai.persona.write` | あり |
 | aiscript | `aiscript.logs` | AiScript 実行ログを取得 | `logs.read` | — |
 | aiscript | `aiscript.validate` | AiScript を構文検証する | — | — |
 | announcements | `announcements.list` | サーバーアナウンス一覧 | `account.read` | — |
@@ -254,11 +254,11 @@ builtin capability の実体は `src/capabilities/builtins/` 配下にあり、�
 | memos | `memos.revert` | メモを過去の状態に戻す | `memos.write` | あり |
 | memos | `memos.search` | メモを検索 | `memos.read` | — |
 | memos | `memos.update` | メモを更新 | `memos.write` | あり |
-| meta | `meta.activeSkills` | active な skill 一覧 | — | — |
+| meta | `meta.activeSkills` | 有効なスキル一覧 | — | — |
 | meta | `meta.config` | 現在の AI 設定スナップショット | — | — |
 | meta | `meta.heartbeat` | HEARTBEAT 設定スナップショット | — | — |
 | meta | `meta.permissions` | 現在の permission を取得 | — | — |
-| meta | `meta.persona` | 現在の AI persona | — | — |
+| meta | `meta.persona` | 現在の AI のキャラクター | — | — |
 | metrics | `metrics.read` | 実行時メトリクスを取得 | `deck.read` | — |
 | misstore | `misstore.search` | MisStore を検索 | `network.external` | — |
 | navbar | `navbar.list` | ナビバー構成を読む | — | — |
@@ -348,7 +348,7 @@ builtin capability の実体は `src/capabilities/builtins/` 配下にあり、�
 | user | `user.unfollow` | ユーザーのフォローを解除 | `account.write` | あり |
 | user | `user.unmute` | ユーザーのミュートを解除 | `account.write` | あり |
 | user | `user.unrenoteMute` | リノートミュートを解除 | `account.write` | あり |
-| vault | `vault.fetch` | Vault 接続で HTTP リクエスト | `vault.use` | あり |
+| vault | `vault.fetch` | 外部サービス接続で HTTP リクエスト | `vault.use` | あり |
 | widgets | `widgets.create` | ウィジェットを作成 | `widgets.write` | あり |
 | widgets | `widgets.delete` | ウィジェットを削除 | `widgets.write` | あり |
 | widgets | `widgets.history` | ウィジェットの編集履歴 | `widgets.read` | — |

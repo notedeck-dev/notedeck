@@ -224,7 +224,7 @@ mod tests {
         assert_eq!(pv["title"], "Change keybinding");
         assert_eq!(
             pv["message"],
-            "Sets 1 shortcut for the command search. You can restore the default later."
+            "Sets 1 shortcut for the command “search”. You can restore the default later."
         );
         assert_eq!(pv["i18n"]["message"]["params"]["count"], 1);
         assert_eq!(
