@@ -439,7 +439,7 @@
     },
     'antenna.notes': {
       untrusted: true,
-      label: 'アンテナの note',
+      label: 'アンテナのノート',
       category: 'note',
       icon: 'ti-antenna-bars-5',
       permissions: [
@@ -507,7 +507,7 @@
       },
     },
     'channel.list': {
-      label: '自分のフォロー中チャネル',
+      label: '自分のフォロー中チャンネル',
       category: 'account',
       icon: 'ti-device-tv',
       permissions: [
@@ -530,7 +530,7 @@
     },
     'channel.notes': {
       untrusted: true,
-      label: 'チャネルの note',
+      label: 'チャンネルのノート',
       category: 'note',
       icon: 'ti-message-circle',
       permissions: [
@@ -1575,7 +1575,7 @@
     },
     'gallery.list': {
       untrusted: true,
-      label: 'Gallery 一覧',
+      label: 'ギャラリー一覧',
       category: 'note',
       icon: 'ti-photo',
       permissions: [
@@ -1708,7 +1708,7 @@
       },
     },
     'keybinds.reset': {
-      label: 'キーバインドを default に戻す',
+      label: 'キーバインドをデフォルトに戻す',
       category: 'general',
       icon: 'ti-arrow-back-up',
       permissions: [
@@ -1729,7 +1729,7 @@
       },
     },
     'keybinds.resetAll': {
-      label: '全キーバインドを default に戻す',
+      label: '全キーバインドをデフォルトに戻す',
       category: 'general',
       icon: 'ti-arrow-back-up',
       permissions: [
@@ -2140,7 +2140,7 @@
       },
     },
     'meta.permissions': {
-      label: '現在の permission を取得',
+      label: '現在の権限を取得',
       category: 'general',
       icon: 'ti-shield-check',
       permissions: [],
@@ -2230,7 +2230,7 @@
       },
     },
     'navbar.reset': {
-      label: 'ナビバー構成を default に戻す',
+      label: 'ナビバー構成をデフォルトに戻す',
       category: 'general',
       icon: 'ti-arrow-back-up',
       permissions: [
@@ -2267,7 +2267,7 @@
     },
     'notes.children': {
       untrusted: true,
-      label: 'リプライ取得',
+      label: '返信取得',
       category: 'note',
       icon: 'ti-corner-down-right',
       permissions: [
@@ -2384,7 +2384,7 @@
       },
     },
     'notes.pin': {
-      label: 'ノートをプロファイルに pin',
+      label: 'ノートをプロフィールにピン留め',
       category: 'note',
       icon: 'ti-pin',
       permissions: [
@@ -2604,7 +2604,7 @@
       },
     },
     'notes.unpin': {
-      label: 'ノートの pin を解除',
+      label: 'ノートのピン留めを解除',
       category: 'note',
       icon: 'ti-pinned-off',
       permissions: [
@@ -2750,7 +2750,7 @@
       },
     },
     'pages.list': {
-      label: 'Pages 一覧',
+      label: 'ページ一覧',
       category: 'note',
       icon: 'ti-news',
       permissions: [
@@ -2787,7 +2787,7 @@
     },
     'pages.show': {
       untrusted: true,
-      label: 'Page 詳細',
+      label: 'ページ詳細',
       category: 'note',
       icon: 'ti-file-text',
       permissions: [
@@ -2846,7 +2846,7 @@
       },
     },
     'performance.reset': {
-      label: 'パフォーマンス値を default に戻す',
+      label: 'パフォーマンス値をデフォルトに戻す',
       category: 'general',
       icon: 'ti-arrow-back-up',
       permissions: [
@@ -2867,7 +2867,7 @@
       },
     },
     'performance.resetAll': {
-      label: '全パフォーマンス値を default に戻す',
+      label: '全パフォーマンス値をデフォルトに戻す',
       category: 'general',
       icon: 'ti-arrow-back-up',
       permissions: [
@@ -3081,7 +3081,7 @@
       },
     },
     'plugins.setEnabled': {
-      label: 'プラグインの有効/無効を切替',
+      label: 'プラグインの有効/無効を切り替え',
       category: 'general',
       icon: 'ti-toggle-left',
       permissions: [
@@ -3328,7 +3328,7 @@
       },
     },
     'registry.delete': {
-      label: 'registry の値を削除',
+      label: 'レジストリの値を削除',
       category: 'account',
       icon: 'ti-database-x',
       permissions: [
@@ -3359,7 +3359,7 @@
       },
     },
     'registry.get': {
-      label: 'registry の値を取得',
+      label: 'レジストリの値を取得',
       category: 'account',
       icon: 'ti-database',
       permissions: [
@@ -3389,7 +3389,7 @@
       },
     },
     'registry.listKeys': {
-      label: 'registry の key 一覧',
+      label: 'レジストリのキー一覧',
       category: 'account',
       icon: 'ti-database',
       permissions: [
@@ -3415,7 +3415,7 @@
       },
     },
     'registry.set': {
-      label: 'registry に値を書込',
+      label: 'レジストリに値を書き込む',
       category: 'account',
       icon: 'ti-database-edit',
       permissions: [
@@ -3451,7 +3451,7 @@
     },
     'role.notes': {
       untrusted: true,
-      label: 'ロールの note',
+      label: 'ロールのノート',
       category: 'note',
       icon: 'ti-badges',
       permissions: [
@@ -3753,7 +3753,7 @@
       },
     },
     'skills.setEnabled': {
-      label: 'スキルの有効/無効を切替',
+      label: 'スキルの有効/無効を切り替え',
       category: 'general',
       icon: 'ti-toggle-left',
       permissions: [
@@ -4790,7 +4790,7 @@
       },
     },
     'widgets.setAutoRun': {
-      label: 'ウィジェットの自動実行を切替',
+      label: 'ウィジェットの自動実行を切り替え',
       category: 'general',
       icon: 'ti-player-play',
       permissions: [

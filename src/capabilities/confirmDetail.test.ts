@@ -6,7 +6,13 @@ import {
   fetchUserDetail,
 } from '@/services/userDetailCache'
 import { useNoteStore } from '@/stores/notes'
-import { confirmText, knownUser, userLabel } from './confirmDetail'
+import {
+  confirmNote,
+  confirmText,
+  confirmUser,
+  knownUser,
+  userLabel,
+} from './confirmDetail'
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -65,5 +71,59 @@ describe('knownUser (手元にある相手だけ。通信しない)', () => {
     expect(knownUser('acc', 'u1')?.name).toBe('Alice')
     expect(knownUser('other', 'u1')).toBeNull()
     expect(knownUser('acc', 'zz')).toBeNull()
+  })
+})
+
+describe('confirmUser / confirmNote (手元 → その turn で AI が読んだもの)', () => {
+  const principal = { kind: 'ai.chat' } as const
+  const turnUser = { name: 'Turn', username: 'turn', host: 't.test' }
+
+  it('手元に無ければ notemaid が添えた対象を使う', () => {
+    expect(
+      confirmUser('acc', 'u1', { principal, turnSubject: { user: turnUser } }),
+    ).toEqual(turnUser)
+    expect(
+      confirmNote('acc', 'n1', {
+        principal,
+        turnSubject: { note: { user: turnUser, text: 'hello' } },
+      }),
+    ).toEqual({ user: turnUser, text: 'hello' })
+  })
+
+  it('手元にあればそちらを優先する', () => {
+    const user = { id: 'u1', username: 'alice', host: null, name: 'Alice' }
+    useNoteStore().put([
+      {
+        id: 'n1',
+        _accountId: 'acc',
+        user,
+        text: '手元の本文',
+      } as unknown as NormalizedNote,
+    ])
+    const ctx = {
+      principal,
+      turnSubject: { user: turnUser, note: { user: turnUser, text: 'x' } },
+    }
+    expect(confirmUser('acc', 'u1', ctx)?.username).toBe('alice')
+    expect(confirmNote('acc', 'n1', ctx)).toMatchObject({
+      user: { username: 'alice' },
+      text: '手元の本文',
+    })
+  })
+
+  it('どちらにも無い / 形が違うものは null', () => {
+    expect(confirmUser('acc', 'u1', { principal })).toBeNull()
+    expect(confirmNote('acc', 'n1', { principal })).toBeNull()
+    for (const turnSubject of [
+      'Alice',
+      { user: 'Alice' },
+      { user: { name: 'A' } },
+      { user: { username: 'a', host: 1 } },
+      { note: { text: 'x' } },
+    ])
+      expect(
+        confirmUser('acc', 'u1', { principal, turnSubject }) ??
+          confirmNote('acc', 'n1', { principal, turnSubject }),
+      ).toBeNull()
   })
 })

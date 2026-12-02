@@ -6993,7 +6993,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "antenna": {
       /** 自分のアンテナ一覧 */
       readonly "list": string
-      /** アンテナの note */
+      /** アンテナのノート */
       readonly "notes": string
     }
     readonly "backup": {
@@ -7001,9 +7001,9 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "create": string
     }
     readonly "channel": {
-      /** 自分のフォロー中チャネル */
+      /** 自分のフォロー中チャンネル */
       readonly "list": string
-      /** チャネルの note */
+      /** チャンネルのノート */
       readonly "notes": string
     }
     readonly "chat": {
@@ -7085,7 +7085,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "show": string
     }
     readonly "gallery": {
-      /** Gallery 一覧 */
+      /** ギャラリー一覧 */
       readonly "list": string
     }
     readonly "heartbeat": {
@@ -7103,9 +7103,9 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "keybinds": {
       /** キーバインド一覧 */
       readonly "list": string
-      /** キーバインドを default に戻す */
+      /** キーバインドをデフォルトに戻す */
       readonly "reset": string
-      /** 全キーバインドを default に戻す */
+      /** 全キーバインドをデフォルトに戻す */
       readonly "resetAll": string
       /** キーバインドを設定 */
       readonly "set": string
@@ -7145,7 +7145,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "config": string
       /** HEARTBEAT 設定スナップショット */
       readonly "heartbeat": string
-      /** 現在の permission を取得 */
+      /** 現在の権限を取得 */
       readonly "permissions": string
       /** 現在の AI のキャラクター */
       readonly "persona": string
@@ -7161,19 +7161,19 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "navbar": {
       /** ナビバー構成を読む */
       readonly "list": string
-      /** ナビバー構成を default に戻す */
+      /** ナビバー構成をデフォルトに戻す */
       readonly "reset": string
       /** ナビバー構成を上書き */
       readonly "set": string
     }
     readonly "notes": {
-      /** リプライ取得 */
+      /** 返信取得 */
       readonly "children": string
       /** ノートを投稿 */
       readonly "create": string
       /** ノートを削除 */
       readonly "delete": string
-      /** ノートをプロファイルに pin */
+      /** ノートをプロフィールにピン留め */
       readonly "pin": string
       /** リアクションする */
       readonly "react": string
@@ -7185,7 +7185,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "show": string
       /** タイムライン取得 */
       readonly "timeline": string
-      /** ノートの pin を解除 */
+      /** ノートのピン留めを解除 */
       readonly "unpin": string
       /** リアクションを解除 */
       readonly "unreact": string
@@ -7199,9 +7199,9 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "markRead": string
     }
     readonly "pages": {
-      /** Pages 一覧 */
+      /** ページ一覧 */
       readonly "list": string
-      /** Page 詳細 */
+      /** ページ詳細 */
       readonly "show": string
     }
     readonly "performance": {
@@ -7209,9 +7209,9 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "applySlider": string
       /** パフォーマンス設定一覧 */
       readonly "list": string
-      /** パフォーマンス値を default に戻す */
+      /** パフォーマンス値をデフォルトに戻す */
       readonly "reset": string
-      /** 全パフォーマンス値を default に戻す */
+      /** 全パフォーマンス値をデフォルトに戻す */
       readonly "resetAll": string
       /** パフォーマンス値を設定 */
       readonly "set": string
@@ -7231,7 +7231,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "read": string
       /** プラグインを過去の状態に戻す */
       readonly "revert": string
-      /** プラグインの有効/無効を切替 */
+      /** プラグインの有効/無効を切り替え */
       readonly "setEnabled": string
       /** プラグインを削除 */
       readonly "uninstall": string
@@ -7255,17 +7255,17 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "revert": string
     }
     readonly "registry": {
-      /** registry の値を削除 */
+      /** レジストリの値を削除 */
       readonly "delete": string
-      /** registry の値を取得 */
+      /** レジストリの値を取得 */
       readonly "get": string
-      /** registry の key 一覧 */
+      /** レジストリのキー一覧 */
       readonly "listKeys": string
-      /** registry に値を書込 */
+      /** レジストリに値を書き込む */
       readonly "set": string
     }
     readonly "role": {
-      /** ロールの note */
+      /** ロールのノート */
       readonly "notes": string
     }
     readonly "sidebar": {
@@ -7291,7 +7291,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "replaceSection": string
       /** スキルを過去の編集前状態に戻す */
       readonly "revert": string
-      /** スキルの有効/無効を切替 */
+      /** スキルの有効/無効を切り替え */
       readonly "setEnabled": string
       /** スキルを削除 */
       readonly "uninstall": string
@@ -7389,7 +7389,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "read": string
       /** ウィジェットを過去の状態に戻す */
       readonly "revert": string
-      /** ウィジェットの自動実行を切替 */
+      /** ウィジェットの自動実行を切り替え */
       readonly "setAutoRun": string
       /** ウィジェットを削除 */
       readonly "uninstall": string

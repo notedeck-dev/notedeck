@@ -18,7 +18,8 @@ pub async fn notifications(core: &Core, params: &Value, ctx: &ExecContext) -> Re
         None,
         param_str(params, "untilId").map(str::to_string),
     );
-    let list = messaging::api_get_notifications(core, account_id, Some(opts)).await?;
+    let list = messaging::api_get_notifications(core, account_id.clone(), Some(opts)).await?;
+    ctx.see(|s| s.see_notifications(&account_id, &list));
     Ok(project::notifications(&list, limit as usize))
 }
 
@@ -51,9 +52,16 @@ pub async fn antenna_notes(core: &Core, params: &Value, ctx: &ExecContext) -> Re
     let account_id = resolve_account_id(params, ctx)?;
     let limit = passthrough_limit(params, 20)?;
     let until_id = param_str(params, "untilId").map(str::to_string);
-    let notes =
-        timeline::api_get_antenna_notes(core, account_id, antenna_id, Some(limit), None, until_id)
-            .await?;
+    let notes = timeline::api_get_antenna_notes(
+        core,
+        account_id.clone(),
+        antenna_id,
+        Some(limit),
+        None,
+        until_id,
+    )
+    .await?;
+    ctx.see(|s| s.see_notes(&account_id, &notes));
     Ok(project::notes(&notes, take(limit)))
 }
 
@@ -71,9 +79,16 @@ pub async fn channel_notes(core: &Core, params: &Value, ctx: &ExecContext) -> Re
     let account_id = resolve_account_id(params, ctx)?;
     let limit = passthrough_limit(params, 20)?;
     let until_id = param_str(params, "untilId").map(str::to_string);
-    let notes =
-        timeline::api_get_channel_notes(core, account_id, channel_id, Some(limit), None, until_id)
-            .await?;
+    let notes = timeline::api_get_channel_notes(
+        core,
+        account_id.clone(),
+        channel_id,
+        Some(limit),
+        None,
+        until_id,
+    )
+    .await?;
+    ctx.see(|s| s.see_notes(&account_id, &notes));
     Ok(project::notes(&notes, take(limit)))
 }
 
@@ -83,9 +98,16 @@ pub async fn role_notes(core: &Core, params: &Value, ctx: &ExecContext) -> Resul
     let account_id = resolve_account_id(params, ctx)?;
     let limit = passthrough_limit(params, 20)?;
     let until_id = param_str(params, "untilId").map(str::to_string);
-    let notes =
-        timeline::api_get_role_notes(core, account_id, role_id, Some(limit), None, until_id)
-            .await?;
+    let notes = timeline::api_get_role_notes(
+        core,
+        account_id.clone(),
+        role_id,
+        Some(limit),
+        None,
+        until_id,
+    )
+    .await?;
+    ctx.see(|s| s.see_notes(&account_id, &notes));
     Ok(project::notes(&notes, take(limit)))
 }
 
@@ -123,9 +145,16 @@ pub async fn clips_notes(core: &Core, params: &Value, ctx: &ExecContext) -> Resu
     let clip_id = require_str(params, "clipId", "clips.notes")?.to_string();
     let account_id = resolve_account_id(params, ctx)?;
     let limit = clamp_limit(params, 20, 100);
-    let notes =
-        timeline::api_get_clip_notes(core, account_id, clip_id, Some(limit as i64), None, None)
-            .await?;
+    let notes = timeline::api_get_clip_notes(
+        core,
+        account_id.clone(),
+        clip_id,
+        Some(limit as i64),
+        None,
+        None,
+    )
+    .await?;
+    ctx.see(|s| s.see_notes(&account_id, &notes));
     Ok(project::notes(&notes, limit as usize))
 }
 

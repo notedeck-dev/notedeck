@@ -56,7 +56,7 @@ const modeLabel = computed(() => {
     case 'trigger':
       return i18n.ts._deckSkillColumn.modeTrigger
     case 'heartbeat':
-      return 'HEARTBEAT'
+      return i18n.ts._native.preview.skills.modes.heartbeat
     default:
       return ''
   }

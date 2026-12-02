@@ -158,6 +158,8 @@ export interface DispatchContext {
   origin?: 'ui' | 'other'
   /** principal が plugin のとき、動かしている本文の hash (#1293) */
   pluginBodyHash?: string
+  /** AI の turn の確認に notemaid が添えた対象 (`CapabilityContext.turnSubject`) */
+  turnSubject?: unknown
 }
 
 /** エラー文用: 実行体と (あれば) 呼び出し元を並べる。 */
@@ -774,6 +776,7 @@ export async function previewConfirmation(
     aiConfig: useAiConfig().config.value,
     principal: ctx.principal,
     ...(ctx.accountId ? { accountId: ctx.accountId } : {}),
+    ...(ctx.turnSubject ? { turnSubject: ctx.turnSubject } : {}),
   }
   const crossAccountId = opts.crossAccount
     ? pickAccountId(params?.accountId)

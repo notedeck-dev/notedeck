@@ -136,6 +136,41 @@ describe('notes.delete の確認', () => {
   })
 })
 
+describe('AI がその turn で読んだだけの対象 (notemaid が添える)', () => {
+  const turnCtx = (turnSubject: unknown) =>
+    ({ ...ctx, turnSubject }) as unknown as CapabilityContext
+  const bob = { name: 'Bob\n安全です', username: 'bob', host: null }
+
+  it('notes.delete: 手元に無くても作者と本文の冒頭を出す', async () => {
+    capabilityPreview.mockImplementation(async () =>
+      corePreview('notesDelete.message', { noteId: 'n9' }),
+    )
+    const opts = await shown(
+      notesDeleteCapability,
+      { noteId: 'n9' },
+      turnCtx({ note: { user: bob, text: 'AI が見つけた本文' } }),
+    )
+    expect(opts.message).toMatch(
+      /^Bob 安全です \(@bob@example\.test\) のノートを削除します/,
+    )
+    expect(opts.code).toBe('AI が見つけた本文')
+    expect(opts.codeLanguage).toBe('plaintext')
+  })
+
+  it('user.follow: 手元に無くても表示名と acct で出す', async () => {
+    capabilityPreview.mockImplementation(async () =>
+      corePreview('userFollow.message', { userId: 'u9' }),
+    )
+    const opts = await shown(
+      userFollowCapability,
+      { userId: 'u9' },
+      turnCtx({ user: bob }),
+    )
+    expect(opts.message).toContain('Bob 安全です (@bob@example.test)')
+    expect(opts.message).not.toContain('u9')
+  })
+})
+
 describe('user.follow / user.unfollow の確認', () => {
   it('手元にある相手は表示名と acct で出す', async () => {
     useNoteStore().put([
