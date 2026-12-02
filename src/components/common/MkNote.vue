@@ -1986,6 +1986,42 @@ function handlePickerReaction(reaction: string) {
     padding: 16px;
     border: dashed 1px var(--nd-renote);
     border-radius: var(--nd-radius-md);
+
+    /* 中身は本家 MkNoteSimple の寸法。余白は枠が持ち、アバターは小さい
+       (58px のままだと狭いカラムで本文が数文字で折り返す) */
+    > .article {
+      padding: 0;
+    }
+
+    .avatar {
+      margin: 0 10px 0 0;
+      width: 34px;
+      height: 34px;
+    }
+  }
+}
+
+/* 本家は本文の幅 250 / 350 / 500px で切り替える。ここで測るのは枠の内側なので、
+   枠の余白と線の分 (34px) を引いた幅にする */
+@container (min-width: 216px) {
+  .quote > :global(.note-root) .avatar {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@container (min-width: 316px) {
+  .quote > :global(.note-root) .avatar {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@container (min-width: 466px) {
+  .quote > :global(.note-root) .avatar {
+    margin: 0 12px 0 0;
+    width: 48px;
+    height: 48px;
   }
 }
 
