@@ -2,7 +2,11 @@
 import { computed, onMounted, ref } from 'vue'
 import FormSwitchRow from '@/components/common/form/FormSwitchRow.vue'
 import { i18n } from '@/i18n'
-import { residentUnavailableText } from '@/services/residentUnavailable'
+import {
+  relayDisconnectedText,
+  residentErrorText,
+  residentUnavailableText,
+} from '@/services/residentUnavailable'
 import { useClientLayerStore } from '@/stores/clientLayer'
 
 /**
@@ -36,9 +40,7 @@ const runtimeLine = computed(() => {
   const s = state.value
   if (!s?.connected) {
     return s?.lastError
-      ? i18n.tsx._aiHeartbeatSection.runtimeDisconnected({
-          reason: s.lastError,
-        })
+      ? relayDisconnectedText(s)
       : i18n.ts._aiHeartbeatSection.runtimeConnecting
   }
   const where = residentOn.value
@@ -60,10 +62,8 @@ async function toggleResident(): Promise<void> {
   try {
     await store.setResident(!residentOn.value)
   } catch (e) {
-    errorMessage.value =
-      typeof e === 'object' && e !== null && 'message' in e
-        ? String((e as { message: unknown }).message)
-        : String(e)
+    console.warn('[client-layer] resident toggle failed:', e)
+    errorMessage.value = residentErrorText(e)
     await store.refreshResident()
   } finally {
     busy.value = false

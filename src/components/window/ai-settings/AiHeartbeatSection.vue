@@ -37,6 +37,7 @@ import {
 import { isHeartbeatStepsEmpty } from '@/services/heartbeatSteps'
 import { useSkillsStore } from '@/stores/skills'
 import { useWindowsStore } from '@/stores/windows'
+import { AppError } from '@/utils/errors'
 import { formatAbsoluteTime, formatTime } from '@/utils/formatTime'
 import { openSafeUrl } from '@/utils/url'
 import AiBudgetField from './AiBudgetField.vue'
@@ -63,10 +64,17 @@ onMounted(() => {
   void harnesses.refresh()
 })
 
+/**
+ * `{reason}` に入れる 1 文。Rust が表示言語の手がかりを付けた失敗はその文、ほかは共通の
+ * 案内 (既知の失敗は次の手、未知はコード)。Rust の英語の文はそのまま出さない
+ */
 function errorText(e: unknown): string {
-  return typeof e === 'object' && e !== null && 'message' in e
-    ? String((e as { message: unknown }).message)
-    : String(e)
+  const err = AppError.from(e)
+  const localized =
+    typeof e === 'object' &&
+    e !== null &&
+    (e as { i18n?: unknown }).i18n != null
+  return localized ? err.message : err.hint
 }
 
 // --- 状態行と「今すぐ巡回する」(#1321) ---
@@ -108,7 +116,11 @@ const outcomeText = computed<string>(() => {
         : i18n.ts._aiHeartbeatSection.outcomeWaiting
     case 'error':
       return i18n.tsx._aiHeartbeatSection.outcomeError({
-        error: head(s.recentFailures[0]?.message),
+        error: head(
+          s.recentFailures[0]
+            ? nativeField(s.recentFailures[0], 'message')
+            : '',
+        ),
       })
     case 'skipped':
       switch (heartbeatSkipReason(s.lastOutcome)) {
@@ -365,7 +377,7 @@ const probeLine = computed<string>(() => {
       })
     default:
       return i18n.tsx._aiHeartbeatSection.probeError({
-        error: head(r.message),
+        error: head(nativeField(r, 'message')),
       })
   }
 })
