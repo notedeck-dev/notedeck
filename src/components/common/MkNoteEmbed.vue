@@ -147,10 +147,18 @@ const pendingEmbeds = new Map<string, Promise<EmbedNote | null>>()
   margin-top: 8px;
 }
 
+/* 本家に対応する部品は無い (URL プレビューはノートを埋め込まない) ので、
+   枠は引用リノート (MkNote の .quote) と同じにする。中身の寸法は MkNote の .embedded */
 .noteEmbedContent > :global(.note-root) {
-  padding: 12px 16px;
+  padding: 16px;
   border: dashed 1px var(--nd-renote);
   border-radius: var(--nd-radius-md);
+}
+
+@container (max-width: 250px) {
+  .noteEmbedContent > :global(.note-root) {
+    padding: 12px;
+  }
 }
 
 .noteEmbedSkeleton {
