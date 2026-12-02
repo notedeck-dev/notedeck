@@ -32,6 +32,7 @@ import {
 } from '@/services/cssPresets'
 import { isExposed } from '@/settings/exposure'
 import { useThemeStore } from '@/stores/theme'
+import { useToast } from '@/stores/toast'
 
 const cssLang = css()
 
@@ -204,9 +205,13 @@ const {
   showImportError,
 } = useClipboardFeedback()
 
-function exportCss() {
-  navigator.clipboard.writeText(cssCode.value)
-  showCopied()
+async function exportCss() {
+  try {
+    await navigator.clipboard.writeText(cssCode.value)
+    showCopied()
+  } catch {
+    useToast().show(i18n.ts._common.copyFailed, 'error')
+  }
 }
 
 // 履歴は開発者向けの面 (#1034)。入口だけ隠す

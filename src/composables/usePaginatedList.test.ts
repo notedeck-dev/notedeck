@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { AppError } from '@/utils/errors'
 import { usePaginatedList } from './usePaginatedList'
 
 interface Item {
@@ -226,6 +227,51 @@ describe('usePaginatedList', () => {
   })
 
   describe('onError', () => {
+    it('失敗時は appError に AppError のまま持ち、成功と reset で消える', async () => {
+      const fetch = vi
+        .fn()
+        .mockRejectedValueOnce({ code: 'NETWORK', message: 'down' })
+        .mockResolvedValueOnce(makeItems(3))
+        .mockRejectedValueOnce({ code: 'RATE_LIMITED', message: 'slow' })
+      const list = usePaginatedList<Item>({ fetch })
+
+      await list.load()
+      expect(list.appError.value).toBeInstanceOf(AppError)
+      expect(list.appError.value?.code).toBe('NETWORK')
+
+      await list.load()
+      expect(list.appError.value).toBeNull()
+
+      await list.loadMore()
+      expect(list.appError.value?.code).toBe('RATE_LIMITED')
+      expect(list.error.value).toContain('slow')
+
+      list.reset()
+      expect(list.appError.value).toBeNull()
+    })
+
+    it('retry は初回の失敗なら load、続きの失敗なら loadMore をやり直す', async () => {
+      const fetch = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('first'))
+        .mockResolvedValueOnce(makeItems(10))
+        .mockRejectedValueOnce(new Error('more'))
+        .mockResolvedValueOnce(makeItems(10, 10))
+      const list = usePaginatedList<Item>({ fetch, pageSize: 10 })
+
+      await list.load()
+      await list.retry()
+      expect(list.items.value).toHaveLength(10)
+      expect(list.appError.value).toBeNull()
+
+      await list.loadMore()
+      expect(list.appError.value).not.toBeNull()
+      await list.retry()
+      expect(fetch).toHaveBeenLastCalledWith('id-9')
+      expect(list.items.value).toHaveLength(20)
+      expect(list.appError.value).toBeNull()
+    })
+
     it('load 失敗時に raw error を渡して呼ばれる (error ref も立つ)', async () => {
       const cause = new Error('boom')
       const fetch = vi.fn().mockRejectedValue(cause)

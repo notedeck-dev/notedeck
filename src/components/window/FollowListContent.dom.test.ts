@@ -106,3 +106,30 @@ describe('FollowListContent のページング', () => {
     })
   })
 })
+
+describe('FollowListContent の取得失敗', () => {
+  it('失敗を「0 件」と表示せず、再試行で取り直せる', async () => {
+    getFollowing
+      .mockRejectedValueOnce({ code: 'NETWORK', message: 'down' })
+      .mockResolvedValueOnce([relation('rel-1', 'user-x')])
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    app = createApp({
+      render: () => h(FollowListContent, { accountId: 'a', userId: 'me' }),
+    })
+    app.mount(container)
+    await flush()
+
+    expect(container.textContent).not.toContain(
+      'フォローしているユーザーはいません',
+    )
+    const retry = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('再試行'),
+    )
+    expect(retry).toBeTruthy()
+
+    retry?.click()
+    await flush()
+    expect(container.querySelectorAll('.row')).toHaveLength(1)
+  })
+})

@@ -26,6 +26,8 @@ export interface PaginatedList<T> {
   items: Ref<T[]>
   isLoading: Ref<boolean>
   error: Ref<string | null>
+  /** error と同じ失敗を AppError のまま持つ (ColumnEmptyState の `:error` 用) */
+  appError: Ref<AppError | null>
   hasMore: Ref<boolean>
   /** 初回ロード。2 回目以降は no-op。失敗時は retry 可能 */
   load: () => Promise<void>
@@ -33,6 +35,8 @@ export interface PaginatedList<T> {
   loadMore: () => Promise<void>
   /** 表示中の items を保ったまま先頭ページを取り直す (カラムの引いて更新用) */
   reload: () => Promise<void>
+  /** 失敗した取得をやり直す (初回の失敗なら load、続きの失敗なら loadMore) */
+  retry: () => Promise<void>
   /** 状態を初期化して load し直せるようにする */
   reset: () => void
 }
@@ -53,6 +57,7 @@ export function usePaginatedList<T, C = string>(
   const items = shallowRef<T[]>([])
   const isLoading = shallowRef(false)
   const error = shallowRef<string | null>(null)
+  const appError = shallowRef<AppError | null>(null)
   const hasMore = shallowRef(false)
   let loaded = false
 
@@ -65,12 +70,14 @@ export function usePaginatedList<T, C = string>(
     loaded = true
     isLoading.value = true
     error.value = null
+    appError.value = null
     try {
       const fetched = await fetch(undefined)
       items.value = fetched
       hasMore.value = (initialHasMore ?? defaultHasMore)(fetched)
     } catch (e) {
-      error.value = AppError.from(e).message
+      appError.value = AppError.from(e)
+      error.value = appError.value.message
       onError?.(e)
       loaded = false
     } finally {
@@ -83,6 +90,8 @@ export function usePaginatedList<T, C = string>(
     if (maxItems != null && items.value.length >= maxItems) return
     if (items.value.length === 0) return
     isLoading.value = true
+    error.value = null
+    appError.value = null
     try {
       const older = await fetch(cursor(items.value))
       if (!defaultHasMore(older)) hasMore.value = false
@@ -90,7 +99,8 @@ export function usePaginatedList<T, C = string>(
         items.value = [...items.value, ...older]
       }
     } catch (e) {
-      error.value = AppError.from(e).message
+      appError.value = AppError.from(e)
+      error.value = appError.value.message
       onError?.(e)
     } finally {
       isLoading.value = false
@@ -102,13 +112,29 @@ export function usePaginatedList<T, C = string>(
     return load()
   }
 
+  function retry(): Promise<void> {
+    return items.value.length > 0 ? loadMore() : load()
+  }
+
   function reset(): void {
     items.value = []
     isLoading.value = false
     error.value = null
+    appError.value = null
     hasMore.value = false
     loaded = false
   }
 
-  return { items, isLoading, error, hasMore, load, loadMore, reload, reset }
+  return {
+    items,
+    isLoading,
+    error,
+    appError,
+    hasMore,
+    load,
+    loadMore,
+    reload,
+    retry,
+    reset,
+  }
 }

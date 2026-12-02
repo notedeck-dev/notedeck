@@ -43,7 +43,7 @@ const uiStore = useUiStore()
 const { getOrCreate } = useMultiAccountAdapters()
 const file = ref<NormalizedDriveFile | null>(null)
 const loading = ref(true)
-const error = ref<string | null>(null)
+const error = ref<AppError | null>(null)
 
 async function fetchFile() {
   error.value = null
@@ -55,7 +55,7 @@ async function fetchFile() {
     // EXIF は常時表示欄として自動照会する（画像のみ・初回のみ）
     if (isImage(file.value) && exifFields.value === null) loadExif()
   } catch (e) {
-    error.value = AppError.from(e).message
+    error.value = AppError.from(e)
   } finally {
     loading.value = false
   }
@@ -159,7 +159,15 @@ fetchFile()
 <template>
   <div :class="$style.root">
     <div v-if="loading" :class="$style.loading"><LoadingSpinner /></div>
-    <ColumnEmptyState v-else-if="error" :message="error" is-error />
+    <ColumnEmptyState
+      v-else-if="error"
+      :error="error"
+      :account-id="accountId"
+      is-error
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="() => { loading = true; fetchFile() }"
+    />
     <template v-else-if="file">
       <!-- 画像を最上部に、その下にファイル情報、最下部に EXIF (常時表示) -->
       <div :class="$style.preview">
@@ -171,7 +179,7 @@ fetchFile()
               @click="onImageClick"
               @error="onPreviewError"
             />
-            <div v-if="blurred" class="_sensitiveOverlay" @click.stop="toggleReveal">
+            <div v-if="blurred" class="_sensitiveOverlay" role="button" tabindex="0" @click.stop="toggleReveal" @keydown.enter.stop="toggleReveal" @keydown.space.prevent.stop="toggleReveal">
               <i class="ti ti-eye-off" />
               <span>NSFW</span>
             </div>
@@ -194,7 +202,7 @@ fetchFile()
               <MkMediaVideo :file="file" />
             </div>
             <div v-else :class="$style.previewPlaceholder" />
-            <div v-if="blurred" class="_sensitiveOverlay" @click.stop="toggleReveal">
+            <div v-if="blurred" class="_sensitiveOverlay" role="button" tabindex="0" @click.stop="toggleReveal" @keydown.enter.stop="toggleReveal" @keydown.space.prevent.stop="toggleReveal">
               <i class="ti ti-eye-off" />
               <span>NSFW</span>
             </div>

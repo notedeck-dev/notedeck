@@ -11,6 +11,7 @@ import { i18n } from '@/i18n'
 import { normalizeEmojiMuteKey } from '@/services/emojiMute'
 import { proxyEmojiUrl } from '@/utils/mediaProxy'
 import { extractColumnThemeVars } from '@/utils/themeVars'
+import LoadingSpinner from './LoadingSpinner.vue'
 import MkAvatar from './MkAvatar.vue'
 import MkEmoji from './MkEmoji.vue'
 import MkMfm from './MkMfm.vue'
@@ -233,6 +234,7 @@ onUnmounted(() => {
         </button>
       </div>
     </template>
+    <div v-else :class="$style.loading"><LoadingSpinner :size="20" /></div>
   </div>
 
   <div v-if="userPopupTr.visible.value" ref="userPopupPopoverRef" popover="manual" :style="userPopupTheme">
@@ -273,6 +275,10 @@ onUnmounted(() => {
     right: 0;
     height: 8px;
   }
+}
+
+.loading {
+  padding: 4px 12px 4px 0;
 }
 
 .reaction {

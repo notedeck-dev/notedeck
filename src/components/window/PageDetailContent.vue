@@ -9,6 +9,7 @@ import {
 } from 'vue'
 import { applyPageViewInterruptors } from '@/aiscript/plugin-api'
 import AiScriptDialog from '@/components/common/AiScriptDialog.vue'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkMfm from '@/components/common/MkMfm.vue'
 import AiScriptUiRenderer, {
@@ -23,6 +24,7 @@ import { i18n } from '@/i18n'
 import { extractUrlFromMfm } from '@/services/extractUrlFromMfm'
 import { webUiUrl } from '@/services/safeUrl'
 import { useAccountsStore } from '@/stores/accounts'
+import { useToast } from '@/stores/toast'
 import { useWindowsStore } from '@/stores/windows'
 import { AppError } from '@/utils/errors'
 import { proxyThumbUrl } from '@/utils/mediaProxy'
@@ -81,7 +83,7 @@ interface PageDetail {
 }
 
 const page = ref<PageDetail | null>(null)
-const fetchError = ref<string | null>(null)
+const fetchError = ref<AppError | null>(null)
 const fetching = ref(false)
 
 const dialogRef = ref<InstanceType<typeof AiScriptDialog> | null>(null)
@@ -225,14 +227,17 @@ async function loadPage() {
       })
     }
   } catch (e) {
-    fetchError.value = AppError.from(e).message
+    fetchError.value = AppError.from(e)
   } finally {
     fetching.value = false
   }
 }
 
+const toast = useToast()
+const liking = ref(false)
 async function toggleLike() {
-  if (!page.value) return
+  if (!page.value || liking.value) return
+  liking.value = true
   try {
     const api = await apiFor(props.accountId)
     if (page.value.isLiked) {
@@ -242,8 +247,15 @@ async function toggleLike() {
     }
     page.value.isLiked = !page.value.isLiked
     page.value.likedCount += page.value.isLiked ? 1 : -1
-  } catch {
-    // ignore
+  } catch (e) {
+    toast.show(
+      i18n.tsx._pageDetailContent.likeFailed({
+        code: AppError.from(e).displayCode,
+      }),
+      'error',
+    )
+  } finally {
+    liking.value = false
   }
 }
 
@@ -254,7 +266,15 @@ onMounted(loadPage)
   <div :class="$style.root">
     <AiScriptDialog ref="dialogRef" />
     <div v-if="fetching" :class="$style.loading"><LoadingSpinner /></div>
-    <div v-else-if="fetchError" :class="$style.error">{{ fetchError }}</div>
+    <ColumnEmptyState
+      v-else-if="fetchError"
+      :error="fetchError"
+      :account-id="accountId"
+      is-error
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="loadPage"
+    />
     <template v-else-if="page">
       <div :class="$style.header">
         <div :class="$style.title">{{ page.title }}</div>
@@ -318,6 +338,9 @@ onMounted(loadPage)
           <button
             class="_button"
             :class="[$style.actionBtn, { [$style.liked]: page.isLiked }]"
+            :disabled="liking"
+            :aria-label="i18n.ts._pageDetailContent.like"
+            :aria-pressed="page.isLiked"
             @click="toggleLike"
           >
             <i class="ti ti-heart" />
@@ -356,7 +379,6 @@ onMounted(loadPage)
   opacity: 0.7;
 }
 
-.error,
 .runError {
   margin: 12px;
   padding: 8px 10px;

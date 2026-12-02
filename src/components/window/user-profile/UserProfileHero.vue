@@ -36,7 +36,6 @@ const emit = defineEmits<{
   openQr: []
   /** メモ保存成功。親が user.memo を更新する (prop の直接変異を避ける) */
   memoSaved: [memo: string]
-  error: [error: AppError]
 }>()
 
 const toast = useToast()
@@ -238,7 +237,10 @@ onMounted(() => {
         :class="$style.role"
         :style="role.color ? { borderColor: role.color } : {}"
         :title="role.description || role.name"
+        role="link"
+        tabindex="0"
         @click="openSafeUrl(`https://${user.host || accountHost}/roles/${role.id}`)"
+        @keydown.enter="openSafeUrl(`https://${user.host || accountHost}/roles/${role.id}`)"
       >
         <img v-if="role.iconUrl" :src="proxyThumbUrl(role.iconUrl, 28)" :class="$style.roleIcon" />
         {{ role.name }}

@@ -14,6 +14,7 @@ import type {
   NoteReaction,
   ServerAdapter,
 } from '@/adapters/types'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkAvatar from '@/components/common/MkAvatar.vue'
 import MkEmoji from '@/components/common/MkEmoji.vue'
@@ -44,6 +45,7 @@ import { webUiUrl } from '@/services/safeUrl'
 import { useAccountsStore } from '@/stores/accounts'
 import { useNoteStore } from '@/stores/notes'
 import { useSuspensionsStore } from '@/stores/suspensions'
+import { useToast } from '@/stores/toast'
 import { useIsCompactLayout } from '@/stores/ui'
 import { AppError } from '@/utils/errors'
 import { proxyEmojiUrl } from '@/utils/mediaProxy'
@@ -57,6 +59,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>()
 
 const noteStore = useNoteStore()
+const toast = useToast()
 const accountsStore = useAccountsStore()
 const { forView } = useMultiAccountAdapters()
 const isCompact = useIsCompactLayout()
@@ -182,7 +185,9 @@ const DETAIL_TABS = computed(() =>
 
 let adapter: ServerAdapter | null = null
 
-onMounted(async () => {
+async function loadNote() {
+  isLoading.value = true
+  error.value = null
   const account = accountsStore.accounts.find((a) => a.id === props.accountId)
   if (!account) {
     error.value = new AppError(
@@ -231,7 +236,9 @@ onMounted(async () => {
     isLoading.value = false
     isLoadingThread.value = false
   }
-})
+}
+
+onMounted(loadNote)
 
 // 表示中ノートが変わったらストア登録と購読を同期
 watch(
@@ -248,6 +255,8 @@ watch(
 )
 
 const loadedTabs = ref<Set<DetailTab>>(new Set(['replies']))
+const loadingTabs = ref<Set<DetailTab>>(new Set())
+const tabErrors = ref<Partial<Record<DetailTab, AppError>>>({})
 
 async function loadTabContent(tab: DetailTab): Promise<void> {
   if (loadedTabs.value.has(tab)) return
@@ -261,6 +270,8 @@ async function loadTabContent(tab: DetailTab): Promise<void> {
   }
   if (!adapter) return
   loadedTabs.value.add(tab)
+  loadingTabs.value.add(tab)
+  delete tabErrors.value[tab]
   try {
     if (tab === 'renotes') {
       renotes.value = await adapter.api.getNoteRenotes(props.noteId)
@@ -269,6 +280,11 @@ async function loadTabContent(tab: DetailTab): Promise<void> {
     }
   } catch (e) {
     console.warn('[NoteDetail] failed to load tab:', tab, e)
+    // 失敗したタブは未取得に戻す (開き直しと再試行で取り直せるように)
+    loadedTabs.value.delete(tab)
+    tabErrors.value[tab] = AppError.from(e)
+  } finally {
+    loadingTabs.value.delete(tab)
   }
 }
 
@@ -288,17 +304,22 @@ watch(reactionTypes, (types) => {
   }
 })
 
+const isLoadingReactionUsers = ref(false)
+const reactionUsersError = ref<AppError | null>(null)
+
 async function loadReactionUsers(type: string | null): Promise<void> {
   if (!type || !adapter) return
   reactionUsers.value = []
+  isLoadingReactionUsers.value = true
+  reactionUsersError.value = null
   try {
-    reactionUsers.value = await adapter.api.getNoteReactions(
-      props.noteId,
-      type,
-      100,
-    )
+    const users = await adapter.api.getNoteReactions(props.noteId, type, 100)
+    if (reactionTab.value === type) reactionUsers.value = users
   } catch (e) {
     console.warn('[NoteDetail] failed to load reactions:', type, e)
+    if (reactionTab.value === type) reactionUsersError.value = AppError.from(e)
+  } finally {
+    if (reactionTab.value === type) isLoadingReactionUsers.value = false
   }
 }
 
@@ -322,7 +343,12 @@ async function handleReaction(reaction: string, target: NormalizedNote) {
       Object.assign(target, compute(target))
     })
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[reaction]', err.code, err.message)
+    toast.show(
+      i18n.tsx._useColumnSetup.reactionFailed({ code: err.displayCode }),
+      'error',
+    )
   }
 }
 
@@ -335,7 +361,12 @@ async function handleVote(choice: number, target: NormalizedNote) {
       Object.assign(target, compute(target))
     })
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[vote]', err.code, err.message)
+    toast.show(
+      i18n.tsx._useColumnSetup.voteFailed({ code: err.displayCode }),
+      'error',
+    )
   }
 }
 
@@ -356,7 +387,12 @@ async function handleRenote(target: NormalizedNote) {
       visibility: await renoteVisibilityFor(target, props.accountId),
     })
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[renote]', err.code, err.message)
+    toast.show(
+      i18n.tsx._useColumnSetup.renoteFailed({ code: err.displayCode }),
+      'error',
+    )
   }
 }
 
@@ -399,7 +435,12 @@ async function handleDelete(target: NormalizedNote) {
       )
     }
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[delete]', err.code, err.message)
+    toast.show(
+      i18n.tsx._useColumnSetup.deleteFailed({ code: err.displayCode }),
+      'error',
+    )
   }
 }
 
@@ -426,7 +467,12 @@ async function handleDeleteAndEdit(target: NormalizedNote) {
     postFormInitialNote.value = target
     showPostForm.value = true
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[delete]', err.code, err.message)
+    toast.show(
+      i18n.tsx._useColumnSetup.deleteFailed({ code: err.displayCode }),
+      'error',
+    )
   }
 }
 
@@ -521,9 +567,15 @@ async function handlePosted(editedNoteId?: string) {
   <div :class="[$style.noteDetailContent, { [$style.mobile]: isCompact }]">
     <div v-if="isLoading" :class="$style.stateMessage"><LoadingSpinner /></div>
 
-    <div v-else-if="error" :class="[$style.stateMessage, $style.stateError]">
-      <p>{{ error.message }}</p>
-    </div>
+    <ColumnEmptyState
+      v-else-if="error"
+      :error="error"
+      :account-id="accountId"
+      is-error
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="loadNote"
+    />
 
     <div v-else-if="note" ref="detailScrollRef" :class="$style.noteDetail">
       <div v-if="visibleAncestors.length > 0" :class="$style.ancestors">
@@ -620,6 +672,18 @@ async function handlePosted(editedNoteId?: string) {
             </button>
           </div>
         </div>
+        <div v-else-if="loadingTabs.has('renotes')" :class="$style.stateMessage">
+          <LoadingSpinner :size="20" />
+        </div>
+        <ColumnEmptyState
+          v-else-if="tabErrors.renotes"
+          :error="tabErrors.renotes"
+          :account-id="accountId"
+          is-error
+          :cta-label="i18n.ts._common.retry"
+          cta-icon="ti-refresh"
+          @cta="loadTabContent('renotes')"
+        />
         <div v-else :class="$style.stateMessage">
           {{ i18n.ts._noteDetailContent.noRenotes }}
         </div>
@@ -642,6 +706,18 @@ async function handlePosted(editedNoteId?: string) {
             @vote="handleVote"
           />
         </div>
+        <div v-else-if="loadingTabs.has('quotes')" :class="$style.stateMessage">
+          <LoadingSpinner :size="20" />
+        </div>
+        <ColumnEmptyState
+          v-else-if="tabErrors.quotes"
+          :error="tabErrors.quotes"
+          :account-id="accountId"
+          is-error
+          :cta-label="i18n.ts._common.retry"
+          cta-icon="ti-refresh"
+          @cta="loadTabContent('quotes')"
+        />
         <div v-else :class="$style.stateMessage">
           {{ i18n.ts._noteDetailContent.noQuotes }}
         </div>
@@ -706,6 +782,18 @@ async function handlePosted(editedNoteId?: string) {
               </div>
             </button>
           </div>
+          <div v-else-if="isLoadingReactionUsers" :class="$style.stateMessage">
+            <LoadingSpinner :size="20" />
+          </div>
+          <ColumnEmptyState
+            v-else-if="reactionUsersError"
+            :error="reactionUsersError"
+            :account-id="accountId"
+            is-error
+            :cta-label="i18n.ts._common.retry"
+            cta-icon="ti-refresh"
+            @cta="loadReactionUsers(reactionTab)"
+          />
         </div>
         <!-- 数え直しの保留中に「ありません」と誤断言しない (#1084 レビュー) -->
         <div v-else-if="recountPending" :class="$style.stateMessage">
@@ -895,11 +983,6 @@ async function handlePosted(editedNoteId?: string) {
   color: var(--nd-fg);
   opacity: 0.6;
   font-size: var(--nd-font-body);
-}
-
-.stateError {
-  color: var(--nd-love);
-  opacity: 1;
 }
 
 .mobile {

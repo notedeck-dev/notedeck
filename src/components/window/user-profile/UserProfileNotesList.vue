@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import type { NormalizedNote, ServerAdapter } from '@/adapters/types'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkNote from '@/components/common/MkNote.vue'
 import { useNoteVisibility } from '@/composables/useNoteVisibility'
@@ -13,9 +14,12 @@ import { i18n } from '@/i18n'
 // (削除/編集反映) は expose メソッド経由で親 handler から行う。
 const props = defineProps<{
   adapter: ServerAdapter | null
+  accountId: string
   userId: string
   /** MkNote のピン表示用 (ピン留め状態は親が所有) */
   pinnedNoteIds: string[]
+  infoImageUrl?: string
+  errorImageUrl?: string
 }>()
 
 const emit = defineEmits<{
@@ -28,8 +32,6 @@ const emit = defineEmits<{
   deleteAndEdit: [note: NormalizedNote]
   pin: [note: NormalizedNote]
   vote: [choice: number, note: NormalizedNote]
-  /** 取得エラー。親のウィンドウエラー表示に集約する */
-  error: [e: unknown]
 }>()
 
 type ProfileTab = 'highlight' | 'notes' | 'all' | 'files'
@@ -70,8 +72,10 @@ const MAX_PROFILE_NOTES = 500
 const {
   items: notes,
   isLoading: isLoadingNotes,
+  appError: notesError,
   load: loadNotes,
   loadMore,
+  retry: retryNotes,
   reset: resetNotes,
 } = usePaginatedList<NormalizedNote>({
   fetch: (untilId) => fetchNotes(untilId),
@@ -79,7 +83,6 @@ const {
   // highlight タブはサーバー側がページング非対応
   initialHasMore: (fetched) =>
     fetched.length > 0 && activeTab.value !== 'highlight',
-  onError: (e) => emit('error', e),
 })
 
 async function fetchNotes(untilId?: string): Promise<NormalizedNote[]> {
@@ -214,9 +217,21 @@ defineExpose({ loadMore, removeNote, replaceNote, patchNote })
       <LoadingSpinner />
     </div>
 
-    <div v-if="!isLoadingNotes && visibleNotes.length === 0" :class="$style.stateMessage">
-      {{ i18n.ts._userProfileNotesList.empty }}
-    </div>
+    <ColumnEmptyState
+      v-else-if="notesError"
+      :error="notesError"
+      :account-id="accountId"
+      is-error
+      :image-url="errorImageUrl"
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="retryNotes"
+    />
+    <ColumnEmptyState
+      v-else-if="visibleNotes.length === 0"
+      :message="i18n.ts._userProfileNotesList.empty"
+      :image-url="infoImageUrl"
+    />
   </div>
 </template>
 

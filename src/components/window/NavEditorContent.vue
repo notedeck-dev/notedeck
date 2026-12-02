@@ -30,6 +30,7 @@ import {
   useDeckStore,
 } from '@/stores/deck'
 import { useServersStore } from '@/stores/servers'
+import { useToast } from '@/stores/toast'
 import { useIsCompactLayout } from '@/stores/ui'
 
 const AddColumnDialog = defineAsyncComponent(
@@ -232,7 +233,7 @@ async function exportNav() {
     await navigator.clipboard.writeText(itemsToJson())
     showCopied()
   } catch {
-    /* clipboard access denied */
+    useToast().show(i18n.ts._common.copyFailed, 'error')
   }
 }
 
@@ -240,12 +241,15 @@ async function importNav() {
   try {
     const text = await navigator.clipboard.readText()
     const parsed = JSON5.parse(text)
-    if (!Array.isArray(parsed)) return
+    if (!Array.isArray(parsed)) {
+      useToast().show(i18n.ts._common.importFailed, 'error')
+      return
+    }
     items.value = (parsed as NavItem[]).filter(
       (item): item is NavColumnItem => item.type !== 'divider',
     )
   } catch {
-    /* clipboard access denied or invalid */
+    useToast().show(i18n.ts._common.importFailed, 'error')
   }
 }
 </script>
@@ -493,12 +497,18 @@ async function importNav() {
   opacity: 0;
   transition: opacity var(--nd-duration-fast);
 
-  .navTab:hover & {
+  .navTab:hover &,
+  .navTab:focus-within & {
     opacity: 1;
   }
 
   &:hover {
     color: var(--nd-love);
+  }
+
+  // ホバーの無い端末では常に出す
+  @media (hover: none) {
+    opacity: 1;
   }
 }
 

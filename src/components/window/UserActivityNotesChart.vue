@@ -9,6 +9,7 @@ import {
   watch,
 } from 'vue'
 import type { UserNotesChart } from '@/adapters/types'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
 import { i18n } from '@/i18n'
 import { useAccountsStore } from '@/stores/accounts'
@@ -177,7 +178,7 @@ watch(
     <div :class="$style.canvasWrap">
       <canvas ref="canvasRef" />
       <div v-if="state !== 'ok'" :class="$style.overlay">
-        <span v-if="state === 'loading'">{{ i18n.ts._common.loading }}</span>
+        <LoadingSpinner v-if="state === 'loading'" :size="20" />
         <template v-else-if="state === 'error'">
           <img
             v-if="serverErrorImageUrl"

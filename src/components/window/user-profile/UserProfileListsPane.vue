@@ -26,7 +26,7 @@ const windowsStore = useWindowsStore()
 const profileLists = shallowRef<UserList[]>([])
 const isLoading = ref(false)
 const loaded = ref(false)
-const error = ref<string | null>(null)
+const error = ref<AppError | null>(null)
 
 async function load() {
   if (loaded.value) return
@@ -38,7 +38,7 @@ async function load() {
       props.isOwnProfile ? undefined : props.userId,
     )
   } catch (e) {
-    error.value = AppError.from(e).message
+    error.value = AppError.from(e)
     loaded.value = false
   } finally {
     isLoading.value = false
@@ -72,9 +72,11 @@ function openList(listId: string) {
       :cards="cards"
       :is-loading="isLoading"
       :error="error"
+      :account-id="accountId"
       :empty-message="i18n.ts._userProfileListsPane.empty"
       :info-image-url="infoImageUrl"
       :error-image-url="errorImageUrl"
+      @retry="load"
       @select="openList"
     />
   </div>

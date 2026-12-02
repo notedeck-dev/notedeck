@@ -114,7 +114,7 @@ const COMMAND_LABELS: Record<string, () => string> = {
   'boss-key': () => i18n.ts._commands.bossKey,
   'quick-note': () => i18n.ts._commands.quickNote,
   'account-menu': () => i18n.ts._commands.accountMenu,
-  'toggle-dark-mode': () => i18n.ts._keybindsContent.toggleDarkMode,
+  'toggle-dark-mode': () => i18n.ts._commands.toggleDarkMode,
   'zoom-in': () => i18n.ts._commands.zoomIn,
   'zoom-out': () => i18n.ts._commands.zoomOut,
   'zoom-reset': () => i18n.ts._commands.zoomReset,
@@ -128,10 +128,10 @@ const COMMAND_LABELS: Record<string, () => string> = {
   'note-cw': () => i18n.ts._commands.noteCw,
   'column-next': () => i18n.ts._commands.columnNext,
   'column-prev': () => i18n.ts._commands.columnPrev,
-  'pop-out-column': () => i18n.ts._keybindsContent.popOutColumn,
-  'new-window': () => i18n.ts._keybindsContent.newWindow,
-  'close-all-windows': () => i18n.ts._keybindsContent.closeAllWindows,
-  'pip-window': () => i18n.ts._keybindsContent.pipWindow,
+  'pop-out-column': () => i18n.ts._commands.popOutColumn,
+  'new-window': () => i18n.ts._commands.newWindow,
+  'close-all-windows': () => i18n.ts._commands.closeAllWindows,
+  'pip-window': () => i18n.ts._commands.pipWindow,
   ...Object.fromEntries(
     Array.from({ length: 9 }, (_, i) => [
       `column-${i + 1}`,
@@ -446,9 +446,13 @@ const {
   showImportError,
 } = useClipboardFeedback()
 
-function exportKeybinds() {
-  navigator.clipboard.writeText(overridesToJson())
-  showCopied()
+async function exportKeybinds() {
+  try {
+    await navigator.clipboard.writeText(overridesToJson())
+    showCopied()
+  } catch {
+    useToast().show(i18n.ts._common.copyFailed, 'error')
+  }
 }
 
 async function importKeybinds() {
@@ -554,10 +558,10 @@ function handleReset() {
                 <i class="ti ti-plus" />
               </button>
             </div>
+            <!-- 既定のままの行でも場所は取っておく (出入りで「+」とチップが横にずれない) -->
             <button
-              v-if="keybindsStore.isCustomized(cmdId)"
               class="_button"
-              :class="$style.resetBtn"
+              :class="[$style.resetBtn, { [$style.resetHidden]: !keybindsStore.isCustomized(cmdId) }]"
               :title="i18n.ts._common.resetToDefault"
               @click="resetCommand(cmdId)"
             >
@@ -764,7 +768,9 @@ function handleReset() {
   }
 
   &:hover .removeShortcut,
-  &:hover .osGlobalToggle {
+  &:hover .osGlobalToggle,
+  &:focus-within .removeShortcut,
+  &:focus-within .osGlobalToggle {
     opacity: 0.6;
   }
 }
@@ -811,6 +817,11 @@ function handleReset() {
   &:hover {
     color: var(--nd-accentText);
   }
+
+  // ホバーの無い端末では常に出す
+  @media (hover: none) {
+    opacity: 0.6;
+  }
 }
 
 .osGlobalOn {
@@ -830,6 +841,10 @@ function handleReset() {
     opacity: 1 !important;
     color: var(--nd-love);
   }
+
+  @media (hover: none) {
+    opacity: 0.6;
+  }
 }
 
 .addShortcutBtn {
@@ -848,6 +863,10 @@ function handleReset() {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+}
+
+.resetHidden {
+  visibility: hidden;
 }
 
 .resetBtn {

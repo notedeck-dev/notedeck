@@ -484,7 +484,7 @@ function onBarAction(key: string) {
   else if (key === 'reset') resetToSnapshot()
 }
 
-function exportTheme() {
+async function exportTheme() {
   if (tab.value === 'code') syncVisualFromCode()
   const theme: MisskeyTheme = {
     id: `custom-${Date.now()}`,
@@ -493,8 +493,12 @@ function exportTheme() {
     props: { ...baseTheme.value.props, ...overrides.value },
   }
   const json = JSON.stringify(theme, null, 2)
-  navigator.clipboard.writeText(json)
-  showCopied()
+  try {
+    await navigator.clipboard.writeText(json)
+    showCopied()
+  } catch {
+    useToast().show(i18n.ts._common.copyFailed, 'error')
+  }
 }
 
 async function importTheme() {
