@@ -601,7 +601,7 @@ summary,
 }
 
 ._popupReportInput::placeholder {
-  color: var(--nd-fgTransparent);
+  color: var(--nd-fgMuted);
 }
 
 /* ---- Dialog (shared modal shell) ---- */

@@ -35,7 +35,7 @@ defineProps<{
   gap: 6px;
   padding: 12px 16px;
   font-size: var(--nd-font-sm);
-  color: var(--nd-fgTransparent);
+  color: var(--nd-fgMuted);
   text-align: center;
   overflow-wrap: anywhere;
 }

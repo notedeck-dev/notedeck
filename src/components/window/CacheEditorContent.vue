@@ -441,7 +441,7 @@ onMounted(refreshStats)
   gap: 4px;
   padding: 12px;
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-panelBg, var(--nd-bgTransparentWeak));
+  background: var(--nd-panel);
 }
 
 .statLabel {

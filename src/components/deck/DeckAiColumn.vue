@@ -1988,7 +1988,7 @@ function onKeydown(e: KeyboardEvent) {
   }
   :global(code) {
     font-family: var(--nd-font-mono);
-    background: var(--nd-base);
+    background: var(--nd-inlineCodeBg, rgba(0, 0, 0, 0.15));
     padding: 1px 4px;
     border-radius: var(--nd-radius-xs);
     font-size: var(--nd-font-md);
