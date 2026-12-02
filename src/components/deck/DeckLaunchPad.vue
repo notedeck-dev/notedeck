@@ -165,7 +165,7 @@ dialog.overlay::backdrop {
 }
 
 .popup {
-  width: min(360px, calc(100vw - 32px));
+  width: min(420px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   padding: 8px;
   color: var(--nd-fg);
@@ -219,6 +219,8 @@ dialog.overlay::backdrop {
   line-height: 1.3em;
   text-align: center;
   word-break: break-word;
+  /* 小書きの仮名と長音の前で折り返さない (「スクラッチパ / ッド」を避ける) */
+  line-break: strict;
 }
 
 /* Desktop popup content — scale + fade (no anchor) */

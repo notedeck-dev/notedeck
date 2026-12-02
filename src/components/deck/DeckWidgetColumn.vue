@@ -120,9 +120,7 @@ function placementKey(p: WidgetPlacement): string {
   return `${p.id}\u0000${p.accountKey ?? ''}`
 }
 
-const showEmptyState = computed(
-  () => placed.value.length === 0 && props.column.accountId !== null,
-)
+const showEmptyState = computed(() => placed.value.length === 0)
 
 /** 配置から外す (可逆)。本体はライブラリに残るので確認は挟まず undo を出す。 */
 function handleRemove(placement: WidgetPlacement) {

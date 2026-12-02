@@ -444,6 +444,7 @@ fetchDrive()
       <div v-if="loading && !isLoggedOut" :class="$style.columnLoading"><LoadingSpinner /></div>
       <ColumnEmptyState
         v-else-if="error && !isLoggedOut"
+        :class="$style.driveState"
         :error="error"
         :account-id="column.accountId"
         is-error
@@ -454,6 +455,7 @@ fetchDrive()
       />
       <ColumnEmptyState
         v-else-if="!isLoggedOut && folders.length === 0 && files.length === 0"
+        :class="$style.driveState"
         :message="i18n.ts._deckDriveColumn.empty"
         :cta-label="canWrite && !selectMode ? i18n.ts._deckDriveColumn.upload : undefined"
         cta-icon="ti-upload"
@@ -602,6 +604,11 @@ fetchDrive()
 .driveGridScroll {
   composes: columnScroller from './column-common.module.scss';
   position: relative;
+}
+
+/* 他のカラムの空・エラー表示と同じく面の縦中央に置く (スクロール容器は flex ではないので高さで埋める) */
+.driveState {
+  height: 100%;
 }
 
 /* フォルダ + ファイルを連続で流し込む共通グリッド */

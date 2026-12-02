@@ -396,6 +396,7 @@ function onDetailWheel(e: WheelEvent) {
         </div>
         <ColumnEmptyState
           v-if="displayBuffer.length === 0"
+          :class="$style.listEmpty"
           :message="i18n.ts._deckStreamInspectorColumn.waiting"
           :image-url="serverInfoImageUrl"
         />
@@ -601,6 +602,11 @@ function onDetailWheel(e: WheelEvent) {
   flex: 1;
   min-height: 0;
   overflow: auto;
+}
+
+/* 他のカラムの空状態と同じく面の縦中央に置く (.list は flex ではないので高さで埋める) */
+.listEmpty {
+  height: 100%;
 }
 
 .row {
