@@ -240,7 +240,7 @@ const handlers: Record<string, QueryHandler> = {
   // 確認の要否・確認要求は Rust 側で済んでいる。ここでは既存の dispatcher を
   // 同じ principal で走らせ、capability 本体はデバイス側のまま使う。dispatcher
   // の権限検査は Rust の写しとして二重に通す。
-  'ai/execute-capability': async (params) => {
+  'ai/execute-capability': async (params, signal) => {
     const kind = params.principal
     if (kind !== 'ai.chat' && kind !== 'ai.heartbeat') {
       return {
@@ -260,6 +260,10 @@ const handlers: Record<string, QueryHandler> = {
       console.warn('[ai-turn] config reload before dispatch failed:', e)
     }
     const controller = beginTurnExecution(turnId)
+    // 待つ側が居なくなった (Rust 側の時間切れ) ときも、ターン中断と同じく確認を閉じる
+    const abandon = () => controller.abort()
+    if (signal?.aborted) abandon()
+    signal?.addEventListener('abort', abandon, { once: true })
     // 返す内容にラベル付きのメモ / skill が含まれたら結果に添える (notecore が
     // 読んだセッションを tainted にする、#1103)
     let taintedResult = false
@@ -286,6 +290,7 @@ const handlers: Record<string, QueryHandler> = {
       )
       return taintedResult ? { ...result, tainted: true } : result
     } finally {
+      signal?.removeEventListener('abort', abandon)
       endTurnExecution(turnId, controller)
     }
   },

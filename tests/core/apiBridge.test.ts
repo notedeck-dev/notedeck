@@ -201,6 +201,38 @@ describe('handleQuery: capabilities/execute', () => {
     expect(consumePreapproval('notes.create', { text: 'x' })).toBe(false)
   })
 
+  it('AI のターンからの実行要求も、待つ側が居なくなったら確認を閉じて実行しない', async () => {
+    let executed = false
+    registerCapability(
+      makeCapability({
+        // 実行前に権限ファイルを読み直す経路なので、権限の要らない capability で確かめる
+        id: 'test.confirmed',
+        requiresConfirmation: true,
+        execute: () => {
+          executed = true
+          return 'posted'
+        },
+      }),
+    )
+    const { visible } = useConfirm()
+    const abandoned = new AbortController()
+    const pending = handleQuery(
+      'ai/execute-capability',
+      {
+        capabilityId: 'test.confirmed',
+        params: {},
+        principal: 'ai.chat',
+        turnId: 't1',
+      },
+      abandoned.signal,
+    )
+    await vi.waitFor(() => expect(visible.value).toBe(true))
+    abandoned.abort()
+    expect(await pending).toMatchObject({ ok: false })
+    expect(visible.value).toBe(false)
+    expect(executed).toBe(false)
+  })
+
   it('未登録 capability は unknown_capability を返す', async () => {
     const result = (await handleQuery('capabilities/execute', {
       capabilityId: 'no.such.cap',

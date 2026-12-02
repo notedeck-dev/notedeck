@@ -449,7 +449,7 @@ pub fn map_update(update: &Value) -> Shown {
     }
 }
 
-/// 許可要求の選択肢から、受諾 / 拒否に当たる optionId を選ぶ
+/// 許可要求の選択肢から、受諾 / 拒否に当たる optionId を選ぶ (拒否に当たるものが無ければ None)
 pub fn choose_option(options: &[Value], accepted: bool) -> Option<String> {
     let kind_of = |o: &Value| {
         o.get("kind")
@@ -472,13 +472,9 @@ pub fn choose_option(options: &[Value], accepted: bool) -> Option<String> {
         .iter()
         .find(|o| kind_of(o) == wanted)
         .or_else(|| options.iter().find(|o| kind_of(o).starts_with(prefix)))
-        .or_else(|| {
-            if accepted {
-                options.first()
-            } else {
-                options.last()
-            }
-        })
+        // 種別の分からない選択肢に倒すのは受諾のときだけ。拒否では選ばない
+        // (許可の選択肢しか無いと、拒否のつもりで許可を返してしまう)。None は cancelled になる
+        .or_else(|| accepted.then(|| options.first()).flatten())
         .and_then(id_of)
 }
 
@@ -748,7 +744,8 @@ pub fn remember_tool_call(seen: &mut std::collections::HashMap<String, Value>, u
     let entry = seen.entry(id.to_string()).or_insert_with(|| json!({}));
     if let Some(known) = entry.as_object_mut() {
         for (k, v) in fields {
-            if !v.is_null() {
+            // 補うのに使う欄だけ (出力まで turn の終わりまで抱えない)
+            if !v.is_null() && matches!(k.as_str(), "title" | "kind" | "rawInput" | "locations") {
                 known.insert(k.clone(), v.clone());
             }
         }
@@ -1347,6 +1344,11 @@ mod tests {
         assert_eq!(choose_option(only_always, true).as_deref(), Some("a"));
         assert_eq!(choose_option(only_always, false).as_deref(), Some("r"));
         assert_eq!(choose_option(&[], true), None);
+        // 拒否の選択肢が無いときに、拒否のつもりで許可を選ばない (None = cancelled で返す)
+        let only_allow = json!([{ "optionId": "a", "name": "Allow once", "kind": "allow_once" }]);
+        assert_eq!(choose_option(only_allow.as_array().unwrap(), false), None);
+        let unknown = json!([{ "optionId": "x" }, { "optionId": "y" }]);
+        assert_eq!(choose_option(unknown.as_array().unwrap(), false), None);
     }
 
     #[test]
@@ -1408,6 +1410,13 @@ mod tests {
             &mut seen,
             &json!({ "sessionUpdate": "tool_call_update", "toolCallId": "c1", "rawInput": { "command": "echo hi > /data/notedeck/notemaid/USER.md" } }),
         );
+        // 補うのに使わない欄 (出力など) は覚えない
+        remember_tool_call(
+            &mut seen,
+            &json!({ "sessionUpdate": "tool_call_update", "toolCallId": "c1", "status": "completed", "content": [{ "type": "text", "text": "big" }], "rawOutput": "big" }),
+        );
+        let kept: Vec<&String> = seen["c1"].as_object().unwrap().keys().collect();
+        assert_eq!(kept, ["kind", "rawInput", "title"]);
         let bare = json!({ "toolCall": { "toolCallId": "c1" }, "options": [] });
         let filled = resolve_permission(&bare, &seen).unwrap();
         assert_eq!(filled["toolCall"]["title"], "bash");
