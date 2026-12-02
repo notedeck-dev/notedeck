@@ -520,7 +520,7 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   height: 28px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   transition:
     background var(--nd-duration-fast),
     opacity var(--nd-duration-fast);
@@ -839,6 +839,8 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
 
 .statusBadge {
   flex-shrink: 0;
+  // 入力数のバッジ (.runBadge) の有無で左右にずれないよう、常に行の右端に置く
+  order: 1;
   display: inline-flex;
   align-items: center;
   gap: 4px;

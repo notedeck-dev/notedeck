@@ -12,6 +12,12 @@
 // - z-index: 0〜2 以外の z-index を直書きしない (--nd-z-*)
 // - scrollbar: scrollbar-color / scrollbar-width: thin は global.css の既定だけ
 //   (隠す = scrollbar-width: none は可)
+// - touch-target: <button> に付くクラスの規則が width / height とも固定 px で、
+//   小さい方が 28px 未満なら `@include touch-target` を持つ (タッチ環境でだけ
+//   当たり判定を広げる。src/styles/_buttons.scss)。行ベースの近似で、入れ子の規則と
+//   幅が成り行きのピル型は見ない。こちらの凍結は "パス: クラス名"
+// - icon-opacity: 同じく <button> に付く固定寸法のクラスの規則で、静止時の opacity を
+//   数値で直書きしない (--nd-icon-opacity*。0 と 1 は可)
 //
 // 方針はラチェット。直しきれない既存分は ALLOWED に "パス: 規則" で凍結する。
 
@@ -68,6 +74,30 @@ const ALLOWED: Record<string, string> = {
   'src/views/UserProfilePage.vue: z-index': LOCAL_Z,
 }
 
+const CORNER =
+  '親の角に重ねた削除ボタン (position: absolute)。広げると親 (ドラッグ / 選択の対象) を覆う'
+const OWN_AFTER = '::after を見た目に使っている (mixin と両立しない)'
+const ALLOWED_TOUCH: Record<string, string> = {
+  'src/components/common/form/FormSwitch.vue: track':
+    'スイッチ (40x22)。行ごと押せる使い方 (FormSwitchRow) が主で、上下に並ぶ行の間隔を使う側が決める',
+  'src/components/deck/DeckNavbar.vue: subButtonClickable':
+    '幅だけ細い帯 (24x42)。高さは足りていて、横は隣のナビ項目に重なる',
+  'src/components/deck/DeckStreamInspectorColumn.vue: mark': OWN_AFTER,
+  'src/components/dev/DevDashboard.vue: navToggle':
+    '開発用のダッシュボード (ブラウザでだけ開く)',
+  'src/components/tutorial/TutorialContent.vue: dot': OWN_AFTER,
+  'src/components/window/NavEditorContent.vue: tabRemoveBtn': CORNER,
+  'src/components/window/PostFormEditorContent.vue: removeBtn': CORNER,
+  'src/components/window/ProfileEditorContent.vue: removeBtn': CORNER,
+}
+
+const ALLOWED_ICON_OPACITY: Record<string, string> = {
+  'src/components/deck/DeckStreamInspectorColumn.vue: mark':
+    '購読の印。有効 / 無効を濃さで見分けるので、アイコンボタンの段より濃い',
+  'src/components/dev/DevDashboard.vue: navToggle':
+    '開発用のダッシュボード (ブラウザでだけ開く)',
+}
+
 interface Decl {
   /** 入れ子の外側から順に並べたセレクタ */
   chain: string[]
@@ -86,8 +116,7 @@ function styleFiles(dir: string): string[] {
 }
 
 /** 入れ子 (SCSS) を追いながら宣言を列挙する。`@include x` は prop '@include' で返す */
-function declarations(file: string): Decl[] {
-  const src = readFileSync(file, 'utf-8')
+function declarations(file: string, src = readFileSync(file, 'utf-8')): Decl[] {
   const css = (
     file.endsWith('.vue')
       ? [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
@@ -211,6 +240,75 @@ describe('状態の見た目の一貫性', () => {
 
   it('ALLOWED は実在する違反だけを挙げる (直したら消す)', () => {
     const stale = Object.keys(ALLOWED).filter((k) => !found.has(k))
+    expect(stale).toEqual([])
+  })
+})
+
+/**
+ * <button> に付く固定寸法のクラスのうち、小さいのに touch-target を持たないもの (small) と、
+ * 静止時の opacity を数値で直書きしているもの (opacity)
+ */
+function findFixedSizeButtons(): { small: Set<string>; opacity: Set<string> } {
+  const found = new Set<string>()
+  const opacity = new Set<string>()
+  const px = (d?: Decl) =>
+    d && /^\d+px$/.test(d.value) ? Number.parseInt(d.value, 10) : null
+  for (const file of styleFiles(SRC)) {
+    if (!file.endsWith('.vue')) continue
+    const src = readFileSync(file, 'utf-8')
+    const template = src.replace(/<style[\s\S]*$/, '')
+    const buttons = new Set(
+      [...template.matchAll(/<button\b[^>]*>/g)].flatMap((tag) =>
+        [...tag[0].matchAll(/\$style\.(\w+)/g)].map((m) => m[1]),
+      ),
+    )
+    const rules = new Map<string, Decl[]>()
+    for (const d of declarations(file, src)) {
+      const name = d.chain.length === 1 && /^\.(\w+)$/.exec(d.chain[0])?.[1]
+      if (name && buttons.has(name))
+        rules.set(name, [...(rules.get(name) ?? []), d])
+    }
+    for (const [name, decls] of rules) {
+      const width = px(decls.find((d) => d.prop === 'width'))
+      const height = px(decls.find((d) => d.prop === 'height'))
+      if (width === null || height === null) continue
+      const resting = decls.find((d) => d.prop === 'opacity')?.value ?? ''
+      if (/^0?\.\d+$/.test(resting))
+        opacity.add(`${relative(ROOT, file)}: ${name}`)
+      if (Math.min(width, height) >= 28) continue
+      const widened = decls.some(
+        (d) => d.prop === '@include' && d.value.startsWith('touch-target'),
+      )
+      if (!widened) found.add(`${relative(ROOT, file)}: ${name}`)
+    }
+  }
+  return { small: found, opacity }
+}
+
+describe('固定寸法のボタン', () => {
+  const { small: found, opacity } = findFixedSizeButtons()
+
+  it('28px 未満の固定寸法のボタンは touch-target を持つ (ALLOWED_TOUCH 以外)', () => {
+    const fresh = [...found].filter((k) => !(k in ALLOWED_TOUCH)).sort()
+    expect(fresh).toEqual([])
+  })
+
+  it('ALLOWED_TOUCH は実在する違反だけを挙げる (直したら消す)', () => {
+    const stale = Object.keys(ALLOWED_TOUCH).filter((k) => !found.has(k))
+    expect(stale).toEqual([])
+  })
+
+  it('静止時の opacity は --nd-icon-opacity* を使う (ALLOWED_ICON_OPACITY 以外)', () => {
+    const fresh = [...opacity]
+      .filter((k) => !(k in ALLOWED_ICON_OPACITY))
+      .sort()
+    expect(fresh).toEqual([])
+  })
+
+  it('ALLOWED_ICON_OPACITY は実在する違反だけを挙げる (直したら消す)', () => {
+    const stale = Object.keys(ALLOWED_ICON_OPACITY).filter(
+      (k) => !opacity.has(k),
+    )
     expect(stale).toEqual([])
   })
 })

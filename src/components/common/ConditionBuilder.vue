@@ -192,12 +192,14 @@ function removeRow(index: number) {
   width: 24px;
   height: 24px;
   border-radius: var(--nd-radius-sm);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
 
   &:hover {
     background: var(--nd-buttonHoverBg);
     opacity: 1;
   }
+
+  @include touch-target(24px, 2px);
 }
 
 .addBtn {

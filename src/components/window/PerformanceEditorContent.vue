@@ -577,13 +577,15 @@ function handleReset() {
   height: 20px;
   border-radius: var(--nd-radius-sm);
   font-size: var(--nd-font-sm);
-  opacity: 0.4;
+  opacity: var(--nd-icon-opacity-dim);
   transition: opacity var(--nd-duration-base), color var(--nd-duration-base);
 
   &:hover {
     opacity: 1;
     color: var(--nd-accentText);
   }
+
+  @include touch-target(20px, 2px);
 }
 
 .slider {

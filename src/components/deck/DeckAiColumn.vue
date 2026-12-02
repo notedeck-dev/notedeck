@@ -1355,7 +1355,7 @@ function onKeydown(e: KeyboardEvent) {
   height: 28px;
   line-height: 1;
   border-radius: var(--nd-radius-sm);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   flex-shrink: 0;
 
   &:hover {
@@ -1583,13 +1583,15 @@ function onKeydown(e: KeyboardEvent) {
   border-radius: var(--nd-radius-xs);
   color: var(--nd-fg);
   font-size: var(--nd-font-body);
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity-strong);
   transition: background var(--nd-duration-fast), opacity var(--nd-duration-fast), color var(--nd-duration-fast);
 
   &:hover {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(24px, 1px);
 }
 
 // 危険操作（削除）— hover で赤くする。`--nd-love` / `--nd-love-hover` は
@@ -1735,6 +1737,8 @@ function onKeydown(e: KeyboardEvent) {
     background: var(--nd-buttonHoverBg);
     opacity: 1 !important;
   }
+
+  @include touch-target(22px, 2px);
 }
 
 // --- Tool call / result event (中央寄せの控えめバブル) ---

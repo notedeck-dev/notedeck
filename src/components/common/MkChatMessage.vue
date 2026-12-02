@@ -323,6 +323,8 @@ usePortal(mentionPortalRef)
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 // 寸法は本家 (pages/chat/XMessage.vue) に揃える。カラムが 450px 以下なら
 // 小さい段 (本文 0.9em・アバター 42px・自分のアバターは隠す)、それより広ければ
 // 本文 14px 相当・アバター 50px の大きい段 (#1207)。DeckColumn が
@@ -433,7 +435,7 @@ usePortal(mentionPortalRef)
   border-radius: 50%;
   background: var(--nd-panelHighlight);
   color: var(--nd-fg);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   cursor: pointer;
   font-size: var(--nd-font-sm);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
@@ -442,6 +444,8 @@ usePortal(mentionPortalRef)
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px, 3px);
 }
 
 /* Reactions */

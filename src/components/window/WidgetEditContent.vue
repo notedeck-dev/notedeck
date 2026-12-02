@@ -460,6 +460,8 @@ function toggleAutoRun() {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .root {
   display: flex;
   flex-direction: column;
@@ -563,6 +565,8 @@ function toggleAutoRun() {
     opacity: 1 !important;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px, 3px);
 }
 
 .renameRow {

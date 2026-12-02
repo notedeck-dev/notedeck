@@ -727,7 +727,7 @@ onMounted(() => {
   width: 28px;
   height: 30px;
   color: var(--nd-fg);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   font-size: var(--nd-font-md);
   border-bottom: 2px solid transparent;
   transition:

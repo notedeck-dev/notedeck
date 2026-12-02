@@ -291,7 +291,7 @@ onBeforeUnmount(() => {
   height: 28px;
   border-radius: var(--nd-radius-sm);
   font-size: 16px;
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover:not(:disabled) {
@@ -459,12 +459,14 @@ onBeforeUnmount(() => {
   margin-left: auto;
   border-radius: var(--nd-radius-sm);
   font-size: 14px;
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
 
   &:hover {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(20px, 2px);
 }
 
 .remove {
@@ -482,6 +484,8 @@ onBeforeUnmount(() => {
   &:focus-visible {
     opacity: 1;
   }
+
+  @include touch-target(22px, 4px);
 }
 
 /* タッチ環境は hover が無いので常に見せる */

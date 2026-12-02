@@ -2126,13 +2126,15 @@ function onPaste(e: ClipboardEvent) {
   border-radius: 50%;
   font-size: var(--nd-font-sm);
   color: var(--nd-fg);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   margin-left: 2px;
 
   &:hover {
     opacity: 1;
     background: color-mix(in srgb, var(--nd-fg) 5%, transparent);
   }
+
+  @include touch-target(18px);
 }
 
 
@@ -2219,9 +2221,9 @@ function onPaste(e: ClipboardEvent) {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity);
 
   &:hover {
     background: var(--nd-buttonHoverBg);

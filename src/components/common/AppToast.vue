@@ -274,13 +274,15 @@ const ICONS: Record<ToastItem['type'], string> = {
   height: 22px;
   border-radius: var(--nd-radius-sm);
   font-size: 14px;
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px);
 }
 
 .actions {

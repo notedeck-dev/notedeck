@@ -115,5 +115,7 @@ const { copied, copyToClipboard } = useClipboardFeedback()
   &.active {
     color: var(--nd-accentText);
   }
+
+  @include touch-target(26px, 1px);
 }
 </style>

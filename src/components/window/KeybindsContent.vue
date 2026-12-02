@@ -864,13 +864,15 @@ function handleReset() {
   border-radius: var(--nd-radius-xs);
   font-size: var(--nd-font-sm);
   color: var(--nd-fg);
-  opacity: 0.4;
+  opacity: var(--nd-icon-opacity-dim);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(24px, 2px);
 }
 
 .resetHidden {
@@ -886,7 +888,7 @@ function handleReset() {
   border-radius: var(--nd-radius-xs);
   font-size: var(--nd-font-md);
   color: var(--nd-fg);
-  opacity: 0.4;
+  opacity: var(--nd-icon-opacity-dim);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
   flex-shrink: 0;
 
@@ -894,6 +896,8 @@ function handleReset() {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(24px, 2px);
 }
 
 // ── Code tab ──

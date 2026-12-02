@@ -1259,7 +1259,7 @@ onUnmounted(() => {
   height: 20px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.3;
+  opacity: var(--nd-icon-opacity-dim);
   flex-shrink: 0;
   transition: opacity var(--nd-duration-base), color var(--nd-duration-base);
 
@@ -1267,6 +1267,8 @@ onUnmounted(() => {
     opacity: 1;
     color: var(--nd-love);
   }
+
+  @include touch-target(20px);
 }
 
 .dropdownEmpty {
@@ -1402,7 +1404,7 @@ onUnmounted(() => {
   height: 22px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.3;
+  opacity: var(--nd-icon-opacity-dim);
   flex-shrink: 0;
   transition: opacity var(--nd-duration-base), color var(--nd-duration-base);
 
@@ -1410,6 +1412,8 @@ onUnmounted(() => {
     opacity: 1;
     color: var(--nd-love);
   }
+
+  @include touch-target(22px, 2px);
 }
 
 .codePanel {

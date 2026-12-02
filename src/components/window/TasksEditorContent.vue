@@ -1069,7 +1069,7 @@ function handleReset() {
   height: 24px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.55;
+  opacity: var(--nd-icon-opacity);
   transition:
     opacity var(--nd-duration-fast),
     background var(--nd-duration-fast);
@@ -1083,6 +1083,8 @@ function handleReset() {
     opacity: var(--nd-disabled-opacity-dim);
     cursor: not-allowed;
   }
+
+  @include touch-target(24px, 1px);
 }
 
 .dangerBtn:hover:not(:disabled) {

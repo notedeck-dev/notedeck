@@ -768,6 +768,8 @@ async function importPlugin() {
     opacity: 1 !important;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px, 3px);
 }
 
 .renameRow {
@@ -929,7 +931,7 @@ async function importPlugin() {
   height: 20px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.4;
+  opacity: var(--nd-icon-opacity-dim);
   font-size: var(--nd-font-sm);
   transition:
     opacity var(--nd-duration-fast),
@@ -940,6 +942,8 @@ async function importPlugin() {
     background: var(--nd-buttonHoverBg);
     color: var(--nd-accentText);
   }
+
+  @include touch-target(20px, 2px);
 }
 
 .configDesc {
