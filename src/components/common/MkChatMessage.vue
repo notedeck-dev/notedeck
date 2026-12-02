@@ -14,6 +14,9 @@ import { i18n } from '@/i18n'
 import { proxyEmojiUrl, proxyThumbUrl } from '@/utils/mediaProxy'
 
 const MkUserPopup = defineAsyncComponent(() => import('./MkUserPopup.vue'))
+const MkMediaLightbox = defineAsyncComponent(
+  () => import('./MkMediaLightbox.vue'),
+)
 
 const props = defineProps<{
   message: ChatMessage
@@ -73,15 +76,7 @@ const timeStr = computed(() => {
   return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`
 })
 
-const lightboxUrl = ref<string | null>(null)
-
-function openLightbox(url: string) {
-  lightboxUrl.value = url
-}
-
-function closeLightbox() {
-  lightboxUrl.value = null
-}
+const lightboxOpen = ref(false)
 
 // Group reactions: { reaction, count, users[], avatarUrls[], reacted (by me) }
 const groupedReactions = computed(() => {
@@ -199,9 +194,6 @@ function closeMentionPopup() {
 
 const mentionPortalRef = useTemplateRef<HTMLElement>('mentionPortalRef')
 usePortal(mentionPortalRef)
-
-const lightboxPortalRef = useTemplateRef<HTMLElement>('lightboxPortalRef')
-usePortal(lightboxPortalRef)
 </script>
 
 <template>
@@ -239,7 +231,12 @@ usePortal(lightboxPortalRef)
             :src="message.file.thumbnailUrl || message.file.url"
             :class="$style.chatImage"
             loading="lazy"
-            @click="openLightbox(message.file!.url)"
+            role="button"
+            tabindex="0"
+            :alt="message.file.name"
+            @click="lightboxOpen = true"
+            @keydown.enter="lightboxOpen = true"
+            @keydown.space.prevent="lightboxOpen = true"
           />
           <a v-else :href="message.file.url" target="_blank" rel="noopener">
             {{ message.file.name }}
@@ -317,22 +314,17 @@ usePortal(lightboxPortalRef)
     />
   </div>
 
-  <div v-if="lightboxUrl" ref="lightboxPortalRef" :class="$style.lightboxOverlay" @click="closeLightbox">
-    <button :aria-label="i18n.ts._common.close" :class="$style.lightboxClose" @click="closeLightbox">
-      <svg viewBox="0 0 24 24" width="24" height="24">
-        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-      </svg>
-    </button>
-    <img
-      :src="lightboxUrl"
-      :class="$style.lightboxImage"
-      @click.stop
-    />
-  </div>
+  <MkMediaLightbox
+    v-if="lightboxOpen && message.file"
+    :files="[message.file]"
+    :initial-index="0"
+    @close="lightboxOpen = false"
+  />
 </template>
 
 <style lang="scss" module>
 @use '@/styles/buttons' as *;
+
 // 寸法は本家 (pages/chat/XMessage.vue) に揃える。カラムが 450px 以下なら
 // 小さい段 (本文 0.9em・アバター 42px・自分のアバターは隠す)、それより広ければ
 // 本文 14px 相当・アバター 50px の大きい段 (#1207)。DeckColumn が
@@ -443,7 +435,7 @@ usePortal(lightboxPortalRef)
   border-radius: 50%;
   background: var(--nd-panelHighlight);
   color: var(--nd-fg);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   cursor: pointer;
   font-size: var(--nd-font-sm);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
@@ -452,6 +444,8 @@ usePortal(lightboxPortalRef)
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px, 3px);
 }
 
 /* Reactions */
@@ -555,47 +549,5 @@ usePortal(lightboxPortalRef)
     width: 22px;
     height: 22px;
   }
-}
-
-/* Add reaction button */
-/* Lightbox */
-.lightboxOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: var(--nd-z-popup);
-  background: var(--nd-overlayLightbox);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.lightboxClose {
-  @include nd-interactive;
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: var(--nd-modalBg);
-  border: none;
-  color: white;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 1;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.3);
-  }
-}
-
-.lightboxImage {
-  max-width: 90vw;
-  max-height: 90vh;
-  object-fit: contain;
-  cursor: default;
 }
 </style>

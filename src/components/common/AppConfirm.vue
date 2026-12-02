@@ -6,6 +6,7 @@ import SystemIcon from '@/components/common/SystemIcon.vue'
 import { useNativeDialog } from '@/composables/useNativeDialog'
 import { useVaporTransition } from '@/composables/useVaporTransition'
 import { i18n } from '@/i18n'
+import { misskeyPermissionLabel } from '@/permissions/misskeyPermissionLabel'
 import { type ConfirmIcon, useConfirm } from '@/stores/confirm'
 import { highlightCode, highlightRevision } from '@/utils/highlight'
 
@@ -131,7 +132,8 @@ useNativeDialog(dialogRef, visible, {
                   v-for="p in options.installPreview.permissions"
                   :key="p"
                   :class="$style.installPermChip"
-                >{{ p }}</span>
+                  :title="p"
+                >{{ misskeyPermissionLabel(p) }}</span>
               </div>
             </div>
           </div>
@@ -147,7 +149,7 @@ useNativeDialog(dialogRef, visible, {
           <div
             v-else-if="options.code"
             :key="`code-${highlightRevision}`"
-            :class="$style.codeBlock"
+            :class="[$style.codeBlock, options.codeLanguage === 'plaintext' && $style.quoteBlock]"
             v-html="highlightCode(options.code, options.codeLanguage ?? 'json')"
           />
         </div>
@@ -202,7 +204,7 @@ useNativeDialog(dialogRef, visible, {
               :class="options.type === 'danger' ? $style.btnDanger : $style.btnOk"
               @click="accept"
             >
-              {{ options.okLabel || 'OK' }}
+              {{ options.okLabel || i18n.ts._common.ok }}
             </button>
           </template>
         </div>
@@ -214,8 +216,10 @@ useNativeDialog(dialogRef, visible, {
 @use '@/styles/buttons' as *;
 @use '@/styles/popup';
 
+/* 余白と字の大きさは本家 MkDialog (外周 32px / アイコン 45px / 題 1.1em /
+   題と本文の間 8px / ボタンの上 16px・間 8px) */
 .header {
-  padding: 20px 20px 4px;
+  padding: 32px 32px 0;
   text-align: center;
 }
 
@@ -246,13 +250,13 @@ useNativeDialog(dialogRef, visible, {
   margin-bottom: 8px;
 
   svg {
-    width: 40px;
-    height: 40px;
+    width: 45px;
+    height: 45px;
   }
 }
 
 .title {
-  font-size: 1em;
+  font-size: var(--nd-font-lg);
   font-weight: var(--nd-weight-bold);
   color: var(--nd-fg);
 }
@@ -266,7 +270,7 @@ useNativeDialog(dialogRef, visible, {
 }
 
 .body {
-  padding: 4px 20px 12px;
+  padding: 8px 32px 0;
   text-align: center;
   // 長文 message (e.g. AI capability の params JSON) で
   // ダイアログが viewport を超えないようスクロール可能にする
@@ -278,11 +282,12 @@ useNativeDialog(dialogRef, visible, {
 .message {
   margin: 0;
   color: var(--nd-fg);
-  font-size: var(--nd-font-md);
   line-height: 1.5;
-  opacity: 0.8;
   white-space: pre-wrap;
   word-break: break-word;
+  text-wrap: pretty;
+  // 小書きの仮名と長音の前で折り返さない (「キャッシ / ュ」を避ける)
+  line-break: strict;
 }
 
 // 編集の理由 (#1052): diff が示す「何を」に対する「なぜ」。承認後そのまま
@@ -425,13 +430,24 @@ useNativeDialog(dialogRef, visible, {
     background: var(--nd-codeEditorBg);
     color: var(--nd-codeEditorFg);
     overflow-x: auto;
-    scrollbar-width: thin;
   }
 
   :global(code) {
     font-family: var(--nd-font-mono);
     white-space: pre;
     word-break: normal;
+  }
+}
+
+/* 文章の引用 (ストアの説明文 / 他人のノートの冒頭)。コードと違って折り返し、
+   アプリの文と見分けがつくよう枠で囲む */
+.quoteBlock {
+  border: 1px solid var(--nd-divider);
+
+  :global(code) {
+    font-family: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -442,7 +458,7 @@ useNativeDialog(dialogRef, visible, {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 20px 4px;
+  padding: 12px 32px 0;
   font-size: var(--nd-font-sm);
   color: var(--nd-fg);
   opacity: 0.85;
@@ -456,8 +472,9 @@ useNativeDialog(dialogRef, visible, {
 
 .actions {
   display: flex;
-  gap: 6px;
-  padding: 8px 16px 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 32px 32px;
   justify-content: center;
 }
 
@@ -508,5 +525,11 @@ useNativeDialog(dialogRef, visible, {
 .btnCancel { @include btn-secondary; }
 .btnOk { @include btn-primary; }
 .btnDanger { @include btn-danger; }
+
+.btnCancel,
+.btnOk,
+.btnDanger {
+  @include btn-dialog-shape;
+}
 
 </style>

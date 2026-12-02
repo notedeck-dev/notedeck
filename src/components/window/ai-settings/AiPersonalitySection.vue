@@ -415,7 +415,8 @@ function isFull(f: WorkspaceFile | undefined): boolean {
     background: var(--nd-buttonHoverBg);
   }
 
-  &:hover .entryDelete {
+  &:hover .entryDelete,
+  &:focus-within .entryDelete {
     opacity: 1;
   }
 }
@@ -458,6 +459,11 @@ function isFull(f: WorkspaceFile | undefined): boolean {
   &:hover {
     color: var(--nd-error);
   }
+
+  // ホバーの無い端末では常に出す (行のタップは編集に替わるので、ここでしか消せない)
+  @media (hover: none) {
+    opacity: 1;
+  }
 }
 
 .empty {
@@ -491,7 +497,7 @@ function isFull(f: WorkspaceFile | undefined): boolean {
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: var(--nd-disabled-opacity-dim);
     cursor: default;
   }
 }
@@ -514,7 +520,7 @@ function isFull(f: WorkspaceFile | undefined): boolean {
   }
 
   &:disabled {
-    opacity: 0.35;
+    opacity: var(--nd-disabled-opacity-dim);
     cursor: default;
   }
 }

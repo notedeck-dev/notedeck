@@ -1,3 +1,8 @@
+import {
+  CAPABILITY_DECLARATIONS,
+  type CapabilityId,
+} from '@/capabilities/declarations.generated'
+import { capabilityLabel } from '@/capabilities/declare'
 import { rememberConfirmation } from '@/capabilities/dispatcher'
 import type { AiConfirmItem } from '@/composables/useAiTurn'
 import { i18n } from '@/i18n'
@@ -102,7 +107,11 @@ export function provenanceNotes(it: AiConfirmItem): string[] {
   if (it.taintSources && it.taintSources.length > 0) {
     const sources = it.taintSources
       .map((s) =>
-        s === 'context' ? i18n.ts._aiConfirmRequests.taintSourceContext : s,
+        s === 'context'
+          ? i18n.ts._aiConfirmRequests.taintSourceContext
+          : Object.hasOwn(CAPABILITY_DECLARATIONS, s)
+            ? capabilityLabel(s as CapabilityId)
+            : s,
       )
       .join(' / ')
     notes.push(i18n.tsx._aiConfirmRequests.taintSources({ sources }))

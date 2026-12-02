@@ -159,14 +159,13 @@ const {
   copied: copiedMessage,
   imported: importedMessage,
   importError,
-  showCopied,
+  copyToClipboard,
   showImported,
   showImportError,
 } = useClipboardFeedback()
 
-function exportSnippets() {
-  navigator.clipboard.writeText(code.value)
-  showCopied()
+async function exportSnippets() {
+  await copyToClipboard(code.value)
 }
 
 async function importSnippets() {
@@ -291,8 +290,6 @@ function handleReset() {
   padding: 8px 6px;
   border-right: 1px solid var(--nd-divider);
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .fileItem {

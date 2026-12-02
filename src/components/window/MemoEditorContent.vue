@@ -3,6 +3,7 @@ import { markdown } from '@codemirror/lang-markdown'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import EditorTabs from '@/components/common/EditorTabs.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MemoCard from '@/components/common/MemoCard.vue'
 import PopupMenu from '@/components/common/PopupMenu.vue'
 import { openEditHistoryWindow } from '@/composables/useEditHistoryWindow'
@@ -210,7 +211,7 @@ async function onDelete() {
 
     <!-- Visual tab: rendered preview -->
     <div v-show="tab === 'visual'" :class="$style.visualPanel">
-      <div v-if="!loaded" :class="$style.placeholder">{{ i18n.ts._memoEditorContent.loading }}</div>
+      <div v-if="!loaded" :class="$style.placeholder"><LoadingSpinner /></div>
       <ColumnEmptyState
         v-else-if="notFound"
         :message="i18n.ts._memoEditorContent.notFound"
@@ -230,7 +231,7 @@ async function onDelete() {
 
     <!-- Code tab: raw Markdown editor -->
     <div v-show="tab === 'code'" :class="$style.codePanel">
-      <div v-if="!loaded" :class="$style.placeholder">{{ i18n.ts._memoEditorContent.loading }}</div>
+      <div v-if="!loaded" :class="$style.placeholder"><LoadingSpinner /></div>
       <ColumnEmptyState
         v-else-if="notFound"
         :message="i18n.ts._memoEditorContent.notFound"
@@ -276,7 +277,7 @@ async function onDelete() {
   padding: 10px 16px;
   border-bottom: 1px solid var(--nd-divider);
   font-size: var(--nd-font-xs);
-  background: var(--nd-panelBg, var(--nd-bg));
+  background: var(--nd-bg);
 }
 
 .metaRow {
@@ -306,8 +307,6 @@ async function onDelete() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 // NoteDetailContent.focalNote 風の装飾だが border-top は EditorTabs の

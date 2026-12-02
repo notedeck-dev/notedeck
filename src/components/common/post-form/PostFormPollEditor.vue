@@ -141,6 +141,7 @@ watch(
       <button
         v-if="choices.length > 2"
         class="_button"
+        :aria-label="i18n.tsx._postFormPollEditor.removeChoice({ n: i + 1 })"
         :class="$style.pollChoiceRemove"
         @click="removeChoice(i)"
       >

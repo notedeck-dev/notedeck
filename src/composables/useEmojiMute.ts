@@ -73,12 +73,14 @@ export function useEmojiMute() {
       const ok = await confirm({
         title: i18n.ts._useEmojiMute.unmuteTitle,
         message: i18n.tsx._useEmojiMute.confirmUnmute({ emoji: key }),
+        okLabel: i18n.ts._common.unmute,
       })
       if (ok) unmuteEmoji(emoji)
     } else {
       const ok = await confirm({
         title: i18n.ts._useEmojiMute.muteTitle,
         message: i18n.tsx._useEmojiMute.confirmMute({ emoji: key }),
+        okLabel: i18n.ts._common.mute,
       })
       if (ok) muteEmoji(emoji, url)
     }

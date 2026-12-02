@@ -294,10 +294,20 @@ fn install_preview(name: &str, version: &str, description: Text) -> Value {
     v
 }
 
+/// 明暗の表示名 (辞書の手がかり)。知らない値はそのまま出す
+fn base_label(base: &str) -> Value {
+    let key = match base {
+        "light" => "_native.preview.themes.bases.light",
+        "dark" => "_native.preview.themes.bases.dark",
+        _ => return json!(base),
+    };
+    text(key, json!({})).i18n
+}
+
 fn summary(base: &str, props: usize) -> Text {
     text(
         "_native.preview.themes.summary_plural",
-        json!({ "base": base, "count": props }),
+        json!({ "base": base_label(base), "count": props }),
     )
 }
 
@@ -324,7 +334,7 @@ pub async fn preview(core: &Core, id: &str, p: &Value, ctx: &ExecContext) -> Res
                         text(
                             "_native.preview.themes.create.description_plural",
                             json!({
-                                "base": base,
+                                "base": base_label(base),
                                 "count": pr.as_object().map(|o| o.len()).unwrap_or(0),
                             }),
                         ),
@@ -383,7 +393,7 @@ pub async fn preview(core: &Core, id: &str, p: &Value, ctx: &ExecContext) -> Res
                         &cur.id,
                         text(
                             "_native.preview.themes.update.description",
-                            json!({ "base": patch.base.as_deref().unwrap_or(&cur.base) }),
+                            json!({ "base": base_label(patch.base.as_deref().unwrap_or(&cur.base)) }),
                         ),
                     ),
                     "diff": { "old": baseline, "new": next, "language": "json5" },
@@ -461,7 +471,7 @@ pub async fn preview(core: &Core, id: &str, p: &Value, ctx: &ExecContext) -> Res
                     "_native.preview.themes.install.message",
                     json!({
                         "name": s(&entry, "name"),
-                        "base": s(&entry, "base"),
+                        "base": base_label(s(&entry, "base")),
                         "author": s(&entry, "author"),
                     }),
                 )),
@@ -507,7 +517,7 @@ pub async fn preview(core: &Core, id: &str, p: &Value, ctx: &ExecContext) -> Res
                 text("_native.preview.themes.uninstall.title", json!({})),
                 Some(text(
                     "_native.preview.themes.uninstall.message",
-                    json!({ "name": cur.name, "base": cur.base }),
+                    json!({ "name": cur.name, "base": base_label(&cur.base) }),
                 )),
                 text("_native.preview.themes.uninstall.ok", json!({})),
                 json!({
@@ -614,7 +624,7 @@ mod tests {
         assert_eq!(pv["installPreview"]["description"], "dark theme");
         assert_eq!(
             notecore::i18n::render("ja-JP", desc["key"].as_str().unwrap(), &desc["params"]),
-            "dark テーマ"
+            "ダークテーマ"
         );
         assert_eq!(update(&core, &p, &ctx).unwrap()["updated"], true);
         let t = themes::get(&core, "neo").unwrap().unwrap();

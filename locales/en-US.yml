@@ -69,7 +69,7 @@ _windows:
   userProfile: "User profile"
   federationInstance: "Server"
   followList: "Following / Followers"
-  aiSettings: "Agent"
+  aiSettings: "AI settings"
   permissions: "Permissions"
   plugins: "Plugins"
   keybinds: "Keybindings"
@@ -161,7 +161,7 @@ _commands:
   settingsEditor: "Appearance"
   login: "Add account"
   chat: "Messages"
-  ai: "AI assistant"
+  ai: "AI chat"
   closeAllFloatingWindows: "Close all floating windows"
   popOutColumn: "Pop out column to a new window"
   newWindow: "Open new window"
@@ -179,12 +179,12 @@ _capabilities:
     list: "List accounts"
   ai:
     chat: "Ask AI"
-    listPersonas: "List persona skills"
+    listPersonas: "List character skills"
     sessions:
       list: "List AI sessions"
       read: "Read AI session"
       search: "Search AI session contents"
-    setPersona: "Switch AI persona"
+    setPersona: "Switch AI character"
   aiscript:
     logs: "Get AiScript logs"
     validate: "Validate AiScript syntax"
@@ -276,7 +276,7 @@ _capabilities:
     config: "Current AI settings snapshot"
     heartbeat: "HEARTBEAT settings snapshot"
     permissions: "Get current permissions"
-    persona: "Current AI persona"
+    persona: "Current AI character"
   metrics:
     read: "Get runtime metrics"
   misstore:
@@ -385,7 +385,7 @@ _capabilities:
     unmute: "Unmute user"
     unrenoteMute: "Unmute renotes"
   vault:
-    fetch: "HTTP request via Vault connection"
+    fetch: "HTTP request via external service connection"
   widgets:
     create: "Create widget"
     delete: "Delete widget"
@@ -405,10 +405,15 @@ _capabilities:
     open: "Open window"
 
 _common:
+  importFailed: "Failed to import"
+  copyFailed: "Failed to copy"
+  shareFailed: "Failed to share"
+  noDescription: "(No description)"
   skipToMain: "Skip to main content"
   more: "More"
   previous: "Previous"
   next: "Next"
+  ok: "OK"
   retry: "Retry"
   cancel: "Cancel"
   create: "Create"
@@ -425,13 +430,12 @@ _common:
   back: "Back"
   menu: "Menu"
   loaded: "Loaded"
-  confirmReset: "Reset?"
+  confirmReset: "Press again to reset"
   hide: "Hide"
   save: "Save"
   saved: "Saved"
   rename: "Rename"
   resetToDefault: "Reset to default"
-  resetAll: "Reset all"
   edit: "Edit"
   add: "Add"
   send: "Send"
@@ -504,7 +508,7 @@ _common:
   renotes: "Renotes"
   reply: "Reply"
   report: "Report"
-  reportFailed: "Failed to report ({code})"
+  reportFailed: "Failed to report. {hint}"
   reportReasonPlaceholder: "Enter a reason for the report..."
   reportUser: "Report @{username}"
   reported: "Reported"
@@ -582,6 +586,7 @@ _mkChatMessageMoreMenu:
   copyContent: "Copy content"
 
 _mkDraftsPicker:
+  deleteAllPartlyFailed: "Could not delete {count} drafts"
   deleteAll: "Delete all drafts"
   noScheduled: "No scheduled notes"
   noDrafts: "No drafts"
@@ -636,6 +641,7 @@ _mkMediaGrid:
   tapToLoadImage: "Tap to load image"
 
 _mkMediaLightbox:
+  copyImageFallback: "Could not copy the image, so the link was copied instead"
   copyImage: "Copy image"
   downloadImage: "Download image"
   copyImageLink: "Copy image link"
@@ -657,6 +663,7 @@ _mkMediaPlayer:
   exitFullscreen: "Exit full screen"
 
 _mkNote:
+  userLookupFailed: "Could not look up the user"
   translating: "Translating..."
   translatedFrom: "Translated from {lang}"
   translateFailed: "Couldn't translate"
@@ -755,6 +762,7 @@ _mkReactionPicker:
 
 _mkReactionUsersPopup:
   muteEmoji: "Mute this emoji"
+  fetchFailed: "Couldn’t load the users. {hint}"
 
 _mkUserListItem:
   following: "Following"
@@ -789,14 +797,14 @@ _noteMoreMenu:
   removeFromClipTitle: "Remove from clip"
   confirmRemoveFromClip: "This note is already in \"{clip}\". Remove it from the clip?"
   removedFromClip: "Removed from clip"
-  removeFromClipFailed: "Failed to remove from clip ({code})"
-  addToClipFailed: "Failed to add to clip ({code})"
+  removeFromClipFailed: "Failed to remove from clip. {hint}"
+  addToClipFailed: "Failed to add to clip. {hint}"
   createClip: "Create new clip"
   clipNamePlaceholder: "Enter a clip name..."
-  createClipFailed: "Failed to create clip ({code})"
+  createClipFailed: "Failed to create clip. {hint}"
   selectAccountPlaceholder: "Select an account…"
   selectClipPlaceholder: "Select a clip..."
-  fetchClipsFailed: "Failed to load clips ({code})"
+  fetchClipsFailed: "Failed to load clips. {hint}"
 
 _noteReactionPickerPopup:
   actingAs: "As {account}"
@@ -872,7 +880,7 @@ _renoteMoreMenu:
   copyLink: "Copy renote link"
   deleteRenote: "Delete renote"
   reportRenote: "Report renote"
-  deleteFailed: "Failed to delete ({code})"
+  deleteFailed: "Failed to delete the renote. {hint}"
 
 _reorderableList:
   empty: "No items"
@@ -896,6 +904,8 @@ _titleBarMenu:
   openDownloadFolder: "Open downloads folder"
   openBackupFolder: "Open backup folder"
   launchAtStartup: "Launch at OS startup"
+  autostartFailed: "Couldn’t change launch at startup. {hint}"
+  openFolderFailed: "Couldn’t open the folder. {hint}"
   view: "View"
   zoomIn: "Zoom in"
   zoomOut: "Zoom out"
@@ -915,6 +925,7 @@ _postFormFilePreviews:
   captionPlaceholder: "File description"
 
 _postFormPollEditor:
+  removeChoice: "Remove choice {n}"
   choicePlaceholder: "Choice {n}"
   addChoice: "Add choice"
   multiple: "Multiple choice"
@@ -1127,9 +1138,9 @@ _aiDataSourcesSection:
   currentColumn: "Current column"
   currentColumnDescription: "Pass the type and settings of the focused column"
   visibleNotes: "Visible items (up to 10)"
-  visibleNotesDescription: "Include the items on screen (notes / notifications / drive files, etc.) in the context"
+  visibleNotesDescription: "Include the items on screen (notes / notifications / drive files, etc.) in what is sent to the AI"
   recentConversation: "AI conversation history (up to 20 turns)"
-  recentConversationDescription: "Include the recent conversation in the context"
+  recentConversationDescription: "Include the recent conversation in what is sent to the AI"
 
 _aiGenerationSection:
   title: "Generation"
@@ -1149,29 +1160,45 @@ _aiGenerationSection:
 _aiHeartbeatSection:
   enabledWithInterval: "On · {minutes} min"
   enable: "Enable HEARTBEAT"
-  tickInterval: "Tick interval"
+  tickInterval: "Round interval"
   minutes: "min"
   desktopNotification: "Desktop notifications"
   desktopNotificationDescription: "While the app is open, also shows reports the AI wants you to see as OS notifications (not while the app has focus). Reports reach app notifications regardless of this setting"
   cheapCheck: "Quick check first"
-  cheapCheckDescription: "If nothing changed, treat it as HEARTBEAT_OK without starting the AI (the skill must declare cheapCheckCapabilities)"
-  maxSkipHours: "Max consecutive skip time"
+  cheapCheckDescription: "If nothing changed, skip the round without starting the AI (the skill must declare which operations the check uses)"
+  maxSkipHours: "Max time to keep skipping"
   hours: "hours"
   dailyMaxAiRuns: "Daily AI run limit"
   runsPerDay: "runs / day"
   disableOnDailyLimit: "Stop automatically at the limit"
-  disableOnDailyLimitDescription: "OFF = keep going with a warning / ON = disable HEARTBEAT automatically"
+  disableOnDailyLimitDescription: "When off, keeps going with a warning. When on, HEARTBEAT is turned off automatically"
   permissions: "Permissions during HEARTBEAT"
   changeInPermissions: "Change in permission settings"
   keepRunning: "Keep running after the app exits"
   keepRunningDescription: "Runs the AI as a login task of your OS so the rounds don't stop when you quit the app. Reports that arrive while it's closed show up in app notifications the next time you open the app. No restart needed."
   keepRunningSwitching: "Switching..."
   keepRunningUnavailable: "Cannot run as a login task here: {reason}"
+  _keepRunningUnavailable:
+    storeVersion: "The Microsoft Store version can't keep the AI running after the app exits yet. The version from the official site can."
+    noSidecar: "This build doesn't include the part that runs the AI outside the app, so it can't run as a login task. Use an official release."
+    temporaryPath: "An AppImage runs from a different location every launch, so it can't run as a login task. An installed version, such as the deb, can."
+    nixStore: "An app installed with Nix moves on every update, so it can't be registered from here. Use the flake's home-manager module instead."
+    unsupported: "This OS can't keep the AI running after the app exits."
+  keepRunningFailed: "Couldn't switch: {reason}"
+  _keepRunningFailed:
+    registerFailed: "Couldn't register the login task with the OS. The AI keeps running alongside the app as before."
+    noAnswer: "The login task was registered, but the AI didn't respond from it, so the change was reverted. Please try again."
+    unregisterFailed: "Couldn't remove the login task. Please try again."
+    childFailed: "Couldn't restart the AI process. Please restart the app."
   runtimeEmbedded: "The AI is running inside the app"
   runtimeChild: "The AI is running as a child process of the app"
   runtimeResident: "The AI is running as a login task"
   runtimeConnecting: "Connecting to the AI process..."
   runtimeDisconnected: "Not connected to the AI process: {reason}"
+  _runtimeDisconnected:
+    notRunning: "The AI process isn't running. Still trying to reconnect; restart the app if this continues."
+    denied: "The OS refused the connection to the AI process. Please restart the app."
+    closed: "The connection to the AI process was lost. Reconnecting..."
   residentStopped: "login task is stopped"
   versionMismatch: "The AI process does not match this app's version. Update it."
   steps: "Steps for the rounds"
@@ -1191,13 +1218,14 @@ _aiHeartbeatSection:
   outcomeQueued: "operations awaiting confirmation"
   outcomeWaiting: "waiting"
   outcomeError: "failed: {error}"
-  outcomeTimeoutHint: "The response timed out. Raising the response timeout in generation settings often helps"
+  outcomeTimeoutHint: "Raising “Response timeout” under “Generation” in AI settings often helps"
+  notConnected: "Not connected to the AI process"
   outcomeSkipped: "skipped"
   outcomeSkippedNoChange: "skipped (no change)"
   outcomeSkippedNoAccount: "skipped (no account)"
   outcomeSkippedNoSkills: "skipped (no steps)"
   outcomeSkippedDisabled: "skipped (disabled)"
-  truncationNote: "The input may have been truncated ({input} input tokens / {estimated} estimated). Shorten the steps or memory, or raise the model's context size"
+  truncationNote: "The input may have been truncated ({input} input tokens / {estimated} estimated). Shorten the steps or memory, or raise the model's context length"
   provider: "AI for the rounds"
   sameAsChat: "Same as chat ({name})"
   sameAsChatNone: "Same as chat (not selected)"
@@ -1227,7 +1255,7 @@ _aiPersonalitySection:
   rulesHint: "Standing instructions the AI should always follow (how to speak, what to avoid, and so on). Rules NoteDeck always enforces, such as how memory is handled, are added separately, so you don't need to write them here."
   rulesEmpty: "Nothing written yet."
   rulesOpenFailed: "Couldn't open the rules: {reason}"
-  title: "Persona"
+  title: "Personality"
   memorySectionTitle: "Memory"
   soul: "Personality"
   soulHint: "The personality text (SOUL.md) is not edited here. Use the SOUL.md tab in developer mode or an external editor. The AI proposes edits and changes it after approval."
@@ -1280,12 +1308,12 @@ _userProfileHero:
   memoHeading: "Memo (only visible to you)"
   memoPlaceholder: "Add a memo about this user..."
   following: "Following"
-  memoSaveFailed: "Failed to save the memo ({code})"
+  memoSaveFailed: "Failed to save the memo. {hint}"
 
 _userProfileMenu:
   composeToUser: "Write a note to this user"
   searchUserNotes: "Search this user's notes"
-  directMessage: "Direct message"
+  directMessage: "Send message"
   copyUsername: "Copy username"
   copyProfileUrl: "Copy user profile URL"
   copyRss: "Copy RSS"
@@ -1311,40 +1339,39 @@ _userProfileMenu:
   noLists: "No lists"
   noUserAntennas: "No antennas with a user source"
   muted: "Muted"
-  muteFailed: "Couldn’t mute ({code})"
+  muteFailed: "Couldn’t mute. {hint}"
   unmuted: "Unmuted"
   unmuteUntil: "Unmute (until {date})"
   unmuteExpiryUnknown: "Unmute (expiry unknown)"
   alreadyMuted: "Already muted"
-  unmuteFailed: "Couldn’t unmute ({code})"
+  unmuteFailed: "Couldn’t unmute. {hint}"
   blocked: "Blocked"
-  blockFailed: "Couldn’t block ({code})"
+  blockFailed: "Couldn’t block. {hint}"
   unblocked: "Unblocked"
-  unblockFailed: "Couldn’t unblock ({code})"
+  unblockFailed: "Couldn’t unblock. {hint}"
   renotesMuted: "Renotes muted"
-  renoteMuteFailed: "Couldn’t mute renotes ({code})"
+  renoteMuteFailed: "Couldn’t mute renotes. {hint}"
   renotesUnmuted: "Renotes unmuted"
-  renoteUnmuteFailed: "Couldn’t unmute renotes ({code})"
+  renoteUnmuteFailed: "Couldn’t unmute renotes. {hint}"
   followerInvalidated: "Follower removed"
-  invalidateFollowerFailed: "Couldn’t remove follower ({code})"
-  reportFailed: "Couldn’t report ({code})"
-  copyFailed: "Couldn’t copy"
+  invalidateFollowerFailed: "Couldn’t remove follower. {hint}"
+  reportFailed: "Couldn’t report. {hint}"
   usernameCopied: "Username copied"
   profileUrlCopied: "User profile URL copied"
   rssUrlCopied: "RSS URL copied"
   embedCodeCopied: "Embed code copied"
-  fetchListsFailed: "Couldn’t fetch lists ({code})"
+  fetchListsFailed: "Couldn’t fetch lists. {hint}"
   addedToList: "Added to list"
-  addToListFailed: "Couldn’t add to list ({code})"
+  addToListFailed: "Couldn’t add to list. {hint}"
   withRepliesOn: "Replies will be included in the timeline"
   withRepliesOff: "Replies won’t be included in the timeline"
-  updateSettingsFailed: "Couldn’t update settings ({code})"
+  updateSettingsFailed: "Couldn’t update settings. {hint}"
   notifyOn: "You’ll be notified of new notes"
   notifyOff: "You won’t be notified of new notes"
-  fetchAntennasFailed: "Couldn’t fetch antennas ({code})"
+  fetchAntennasFailed: "Couldn’t fetch antennas. {hint}"
   alreadyAdded: "Already added"
   addedToAntenna: "Added to {name}"
-  addToAntennaFailed: "Couldn’t add to antenna ({code})"
+  addToAntennaFailed: "Couldn’t add to antenna. {hint}"
   searchColumnName: "Search {acct}"
 
 _notFoundPage:
@@ -1354,14 +1381,6 @@ _notFoundPage:
 _pipPage:
   unpin: "Unpin from top"
   pin: "Keep on top"
-  noteInspector: "Note Inspector"
-  notificationInspector: "Notification Inspector"
-  login: "Log in"
-  cssEditor: "Custom CSS"
-  appearanceEditor: "Appearance"
-  tasksEditor: "Tasks"
-  pageEdit: "Edit page"
-  playEdit: "Edit Play"
 
 _aiSettingsContent:
   soulHint: "Edit SOUL.md as Markdown. Keep the heading structure (# and ##) so it can still be shown as the personality form."
@@ -1397,14 +1416,15 @@ _backupContent:
   restart: "Restart"
   importSettingsTitle: "Import settings"
   importSettingsMessage: "Your current settings will be overwritten. The app will restart."
-  importDbTitle: "Import DB"
-  importDbMessage: "Your current DB will be overwritten. The app will restart."
+  importDbTitle: "Restore DB"
+  importDbMessage: "Your current DB will be overwritten. This cannot be undone. The app will restart."
 
 _clipDetailContent:
+  favorite: "Favorite"
   empty: "This clip has no notes"
-  reactionFailed: "Couldn’t react ({code})"
-  voteFailed: "Couldn’t vote ({code})"
-  favoriteFailed: "Couldn’t update favorites ({code})"
+  reactionFailed: "Couldn’t react. {hint}"
+  voteFailed: "Couldn’t vote. {hint}"
+  favoriteFailed: "Couldn’t update favorites. {hint}"
 
 _connectionsContent:
   localBadge: "Runs on this device (local connection)"
@@ -1413,11 +1433,11 @@ _connectionsContent:
   addManually: "Add manually"
   registered: "Registered connections"
   aiActive: "Available to AI"
-  aiPending: "Shared with AI (not usable yet: vault.use is disabled or the secret is not set)"
+  aiPending: "Shared with AI (not usable yet: the “Use external service connections” permission is off or the secret is not set)"
   pluginActive: "Available to plugins and widgets"
-  pluginPending: "Shared with plugins (not usable yet: vault.use is disabled or the secret is not set)"
+  pluginPending: "Shared with plugins (not usable yet: the “Use external service connections” permission is off or the secret is not set)"
   externalActive: "Available to external apps"
-  externalPending: "Shared with external apps (not usable yet: vault.use is disabled or the secret is not set)"
+  externalPending: "Shared with external apps (not usable yet: the “Use external service connections” permission is off or the secret is not set)"
 
 _driveFileDetailContent:
   exif: "EXIF data"
@@ -1426,7 +1446,6 @@ _driveFileDetailContent:
 
 _editHistoryContent:
   subtitle: "Edit history of {label}"
-  loading: "Loading…"
   empty: "No edit history yet"
   latest: "Latest"
   restore: "Restore to #{n}"
@@ -1444,8 +1463,6 @@ _followListContent:
   following: "Following"
   noFollowing: "Not following anyone"
   noFollowers: "No followers"
-  fetchFailed: "Failed to fetch ({code})"
-  loadFailed: "Failed to load ({code})"
 
 _instanceProfileContent:
   unknown: "Unknown"
@@ -1469,11 +1486,6 @@ _keybindsContent:
   osGlobalNeedsModifier: "A system-wide hotkey needs Ctrl, Shift or Alt"
   osGlobalRegisterFailed: "Could not register system-wide hotkeys (taken by another app or the OS): {keys}"
   codeHint: "Your customizations as JSON (differences from the defaults only)"
-  toggleDarkMode: "Toggle dark mode"
-  popOutColumn: "Pop out column to a window"
-  newWindow: "New window"
-  closeAllWindows: "Close all windows"
-  pipWindow: "PiP window"
   profileN: "Profile {n}"
   categoryGeneral: "General"
   categoryNavigation: "Navigation"
@@ -1483,14 +1495,14 @@ _keybindsContent:
   jsonParseError: "JSON parse error"
 
 _listDetailContent:
+  favorite: "Favorite"
   members_plural:
     one: "{count} member"
     other: "{count} members"
   noMembers: "No members"
-  favoriteFailed: "Couldn’t update favorites ({code})"
+  favoriteFailed: "Couldn’t update favorites. {hint}"
 
 _memoEditorContent:
-  loading: "Loading…"
   notFound: "This memo was not found"
   deleteTitle: "Delete memo"
   deleteMessage: "Delete the selected memo?"
@@ -1543,6 +1555,8 @@ _petSection:
   browse: "Browse petdex.dev"
 
 _playDetailContent:
+  likeFailed: "Failed to like. {hint}"
+  like: "Like"
   showSource: "Show source"
 
 _playEditContent:
@@ -1550,6 +1564,16 @@ _playEditContent:
   summary: "Summary"
 
 _pluginsContent:
+  loopbackTitle: "Connections to local ports"
+  loopbackHint: "This plugin asks, through loopback in its header, to connect to a service running on this device. If you allow it, the plugin can send any request to that port (each request is still confirmed as before). The permission is voided when the code changes."
+  loopbackPort: "Connect to local port {port}"
+  loopbackGranted: "Allowed"
+  loopbackNotGranted: "Not allowed"
+  loopbackStale: "The code changed, so it needs to be allowed again"
+  loopbackAllow: "Allow"
+  loopbackRevoke: "Revoke"
+  loopbackRestart: "Restart the plugin"
+  loopbackRestartHint: "The running code differs from the saved one. Restarting runs the new code, and the permission is judged against it."
   enabled: "Enabled"
   installHint: "Paste AiScript plugin code to install"
   codeHint: "The plugin's AiScript source — changes apply after \"Save and restart\""
@@ -1578,7 +1602,7 @@ _profileEditorContent:
 
 _snippetsEditorContent:
   codeHint: "VSCode-compatible snippets — they appear in completion by prefix"
-  confirmReset: "Revert?"
+  confirmReset: "Press again to reset"
   editing: "Editing..."
   loadFailed: "Failed to load {file}: {error}"
   saveFailed: "Save failed"
@@ -1611,6 +1635,7 @@ _userActivityPvChart:
   unavailable: "Couldn’t load PV data"
 
 _userProfileContent:
+  pinFailed: "Failed to change the pin. {hint}"
   remoteCaution: "This is a remote user, so the information may be incomplete."
   showOnRemote: "View on remote"
   pinned: "Pinned"
@@ -1699,6 +1724,7 @@ _aboutContent:
   startupColumnConnect: "Column connection start"
   startupCacheLoaded: "DB cache arrived"
   startupFirstNotes: "First notes shown"
+  startupDetails: "Breakdown (completion time)"
   qualityLow: "Low"
   qualityBalanced: "Balanced"
   qualityHigh: "High"
@@ -1786,7 +1812,7 @@ _columnQueryEditorContent:
   fastQuery_plural:
     one: "Fast query (QIR, {count} node)"
     other: "Fast query (QIR, {count} nodes)"
-  dryRun: "{match} of {total} notes in recent TL columns pass"
+  dryRun: "{match} of {total} notes in recent timeline columns pass"
   dryRunErrors_plural:
     one: " · {count} error (excluded)"
     other: " · {count} errors (excluded)"
@@ -1799,7 +1825,7 @@ _columnQueryEditorContent:
 
 _connectionEditContent:
   localTitle: "A service running on this device"
-  localHint: "The URL points at localhost / 127.0.0.1 / [::1], so this is saved as a local connection. Inference runs on this device and the API key is optional. It can’t be exposed to AI, plugins or external apps (never a vault.fetch destination). Whether the AI can use other connections is unchanged"
+  localHint: "The URL points at localhost / 127.0.0.1 / [::1], so this is saved as a local connection. Inference runs on this device and the API key is optional. It can’t be exposed to AI, plugins or external apps (it is never a destination for HTTP requests made through a connection). Whether the AI can use other connections is unchanged"
   localPortRequired: "A service on this device needs an explicit port (e.g. http://127.0.0.1:11434/v1)"
   testModels: "{count} models"
   name: "Name"
@@ -1822,17 +1848,17 @@ _connectionEditContent:
   notesPlaceholder: "Don’t put secrets here"
   exposeAi: "Show to AI"
   exposeAiHint: "When off, AI (chat / HEARTBEAT) can’t even see that this connection exists"
-  aiVaultUseDisabled: "AI’s vault.use is disabled, so it can’t see this connection yet — open the permissions window to allow it"
+  aiVaultUseDisabled: "The AI’s “Use external service connections” permission is off, so it can’t see this connection yet — open the permissions window to allow it"
   trustAi: "Use without confirmation (AI)"
   trustAiHint: "No confirmation dialog when AI uses this connection"
   exposePlugin: "Show to plugins and widgets"
   exposePluginHint: "Let AiScript plugins / widgets use this connection"
-  pluginVaultUseDisabled: "Plugins’ vault.use is disabled, so they can’t see this connection yet — open the permissions window to allow it"
+  pluginVaultUseDisabled: "The plugins’ “Use external service connections” permission is off, so they can’t see this connection yet — open the permissions window to allow it"
   trustedPlugins: "Plugins and widgets that can use it without confirmation (added via “Don’t ask again” in the confirmation dialog)"
   revokeTrust: "Revoke trust (the confirmation dialog will appear next time)"
   exposeExternal: "Show to external apps"
   exposeExternalHint: "Let external apps use this connection through the HTTP API (persistent token)"
-  externalVaultUseDisabled: "External apps’ vault.use is disabled, so they can’t see this connection yet — open the permission settings to allow it"
+  externalVaultUseDisabled: "The external apps’ “Use external service connections” permission is off, so they can’t see this connection yet — open the permission settings to allow it"
   trustExternal: "Use without confirmation (external apps)"
   trustExternalHint: "No confirmation dialog when an external app uses this connection"
   testing: "Testing..."
@@ -1870,7 +1896,7 @@ _cssEditorContent:
   cssErrorHint: "Not applied because the CSS has errors"
   codeHint: "The full CSS, combining presets and additional CSS"
   syncToPresets: "Sync to presets"
-  confirmClear: "Clear?"
+  confirmClear: "Press again to clear"
   clearAll: "Clear all"
   defaultFontSize: "Default (15px)"
   cssParseError: "CSS parse error"
@@ -1903,6 +1929,11 @@ _performanceEditorContent:
   jsonParseError: "JSON parse error"
 
 _permissionsContent:
+  loopbackTitle: "Connections to local ports"
+  loopbackHint: "Connections to ports on this device, allowed per plugin. Revoke one to be asked again next time it is used. A permission whose code changed is asked again next time it is used."
+  loopbackActive: "Active"
+  loopbackStale: "The code changed, so it needs to be allowed again"
+  loopbackPort: "Port {port}"
   noExposedConnections: "No connections are exposed yet —"
   openConnections: "Open connections"
   confirmSkipTitle: "Actions that run without confirmation"
@@ -1927,7 +1958,7 @@ _permissionsContent:
   tasksRuleReason: "Only you and the AI can run tasks"
   externalFloorReason: "Misskey read access is always allowed in the External apps permissions — narrow it per token, or revoke the token"
   aiChat: "AI chat"
-  aiChatHint: "Operations allowed for AI tool calling (chat / commands / tasks)"
+  aiChatHint: "Operations allowed for AI chat, commands, and tasks"
   heartbeatHint: "Operations allowed for the AI daemon that runs unattended on a schedule (independent of chat)"
   pluginHint: "Operations allowed for AiScript plugins / widgets / Play"
   external: "External apps"
@@ -1937,7 +1968,7 @@ _permissionsContent:
 _skills:
   reservedAgents: "Rules"
   reservedHeartbeat: "Rounds"
-  reservedLocked: "A reserved skill cannot be renamed, given another mode, made a persona, toggled or deleted. To silence it, empty its body."
+  reservedLocked: "A reserved skill cannot be renamed, given another mode, made a character, toggled or deleted. To silence it, empty its body."
 
 _skillEditContent:
   notFound: "Skill not found"
@@ -1951,9 +1982,6 @@ _skillEditContent:
   optional: "Optional"
   version: "Version"
   mode: "Mode"
-  modeAlways: "Always"
-  modeManual: "Manual"
-  modeTrigger: "Auto"
   modeHeartbeat: "HEARTBEAT (scheduled)"
   heartbeatHint: "When HEARTBEAT is on, the AI reads this skill body on every round."
   triggerHint: "Auto: this skill body is injected into the system prompt only on turns where your input contains one of the trigger words below (case-insensitive partial match)."
@@ -2128,6 +2156,7 @@ _deckColumn:
   deleted: "Column deleted"
 
 _deckDriveColumn:
+  empty: "This folder is empty"
   root: "Root"
   select: "Select"
   upload: "Upload"
@@ -2183,10 +2212,11 @@ _deckNavbar:
   realtimeTitle: "Switch to realtime mode"
   pollingMessage: "Closes the WebSocket connection and switches to periodic HTTP polling."
   realtimeMessage: "Switches to realtime updates."
-  permissionDenied: "Permission denied. Log in again to grant the write:account permission."
+  permissionDenied: "Permission denied. Log in again to grant the “Edit your account information” permission."
   clearCacheConfirm: "Clear the cache for {account}?"
 
 _deckNotificationColumn:
+  followRequestFailed: "Operation failed. {hint}"
   empty: "No notifications"
   accepted: "Accepted"
   rejected: "Rejected"
@@ -2256,7 +2286,7 @@ _noteSummary:
 _deckPluginManagerColumn:
   create: "Create new plugin"
   safeModeSubject: "plugins"
-  searchInstalled: "Search installed"
+  searchInstalled: "Search plugins"
   enabledPlugins: "Enabled plugins"
   disabledPlugins: "Disabled plugins"
   noMatches: "No matching plugins"
@@ -2325,9 +2355,6 @@ _deckSkillColumn:
   deleteTitle: "Delete skill"
   deleteConfirm: "Delete \"{name}\"? The skill body will also be deleted."
   deleted: "Skill deleted"
-  modeAlways: "Always"
-  modeManual: "Manual"
-  modeTrigger: "Auto"
   newSkillName: "New skill"
   newSkillBody: "Write the instructions here."
 
@@ -2346,6 +2373,8 @@ _deckTaskRunnerColumn:
   runningCount: "{n} running"
   noHistory: "No run history yet"
   aiNotConfigured: "Cannot run with AI: no AI connection is selected or no model is set"
+  pinned: "Pinned"
+  ungrouped: "Other"
 
 _queryCard:
   disabledHint: "The query itself is disabled. Columns that use it won’t evaluate it"
@@ -2360,6 +2389,8 @@ _queryCard:
   readOnlyHint: "Cannot be changed because the source file is missing"
 
 _addColumnDialog:
+  createFailed: "Failed to create {label}. {hint}"
+  fetchFailed: "Could not fetch {label}. {hint}"
   selectItem: "Select {label}"
   selectAccount: "Select account"
   itemNamePlaceholder: "Enter {label} name..."
@@ -2431,6 +2462,7 @@ _deckAiScriptColumn:
   noUiComponents: "No UI components"
 
 _deckAnnouncementsColumn:
+  markAsReadFailed: "Could not mark as read. {hint}"
   empty: "No announcements"
   markAsRead: "Mark as read"
 
@@ -2459,6 +2491,7 @@ _deckChartsColumn:
   chartsDisabled: "This server has disabled the charts API"
 
 _deckChatColumn:
+  failed: "Operation failed. {hint}"
   room: "Room"
   closeSearch: "Close search"
   searchMessages: "Search messages"
@@ -2510,6 +2543,7 @@ _deckFederationColumn:
   sortNewest: "Newest"
 
 _deckFollowRequestsColumn:
+  failed: "Operation failed. {hint}"
   accepted: "Accepted"
   rejected: "Rejected"
   canceled: "Canceled"
@@ -2554,7 +2588,7 @@ _deckMemoColumn:
   deleted: "Memo deleted"
 
 _deckMentionsColumn:
-  directEmpty: "No direct messages"
+  directEmpty: "No direct notes"
   toYou: "Mentions"
   mentionsEmpty: "No mentions"
 
@@ -2601,6 +2635,7 @@ _deckPlayColumn:
   likes: "Liked"
 
 _deckProfileMenu:
+  switchFailed: "Could not switch the profile"
   openInEditor: "Open in editor"
   noProfiles: "No saved profiles"
   newProfile: "New profile"
@@ -2627,11 +2662,10 @@ _deckStreamInspectorColumn:
 _deckThemeManagerColumn:
   createTheme: "Create new theme"
   safeModeSubject: "themes"
-  searchInstalled: "Search installed"
+  searchInstalled: "Search themes"
   noLibraryThemes: "No themes in the library to add."
   noMatches: "No matching themes"
   noThemes: "No themes"
-  installFromStore: "Install from the store..."
   deleteTitle: "Delete theme"
   deleteLastAccountConfirm: "\"{name}\" is linked only to this account. Removing it deletes the theme itself. Delete it?"
   deleted: "Theme deleted"
@@ -2653,6 +2687,8 @@ _deckWidgetColumn:
   deleted: "Widget deleted"
 
 _deckWindow:
+  editFailed: "Could not start editing: {reason}"
+  openFailed: "Could not open: {reason}"
   openInWebUi: "Open in Web UI"
   tooManyWindows: "{count} windows are open. Too many may slow things down"
   restoreLimited: "Too many windows: {count} window(s) were not reopened. Their columns are shown in the deck"
@@ -2673,6 +2709,9 @@ _navAccountMenu:
   controlPanel: "Control panel"
 
 _pluginCard:
+  loopbackDenied_plural:
+    one: "Denied a connection to a local port ({count} time): {reason}. Click to open plugin details"
+    other: "Denied a connection to a local port ({count} times): {reason}. Click to open plugin details"
   incompatible: "Incompatible"
   denied_plural:
     one: "Denied for lack of permission: {target} (requested: {keys} / {count} time). Click to open plugin permissions"
@@ -2960,7 +2999,7 @@ _labels:
     notifications: "Desktop notifications"
     tasksRun: "Run user-defined tasks"
     aiInvoke: "Invoke AI (from plugins / external routes)"
-    aiPersonaWrite: "Switch AI persona"
+    aiPersonaWrite: "Switch AI character"
     aiMemoryWrite: "Update the AI's memory (about you / notes)"
     skillsRead: "Read skills"
     skillsWrite: "Append to / edit skills"
@@ -2990,6 +3029,14 @@ _labels:
   customGranted: "Custom — {granted} / {total} allowed"
 
 _pluginDenials:
+  loopbackDenied: "\"{name}\": denied a connection to a local port — {reason}"
+  _loopbackReason:
+    chain: "Calls from the AI or another plugin can't connect to local ports"
+    notEligible: "Widgets / Play / pages can't connect to local ports"
+    selfPort: "This is NoteDeck's own port, or a port that must not be connected to"
+    undeclared: "The port isn't declared in loopback in the header"
+    stale: "The running code is out of date. Restart the plugin"
+    notGranted: "Not allowed yet (you can allow it from the settings in plugin details)"
   separator: ", "
   defaultName: "Plugin"
   denied: "\"{name}\": permission \"{permissions}\" is not allowed"
@@ -3083,9 +3130,8 @@ _deepLinkInstall:
   incompatibleTitle: "This plugin cannot be installed"
 
 _columnEmptyState:
-  networkError: "Can't connect to the server. Check your network connection."
   rateLimited: "Rate limited by the server. Will retry after a short wait."
-  loadFailed: "Failed to load ({code})"
+  loadFailed: "Failed to load. {hint}"
   defaultSubject: "information"
 
 _readMarkerDivider:
@@ -3125,15 +3171,15 @@ _useColumnQuery:
 
 _useColumnSetup:
   notLoggedIn: "This account can't do that (not logged in)"
-  connectFailed: "Can't connect to the server ({code})"
-  reactionFailed: "Failed to react ({code})"
-  voteFailed: "Failed to vote ({code})"
-  renoteFailed: "Failed to renote ({code})"
-  deleteFailed: "Failed to delete ({code})"
+  connectFailed: "Couldn't load the server info. {hint}"
+  reactionFailed: "Failed to react. {hint}"
+  voteFailed: "Failed to vote. {hint}"
+  renoteFailed: "Failed to renote. {hint}"
+  deleteFailed: "Failed to delete the note. {hint}"
   unfavoriteTitle: "Remove from favorites"
   confirmUnfavorite: "This note is already in your favorites. Remove it from favorites?"
-  unfavoriteFailed: "Failed to remove from favorites ({code})"
-  favoriteFailed: "Failed to add to favorites ({code})"
+  unfavoriteFailed: "Failed to remove from favorites. {hint}"
+  favoriteFailed: "Failed to add to favorites. {hint}"
 
 _useCrossAccountNoteActions:
   notLoggedIn: "This account can't do that (not logged in)"
@@ -3143,10 +3189,10 @@ _useCrossAccountNoteActions:
   unreactTitle: "Remove reaction"
   confirmUnreact: "{account} has already reacted to this note. Remove the reaction?"
   unreacted: "Removed the reaction of {account}"
-  unreactFailed: "Failed to remove the reaction ({code})"
-  reactionFailed: "Failed to react ({code})"
+  unreactFailed: "Failed to remove the reaction. {hint}"
+  reactionFailed: "Failed to react. {hint}"
   renoted: "Renoted as {account}"
-  renoteFailed: "Failed to renote ({code})"
+  renoteFailed: "Failed to renote. {hint}"
 
 _useCrossAccountNotes:
   overflowSkipped: "Some new notes were skipped because there were too many"
@@ -3155,6 +3201,7 @@ _useDriveActions:
   rateLimitExceeded: "You've hit the folder creation limit. Please wait a while and try again"
   folderNotEmpty: "The folder can't be deleted because it isn't empty"
   invalidFileName: "This file name can't be used"
+  failed: "The Drive action failed. {hint}"
   folderNamePlaceholder: "Folder name"
   renameFolder: "Rename folder"
   deleteFolderTitle: "Delete folder"
@@ -3175,10 +3222,10 @@ _useEntityCrud:
   antenna: "antenna"
   renameTitle: "Rename {label}"
   renamed: "Renamed the {label}"
-  renameFailed: "Failed to rename the {label} ({code})"
+  renameFailed: "Failed to rename the {label}. {hint}"
   confirmDelete: "Delete this {label} from the server? This can't be undone."
   deleted: "Deleted the {label}"
-  deleteFailed: "Failed to delete the {label} ({code})"
+  deleteFailed: "Failed to delete the {label}. {hint}"
 
 _useLoginPrompt:
   reloginToContinue: "Log in again to continue"
@@ -3239,7 +3286,7 @@ _mkFollowButton:
   follow: "Follow"
   confirmUnfollow: "Unfollow @{username}?"
   unfollowOk: "Unfollow"
-  failed: "Operation failed ({code})"
+  failed: "The follow action failed. {hint}"
 
 _backupCapability:
   targetsBoth: "a snapshot of the local DB and settings"
@@ -3268,8 +3315,8 @@ _filesCapability:
 _navbarCapability:
   setTitle: "Overwrite navbar layout"
   setMessage_plural:
-    one: "Replaces the whole navbar with {count} item. The current layout will be lost (navbar.reset restores the default)."
-    other: "Replaces the whole navbar with {count} items. The current layout will be lost (navbar.reset restores the default)."
+    one: "Replaces the whole navbar with {count} item. The current layout will be lost (you can restore the default later)."
+    other: "Replaces the whole navbar with {count} items. The current layout will be lost (you can restore the default later)."
   setOk: "Overwrite"
 
 _queriesCapability:
@@ -3286,7 +3333,7 @@ _pluginsCapability:
   updateMessageActive: "Replaces the AiScript of {name} ({from} → {to} characters). It is active, so it restarts with the new code right after saving."
 
 _userCapability:
-  whoById: "userId `{userId}`"
+  whoById: "the user (ID: {userId})"
   muteTitle: "Mute notes + notifications"
   muteMessage: "Mutes notes and notifications from {who} (they are not notified)."
   muteMessageUntil: "Mutes notes and notifications from {who} until {date} (they are not notified)."
@@ -3318,11 +3365,17 @@ _widgetsCapability:
 
 _windowsCapability:
   closeAllTitle: "Close all windows"
-  closeAllMessage: "Closes every open DeckWindow."
+  closeAllMessage: "Closes every open window."
   closeAllOk: "Close all"
   cancel: "Cancel"
 
 _dispatcher:
+  loopbackConsentTitle: "\"{name}\" wants to connect to local port {port} (127.0.0.1)"
+  loopbackConsentOrigin: "Author: {author} / Source: {origin} / ID: {id}"
+  loopbackConsentLocal: "Local"
+  loopbackConsentUnknownAuthor: "Unknown"
+  loopbackConsentWarning: "If you allow this, the plugin can send any method / path / header / body to this port. This plugin can also communicate with the outside."
+  loopbackConsentOk: "Allow connection"
   columnAdded: "{actor} added the {label} column"
   columnOpenedInSidebar: "{actor} opened the {label} column in the sidebar"
   columnRemoved: "{actor} removed a column"
@@ -3370,7 +3423,7 @@ _cliHandlers:
 _definitions:
   modeTurnedOn: "Turned {mode} on"
   modeTurnedOff: "Turned {mode} off"
-  permissionDenied: "Permission denied. Log in again to grant write:account."
+  permissionDenied: "Permission denied. Log in again to grant the “Edit your account information” permission."
   selectAccount: "Select an account…"
   profile: "User profile"
   clearAccountCacheMessage: "Clear the cache of {account}?"
@@ -3404,6 +3457,9 @@ _deckCrossSourcesColumn:
   empty: "No notes"
   noSources: "Nothing to combine. Re-create the column"
   allExcluded: "Everything is excluded by the filter / query"
+  missingAccounts: "Items from accounts that aren't logged in are not shown: {accounts}"
+  unknownAccount: "Unknown account"
+  accountSeparator: ", "
 
 _accountScope:
   server: "This is a per-server view, so spanning accounts has no meaning"
@@ -3467,7 +3523,7 @@ _tutorialSteps:
   aiSetupTitle: "Add an AI connection"
   aiSetupDescription: "In the connections window, register an API key for an AI provider such as Anthropic or OpenAI in the Vault. Once registered, the tutorial moves on automatically."
   aiSelectProviderTitle: "Choose an AI provider"
-  aiSelectProviderDescription: "The agent settings are open. Choose the connection you registered as the AI provider. Once chosen, the tutorial moves on automatically."
+  aiSelectProviderDescription: "The AI settings are open. Choose the connection you registered as the AI provider. Once chosen, the tutorial moves on automatically."
   aiColumnTitle: "Open the AI column"
   aiColumnDescription: "Open the AI column from the AI button on the navbar (it is glowing). You can talk with the AI there."
   completeTitle: "Setup complete"
@@ -3602,6 +3658,7 @@ _misstore:
   hashMismatch: "Hash mismatch. The source may have been tampered with"
   pluginMetaParseFailed: "Couldn't read the plugin metadata"
   themeInstallFailed: "Failed to install the theme"
+  sourceFetchFailed: "Couldn’t download from the source. {hint}"
   updateConfirm: "Update \"{name}\" with the store version.\nStore updated: {date} / v{version}"
   newPermissions: "New permissions: {permissions}"
   updateWidget: "Update widget"
@@ -3609,6 +3666,96 @@ _misstore:
   updateSkill: "Update skill"
   updateQuery: "Update query"
   updateTheme: "Update theme"
+
+_misskeyPermissions:
+  "read:account": "View your account information"
+  "write:account": "Edit your account information"
+  "read:blocks": "View your list of blocked users"
+  "write:blocks": "Edit your list of blocked users"
+  "read:drive": "Access your Drive files and folders"
+  "write:drive": "Edit or delete your Drive files and folders"
+  "read:favorites": "View your list of favorites"
+  "write:favorites": "Edit your list of favorites"
+  "read:following": "View information on who you follow"
+  "write:following": "Follow or unfollow other accounts"
+  "read:messaging": "View your messages"
+  "write:messaging": "Compose or delete messages"
+  "read:mutes": "View your list of muted users"
+  "write:mutes": "Edit your list of muted users"
+  "read:notes": "View your notes"
+  "write:notes": "Compose or delete notes"
+  "read:notifications": "View your notifications"
+  "write:notifications": "Manage your notifications"
+  "read:reactions": "View your reactions"
+  "write:reactions": "Edit your reactions"
+  "write:votes": "Vote on a poll"
+  "read:pages": "View your pages"
+  "write:pages": "Edit or delete your pages"
+  "read:page-likes": "View your list of liked pages"
+  "write:page-likes": "Edit your list of liked pages"
+  "read:user-groups": "View your user groups"
+  "write:user-groups": "Edit or delete your user groups"
+  "read:channels": "View your channels"
+  "write:channels": "Edit your channels"
+  "read:gallery": "View your gallery"
+  "write:gallery": "Edit your gallery"
+  "read:gallery-likes": "View your list of liked gallery posts"
+  "write:gallery-likes": "Edit your list of liked gallery posts"
+  "read:flash": "View Play"
+  "write:flash": "Edit Plays"
+  "read:flash-likes": "View your list of liked Plays"
+  "write:flash-likes": "Edit your list of liked Plays"
+  "read:invite-codes": "Get invite codes"
+  "write:invite-codes": "Create invite codes"
+  "read:clip-favorite": "View your favorited clips"
+  "write:clip-favorite": "Edit your favorited clips"
+  "read:federation": "Get federation data"
+  "write:report-abuse": "Report violations"
+  "read:chat": "View your messages"
+  "write:chat": "Compose or delete messages"
+  "read:admin:abuse-user-reports": "View user reports"
+  "write:admin:delete-account": "Delete user account"
+  "write:admin:delete-all-files-of-a-user": "Delete all files of a user"
+  "read:admin:index-stats": "View database index stats"
+  "read:admin:table-stats": "View database table stats"
+  "read:admin:user-ips": "View user IP addresses"
+  "read:admin:meta": "View server metadata"
+  "write:admin:reset-password": "Reset user password"
+  "write:admin:resolve-abuse-user-report": "Resolve user report"
+  "write:admin:send-email": "Send email"
+  "read:admin:server-info": "View server info"
+  "read:admin:show-moderation-log": "View moderation log"
+  "read:admin:show-user": "View private user info"
+  "write:admin:suspend-user": "Suspend user"
+  "write:admin:unset-mfa": "Reset two-factor authentication for the user"
+  "write:admin:unset-user-avatar": "Remove user avatar"
+  "write:admin:unset-user-banner": "Remove user banner"
+  "write:admin:unsuspend-user": "Unsuspend user"
+  "write:admin:meta": "Manage server metadata"
+  "write:admin:user-note": "Manage moderation note"
+  "write:admin:roles": "Manage roles"
+  "read:admin:roles": "View roles"
+  "write:admin:relays": "Manage relays"
+  "read:admin:relays": "View relays"
+  "write:admin:invite-codes": "Manage invite codes"
+  "read:admin:invite-codes": "View invite codes"
+  "write:admin:announcements": "Manage announcements"
+  "read:admin:announcements": "View announcements"
+  "write:admin:avatar-decorations": "Can manage avatar decorations"
+  "read:admin:avatar-decorations": "View avatar decorations"
+  "write:admin:federation": "Manage federation data"
+  "write:admin:account": "Manage user account"
+  "read:admin:account": "View user account"
+  "write:admin:emoji": "Manage emoji"
+  "read:admin:emoji": "View emoji"
+  "write:admin:queue": "Manage job queue"
+  "read:admin:queue": "View job queue info"
+  "write:admin:promo": "Manage promotion notes"
+  "write:admin:drive": "Manage user drive"
+  "read:admin:drive": "View user drive info"
+  "read:admin:stream": "Use WebSocket API for Admin"
+  "write:admin:ad": "Manage ads"
+  "read:admin:ad": "View ads"
 
 _pet:
   invalidInput: "Enter a slug or a pet URL from petdex.dev"
@@ -3638,11 +3785,11 @@ _cacheEviction:
   searchPriority: "Search first"
   searchPriorityHint: "Keep forever. Search past notes in full text at any time"
   balanced: "Balanced"
-  balancedHint: "Effectively permanent (hard cap of 1,000,000 notes per account)"
+  balancedHint: "Effectively permanent (limit of 1,000,000 notes per account)"
   storagePriority: "Storage first"
   storagePriorityHint: "Deleted automatically after 90 days / 50,000 notes. Keeps disk usage down"
   custom: "Custom"
-  customHint: "Set the limit and TTL individually"
+  customHint: "Set the limit and retention period individually"
 
 _customTimelines:
   modeLabel: "{name} mode"
@@ -3661,6 +3808,12 @@ _useVault:
 _errors:
   offlineMode: "Offline mode is on"
   authRequired: "You need to log in. Log in again from the account menu."
+  network: "Can't connect to the server. Check your network connection."
+  rateLimited: "Too many requests. Wait a moment and try again."
+  offlineModeHint: "Offline mode is on. Turn it off to do this."
+  serverError: "The server is having problems. Wait a moment and try again."
+  invalidResponse: "Couldn't read the server's response. Wait a moment and try again."
+  unknownCode: "Error code: {code}"
 
 _restrictedAccess:
   notPublic: "This server does not make {subject} public"
@@ -3687,6 +3840,12 @@ _scheduleFormat:
 _native:
   offline:
     modeOn: "Offline mode is on"
+  loopback:
+    notEligible: "Widgets / Play / pages can't connect to a local port ({port}). Only plugins can"
+    selfPort: "Port {port} is NoteDeck's own, or a port that must not be connected to. It can't be connected to regardless of declarations or consent"
+    undeclared: "This plugin doesn't declare port {port} in loopback in its header"
+    stale: "The running plugin's code differs from the saved one. Restart the plugin (port {port})"
+    notGranted: "Connecting to port {port} isn't allowed yet. You can allow it from the settings in plugin details"
   acp:
     permission:
       title: "{harness} wants to run {tool}"
@@ -3696,48 +3855,52 @@ _native:
       ok: "Run"
     notesDelete:
       title: "Delete note"
-      message: "Deletes noteId `{noteId}`. This can’t be undone (renotes, quotes, favorites, clips and so on go with it)."
+      message: "Deletes the note (ID: {noteId}). This can’t be undone (renotes, quotes, favorites, clips and so on go with it)."
+      messageKnown: "Deletes the note by {author}. This can’t be undone (renotes, quotes, favorites, clips and so on go with it)."
       ok: "Delete"
     userFollow:
       title: "Send follow"
-      message: "Sends a follow request to userId `{userId}` (they get a “followed you” notification). Locked accounts need to approve it."
+      message: "Sends a follow request to the user (ID: {userId}) (they get a “followed you” notification). Locked accounts need to approve it."
+      messageKnown: "Sends a follow request to {who} (they get a “followed you” notification). Locked accounts need to approve it."
       ok: "Follow"
     userUnfollow:
       title: "Unfollow"
-      message: "Unfollows userId `{userId}` (they are not notified)."
+      message: "Unfollows the user (ID: {userId}) (they are not notified)."
+      messageKnown: "Unfollows {who} (they are not notified)."
       ok: "Unfollow"
     markRead:
       title: "Mark all notifications as read"
       messageAll: "Marks every notification of all logged-in accounts as read."
-      messageAccount: "Marks every notification of account `{accountId}` as read."
+      messageAccount: "Marks every notification of the account (ID: {accountId}) as read."
+      messageAccountKnown: "Marks every notification of {account} as read."
       ok: "Mark as read"
     registrySet:
       title: "Write to registry"
-      message: "Writes a value to `{path}` in the Misskey server-side registry. **This area is shared with the official Misskey web client**, so it may change how the official UI behaves (themes / settings and so on)."
+      message: "Writes a value to {path} in the Misskey server-side registry. This area is shared with the official Misskey web client, so it may change how the official UI behaves (themes / settings and so on)."
       ok: "Write"
     registryDelete:
       title: "Delete registry value"
-      message: "Deletes `{path}` from the Misskey server-side registry. **This area is shared with the official Misskey web client**, so the setting is reset in the official UI too."
+      message: "Deletes {path} from the Misskey server-side registry. This area is shared with the official Misskey web client, so the setting is reset in the official UI too."
       ok: "Delete"
     skills:
       create:
         title: "Create skill"
-        messageAlways: "Saves the AI-generated skill “{name}” as a new skill. mode=always: once saved, it is always injected into the system prompt."
-        messageHeartbeat: "Saves the AI-generated skill “{name}” as a new skill. mode=heartbeat: runs automatically on every tick while HEARTBEAT is on."
-        messageTrigger: "Saves the AI-generated skill “{name}” as a new skill (mode=trigger: loads automatically on {triggers})."
-        messageManual: "Saves the AI-generated skill “{name}” as a new skill (mode=manual: not used until you enable it)."
+        messageAlways: "Saves the AI-generated skill “{name}” as a new skill. Its mode is “Always”: once saved, it is always included in the instructions sent to the AI."
+        messageHeartbeat: "Saves the AI-generated skill “{name}” as a new skill. Its mode is “HEARTBEAT”: it runs automatically on every round while HEARTBEAT is on."
+        messageTrigger: "Saves the AI-generated skill “{name}” as a new skill. Its mode is “Auto”: it is used when your input contains {triggers}."
+        messageManual: "Saves the AI-generated skill “{name}” as a new skill. Its mode is “Manual”: it is not used until you enable it."
         ok: "Create"
       append:
         title: "Append to skill body"
         message_plural:
-          one: "Appends {count} character to the body of {name}. The frontmatter is left untouched."
-          other: "Appends {count} characters to the body of {name}. The frontmatter is left untouched."
+          one: "Appends {count} character to the body of {name}. Settings such as its name and mode are left untouched."
+          other: "Appends {count} characters to the body of {name}. Settings such as its name and mode are left untouched."
         ok: "Append"
       replaceSection:
         title: "Replace skill section"
         message_plural:
-          one: "Replaces the `## {heading}` section of {name} with {count} character. If there is no such heading, it is added at the end (idempotent)."
-          other: "Replaces the `## {heading}` section of {name} with {count} characters. If there is no such heading, it is added at the end (idempotent)."
+          one: "Replaces the section under the heading “{heading}” of {name} with {count} character. If there is no such heading, it is added at the end."
+          other: "Replaces the section under the heading “{heading}” of {name} with {count} characters. If there is no such heading, it is added at the end."
         ok: "Replace"
       revert:
         title: "Restore skill to an earlier state"
@@ -3746,16 +3909,22 @@ _native:
       install:
         titleNew: "Install skill from MisStore"
         titleUpdate: "Update skill from MisStore"
-        message: "Fetches {name} (v{version} / by {author}) from MisStore (mode={mode})."
-        messageAlways: "Fetches {name} (v{version} / by {author}) from MisStore (mode=always: always injected into the system prompt)."
-        messageUpdate: "Fetches {name} (v{version} / by {author}) from MisStore (mode={mode}). Updates the existing “{current}”."
-        messageUpdateAlways: "Fetches {name} (v{version} / by {author}) from MisStore (mode=always: always injected into the system prompt). Updates the existing “{current}”."
+        message: "Fetches {name} (v{version} / by {author}) from MisStore (mode: {mode})."
+        messageAlways: "Fetches {name} (v{version} / by {author}) from MisStore (mode: Always — always included in the instructions sent to the AI)."
+        messageUpdate: "Fetches {name} (v{version} / by {author}) from MisStore (mode: {mode}). Updates the existing “{current}”."
+        messageUpdateAlways: "Fetches {name} (v{version} / by {author}) from MisStore (mode: Always — always included in the instructions sent to the AI). Updates the existing “{current}”."
         okNew: "Install"
         okUpdate: "Update"
       uninstall:
         title: "Delete skill"
-        message: "Permanently deletes {name} (v{version} / {mode} mode). Its frontmatter, body and edit history file are all removed. This can’t be undone."
+        message: "Permanently deletes {name} (v{version} / mode: {mode}). Its settings, body and edit history are all removed. This can’t be undone."
         ok: "Delete"
+      modes:
+        always: "Always"
+        manual: "Manual"
+        trigger: "Auto"
+        heartbeat: "HEARTBEAT"
+      summary: "{mode} mode"
     themes:
       create:
         title: "Install theme"
@@ -3790,10 +3959,13 @@ _native:
       summary_plural:
         one: "{base} theme / {count} variable"
         other: "{base} theme / {count} variables"
+      bases:
+        light: "light"
+        dark: "dark"
     plugins:
       setEnabled:
         title: "Enable plugin"
-        message: "Enables {name}. Its handlers start, and operations covered by the permissions below may run."
+        message: "Enables {name}. The plugin starts running, and operations covered by the permissions below may run."
         ok: "Enable"
       delete:
         title: "Delete plugin"
@@ -3806,7 +3978,7 @@ _native:
       install:
         titleNew: "Install plugin from MisStore"
         titleUpdate: "Update plugin from MisStore"
-        message: "Fetches {name} (v{version} / by {author}) from MisStore. It starts automatically with active=true right after installation."
+        message: "Fetches {name} (v{version} / by {author}) from MisStore. It is enabled and starts running right after installation."
         upToDate: "{name} is already installed and up to date. Only a reference from the global scope will be added."
         okNew: "Install"
         okUpdate: "Update"
@@ -3838,12 +4010,12 @@ _native:
       set:
         title: "Change keybinding"
         message_plural:
-          one: "Sets {count} shortcut for `{commandId}`. keybinds.reset restores the default."
-          other: "Sets {count} shortcuts for `{commandId}`. keybinds.reset restores the default."
+          one: "Sets {count} shortcut for the command “{commandId}”. You can restore the default later."
+          other: "Sets {count} shortcuts for the command “{commandId}”. You can restore the default later."
         ok: "Change"
       reset:
         title: "Reset keybinding to default"
-        message: "Discards the custom shortcuts of `{commandId}` and restores the default."
+        message: "Discards the custom shortcuts of the command “{commandId}” and restores the default."
       resetAll:
         title: "Reset all keybindings to default"
         message: "Discards the custom shortcuts of every command and restores all defaults."
@@ -3856,19 +4028,19 @@ _native:
     performance:
       set:
         title: "Change performance value"
-        message: "Changes {label} (`{key}`) to {value}{unit}. Out-of-range values are clamped to {min}..{max}."
-        messageUnknown: "Changes `{key}` to {value}."
+        message: "Changes {label} to {value}{unit}. Out-of-range values are adjusted to fit {min}–{max}."
+        messageUnknown: "Changes the setting {key} to {value}."
         ok: "Change"
       reset:
         title: "Reset performance value to default"
-        message: "Resets {label} (`{key}`) to default."
-        messageUnknown: "Resets `{key}` to default."
+        message: "Resets {label} to default."
+        messageUnknown: "Resets the setting {key} to default."
       resetAll:
         title: "Reset all performance values to default"
-        message: "Discards every override and restores all defaults (a clean configuration)."
+        message: "Discards every changed value and restores all defaults."
       applySlider:
         title: "Apply performance preset"
-        message: "Applies the preset at slider position t={t} ({label}) to every key."
+        message: "Applies the preset at slider position {t} ({label}) to every setting."
         ok: "Apply"
         presetPowerSaving: "power saving"
         presetRich: "rich"
@@ -3890,16 +4062,16 @@ _native:
         ok: "Approve and rewrite"
     persona:
       set:
-        title: "Switch AI persona"
-        switchMessage: "Switches the AI persona to \"{name}\". This applies to every chat / heartbeat / command / task session."
-        unknownMessage: "Trying to set the unknown skill id \"{id}\" as the persona."
-        clearMessage: "Clears the AI persona (the AI works as a general-purpose assistant)."
+        title: "Switch AI character"
+        switchMessage: "Switches the AI character to “{name}”. This applies to every chat / HEARTBEAT / command / task session."
+        unknownMessage: "Trying to set an unknown skill (ID: {id}) as the character."
+        clearMessage: "Clears the AI character (the AI works as a general-purpose assistant)."
     styles:
       write:
         title: "Replace custom CSS"
         message_plural:
-          one: "Replaces the whole content of custom.css with {count} character. The current CSS is saved to the history and can be restored with styles.revert."
-          other: "Replaces the whole content of custom.css with {count} characters. The current CSS is saved to the history and can be restored with styles.revert."
+          one: "Replaces the whole content of custom CSS (custom.css) with {count} character. The current CSS is saved to the edit history and can be restored later."
+          other: "Replaces the whole content of custom CSS (custom.css) with {count} characters. The current CSS is saved to the edit history and can be restored later."
         ok: "Overwrite"
       append:
         title: "Append to custom CSS"
@@ -3933,7 +4105,7 @@ _native:
     stoppedFailures: "HEARTBEAT stopped (failed {count} times in a row)"
     sessionTitle: "HEARTBEAT {time}"
     intentProposed: "Proposed running “{label}”"
-    draftNeedsAccount: "Can’t make a draft without an accountId"
+    draftNeedsAccount: "Can’t make a draft without an account"
     failedMessage: "⚠ HEARTBEAT failed (source={source}): {error}"
     waitingNotConfigured: "No connection is set for HEARTBEAT"
     waitingNoModel: "No model is set for the HEARTBEAT connection"
@@ -3944,6 +4116,8 @@ _native:
     waitingOffline: "HEARTBEAT is paused while offline mode is on (rounds resume once you turn it off)"
     offlineNoRun: "HEARTBEAT can't run while offline mode is on"
     waitingBlocked: "The HEARTBEAT connection resolved to an internal address, so nothing was sent. Check the connection URL: {detail}"
+    timedOut: "The response timed out"
+    alreadyRunning: "HEARTBEAT is already running"
   ai:
     httpUnauthorized: "Invalid API key (HTTP {status}){detail}"
     httpForbidden: "Problem with the API key’s permissions or billing (HTTP {status}){detail} — check the balance and the API key’s permissions in the provider’s console"
@@ -4036,4 +4210,9 @@ _defaultSnippets:
   forLoop: "for loop"
   eachLoop: "Iterate over an array with each"
   apiCall: "Call the Misskey API"
-
+_galleryDetailContent:
+  likeFailed: "Failed to like. {hint}"
+  like: "Like"
+_pageDetailContent:
+  likeFailed: "Failed to like. {hint}"
+  like: "Like"

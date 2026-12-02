@@ -27,7 +27,7 @@
 //   detail     label の直下に出る 1 行補足 (VSCode tasks の detail 相当)
 //   icon       Tabler icon 名 (kebab-case, 先頭 'ti-' 無し)。例: 'user'
 //   group      自由文字列の分類。同じ group のタスクはセクションにまとまる
-//   pinned     true なら最上段の "Pinned" セクションへ昇格
+//   pinned     true なら最上段の「ピン留め」セクションへ昇格
 //   isDefault  true で「デフォルトタスク」。ファイル全体で 1 件のみ有効
 //              (2 件目以降は読み込み時に自動で外れる)
 //
@@ -51,7 +51,7 @@
       label: '自分の詳細を取得',
       detail: 'i エンドポイントで自分の User を取得',
       description: '自分のユーザーオブジェクトをそのまま履歴に残す (debug / 確認用)',
-      group: 'Account',
+      group: 'アカウント',
       icon: 'user',
       isDefault: true, // "デフォルトタスク" の初期サンプル
       action: {
@@ -64,7 +64,7 @@
       label: 'Drive 使用量を確認',
       detail: '使用済み / 上限バイト数を取得',
       description: 'Drive の使用済み / 上限バイト数を取得',
-      group: 'Account',
+      group: 'アカウント',
       icon: 'database',
       action: {
         type: 'api',
@@ -76,7 +76,7 @@
       label: '最近の通知をスナップショット',
       detail: '5 件取得・既読化しない',
       description: '通知 5 件を JSON で取得 (markAsRead:false で既読化せず履歴に残す)',
-      group: 'Account',
+      group: 'アカウント',
       icon: 'bell',
       action: {
         type: 'api',
@@ -92,7 +92,7 @@
       label: 'トレンドタグを取得',
       detail: 'サーバーで盛り上がっているタグ一覧',
       description: '今このサーバーで盛り上がっているハッシュタグ一覧',
-      group: 'Discover',
+      group: 'みつける',
       icon: 'hash',
       action: {
         type: 'api',
@@ -104,7 +104,7 @@
       label: 'API エンドポイント一覧を取得',
       detail: 'このサーバーで叩ける API 名',
       description: 'このサーバーで叩ける API 名の一覧 (新タスク作成のリファレンス)',
-      group: 'Debug',
+      group: 'デバッグ',
       icon: 'code',
       action: {
         type: 'api',

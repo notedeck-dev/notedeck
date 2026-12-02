@@ -1169,7 +1169,7 @@ onUnmounted(() => {
   width: 28px;
   height: 28px;
   border-radius: var(--nd-radius-xs);
-  opacity: 0.35;
+  opacity: var(--nd-icon-opacity-dim);
   font-size: var(--nd-font-body);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base), color var(--nd-duration-base);
 
@@ -1207,8 +1207,6 @@ onUnmounted(() => {
 .searchScroller {
   flex: 1;
   overflow-x: clip;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .searchPreviewHint {

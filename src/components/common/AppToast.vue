@@ -135,7 +135,11 @@ const ICONS: Record<ToastItem['type'], string> = {
     >
       <div
         :class="[$style.body, toast.onClick && $style.clickable]"
+        :role="toast.onClick ? 'button' : undefined"
+        :tabindex="toast.onClick ? 0 : undefined"
         @click="onCardClick(toast)"
+        @keydown.enter.self="onCardClick(toast)"
+        @keydown.space.self.prevent="onCardClick(toast)"
       >
         <i :class="[ICONS[toast.type], $style.icon, $style[toast.type]]" />
         <span :class="$style.text">
@@ -270,13 +274,15 @@ const ICONS: Record<ToastItem['type'], string> = {
   height: 22px;
   border-radius: var(--nd-radius-sm);
   font-size: 14px;
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px);
 }
 
 .actions {

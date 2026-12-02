@@ -1,5 +1,12 @@
 import type { Capability } from '@/capabilities/types'
+import { i18n } from '@/i18n'
+import { useAccountsStore } from '@/stores/accounts'
+import { resolveAccountId } from '../accountContext'
+import { confirmNote, confirmText, userLabel } from '../confirmDetail'
 import { implementCore } from '../declare'
+
+/** 確認に引用するノート本文の冒頭の長さ */
+const NOTE_EXCERPT_MAX = 100
 
 /** `notes.create` — 新規ノートを投稿する */
 export const notesCreateCapability = implementCore('notes.create')
@@ -23,7 +30,27 @@ export const notesUnreactCapability = implementCore('notes.unreact')
  * 「整理しといて」と気軽に呼ばないよう、permission も notes.write を要求
  * (= safe preset では通らない)。
  */
-export const notesDeleteCapability = implementCore('notes.delete')
+export const notesDeleteCapability = implementCore(
+  'notes.delete',
+  {},
+  // 何を消すのか読めるよう、読み込み済みのノートなら作者と本文の冒頭を出す
+  (params, ctx) => {
+    const accountId = resolveAccountId(params?.accountId, ctx)
+    const host = useAccountsStore().accountMap.get(accountId)?.host
+    const note =
+      typeof params?.noteId === 'string'
+        ? confirmNote(accountId, params.noteId, ctx)
+        : null
+    if (!host || !note) return null
+    const quote = note.text ? confirmText(note.text, NOTE_EXCERPT_MAX) : ''
+    return {
+      message: i18n.tsx._native.preview.notesDelete.messageKnown({
+        author: userLabel(note.user, host),
+      }),
+      ...(quote ? { quote } : {}),
+    }
+  },
+)
 
 /**
  * `notes.pin` / `notes.unpin` — 自分のプロファイルにノートを pin / 解除する。

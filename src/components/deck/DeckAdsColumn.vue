@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkAd from '@/components/common/MkAd.vue'
 import { useAds } from '@/composables/useAds'
 import { useColumnPullScroller } from '@/composables/useColumnPullScroller'
@@ -17,6 +18,7 @@ const {
   account,
   columnThemeVars,
   serverInfoImageUrl,
+  serverErrorImageUrl,
   isLoading,
   withLoading,
   scroller,
@@ -24,7 +26,7 @@ const {
 } = useColumnSetup(() => props.column)
 useColumnPullScroller(scroller)
 
-const { ads, serverHost, fetchAds } = useAds(
+const { ads, serverHost, error, fetchAds } = useAds(
   () => props.column.accountId ?? undefined,
   { filterPlace: false, ignoreMute: true },
 )
@@ -56,7 +58,20 @@ onMounted(() => {
     <template #header-meta>
     </template>
 
-    <ColumnEmptyState v-if="ads.length === 0 && !isLoading" :message="i18n.ts._deckAdsColumn.empty" :image-url="serverInfoImageUrl" />
+    <ColumnEmptyState
+      v-if="error"
+      :error="error"
+      :account-id="column.accountId"
+      is-error
+      :image-url="serverErrorImageUrl"
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="load"
+    />
+
+    <div v-else-if="isLoading && ads.length === 0" :class="$style.columnLoading"><LoadingSpinner /></div>
+
+    <ColumnEmptyState v-else-if="ads.length === 0" :message="i18n.ts._deckAdsColumn.empty" :image-url="serverInfoImageUrl" />
 
     <div v-else ref="scroller" :class="$style.adsBody">
       <MkAd

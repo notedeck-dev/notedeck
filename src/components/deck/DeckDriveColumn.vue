@@ -11,7 +11,10 @@ import MkFileGrid from '@/components/common/MkFileGrid.vue'
 import MkFolderGrid from '@/components/common/MkFolderGrid.vue'
 import { useColumnPullScroller } from '@/composables/useColumnPullScroller'
 import { useColumnSetup } from '@/composables/useColumnSetup'
-import { useDriveActions } from '@/composables/useDriveActions'
+import {
+  driveErrorMessage,
+  useDriveActions,
+} from '@/composables/useDriveActions'
 import { useDriveFolder } from '@/composables/useDriveFolder'
 import { useFileExport } from '@/composables/useFileExport'
 import { i18n } from '@/i18n'
@@ -21,7 +24,6 @@ import { type DeckColumn as DeckColumnType, useDeckStore } from '@/stores/deck'
 import { useToast } from '@/stores/toast'
 import { useUiStore } from '@/stores/ui'
 import { useWindowsStore } from '@/stores/windows'
-import { AppError } from '@/utils/errors'
 import { proxyThumbUrl } from '@/utils/mediaProxy'
 import DeckColumn from './DeckColumn.vue'
 
@@ -177,7 +179,7 @@ async function batchDelete() {
     deselectAll()
     selectMode.value = false
   } catch (e) {
-    batchDeleteError.value = AppError.from(e).message
+    batchDeleteError.value = driveErrorMessage(e)
   } finally {
     batchDeleting.value = false
     // 部分成功分を他ビュー（ピッカー等）にも反映する
@@ -352,6 +354,8 @@ async function onFileSelected(e: Event) {
       )
     }
     fetchDrive()
+  } catch (e) {
+    toast.show(driveErrorMessage(e), 'error')
   } finally {
     uploading.value = false
     input.value = ''
@@ -379,23 +383,23 @@ fetchDrive()
        elementFromPoint 経由で読むために公開する (#796)。空文字 = ルート -->
   <DeckColumn :column-id="column.id" :title="column.name ?? i18n.ts._columns.drive" :theme-vars="columnThemeVars" :pull-refresh="fetchDrive" :data-drive-folder-id="currentFolderId ?? ''" @header-click="scrollToTop" @refresh="fetchDrive()">
     <template #header-icon>
-      <i class="ti ti-cloud" :class="$style.tlHeaderIcon" />
-    </template>
-
-    <template #header-meta>
       <button v-if="canGoUp" class="_button" :class="$style.headerRefresh" :title="i18n.ts._common.back" @click.stop="goUp">
         <i class="ti ti-arrow-left" />
       </button>
+      <i v-else class="ti ti-cloud" :class="$style.tlHeaderIcon" />
+    </template>
+
+    <template #header-meta>
       <button v-if="folderStack.length > 1" class="_button" :class="$style.headerRefresh" :title="i18n.ts._deckDriveColumn.root" @click.stop="goRoot">
         <i class="ti ti-home" />
       </button>
       <button v-if="canWrite" class="_button" :class="[$style.headerRefresh, { [$style.headerBtnActive]: selectMode }]" :title="i18n.ts._deckDriveColumn.select" @click.stop="toggleSelectMode">
         <i class="ti ti-checkbox" />
       </button>
-      <button v-if="!selectMode && canWrite" class="_button" :class="$style.headerRefresh" :title="i18n.ts._common.newFolder" :aria-label="i18n.ts._common.newFolder" @click.stop="onCreateFolder">
+      <button v-if="canWrite" class="_button" :class="$style.headerRefresh" :title="i18n.ts._common.newFolder" :aria-label="i18n.ts._common.newFolder" :disabled="selectMode" @click.stop="onCreateFolder">
         <i class="ti ti-folder-plus" />
       </button>
-      <button v-if="!selectMode && canWrite" class="_button" :class="$style.headerRefresh" :title="i18n.ts._deckDriveColumn.upload" :aria-label="i18n.ts._deckDriveColumn.upload" :disabled="uploading" @click.stop="openFilePicker">
+      <button v-if="canWrite" class="_button" :class="$style.headerRefresh" :title="i18n.ts._deckDriveColumn.upload" :aria-label="i18n.ts._deckDriveColumn.upload" :disabled="selectMode || uploading" @click.stop="openFilePicker">
         <i :class="uploading ? 'ti ti-loader-2 nd-spin' : 'ti ti-upload'" />
       </button>
     </template>
@@ -440,6 +444,7 @@ fetchDrive()
       <div v-if="loading && !isLoggedOut" :class="$style.columnLoading"><LoadingSpinner /></div>
       <ColumnEmptyState
         v-else-if="error && !isLoggedOut"
+        :class="$style.driveState"
         :error="error"
         :account-id="column.accountId"
         is-error
@@ -447,6 +452,14 @@ fetchDrive()
         :cta-label="i18n.ts._common.retry"
         cta-icon="ti-refresh"
         @cta="fetchDrive()"
+      />
+      <ColumnEmptyState
+        v-else-if="!isLoggedOut && folders.length === 0 && files.length === 0"
+        :class="$style.driveState"
+        :message="i18n.ts._deckDriveColumn.empty"
+        :cta-label="canWrite && !selectMode ? i18n.ts._deckDriveColumn.upload : undefined"
+        cta-icon="ti-upload"
+        @cta="openFilePicker"
       />
       <template v-else-if="!isLoggedOut">
         <!-- フォルダ → ファイルを 1 つのグリッドに連続配置
@@ -475,7 +488,8 @@ fetchDrive()
       </template>
     </div>
 
-    <!-- Selection action bar (§2.1: フォルダスコープトグル / 件数 / すべて解除 / 移動 / 削除) -->
+    <!-- Selection action bar (§2.1: フォルダスコープトグル / すべて解除 / 移動 / 保存 / 件数 / 削除)。
+         ボタンは常設して disabled で切り替え、件数は残り幅に置く (選択数で位置が動かない) -->
     <div v-if="selectMode" :class="$style.driveActionBar">
       <button
         class="_button"
@@ -487,13 +501,10 @@ fetchDrive()
       >
         <i :class="allCurrentSelected ? 'ti ti-square-off' : 'ti ti-checks'" />
       </button>
-      <span :class="$style.driveActionCount">
-        {{ i18n.tsx._deckDriveColumn.selectedCount_plural({ count: selectedIds.size }) }}<template v-if="selectedOutsideCount > 0">{{ i18n.tsx._deckDriveColumn.selectedOutside({ n: selectedOutsideCount }) }}</template>
-      </span>
       <button
-        v-if="selectedIds.size > 0"
         class="_button"
         :class="$style.driveActionBtn"
+        :disabled="selectedIds.size === 0"
         :aria-label="i18n.ts._deckDriveColumn.deselectAll"
         :title="i18n.ts._deckDriveColumn.deselectAll"
         @click="deselectAll"
@@ -520,6 +531,9 @@ fetchDrive()
       >
         <i :class="fileExport.running.value ? 'ti ti-loader-2 nd-spin' : 'ti ti-download'" />
       </button>
+      <span :class="$style.driveActionCount">
+        {{ i18n.tsx._deckDriveColumn.selectedCount_plural({ count: selectedIds.size }) }}<template v-if="selectedOutsideCount > 0">{{ i18n.tsx._deckDriveColumn.selectedOutside({ n: selectedOutsideCount }) }}</template>
+      </span>
       <div v-if="batchDeleteError" :class="$style.driveActionError">{{ batchDeleteError }}</div>
       <button
         class="_button"
@@ -592,6 +606,11 @@ fetchDrive()
   position: relative;
 }
 
+/* 他のカラムの空・エラー表示と同じく面の縦中央に置く (スクロール容器は flex ではないので高さで埋める) */
+.driveState {
+  height: 100%;
+}
+
 /* フォルダ + ファイルを連続で流し込む共通グリッド */
 .driveItemsGrid {
   composes: gridContainer from '../common/drive-grid.module.scss';
@@ -599,7 +618,7 @@ fetchDrive()
 
 
 /* --- Selection mode --- */
-.headerBtnActive {
+button.headerBtnActive {
   color: var(--nd-accentText);
   opacity: 1;
 }
@@ -611,7 +630,7 @@ fetchDrive()
   gap: 2px;
   padding: 6px 8px;
   border-top: 1px solid var(--nd-divider);
-  background: var(--nd-panelBg);
+  background: var(--nd-panel);
 }
 
 .driveActionCount {
@@ -619,6 +638,11 @@ fetchDrive()
   opacity: 0.6;
   white-space: nowrap;
   padding: 0 4px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
 
 .driveActionBtn {
@@ -638,7 +662,7 @@ fetchDrive()
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: var(--nd-disabled-opacity);
     cursor: default;
   }
 }

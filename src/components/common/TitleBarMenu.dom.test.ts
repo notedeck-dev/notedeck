@@ -18,6 +18,9 @@ vi.mock('@tauri-apps/plugin-autostart', () => ({
 }))
 vi.mock('@tauri-apps/plugin-opener', () => ({ revealItemInDir: vi.fn() }))
 
+const toastShow = vi.hoisted(() => vi.fn())
+vi.mock('@/stores/toast', () => ({ useToast: () => ({ show: toastShow }) }))
+
 const buttonWith = (text: string) =>
   [...document.querySelectorAll('button')].find(
     (b) => b.textContent?.trim() === text,
@@ -72,5 +75,86 @@ describe('TitleBarMenu の設定', () => {
     expect(openPalette).not.toHaveBeenCalled()
     // 閉じたので、設定の種類はもう押せない
     expect(buttonWith(label)).toBeUndefined()
+  })
+})
+
+describe('TitleBarMenu のキーボード操作', () => {
+  beforeEach(() => {
+    // happy-dom は offsetParent を持たないので、表示判定が通るように与える
+    Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+      configurable: true,
+      get: () => document.body,
+    })
+  })
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'offsetParent')
+  })
+
+  const press = (key: string) =>
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true }),
+    )
+
+  it('開くと先頭の項目に焦点が入り、矢印キーで項目を移れる', async () => {
+    await mountOpened()
+    await nextTick()
+    const items = [
+      ...document.querySelectorAll<HTMLButtonElement>('button._popupItem'),
+    ]
+    expect(document.activeElement).toBe(items[0])
+    press('ArrowDown')
+    expect(document.activeElement).toBe(items[1])
+    press('ArrowUp')
+    expect(document.activeElement).toBe(items[0])
+  })
+
+  it('Esc で閉じ、開く前に焦点のあった要素へ戻す', async () => {
+    const trigger = document.createElement('button')
+    document.body.appendChild(trigger)
+    trigger.focus()
+    await mountOpened()
+    await nextTick()
+    expect(document.activeElement).not.toBe(trigger)
+    press('Escape')
+    await nextTick()
+    expect(document.activeElement).toBe(trigger)
+    trigger.remove()
+  })
+})
+
+describe('TitleBarMenu の失敗の知らせ', () => {
+  beforeEach(() => {
+    toastShow.mockClear()
+  })
+
+  async function openFileCategory() {
+    await mountOpened()
+    buttonWith('ファイル')?.click()
+    await nextTick()
+  }
+
+  it('フォルダーを開けなかったら知らせる', async () => {
+    // テスト環境では保存先を解決する IPC が失敗する
+    await openFileCategory()
+    buttonWith('バックアップフォルダーを開く')?.click()
+    await vi.waitFor(() =>
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.stringMatching(/^フォルダーを開けませんでした。/),
+        'error',
+      ),
+    )
+  })
+
+  it('自動起動を切り替えられなかったら知らせる', async () => {
+    const { enable } = await import('@tauri-apps/plugin-autostart')
+    vi.mocked(enable).mockRejectedValueOnce(new Error('denied'))
+    await openFileCategory()
+    buttonWith('OS 起動時に自動起動')?.click()
+    await vi.waitFor(() =>
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.stringMatching(/^自動起動を切り替えられませんでした。/),
+        'error',
+      ),
+    )
   })
 })

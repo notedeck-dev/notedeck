@@ -157,12 +157,20 @@ function fetchRequestsCrossAccount() {
   })
 }
 
+/** 行ごとの処理中の操作 (二度押し防止とスピナー) */
+const pendingActions = ref<
+  Record<string, 'accepted' | 'rejected' | 'canceled'>
+>({})
+
 async function handleAction(
   req: FollowRequest,
   action: 'accepted' | 'rejected' | 'canceled',
 ) {
   const accountId = isCrossAccount.value ? req._accountId : account.value?.id
   if (!accountId) return
+  const key = reqKey(req)
+  if (pendingActions.value[key]) return
+  pendingActions.value = { ...pendingActions.value, [key]: action }
 
   try {
     const api = await apiFor(accountId)
@@ -184,8 +192,16 @@ async function handleAction(
     ) {
       actionStates.value = { ...actionStates.value, [reqKey(req)]: action }
     } else {
-      toast.show(appErr.message, 'error')
+      toast.show(
+        i18n.tsx._deckFollowRequestsColumn.failed({
+          hint: appErr.hint,
+        }),
+        'error',
+      )
     }
+  } finally {
+    const { [key]: _, ...rest } = pendingActions.value
+    pendingActions.value = rest
   }
 }
 
@@ -341,16 +357,16 @@ watch(
               </span>
             </template>
             <template v-else-if="activeTab === 'sent'">
-              <button :class="[$style.frBtn, $style.cancelBtn]" @click="handleAction(req, 'canceled')">
-                <i class="ti ti-x" /> {{ i18n.ts._deckFollowRequestsColumn.cancelRequest }}
+              <button :class="[$style.frBtn, $style.cancelBtn]" :disabled="!!pendingActions[reqKey(req)]" @click="handleAction(req, 'canceled')">
+                <i :class="pendingActions[reqKey(req)] === 'canceled' ? 'ti ti-loader-2 nd-spin' : 'ti ti-x'" /> {{ i18n.ts._deckFollowRequestsColumn.cancelRequest }}
               </button>
             </template>
             <template v-else>
-              <button :class="[$style.frBtn, $style.acceptBtn]" @click="handleAction(req, 'accepted')">
-                <i class="ti ti-check" /> {{ i18n.ts._deckFollowRequestsColumn.accept }}
+              <button :class="[$style.frBtn, $style.acceptBtn]" :disabled="!!pendingActions[reqKey(req)]" @click="handleAction(req, 'accepted')">
+                <i :class="pendingActions[reqKey(req)] === 'accepted' ? 'ti ti-loader-2 nd-spin' : 'ti ti-check'" /> {{ i18n.ts._deckFollowRequestsColumn.accept }}
               </button>
-              <button :class="[$style.frBtn, $style.rejectBtn]" @click="handleAction(req, 'rejected')">
-                <i class="ti ti-x" /> {{ i18n.ts._deckFollowRequestsColumn.reject }}
+              <button :class="[$style.frBtn, $style.rejectBtn]" :disabled="!!pendingActions[reqKey(req)]" @click="handleAction(req, 'rejected')">
+                <i :class="pendingActions[reqKey(req)] === 'rejected' ? 'ti ti-loader-2 nd-spin' : 'ti ti-x'" /> {{ i18n.ts._deckFollowRequestsColumn.reject }}
               </button>
             </template>
           </div>
@@ -462,6 +478,11 @@ watch(
   transition:
     filter var(--nd-duration-base),
     background var(--nd-duration-base);
+
+  &:disabled {
+    opacity: var(--nd-disabled-opacity);
+    cursor: default;
+  }
 }
 
 .acceptBtn {

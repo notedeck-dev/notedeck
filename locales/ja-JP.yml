@@ -71,12 +71,12 @@ _columnPicker:
 
 _windows:
   noteDetail: "ノート"
-  noteInspector: "ノートインスペクタ"
-  notificationInspector: "通知インスペクタ"
+  noteInspector: "ノートインスペクター"
+  notificationInspector: "通知インスペクター"
   userProfile: "プロフィール"
   federationInstance: "サーバー"
   followList: "フォロー / フォロワー"
-  aiSettings: "エージェント"
+  aiSettings: "AI 設定"
   permissions: "権限"
   plugins: "プラグイン"
   keybinds: "キーバインド"
@@ -168,7 +168,7 @@ _commands:
   settingsEditor: "アピアランス"
   login: "アカウント追加"
   chat: "メッセージ"
-  ai: "AI アシスタント"
+  ai: "AI チャット"
   closeAllFloatingWindows: "フローティングウィンドウをすべて閉じる"
   popOutColumn: "カラムを別ウィンドウにポップアウト"
   newWindow: "新しいウィンドウを開く"
@@ -185,7 +185,9 @@ _common:
   more: "その他"
   previous: "前へ"
   next: "次へ"
+  ok: "OK"
   retry: "再試行"
+  noDescription: "(説明なし)"
   cancel: "キャンセル"
   create: "作成"
   delete: "削除"
@@ -196,18 +198,20 @@ _common:
   export: "エクスポート"
   copied: "コピー済み"
   copiedToClipboard: "コピーしました"
+  copyFailed: "コピーに失敗しました"
+  shareFailed: "共有に失敗しました"
+  importFailed: "インポートに失敗しました"
   code: "コード"
   visual: "ビジュアル"
   back: "戻る"
   menu: "メニュー"
   loaded: "読み込み済み"
-  confirmReset: "リセットしますか？"
+  confirmReset: "もう一度押して戻す"
   hide: "隠す"
   save: "保存"
   saved: "保存しました"
   rename: "名前を変更"
   resetToDefault: "デフォルトに戻す"
-  resetAll: "すべてリセット"
   edit: "編集"
   add: "追加"
   send: "送信"
@@ -262,7 +266,7 @@ _common:
   mute: "ミュート"
   mutedEmoji: "{emoji} (ミュート中)"
   mutedReaction: "{reaction} (ミュート中)"
-  newFolder: "新規フォルダ"
+  newFolder: "新規フォルダー"
   newNotes: "新しいノート"
   note: "ノート"
   notes: "ノート"
@@ -279,7 +283,7 @@ _common:
   renotes: "リノート"
   reply: "返信"
   report: "通報"
-  reportFailed: "通報に失敗しました ({code})"
+  reportFailed: "通報に失敗しました。{hint}"
   reportReasonPlaceholder: "通報理由を入力..."
   reportUser: "@{username} を通報"
   reported: "通報しました"
@@ -324,7 +328,7 @@ _crossAccountProgress:
 
 _driveItemMenu:
   open: "開く"
-  rename: "リネーム"
+  rename: "名前を変更"
   move: "移動"
 
 _formNumber:
@@ -332,6 +336,10 @@ _formNumber:
   outOfRange: "{min} から {max} までの値を入力してください"
   tooSmall: "{min} 以上の値を入力してください"
   tooLarge: "{max} 以下の値を入力してください"
+
+_galleryDetailContent:
+  like: "いいね"
+  likeFailed: "いいねに失敗しました。{hint}"
 
 _galleryItemMenu:
   open: "開く"
@@ -344,7 +352,7 @@ _memoCard:
     other: "({count} 文字)"
 
 _mkAchievementsGrid:
-  unlock: "開放する"
+  unlock: "解放する"
 
 _mkAd:
   showLess: "この広告の表示頻度を下げる"
@@ -382,6 +390,7 @@ _mkDraftsPicker:
     other: "下書き {count} 件をすべて削除しますか？ (予約投稿は対象外)"
   deleteAllOk: "すべて削除"
   allDeleted: "下書きをすべて削除しました"
+  deleteAllPartlyFailed: "{count} 件の下書きを削除できませんでした"
 
 _mkDriveFolderSelectDialog:
   root: "ルート"
@@ -412,6 +421,7 @@ _mkMediaLightbox:
   copyImage: "画像をコピー"
   downloadImage: "画像をダウンロード"
   copyImageLink: "画像のリンクをコピー"
+  copyImageFallback: "画像をコピーできなかったため、リンクをコピーしました"
   shareImage: "画像を共有"
   openInBrowser: "ブラウザーで開く"
 
@@ -433,6 +443,7 @@ _mkNote:
   translating: "翻訳中..."
   translatedFrom: "{lang} から翻訳"
   translateFailed: "翻訳できませんでした"
+  userLookupFailed: "ユーザーを照会できませんでした"
   pinned: "ピン留めされたノート"
   renotedSuffix: "がリノート"
   modeTitle: "{mode}モード"
@@ -480,7 +491,7 @@ _mkPostForm:
   unschedule: "予約を取り消す"
   noAccountSelected: "アカウントが選択されていません"
   attachFile: "ファイルを添付"
-  poll: "投票"
+  poll: "アンケート"
   drafts: "下書き一覧"
   plugins: "プラグイン"
   reorderButtons: "ボタン並び替え"
@@ -524,6 +535,7 @@ _mkReactionPicker:
 
 _mkReactionUsersPopup:
   muteEmoji: "この絵文字をミュート"
+  fetchFailed: "ユーザーを取得できませんでした。{hint}"
 
 _mkUserListItem:
   following: "フォロー中"
@@ -558,14 +570,14 @@ _noteMoreMenu:
   removeFromClipTitle: "クリップ解除"
   confirmRemoveFromClip: "このノートは既に「{clip}」にクリップされています。クリップを解除しますか？"
   removedFromClip: "クリップから解除しました"
-  removeFromClipFailed: "クリップの解除に失敗しました ({code})"
-  addToClipFailed: "クリップへの追加に失敗しました ({code})"
+  removeFromClipFailed: "クリップの解除に失敗しました。{hint}"
+  addToClipFailed: "クリップへの追加に失敗しました。{hint}"
   createClip: "新しいクリップを作成"
   clipNamePlaceholder: "クリップ名を入力..."
-  createClipFailed: "クリップの作成に失敗しました ({code})"
+  createClipFailed: "クリップの作成に失敗しました。{hint}"
   selectAccountPlaceholder: "アカウントを選択..."
   selectClipPlaceholder: "クリップを選択..."
-  fetchClipsFailed: "クリップの取得に失敗しました ({code})"
+  fetchClipsFailed: "クリップの取得に失敗しました。{hint}"
 
 _noteReactionPickerPopup:
   actingAs: "{account} として"
@@ -641,7 +653,7 @@ _renoteMoreMenu:
   copyLink: "リノートのリンクをコピー"
   deleteRenote: "リノート削除"
   reportRenote: "リノートを通報"
-  deleteFailed: "削除に失敗しました ({code})"
+  deleteFailed: "リノートの削除に失敗しました。{hint}"
 
 _reorderableList:
   empty: "項目なし"
@@ -660,11 +672,13 @@ _titleBar:
 
 _titleBarMenu:
   file: "ファイル"
-  openSettingsFolder: "設定フォルダを開く"
-  openLogFolder: "ログフォルダを開く"
-  openDownloadFolder: "ダウンロードフォルダを開く"
-  openBackupFolder: "バックアップフォルダを開く"
+  openSettingsFolder: "設定フォルダーを開く"
+  openLogFolder: "ログフォルダーを開く"
+  openDownloadFolder: "ダウンロードフォルダーを開く"
+  openBackupFolder: "バックアップフォルダーを開く"
   launchAtStartup: "OS 起動時に自動起動"
+  autostartFailed: "自動起動を切り替えられませんでした。{hint}"
+  openFolderFailed: "フォルダーを開けませんでした。{hint}"
   view: "表示"
   zoomIn: "拡大"
   zoomOut: "縮小"
@@ -686,6 +700,7 @@ _postFormFilePreviews:
 _postFormPollEditor:
   choicePlaceholder: "選択肢 {n}"
   addChoice: "選択肢を追加"
+  removeChoice: "選択肢 {n} を削除"
   multiple: "複数選択"
   expiry: "期限"
   noExpiry: "無期限"
@@ -874,8 +889,8 @@ _aiConnectionSection:
   manageConnections: "接続を追加 / 管理"
   model: "モデル"
   modelPlaceholder: "claude-sonnet-5, gpt-5.4-mini, moonshotai/kimi-k3 など"
-  dailyTokenBudget: "1 日の token 予算"
-  tokensPerDay: "tokens / 日"
+  dailyTokenBudget: "1 日のトークン予算"
+  tokensPerDay: "トークン / 日"
   dailyTokenBudgetHint: "この接続を使うすべての用途 (チャット / HEARTBEAT) の合計の上限。0 で無制限。"
   harnessHint: "ログイン済みの CLI をそのまま AI として使います (API キー不要)。CLI からの許可要求はチャットの確認として出ます。HEARTBEAT には別の接続を選べます。"
   harnessFound: "見つかりました"
@@ -891,9 +906,9 @@ _aiDataSourcesSection:
   currentColumn: "現在のカラム"
   currentColumnDescription: "フォーカス中のカラムの種別と設定を渡す"
   visibleNotes: "可視アイテム (上限 10 件)"
-  visibleNotesDescription: "画面に表示中のアイテム (ノート / 通知 / ドライブファイル等) を context に含める"
+  visibleNotesDescription: "画面に表示中のアイテム (ノート / 通知 / ドライブファイル等) を AI に渡す内容に含める"
   recentConversation: "AI 会話履歴 (上限 20 ターン)"
-  recentConversationDescription: "直近の会話を context に含める"
+  recentConversationDescription: "直近の会話を AI に渡す内容に含める"
 
 _aiGenerationSection:
   title: "生成"
@@ -913,31 +928,47 @@ _aiGenerationSection:
 _aiHeartbeatSection:
   enabledWithInterval: "有効・{minutes} 分"
   enable: "HEARTBEAT を有効化"
-  tickInterval: "tick 間隔"
+  tickInterval: "巡回の間隔"
   minutes: "分"
   desktopNotification: "デスクトップ通知"
   desktopNotificationDescription: "アプリを開いている間、AI が知らせたい報告を OS の通知でも表示します (アプリにフォーカスがあるときは出しません)。報告はこの設定に関わらずアプリの通知に届きます"
   cheapCheck: "まず軽く確認"
-  cheapCheckDescription: "変化なしなら AI を起動せず HEARTBEAT_OK 扱い (skill 側で cheapCheckCapabilities の宣言が必要)"
-  maxSkipHours: "最大連続 skip 時間"
+  cheapCheckDescription: "変化がなければ AI を起動せずに見送ります (スキルの側で、確認に使う操作の宣言が必要です)"
+  maxSkipHours: "見送りを続ける最大時間"
   hours: "時間"
   dailyMaxAiRuns: "1 日の AI 起動上限"
   runsPerDay: "回 / 日"
   disableOnDailyLimit: "上限到達時に自動停止"
-  disableOnDailyLimitDescription: "OFF = 警告のみで継続 / ON = HEARTBEAT を自動 disable"
+  disableOnDailyLimitDescription: "OFF なら警告だけ出して続け、ON なら HEARTBEAT を自動で無効にします"
   permissions: "HEARTBEAT 中の権限"
   changeInPermissions: "権限設定で変更"
   keepRunning: "アプリを終了しても続ける"
   keepRunningDescription: "OS のログイン時タスクとして AI を常駐させ、アプリを終了しても巡回が止まらないようにします。閉じている間の報告は、次にアプリを開いたときにアプリの通知に届きます。再起動は不要です。"
   keepRunningSwitching: "切り替え中..."
   keepRunningUnavailable: "この環境では常駐できません: {reason}"
+  _keepRunningUnavailable:
+    storeVersion: "Microsoft Store 版は、アプリを終了した後も AI を動かし続けることにまだ対応していません。公式サイトで配布している版なら使えます。"
+    noSidecar: "このビルドには AI をアプリの外で動かすための部品が入っていないため、常駐できません。公式の配布版を使ってください。"
+    temporaryPath: "AppImage は起動のたびにアプリの場所が変わるため、常駐できません。deb など、インストールして使う版なら使えます。"
+    nixStore: "Nix で入れたアプリは更新のたびに場所が変わるため、ここからは常駐できません。flake の home-manager モジュールで常駐させてください。"
+    unsupported: "この OS では、アプリを終了した後も AI を動かし続けることはできません。"
+  keepRunningFailed: "切り替えられませんでした: {reason}"
+  _keepRunningFailed:
+    registerFailed: "ログイン時タスクを OS に登録できませんでした。AI は今までどおりアプリと一緒に動きます。"
+    noAnswer: "ログイン時タスクは登録できましたが、常駐した AI が応答しなかったので元に戻しました。もう一度試してください。"
+    unregisterFailed: "ログイン時タスクの登録を解除できませんでした。もう一度試してください。"
+    childFailed: "AI のプロセスを起動し直せませんでした。アプリを再起動してください。"
   runtimeEmbedded: "AI はアプリの中で動いています"
   runtimeChild: "AI はアプリの子プロセスで動いています"
   runtimeResident: "AI は常駐タスクで動いています"
   runtimeConnecting: "AI のプロセスに接続しています..."
   runtimeDisconnected: "AI のプロセスに繋がっていません: {reason}"
+  _runtimeDisconnected:
+    notRunning: "AI のプロセスが動いていません。繋ぎ直しを続けています。続く場合はアプリを再起動してください。"
+    denied: "AI のプロセスへの接続を OS に拒否されました。アプリを再起動してください。"
+    closed: "AI のプロセスとの接続が切れました。繋ぎ直しています。"
   residentStopped: "常駐タスクは停止中"
-  versionMismatch: "AI のプロセスの版がこのアプリと一致していません。更新してください。"
+  versionMismatch: "AI のプロセスの版がこのアプリと一致していません。アップデートしてください。"
   steps: "巡回の手順"
   editSteps: "巡回の手順を編集"
   stepsEmpty: "巡回の手順が空です。編集するまで巡回は行われません。"
@@ -955,13 +986,14 @@ _aiHeartbeatSection:
   outcomeQueued: "確認待ちの操作あり"
   outcomeWaiting: "待機中"
   outcomeError: "失敗しました: {error}"
-  outcomeTimeoutHint: "応答待ちの時間切れです。生成設定の「応答待ちの時間」を伸ばすと通ることがあります"
-  outcomeSkipped: "飛ばした"
-  outcomeSkippedNoChange: "飛ばした (変化なし)"
-  outcomeSkippedNoAccount: "飛ばした (アカウント無し)"
-  outcomeSkippedNoSkills: "飛ばした (手順無し)"
-  outcomeSkippedDisabled: "飛ばした (無効)"
-  truncationNote: "入力が切り詰められた可能性があります (入力 {input} token / 推定 {estimated})。巡回の手順や記憶を短くするか、モデルの context を増やしてください"
+  outcomeTimeoutHint: "AI 設定の「生成」にある「応答待ちのタイムアウト」を伸ばすと通ることがあります"
+  notConnected: "AI のプロセスに繋がっていません"
+  outcomeSkipped: "見送り"
+  outcomeSkippedNoChange: "見送り (変化なし)"
+  outcomeSkippedNoAccount: "見送り (アカウント無し)"
+  outcomeSkippedNoSkills: "見送り (手順無し)"
+  outcomeSkippedDisabled: "見送り (無効)"
+  truncationNote: "入力が切り詰められた可能性があります (入力 {input} トークン / 推定 {estimated})。巡回の手順や記憶を短くするか、モデルのコンテキスト長を増やしてください"
   provider: "巡回に使う AI"
   sameAsChat: "チャットと同じ ({name})"
   sameAsChatNone: "チャットと同じ (未選択)"
@@ -970,24 +1002,24 @@ _aiHeartbeatSection:
   resetToChat: "チャットと同じに戻す"
   probe: "この接続を試す"
   probing: "試しています... {seconds} 秒"
-  probeBudgetNote: "巡回と同じ内容を 1 回送って、報告の tool を呼べるかを見ます。token 予算を消費します"
+  probeBudgetNote: "巡回と同じ内容を 1 回送って、報告のツールを呼べるかを見ます。トークン予算を消費します"
   probeOk: "このモデルで巡回の報告ができます"
-  probeNoTool: "できません (モデルが tool に対応していないか、入力が長すぎて指示が切れています)"
+  probeNoTool: "できません (モデルがツールに対応していないか、入力が長すぎて指示が切れています)"
   probeUnreachable: "接続先の起動を待っています"
   probeNoProvider: "試せません: {reason}"
   probeError: "失敗しました: {error}"
-  probeUsage: "入力 {input} token / 推定 {estimated}"
+  probeUsage: "入力 {input} トークン / 推定 {estimated}"
   disclosure: "巡回の接続には、チャットと同じ人格 / あなたについて覚えていること / 巡回の手順と、巡回中に読んだ内容が送られます。続きの会話はチャットの接続です。"
   disclosureLeavesDevice: "巡回の内容はこの端末の外に出ます。"
   modelForHeartbeat: "巡回のモデル"
-  budgetForHeartbeat: "巡回の接続の 1 日の token 予算"
+  budgetForHeartbeat: "巡回の接続の 1 日のトークン予算"
   docsLink: "説明を見る"
   modelMissing: "モデルが設定されていません。モデルを選ぶか入力するまで巡回は待機します"
   saveFailed: "設定を保存できなかったので実行しません"
 
 _aiPersonalitySection:
-  title: "ペルソナ"
-  memorySectionTitle: "メモリー"
+  title: "人格"
+  memorySectionTitle: "記憶"
   soul: "人格"
   soulHint: "人格の本文 (SOUL.md) はここでは編集しません。開発者モードの SOUL.md タブか外部エディターで編集します。AI は書き換えを提案し、承認を経て変えます。"
   character: "キャラクター"
@@ -1028,7 +1060,7 @@ _userProfileListsPane:
 _userProfileNotesList:
   empty: "ノートはありません"
   tabHighlight: "ハイライト"
-  tabAll: "全て"
+  tabAll: "すべて"
   tabFiles: "ファイル付き"
 
 _userProfilePagesPane:
@@ -1044,19 +1076,19 @@ _userProfileHero:
   memoHeading: "メモ (自分のみ)"
   memoPlaceholder: "このユーザーへのメモを追加..."
   following: "フォロー"
-  memoSaveFailed: "メモの保存に失敗しました ({code})"
+  memoSaveFailed: "メモの保存に失敗しました。{hint}"
 
 _userProfileMenu:
   composeToUser: "ユーザー指定ノートを作成"
   searchUserNotes: "ユーザーのノートを検索"
-  directMessage: "ダイレクトメッセージ"
+  directMessage: "メッセージを送る"
   copyUsername: "ユーザー名をコピー"
   copyProfileUrl: "プロフィール URL をコピー"
   copyRss: "RSS をコピー"
   embed: "埋め込み"
   addToList: "リストに追加"
   addToAntenna: "アンテナに追加"
-  withReplies: "TL に他の人への返信を含める"
+  withReplies: "タイムラインに他の人への返信を含める"
   notifyPosts: "投稿を通知"
   muteRenotes: "リノートをミュート"
   unmuteRenotes: "リノートミュート解除"
@@ -1075,40 +1107,39 @@ _userProfileMenu:
   noLists: "リストがありません"
   noUserAntennas: "ユーザーソースのアンテナがありません"
   muted: "ミュートしました"
-  muteFailed: "ミュートに失敗しました ({code})"
+  muteFailed: "ミュートに失敗しました。{hint}"
   unmuted: "ミュートを解除しました"
   unmuteUntil: "ミュート解除 ({date}まで)"
   unmuteExpiryUnknown: "ミュート解除 (期限は不明)"
   alreadyMuted: "すでにミュート中です"
-  unmuteFailed: "ミュート解除に失敗しました ({code})"
+  unmuteFailed: "ミュート解除に失敗しました。{hint}"
   blocked: "ブロックしました"
-  blockFailed: "ブロックに失敗しました ({code})"
+  blockFailed: "ブロックに失敗しました。{hint}"
   unblocked: "ブロックを解除しました"
-  unblockFailed: "ブロック解除に失敗しました ({code})"
+  unblockFailed: "ブロック解除に失敗しました。{hint}"
   renotesMuted: "リノートをミュートしました"
-  renoteMuteFailed: "リノートミュートに失敗しました ({code})"
+  renoteMuteFailed: "リノートミュートに失敗しました。{hint}"
   renotesUnmuted: "リノートのミュートを解除しました"
-  renoteUnmuteFailed: "リノートミュート解除に失敗しました ({code})"
+  renoteUnmuteFailed: "リノートミュート解除に失敗しました。{hint}"
   followerInvalidated: "フォロワーを解除しました"
-  invalidateFollowerFailed: "フォロワー解除に失敗しました ({code})"
-  reportFailed: "通報に失敗しました ({code})"
-  copyFailed: "コピーに失敗しました"
+  invalidateFollowerFailed: "フォロワー解除に失敗しました。{hint}"
+  reportFailed: "通報に失敗しました。{hint}"
   usernameCopied: "ユーザー名をコピーしました"
   profileUrlCopied: "プロフィール URL をコピーしました"
   rssUrlCopied: "RSS の URL をコピーしました"
   embedCodeCopied: "埋め込みコードをコピーしました"
-  fetchListsFailed: "リストの取得に失敗しました ({code})"
+  fetchListsFailed: "リストの取得に失敗しました。{hint}"
   addedToList: "リストに追加しました"
-  addToListFailed: "リストへの追加に失敗しました ({code})"
-  withRepliesOn: "TL に返信を含めます"
-  withRepliesOff: "TL に返信を含めません"
-  updateSettingsFailed: "設定の更新に失敗しました ({code})"
+  addToListFailed: "リストへの追加に失敗しました。{hint}"
+  withRepliesOn: "タイムラインに返信を含めます"
+  withRepliesOff: "タイムラインに返信を含めません"
+  updateSettingsFailed: "設定の更新に失敗しました。{hint}"
   notifyOn: "投稿を通知します"
   notifyOff: "投稿を通知しません"
-  fetchAntennasFailed: "アンテナの取得に失敗しました ({code})"
+  fetchAntennasFailed: "アンテナの取得に失敗しました。{hint}"
   alreadyAdded: "すでに追加されています"
   addedToAntenna: "{name} に追加しました"
-  addToAntennaFailed: "アンテナへの追加に失敗しました ({code})"
+  addToAntennaFailed: "アンテナへの追加に失敗しました。{hint}"
   searchColumnName: "{acct} の検索"
 
 _notFoundPage:
@@ -1118,14 +1149,6 @@ _notFoundPage:
 _pipPage:
   unpin: "最前面固定を解除"
   pin: "最前面に固定"
-  noteInspector: "ノート Inspector"
-  notificationInspector: "通知 Inspector"
-  login: "ログイン"
-  cssEditor: "カスタム CSS"
-  appearanceEditor: "外観"
-  tasksEditor: "タスク"
-  pageEdit: "ページ編集"
-  playEdit: "Play 編集"
 
 _aiSettingsContent:
   soulHint: "SOUL.md を Markdown のまま編集できます。見出し (# と ##) の構造を保つと人格のフォームに戻せます。"
@@ -1160,14 +1183,15 @@ _backupContent:
   restart: "再起動"
   importSettingsTitle: "設定インポート"
   importSettingsMessage: "現在の設定が上書きされます。アプリを再起動します。"
-  importDbTitle: "DB インポート"
-  importDbMessage: "現在の DB が上書きされます。アプリを再起動します。"
+  importDbTitle: "DB をリストア"
+  importDbMessage: "現在の DB が上書きされます。この操作は取り消せません。アプリを再起動します。"
 
 _clipDetailContent:
   empty: "クリップにノートがありません"
-  reactionFailed: "リアクションに失敗しました ({code})"
-  voteFailed: "投票に失敗しました ({code})"
-  favoriteFailed: "お気に入り操作に失敗しました ({code})"
+  reactionFailed: "リアクションに失敗しました。{hint}"
+  voteFailed: "投票に失敗しました。{hint}"
+  favoriteFailed: "お気に入り操作に失敗しました。{hint}"
+  favorite: "お気に入り"
 
 _connectionsContent:
   localBadge: "この端末の中で動くサービス (ローカル接続)"
@@ -1176,11 +1200,11 @@ _connectionsContent:
   addManually: "手動で追加"
   registered: "登録済みの接続"
   aiActive: "AI から利用可能"
-  aiPending: "AI に開示中 (vault.use が無効か secret 未設定でまだ使えません)"
+  aiPending: "AI に開示中 (「外部サービス接続の利用」の権限が無効か、シークレットが未設定のため、まだ使えません)"
   pluginActive: "プラグイン・ウィジェットから利用可能"
-  pluginPending: "プラグインに開示中 (vault.use が無効か secret 未設定でまだ使えません)"
+  pluginPending: "プラグインに開示中 (「外部サービス接続の利用」の権限が無効か、シークレットが未設定のため、まだ使えません)"
   externalActive: "外部アプリから利用可能"
-  externalPending: "外部アプリに開示中 (vault.use が無効か secret 未設定でまだ使えません)"
+  externalPending: "外部アプリに開示中 (「外部サービス接続の利用」の権限が無効か、シークレットが未設定のため、まだ使えません)"
 
 _driveFileDetailContent:
   exif: "EXIF 情報"
@@ -1189,7 +1213,6 @@ _driveFileDetailContent:
 
 _editHistoryContent:
   subtitle: "{label}の編集履歴"
-  loading: "読み込み中..."
   empty: "編集履歴はまだありません"
   latest: "直前"
   restore: "#{n} の状態に戻す"
@@ -1207,8 +1230,6 @@ _followListContent:
   following: "フォロー"
   noFollowing: "フォローしているユーザーはいません"
   noFollowers: "フォロワーはいません"
-  fetchFailed: "取得に失敗しました ({code})"
-  loadFailed: "読み込みに失敗しました ({code})"
 
 _instanceProfileContent:
   unknown: "不明"
@@ -1232,11 +1253,6 @@ _keybindsContent:
   osGlobalNeedsModifier: "OS 全体のホットキーには Ctrl / Shift / Alt のいずれかが要ります"
   osGlobalRegisterFailed: "OS 全体のホットキーを登録できませんでした (他のアプリや OS が使用中): {keys}"
   codeHint: "ユーザーカスタマイズの JSON (デフォルトからの差分のみ)"
-  toggleDarkMode: "ダークモード切り替え"
-  popOutColumn: "カラムを別ウィンドウ"
-  newWindow: "新規ウィンドウ"
-  closeAllWindows: "全ウィンドウを閉じる"
-  pipWindow: "PiP ウィンドウ"
   profileN: "プロファイル {n}"
   categoryGeneral: "全般"
   categoryNavigation: "ナビゲーション"
@@ -1249,10 +1265,10 @@ _listDetailContent:
   members_plural:
     other: "{count} メンバー"
   noMembers: "メンバーがいません"
-  favoriteFailed: "お気に入り操作に失敗しました ({code})"
+  favoriteFailed: "お気に入り操作に失敗しました。{hint}"
+  favorite: "お気に入り"
 
 _memoEditorContent:
-  loading: "読み込み中..."
   notFound: "このメモは見つかりません"
   deleteTitle: "メモを削除"
   deleteMessage: "選択したメモを削除しますか？"
@@ -1287,6 +1303,10 @@ _notificationInspectorContent:
   noApUri: "この通知には ActivityPub URI がありません"
   noNote: "この通知には紐づくノートがないため ActivityPub を解決できません"
 
+_pageDetailContent:
+  like: "いいね"
+  likeFailed: "いいねに失敗しました。{hint}"
+
 _pageEditContent:
   title: "タイトル"
   summary: "概要"
@@ -1306,6 +1326,8 @@ _petSection:
 
 _playDetailContent:
   showSource: "ソースを表示"
+  like: "いいね"
+  likeFailed: "いいねに失敗しました。{hint}"
 
 _playEditContent:
   title: "タイトル"
@@ -1350,7 +1372,7 @@ _profileEditorContent:
 
 _snippetsEditorContent:
   codeHint: "VSCode 互換のスニペット — prefix で補完に出ます"
-  confirmReset: "元に戻しますか？"
+  confirmReset: "もう一度押して戻す"
   editing: "編集中..."
   loadFailed: "{file} の読み込みに失敗しました: {error}"
   saveFailed: "保存に失敗しました"
@@ -1366,7 +1388,7 @@ _tutorialEditorContent:
   again: "もう一度"
   start: "はじめる"
   resume: "続きから"
-  confirmReset: "もう一度押すと消えます"
+  confirmReset: "もう一度押して消す"
   reset: "達成記録を消す"
 
 _userActivityFollowingChart:
@@ -1396,6 +1418,7 @@ _userProfileContent:
   tabClips: "クリップ"
   tabAchievements: "実績"
   editProfile: "プロフィールを編集"
+  pinFailed: "ピン留めの変更に失敗しました。{hint}"
 
 _widgetEditContent:
   autoRunOnTitle: "自動実行: 有効 (クリックで切り替え)"
@@ -1444,7 +1467,7 @@ _aboutContent:
   aiChild: "子プロセス"
   aiResident: "常駐タスク"
   aiFallback: "AI を別プロセスで起動できず、アプリの中で実行しています: {reason}"
-  aiLogFix: "データフォルダの logs/notemaid.log を確認"
+  aiLogFix: "データフォルダーの logs/notemaid.log を確認"
   aiDisconnected: "AI のプロセスに繋がっていません: {error}"
   aiDisconnectedFix: "AI 設定の HEARTBEAT で常駐を切り替えるか、アプリを再起動"
   aiChildExited: "AI の子プロセスが終了しています (終了コード {code})"
@@ -1469,6 +1492,7 @@ _aboutContent:
   startupColumnConnect: "カラム接続開始"
   startupCacheLoaded: "DB キャッシュ到着"
   startupFirstNotes: "初回ノート表示"
+  startupDetails: "内訳 (完了時刻)"
   qualityLow: "低"
   qualityBalanced: "バランス"
   qualityHigh: "高"
@@ -1550,7 +1574,7 @@ _columnQueryEditorContent:
   sourcePlaceholder: "note.text != null && note.text.incl(\"キーワード\")"
   fastQuery_plural:
     other: "高速クエリ (QIR {count} ノード)"
-  dryRun: "直近の TL カラム {total} 件中 {match} 件通過"
+  dryRun: "直近のタイムラインカラム {total} 件中 {match} 件通過"
   dryRunErrors_plural:
     other: "・エラー {count} 件 (除外)"
   lineLabel: "{line}行:"
@@ -1562,7 +1586,7 @@ _columnQueryEditorContent:
 
 _connectionEditContent:
   localTitle: "この端末の中で動くサービス"
-  localHint: "URL が localhost / 127.0.0.1 / [::1] なので、ローカル接続として保存します。モデルの推論はこの端末の中で行われ、API キーは任意です。AI / プラグイン / 外部アプリへの開示はできません (vault.fetch の宛先にしない)。他の接続を AI が使えるかは変わりません"
+  localHint: "URL が localhost / 127.0.0.1 / [::1] なので、ローカル接続として保存します。モデルの推論はこの端末の中で行われ、API キーは任意です。AI / プラグイン / 外部アプリへの開示はできません (接続を使った HTTP リクエストの宛先にはなりません)。他の接続を AI が使えるかは変わりません"
   localPortRequired: "この端末の中のサービスはポートを明示してください (例: http://127.0.0.1:11434/v1)"
   testModels: "モデル {count} 件"
   name: "名前"
@@ -1585,17 +1609,17 @@ _connectionEditContent:
   notesPlaceholder: "ここにシークレットを書かないでください"
   exposeAi: "AI に見せる"
   exposeAiHint: "OFF だと AI (チャット / HEARTBEAT) には接続の存在自体が見えません"
-  aiVaultUseDisabled: "AI の vault.use が無効のため、この接続はまだ見えません — 権限ウィンドウを開いて許可してください"
+  aiVaultUseDisabled: "AI の「外部サービス接続の利用」の権限が無効のため、この接続はまだ見えません — 権限ウィンドウを開いて許可してください"
   trustAi: "確認なしで使う (AI)"
   trustAiHint: "AI がこの接続を使うとき確認ダイアログを出しません"
   exposePlugin: "プラグイン・ウィジェットに見せる"
   exposePluginHint: "AiScript プラグイン / ウィジェットからこの接続を使えるようにします"
-  pluginVaultUseDisabled: "プラグインの vault.use が無効のため、この接続はまだ見えません — 権限ウィンドウを開いて許可してください"
+  pluginVaultUseDisabled: "プラグインの「外部サービス接続の利用」の権限が無効のため、この接続はまだ見えません — 権限ウィンドウを開いて許可してください"
   trustedPlugins: "確認なしで使えるプラグイン・ウィジェット (確認ダイアログの「今後確認なし」で追加されます)"
   revokeTrust: "信頼を取り消す (次回から確認ダイアログが出ます)"
   exposeExternal: "外部アプリに見せる"
   exposeExternalHint: "HTTP API (永続トークン) 経由の外部アプリから使えるようにします"
-  externalVaultUseDisabled: "外部アプリの vault.use が無効のため、この接続はまだ見えません — 権限設定を開いて許可してください"
+  externalVaultUseDisabled: "外部アプリの「外部サービス接続の利用」の権限が無効のため、この接続はまだ見えません — 権限設定を開いて許可してください"
   trustExternal: "確認なしで使う (外部アプリ)"
   trustExternalHint: "外部アプリがこの接続を使うとき確認ダイアログを出しません"
   testing: "テスト中..."
@@ -1604,11 +1628,11 @@ _connectionEditContent:
   urlRequired: "URL を入力してください"
   headerNameRequired: "ヘッダー名を入力してください"
   queryParamRequired: "クエリパラメーター名を入力してください"
-  secretTooShort: "secret は 16 文字以上にしてください"
-  secretRequired: "secret を入力してください"
+  secretTooShort: "シークレットは 16 文字以上にしてください"
+  secretRequired: "シークレットを入力してください"
   saveBeforeTest: "先に接続を保存してからテストしてください"
   deleteTitle: "接続を削除"
-  deleteMessage: "「{name}」を削除しますか？ secret も OS キーチェーンから完全に削除されます。"
+  deleteMessage: "「{name}」を削除しますか？シークレットも OS キーチェーンから完全に削除されます。"
   testSuccess: "✓ 接続成功 (HTTP {status})"
   testFailed: "失敗"
 
@@ -1633,7 +1657,7 @@ _cssEditorContent:
   cssErrorHint: "CSS にエラーがあるため適用されません"
   codeHint: "プリセットと追加 CSS を結合した全体の CSS です"
   syncToPresets: "プリセットに同期"
-  confirmClear: "クリアしますか？"
+  confirmClear: "もう一度押してクリア"
   clearAll: "すべてクリア"
   defaultFontSize: "デフォルト (15px)"
   cssParseError: "CSS パースエラー"
@@ -1695,7 +1719,7 @@ _permissionsContent:
   tasksRuleReason: "タスクは本人と AI のみが実行できます"
   externalFloorReason: "外部アプリの権限では Misskey の read は常に許可 — 絞るにはトークンの権限で外す、または失効"
   aiChat: "AI チャット"
-  aiChatHint: "AI の tool calling (チャット / コマンド / タスク) に許可する操作"
+  aiChatHint: "AI のチャット / コマンド / タスクに許可する操作"
   heartbeatHint: "無人で定期実行される AI daemon に許可する操作 (チャットとは独立)"
   pluginHint: "AiScript プラグイン / ウィジェット / Play に許可する操作"
   external: "外部アプリ"
@@ -1705,7 +1729,7 @@ _permissionsContent:
 _skills:
   reservedAgents: "ルール"
   reservedHeartbeat: "巡回"
-  reservedLocked: "予約スキルの名前・モード・ペルソナ・有効/無効・削除は変えられません。黙らせるには本文を空にします。"
+  reservedLocked: "予約スキルの名前・モード・キャラクター・有効/無効・削除は変えられません。黙らせるには本文を空にします。"
 
 _skillEditContent:
   notFound: "スキルが見つかりません"
@@ -1719,9 +1743,6 @@ _skillEditContent:
   optional: "任意"
   version: "バージョン"
   mode: "モード"
-  modeAlways: "常時"
-  modeManual: "手動"
-  modeTrigger: "自動"
   modeHeartbeat: "HEARTBEAT (定期実行)"
   heartbeatHint: "HEARTBEAT 有効時、巡回のたびにこのスキルの本文を AI に読ませます。"
   triggerHint: "自動起動: ユーザーの入力に下のトリガー語のいずれかが含まれたターンだけ、この skill body が system prompt に注入されます (大文字小文字無視の部分一致)。"
@@ -1896,8 +1917,9 @@ _deckDriveColumn:
   root: "ルート"
   select: "選択"
   upload: "アップロード"
-  deselectFolder: "このフォルダの選択を解除"
-  selectFolder: "このフォルダを全選択"
+  empty: "このフォルダーは空です"
+  deselectFolder: "このフォルダーの選択を解除"
+  selectFolder: "このフォルダーを全選択"
   selectedCount_plural:
     other: "{count} 件"
   selectedOutside: "(他 {n})"
@@ -1911,7 +1933,7 @@ _deckDriveColumn:
   bulkDeleteConfirm_plural:
     other: "選択中の {count} 件のファイルをドライブから削除しますか？添付したノートからも消えます。この操作は取り消せません。"
   bulkDeleteConfirmWithOutside_plural:
-    other: "選択中の {count} 件のファイルをドライブから削除しますか？ (現在のフォルダ外で選択した {outside} 件を含む) 添付したノートからも消えます。この操作は取り消せません。"
+    other: "選択中の {count} 件のファイルをドライブから削除しますか？ (現在のフォルダー外で選択した {outside} 件を含む) 添付したノートからも消えます。この操作は取り消せません。"
   exportMissing_plural:
     other: "{count} 件は情報を取得できず保存対象から外れました"
   exportCancelled: "保存を中断しました"
@@ -1921,7 +1943,7 @@ _deckDriveColumn:
     other: "{count} 件を保存しました"
   exportedWithSkipped_plural:
     other: "{count} 件を保存しました ({skipped} 件は保存済み)"
-  openFolder: "フォルダを開く"
+  openFolder: "フォルダーを開く"
 
 _deckNavbar:
   switchToOnline: "オンラインモードに切り替え"
@@ -1941,7 +1963,7 @@ _deckNavbar:
   realtimeTitle: "リアルタイムモードに切り替え"
   pollingMessage: "WebSocket 接続を切断し、定期的な HTTP ポーリングに切り替えます。"
   realtimeMessage: "リアルタイム更新に切り替えます。"
-  permissionDenied: "権限がありません。write:account の権限を付与するために再ログインしてください。"
+  permissionDenied: "権限がありません。「アカウントの情報を変更する」権限を付与するために再ログインしてください。"
   clearCacheConfirm: "{account} のキャッシュを削除しますか？"
 
 _deckNotificationColumn:
@@ -1950,6 +1972,7 @@ _deckNotificationColumn:
   rejected: "拒否済み"
   accept: "承認"
   reject: "拒否"
+  followRequestFailed: "操作に失敗しました。{hint}"
   createTokenWarning: "心当たりがない場合は{link}を通じてアクセストークンを削除してください。"
   manageAccessTokens: "アクセストークンの管理"
   openUserProfile: "ユーザープロフィール"
@@ -1957,7 +1980,7 @@ _deckNotificationColumn:
   noteRawJson: "ノートの Raw JSON"
   notificationRawJson: "通知の Raw JSON"
   filterAll: "すべて"
-  filterReply: "リプライ"
+  filterReply: "返信"
   filterQuote: "引用"
   filterMention: "メンション"
   filterFollow: "フォロー"
@@ -2010,7 +2033,7 @@ _noteSummary:
 _deckPluginManagerColumn:
   create: "新規プラグインを作成"
   safeModeSubject: "プラグイン"
-  searchInstalled: "インストール済みを探す"
+  searchInstalled: "プラグインを探す"
   enabledPlugins: "有効なプラグイン"
   disabledPlugins: "無効なプラグイン"
   noMatches: "一致するプラグインがありません"
@@ -2077,9 +2100,6 @@ _deckSkillColumn:
   deleteTitle: "スキルを削除"
   deleteConfirm: "「{name}」を削除しますか？スキルの本文も消えます。"
   deleted: "スキルを削除しました"
-  modeAlways: "常時"
-  modeManual: "手動"
-  modeTrigger: "自動"
   newSkillName: "新規スキル"
   newSkillBody: "指示文をここに記述します。"
 
@@ -2098,6 +2118,8 @@ _deckTaskRunnerColumn:
   runningCount: "{n} 実行中"
   noHistory: "実行履歴はまだありません"
   aiNotConfigured: "AI 接続が未選択、または model が未設定のため AI 実行できません"
+  pinned: "ピン留め"
+  ungrouped: "その他"
 
 _queryCard:
   disabledHint: "本体を無効にしています。適用先のカラムでは評価されません"
@@ -2117,6 +2139,8 @@ _addColumnDialog:
   create: "作成"
   createNew: "新しい{label}を作成"
   notFound: "{label}が見つかりません"
+  fetchFailed: "{label}を取得できませんでした。{hint}"
+  createFailed: "{label}の作成に失敗しました。{hint}"
   noAccount: "アカウントなし"
   guestUnavailable: "ゲストアカウントではこのカラムを使えません"
   loginRequired: "ログインすると利用できます"
@@ -2183,6 +2207,7 @@ _deckAiScriptColumn:
 _deckAnnouncementsColumn:
   empty: "お知らせはありません"
   markAsRead: "既読にする"
+  markAsReadFailed: "既読にできませんでした。{hint}"
 
 
 
@@ -2220,6 +2245,7 @@ _deckChatColumn:
   noMatchingMessages: "一致するメッセージがありません"
   messagePlaceholder: "メッセージ..."
   unread: "未読"
+  failed: "操作に失敗しました。{hint}"
 
 _deckColumnsArea:
   noColumns: "カラムがありません"
@@ -2265,10 +2291,11 @@ _deckFollowRequestsColumn:
   cancelRequest: "取り消し"
   accept: "承認"
   reject: "拒否"
-  received: "受け取った申請"
-  sent: "送った申請"
+  received: "受け取ったリクエスト"
+  sent: "送ったリクエスト"
   noSentRequests: "送信中のフォローリクエストはありません"
   noRequests: "フォローリクエストはありません"
+  failed: "操作に失敗しました。{hint}"
 
 _deckGalleryColumn:
   empty: "ギャラリーの投稿がありません"
@@ -2302,7 +2329,7 @@ _deckMemoColumn:
   deleted: "メモを削除しました"
 
 _deckMentionsColumn:
-  directEmpty: "ダイレクトメッセージはありません"
+  directEmpty: "ダイレクトのノートはありません"
   toYou: "あなた宛て"
   mentionsEmpty: "メンションはありません"
 
@@ -2353,6 +2380,7 @@ _deckProfileMenu:
   deleteTitle: "プロファイルを削除"
   deleteConfirm: "このプロファイルを削除しますか？"
   deleted: "プロファイルを削除しました"
+  switchFailed: "プロファイルを切り替えられませんでした"
 
 _deckSearchColumn:
   placeholder: "ノートを検索 (Enter で検索)"
@@ -2373,11 +2401,10 @@ _deckStreamInspectorColumn:
 _deckThemeManagerColumn:
   createTheme: "新規テーマを作成"
   safeModeSubject: "テーマ"
-  searchInstalled: "インストール済みを探す"
+  searchInstalled: "テーマを探す"
   noLibraryThemes: "ライブラリに追加可能なテーマがありません。"
   noMatches: "一致するテーマがありません"
   noThemes: "テーマがありません"
-  installFromStore: "ストアからインストール..."
   deleteTitle: "テーマを削除"
   deleteLastAccountConfirm: "「{name}」はこのアカウントにのみ紐付いています。外すとテーマ自体が削除されます。削除しますか？"
   deleted: "テーマを削除しました"
@@ -2406,6 +2433,8 @@ _deckWindow:
   minimize: "最小化"
   maximize: "最大化"
   followListTitle: "@{username} のフォロー / フォロワー"
+  openFailed: "開けませんでした: {reason}"
+  editFailed: "編集を始められませんでした: {reason}"
 
 _logoutDialog:
   removeGuest: "ゲストを削除"
@@ -2444,7 +2473,7 @@ _timelineFilterPopup:
   search: "検索"
   filter: "フィルター"
   disabledQueryHint: "このクエリは無効です — 押すとクエリ管理カラムを開きます"
-  withReplies: "リプライ"
+  withReplies: "返信"
   withFiles: "ファイル付きのみ"
   withSensitive: "センシティブ"
 
@@ -2662,7 +2691,7 @@ _achievementLabels:
   postedAtLateNight: "深夜の投稿"
   postedAt0min0sec: "ジャスト 0 分 0 秒"
   selfQuote: "セルフ引用"
-  htl20npm: "TL が速い"
+  htl20npm: "タイムラインが速い"
   viewInstanceChart: "インスタンスチャートを見る"
   outputHelloWorldOnScratchpad: "Hello, World!"
   open3windows: "3 つのウィンドウ"
@@ -2707,7 +2736,7 @@ _labels:
     notifications: "デスクトップ通知"
     tasksRun: "ユーザー定義タスクの実行"
     aiInvoke: "AI 呼び出し (プラグイン / 外部経路から)"
-    aiPersonaWrite: "AI persona の切り替え"
+    aiPersonaWrite: "AI のキャラクターの切り替え"
     aiMemoryWrite: "AI の記憶の更新 (あなたについて / 覚え書き)"
     skillsRead: "スキルの読取"
     skillsWrite: "スキルの追記/編集"
@@ -2838,9 +2867,8 @@ _deepLinkInstall:
   incompatibleTitle: "このプラグインはインストールできません"
 
 _columnEmptyState:
-  networkError: "サーバーに接続できません。ネットワークを確認してください。"
   rateLimited: "サーバーのレート制限中です。しばらく待ってから再試行します"
-  loadFailed: "読み込みに失敗しました ({code})"
+  loadFailed: "読み込みに失敗しました。{hint}"
   defaultSubject: "情報"
 
 _readMarkerDivider:
@@ -2879,15 +2907,15 @@ _useColumnQuery:
 
 _useColumnSetup:
   notLoggedIn: "このアカウントでは操作できません (未ログイン)"
-  connectFailed: "サーバーに接続できません ({code})"
-  reactionFailed: "リアクションに失敗しました ({code})"
-  voteFailed: "投票に失敗しました ({code})"
-  renoteFailed: "リノートに失敗しました ({code})"
-  deleteFailed: "削除に失敗しました ({code})"
+  connectFailed: "サーバーの情報を取得できませんでした。{hint}"
+  reactionFailed: "リアクションに失敗しました。{hint}"
+  voteFailed: "投票に失敗しました。{hint}"
+  renoteFailed: "リノートに失敗しました。{hint}"
+  deleteFailed: "ノートの削除に失敗しました。{hint}"
   unfavoriteTitle: "お気に入り解除"
   confirmUnfavorite: "このノートは既にお気に入りに追加されています。お気に入りを解除しますか？"
-  unfavoriteFailed: "お気に入り解除に失敗しました ({code})"
-  favoriteFailed: "お気に入りへの追加に失敗しました ({code})"
+  unfavoriteFailed: "お気に入り解除に失敗しました。{hint}"
+  favoriteFailed: "お気に入りへの追加に失敗しました。{hint}"
 
 _useCrossAccountNoteActions:
   notLoggedIn: "このアカウントでは操作できません (未ログイン)"
@@ -2897,22 +2925,23 @@ _useCrossAccountNoteActions:
   unreactTitle: "リアクション解除"
   confirmUnreact: "{account} は既にこのノートにリアクションしています。リアクションを解除しますか？"
   unreacted: "{account} のリアクションを解除しました"
-  unreactFailed: "リアクションの解除に失敗しました ({code})"
-  reactionFailed: "リアクションに失敗しました ({code})"
+  unreactFailed: "リアクションの解除に失敗しました。{hint}"
+  reactionFailed: "リアクションに失敗しました。{hint}"
   renoted: "{account} でリノートしました"
-  renoteFailed: "リノートに失敗しました ({code})"
+  renoteFailed: "リノートに失敗しました。{hint}"
 
 _useCrossAccountNotes:
   overflowSkipped: "新着が多すぎるため一部をスキップしました"
 
 _useDriveActions:
-  rateLimitExceeded: "フォルダ作成の回数制限に達しました。しばらく待ってからやり直してください"
-  folderNotEmpty: "フォルダが空ではないため削除できません"
+  rateLimitExceeded: "フォルダー作成の回数制限に達しました。しばらく待ってからやり直してください"
+  folderNotEmpty: "フォルダーが空ではないため削除できません"
   invalidFileName: "使用できないファイル名です"
-  folderNamePlaceholder: "フォルダ名"
-  renameFolder: "フォルダ名を変更"
-  deleteFolderTitle: "フォルダを削除"
-  confirmDeleteFolder: "フォルダ「{name}」を削除しますか？"
+  failed: "ドライブの操作に失敗しました。{hint}"
+  folderNamePlaceholder: "フォルダー名"
+  renameFolder: "フォルダー名を変更"
+  deleteFolderTitle: "フォルダーを削除"
+  confirmDeleteFolder: "フォルダー「{name}」を削除しますか？"
   renameFile: "ファイル名を変更"
   deleteFileTitle: "ファイルを削除"
   confirmDeleteFile: "「{name}」をドライブから削除しますか？このファイルを添付したノートからも消えます。この操作は取り消せません。"
@@ -2929,10 +2958,10 @@ _useEntityCrud:
   antenna: "アンテナ"
   renameTitle: "{label}名を変更"
   renamed: "{label}名を変更しました"
-  renameFailed: "{label}名の変更に失敗しました ({code})"
+  renameFailed: "{label}名の変更に失敗しました。{hint}"
   confirmDelete: "この{label}をサーバーから削除しますか？この操作は取り消せません。"
   deleted: "{label}を削除しました"
-  deleteFailed: "{label}の削除に失敗しました ({code})"
+  deleteFailed: "{label}の削除に失敗しました。{hint}"
 
 _useLoginPrompt:
   reloginToContinue: "再ログインすると操作できます"
@@ -2957,6 +2986,7 @@ _useMfmInsert:
 
 _useNoteColumn:
   overflowSkipped: "新着が多すぎるため一部をスキップしました"
+
 
 _useNoteFocus:
   confirmDelete: "このノートを削除しますか？"
@@ -2990,7 +3020,7 @@ _mkFollowButton:
   follow: "フォロー"
   confirmUnfollow: "@{username} のフォローを解除しますか？"
   unfollowOk: "解除"
-  failed: "操作に失敗しました ({code})"
+  failed: "フォローの操作に失敗しました。{hint}"
 
 _backupCapability:
   targetsBoth: "ローカル DB と設定のスナップショット"
@@ -3017,7 +3047,7 @@ _filesCapability:
 _navbarCapability:
   setTitle: "ナビバー構成を上書き"
   setMessage_plural:
-    other: "ナビバーを {count} 項目で全置換します。現在の構成は失われます (navbar.reset でデフォルトに戻せます)。"
+    other: "ナビバーを {count} 項目で置き換えます。現在の構成は失われます (あとからデフォルトに戻せます)。"
   setOk: "上書き"
 
 _queriesCapability:
@@ -3034,18 +3064,18 @@ _pluginsCapability:
   updateMessageActive: "{name} の AiScript を {from} → {to} 文字に置換します。アクティブなため、保存後すぐ新しいコードで再起動されます。"
 
 _userCapability:
-  whoById: "userId `{userId}`"
-  muteTitle: "ノート + 通知をミュート"
-  muteMessage: "{who} を ノート + 通知ミュートします (相手に通知は飛びません)。"
-  muteMessageUntil: "{who} を {date} まで ノート + 通知ミュートします (相手に通知は飛びません)。"
-  unmuteTitle: "ノート + 通知を解除"
-  unmuteMessage: "{who} を ノート + 通知解除します (相手に通知は飛びません)。"
-  unmuteOk: "解除"
-  renoteMuteTitle: "リノートだけをリノートミュート"
-  renoteMuteMessage: "{who} を リノートだけリノートミュートします (相手に通知は飛びません)。"
+  whoById: "ユーザー (ID: {userId})"
+  muteTitle: "ノートと通知をミュート"
+  muteMessage: "{who} のノートと通知をミュートします (相手に通知は飛びません)。"
+  muteMessageUntil: "{who} のノートと通知を {date} までミュートします (相手に通知は飛びません)。"
+  unmuteTitle: "ノートと通知のミュート解除"
+  unmuteMessage: "{who} のノートと通知のミュートを解除します (相手に通知は飛びません)。"
+  unmuteOk: "ミュート解除"
+  renoteMuteTitle: "リノートをミュート"
+  renoteMuteMessage: "{who} のリノートだけをミュートします (相手に通知は飛びません)。"
   renoteMuteOk: "リノートミュート"
-  unrenoteMuteTitle: "リノートだけをリノートミュート解除"
-  unrenoteMuteMessage: "{who} を リノートだけリノートミュート解除します (相手に通知は飛びません)。"
+  unrenoteMuteTitle: "リノートのミュート解除"
+  unrenoteMuteMessage: "{who} のリノートのミュートを解除します (相手に通知は飛びません)。"
   unrenoteMuteOk: "リノートミュート解除"
 
 _vaultCapability:
@@ -3066,7 +3096,7 @@ _widgetsCapability:
 
 _windowsCapability:
   closeAllTitle: "全ウィンドウを閉じる"
-  closeAllMessage: "現在開いているすべての DeckWindow を閉じます。"
+  closeAllMessage: "現在開いているすべてのウィンドウを閉じます。"
   closeAllOk: "すべて閉じる"
   cancel: "キャンセル"
 
@@ -3124,7 +3154,7 @@ _cliHandlers:
 _definitions:
   modeTurnedOn: "{mode}をオンにしました"
   modeTurnedOff: "{mode}をオフにしました"
-  permissionDenied: "権限がありません。write:account を付与するため再ログインしてください。"
+  permissionDenied: "権限がありません。「アカウントの情報を変更する」権限を付与するために再ログインしてください。"
   selectAccount: "アカウントを選択..."
   profile: "プロフィール"
   clearAccountCacheMessage: "{account} のキャッシュを削除しますか？"
@@ -3221,7 +3251,7 @@ _tutorialSteps:
   aiSetupTitle: "AI 接続を追加"
   aiSetupDescription: "接続管理ウィンドウで、Anthropic / OpenAI など AI プロバイダーの API キーを Vault に登録してください。登録すると自動で次へ進みます。"
   aiSelectProviderTitle: "AI プロバイダーを選択"
-  aiSelectProviderDescription: "エージェント設定を開きました。登録した接続を AI プロバイダーとして選んでください。選ぶと自動で次へ進みます。"
+  aiSelectProviderDescription: "AI 設定を開きました。登録した接続を AI プロバイダーとして選んでください。選ぶと自動で次へ進みます。"
   aiColumnTitle: "AI カラムを開く"
   aiColumnDescription: "ナビバーの AI ボタン (光っています) から AI カラムを開いてみましょう。ここで AI と対話できます。"
   completeTitle: "セットアップ完了"
@@ -3229,15 +3259,15 @@ _tutorialSteps:
 
 _layoutMigration:
   shelved: "データの配置を変えるとき、旧配置と新配置の両方にあったもの ({count} 件) を {dir} に退避しました。中身を確かめてから消してください"
-  symlinkedSettings: "設定フォルダ (notedeck/) がシンボリックリンクなので、新しい配置 (config / data / state) への移行を見送りました。同期先に向けたリンクを config/ と data/ に張り直してから再起動してください"
+  symlinkedSettings: "設定フォルダー (notedeck/) がシンボリックリンクなので、新しい配置 (config / data / state) への移行を見送りました。同期先に向けたリンクを config/ と data/ に張り直してから再起動してください"
   standaloneStopped: "データの配置を変えるため、常駐の AI を止めました。常駐を更新するまで巡回 (HEARTBEAT) は続きません"
   residentAlive: "常駐の AI を止められなかったので、データの配置の移行を見送りました。常駐を止めてから再起動してください"
   failed: "データの配置の移行に失敗したので、元の配置に戻して続けます: {message}"
 
 _main:
   backendInitFailed: "バックエンドの初期化に失敗しました: {error}"
-  openedStoreWhileDirectRuns: "Microsoft Store 版を開こうとしましたが、インストーラ版が動いているため、こちらが表示されています。2 つの版はデータが別です。Microsoft Store 版を使うには、このアプリを終了してから開き直してください。"
-  openedDirectWhileStoreRuns: "インストーラ版を開こうとしましたが、Microsoft Store 版が動いているため、こちらが表示されています。2 つの版はデータが別です。インストーラ版を使うには、このアプリを終了してから開き直してください。"
+  openedStoreWhileDirectRuns: "Microsoft Store 版を開こうとしましたが、インストーラー版が動いているため、こちらが表示されています。2 つの版はデータが別です。Microsoft Store 版を使うには、このアプリを終了してから開き直してください。"
+  openedDirectWhileStoreRuns: "インストーラー版を開こうとしましたが、Microsoft Store 版が動いているため、こちらが表示されています。2 つの版はデータが別です。インストーラー版を使うには、このアプリを終了してから開き直してください。"
   httpRelayUnavailable: "ポート {port} を別のアプリが使っているため、画像の中継と外部連携 (HTTP API) を使えません。画像は元のサーバーから直接読みます。そのアプリを止めてから NoteDeck を再起動してください"
 
 _badge:
@@ -3352,6 +3382,7 @@ _misstore:
   hashMismatch: "ハッシュが一致しません。ソースが改ざんされている可能性があります"
   pluginMetaParseFailed: "プラグインのメタデータを読み取れませんでした"
   themeInstallFailed: "テーマのインストールに失敗しました"
+  sourceFetchFailed: "配布元から取得できませんでした。{hint}"
   updateConfirm: "「{name}」をストアの内容で更新します。\nストア更新日: {date} / v{version}"
   newPermissions: "新しい権限: {permissions}"
   updateWidget: "ウィジェットを更新"
@@ -3360,12 +3391,102 @@ _misstore:
   updateQuery: "クエリを更新"
   updateTheme: "テーマを更新"
 
+_misskeyPermissions:
+  "read:account": "アカウントの情報を見る"
+  "write:account": "アカウントの情報を変更する"
+  "read:blocks": "ブロックを見る"
+  "write:blocks": "ブロックを操作する"
+  "read:drive": "ドライブを見る"
+  "write:drive": "ドライブを操作する"
+  "read:favorites": "お気に入りを見る"
+  "write:favorites": "お気に入りを操作する"
+  "read:following": "フォローの情報を見る"
+  "write:following": "フォロー・フォロー解除する"
+  "read:messaging": "メッセージを見る"
+  "write:messaging": "メッセージを操作する"
+  "read:mutes": "ミュートを見る"
+  "write:mutes": "ミュートを操作する"
+  "read:notes": "ノートを見る"
+  "write:notes": "ノートを作成・削除する"
+  "read:notifications": "通知を見る"
+  "write:notifications": "通知を操作する"
+  "read:reactions": "リアクションを見る"
+  "write:reactions": "リアクションを操作する"
+  "write:votes": "投票する"
+  "read:pages": "ページを見る"
+  "write:pages": "ページを操作する"
+  "read:page-likes": "ページのいいねを見る"
+  "write:page-likes": "ページのいいねを操作する"
+  "read:user-groups": "ユーザーグループを見る"
+  "write:user-groups": "ユーザーグループを操作する"
+  "read:channels": "チャンネルを見る"
+  "write:channels": "チャンネルを操作する"
+  "read:gallery": "ギャラリーを見る"
+  "write:gallery": "ギャラリーを操作する"
+  "read:gallery-likes": "ギャラリーのいいねを見る"
+  "write:gallery-likes": "ギャラリーのいいねを操作する"
+  "read:flash": "Play を見る"
+  "write:flash": "Play を操作する"
+  "read:flash-likes": "Play のいいねを見る"
+  "write:flash-likes": "Play のいいねを操作する"
+  "read:invite-codes": "招待コードを取得する"
+  "write:invite-codes": "招待コードを作成する"
+  "read:clip-favorite": "クリップのいいねを見る"
+  "write:clip-favorite": "クリップのいいねを操作する"
+  "read:federation": "連合に関する情報を取得する"
+  "write:report-abuse": "違反を報告する"
+  "read:chat": "メッセージを見る"
+  "write:chat": "メッセージを操作する"
+  "read:admin:abuse-user-reports": "ユーザーからの通報を見る"
+  "write:admin:delete-account": "ユーザーアカウントを削除する"
+  "write:admin:delete-all-files-of-a-user": "ユーザーのすべてのファイルを削除する"
+  "read:admin:index-stats": "データベースインデックスに関する情報を見る"
+  "read:admin:table-stats": "データベーステーブルに関する情報を見る"
+  "read:admin:user-ips": "ユーザーの IP アドレスを見る"
+  "read:admin:meta": "インスタンスのメタデータを見る"
+  "write:admin:reset-password": "ユーザーのパスワードをリセットする"
+  "write:admin:resolve-abuse-user-report": "ユーザーからの通報を解決する"
+  "write:admin:send-email": "メールを送る"
+  "read:admin:server-info": "サーバーの情報を見る"
+  "read:admin:show-moderation-log": "モデレーションログを見る"
+  "read:admin:show-user": "ユーザーのプライベートな情報を見る"
+  "write:admin:suspend-user": "ユーザーを凍結する"
+  "write:admin:unset-mfa": "ユーザーの二要素認証を解除する"
+  "write:admin:unset-user-avatar": "ユーザーのアバターを削除する"
+  "write:admin:unset-user-banner": "ユーザーのバーナーを削除する"
+  "write:admin:unsuspend-user": "ユーザーの凍結を解除する"
+  "write:admin:meta": "インスタンスのメタデータを操作する"
+  "write:admin:user-note": "モデレーションノートを操作する"
+  "write:admin:roles": "ロールを操作する"
+  "read:admin:roles": "ロールを見る"
+  "write:admin:relays": "リレーを操作する"
+  "read:admin:relays": "リレーを見る"
+  "write:admin:invite-codes": "招待コードを操作する"
+  "read:admin:invite-codes": "招待コードを見る"
+  "write:admin:announcements": "お知らせを操作する"
+  "read:admin:announcements": "お知らせを見る"
+  "write:admin:avatar-decorations": "アバターデコレーションを操作する"
+  "read:admin:avatar-decorations": "アバターデコレーションを見る"
+  "write:admin:federation": "連合に関する情報を操作する"
+  "write:admin:account": "ユーザーアカウントを操作する"
+  "read:admin:account": "ユーザーに関する情報を見る"
+  "write:admin:emoji": "絵文字を操作する"
+  "read:admin:emoji": "絵文字を見る"
+  "write:admin:queue": "ジョブキューを操作する"
+  "read:admin:queue": "ジョブキューに関する情報を見る"
+  "write:admin:promo": "プロモーションノートを操作する"
+  "write:admin:drive": "ユーザーのドライブを操作する"
+  "read:admin:drive": "ユーザーのドライブの関する情報を見る"
+  "read:admin:stream": "管理者用の WebSocket API を使う"
+  "write:admin:ad": "広告を操作する"
+  "read:admin:ad": "広告を見る"
+
 _pet:
   invalidInput: "slug か petdex.dev のペット URL を入れてください"
 
 _postForm:
   attach: "添付"
-  poll: "投票"
+  poll: "アンケート"
   cw: "閲覧注意"
   draft: "下書き"
   clear: "クリア"
@@ -3388,11 +3509,11 @@ _cacheEviction:
   searchPriority: "検索優先"
   searchPriorityHint: "永続保存。過去ノートをいつまでも全文検索できる"
   balanced: "バランス"
-  balancedHint: "実質永続 (アカウントあたり 1,000,000 件で hard cap)"
+  balancedHint: "実質永続 (アカウントあたり 1,000,000 件が上限)"
   storagePriority: "ストレージ優先"
   storagePriorityHint: "90 日 / 50,000 件で自動削除。ディスク使用量を抑える"
   custom: "カスタム"
-  customHint: "上限と TTL を個別に指定する"
+  customHint: "上限と保持期間を個別に指定する"
 
 _customTimelines:
   modeLabel: "{name}モード"
@@ -3411,6 +3532,12 @@ _useVault:
 _errors:
   offlineMode: "オフラインモード中です"
   authRequired: "ログインが必要です。アカウントメニューから再ログインしてください。"
+  network: "サーバーに接続できません。ネットワークを確認してください。"
+  rateLimited: "操作の回数制限に達しました。しばらく待ってからやり直してください。"
+  offlineModeHint: "オフラインモード中です。解除すると操作できます。"
+  serverError: "サーバーで問題が起きています。しばらく待ってからやり直してください。"
+  invalidResponse: "サーバーの応答を読み取れませんでした。しばらく待ってからやり直してください。"
+  unknownCode: "エラーコード: {code}"
 
 _restrictedAccess:
   notPublic: "このサーバーは{subject}を公開していません"
@@ -3453,78 +3580,88 @@ _native:
       ok: "実行"
     notesDelete:
       title: "ノートを削除"
-      message: "noteId `{noteId}` を削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。"
+      message: "ノート (ID: {noteId}) を削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。"
+      messageKnown: "{author} のノートを削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。"
       ok: "削除"
     userFollow:
       title: "フォローを送る"
-      message: "userId `{userId}` にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。"
+      message: "ユーザー (ID: {userId}) にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。"
+      messageKnown: "{who} にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。"
       ok: "フォロー"
     userUnfollow:
       title: "フォローを解除"
-      message: "userId `{userId}` のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。"
+      message: "ユーザー (ID: {userId}) のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。"
+      messageKnown: "{who} のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。"
       ok: "フォロー解除"
     markRead:
       title: "通知をすべて既読にする"
       messageAll: "ログイン中の全アカウントの通知をすべて既読にします。"
-      messageAccount: "アカウント `{accountId}` の通知をすべて既読にします。"
+      messageAccount: "アカウント (ID: {accountId}) の通知をすべて既読にします。"
+      messageAccountKnown: "{account} の通知をすべて既読にします。"
       ok: "既読にする"
     registrySet:
-      title: "registry に書き込み"
-      message: "Misskey サーバー側の registry の `{path}` に値を書き込みます。**Misskey 公式 Web Client と共有される設定エリア**なので、公式 UI の挙動 (テーマ / 設定など) にも影響する可能性があります。"
+      title: "レジストリに書き込み"
+      message: "Misskey サーバー側のレジストリの {path} に値を書き込みます。Misskey 公式 Web クライアントと共有される設定の保存場所なので、公式 UI の挙動 (テーマ / 設定など) にも影響する可能性があります。"
       ok: "書き込み"
     registryDelete:
-      title: "registry の値を削除"
-      message: "Misskey サーバー側の registry の `{path}` を削除します。**Misskey 公式 Web Client と共有される設定エリア**なので、公式 UI でも該当する設定が初期化されます。"
+      title: "レジストリの値を削除"
+      message: "Misskey サーバー側のレジストリの {path} を削除します。Misskey 公式 Web クライアントと共有される設定の保存場所なので、公式 UI でも該当する設定が初期化されます。"
       ok: "削除"
     skills:
       create:
         title: "スキルを作成"
-        messageAlways: "AI が生成したスキル「{name}」を新規保存します。mode=always: 保存後は常に system prompt に注入されます。"
-        messageHeartbeat: "AI が生成したスキル「{name}」を新規保存します。mode=heartbeat: HEARTBEAT 有効中、tick ごとに自動実行されます。"
-        messageTrigger: "AI が生成したスキル「{name}」を新規保存します (mode=trigger: {triggers} で自動ロード)。"
-        messageManual: "AI が生成したスキル「{name}」を新規保存します (mode=manual: 有効化するまで使われません)。"
+        messageAlways: "AI が生成したスキル「{name}」を新規保存します。モードは「常時」です。保存後は AI への指示に常に含まれます。"
+        messageHeartbeat: "AI が生成したスキル「{name}」を新規保存します。モードは「HEARTBEAT」です。HEARTBEAT が有効な間、巡回のたびに自動で実行されます。"
+        messageTrigger: "AI が生成したスキル「{name}」を新規保存します。モードは「自動」です。入力に {triggers} が含まれると使われます。"
+        messageManual: "AI が生成したスキル「{name}」を新規保存します。モードは「手動」です。有効にするまで使われません。"
         ok: "作成"
       append:
         title: "スキル本文に追記"
         message_plural:
-          other: "{name} の本文に {count} 文字を追記します。frontmatter は触れません。"
+          other: "{name} の本文に {count} 文字を追記します。名前やモードなどの設定は変わりません。"
         ok: "追記"
       replaceSection:
         title: "スキルのセクションを置換"
         message_plural:
-          other: "{name} の `## {heading}` セクションを {count} 文字に置換します。該当する heading が無ければ末尾に新規追加します (idempotent)。"
+          other: "{name} の見出し「{heading}」の節を {count} 文字の内容に置き換えます。その見出しが無ければ末尾に追加します。"
         ok: "置換"
       revert:
         title: "スキルを過去の状態に戻す"
-        message: "{name} を編集履歴 #{index} ({at}) の本文に戻します。現在の body は上書きされます。"
+        message: "{name} を編集履歴 #{index} ({at}) の本文に戻します。現在の本文は上書きされます。"
         ok: "この状態に戻す"
       install:
         titleNew: "MisStore からスキルを入れる"
         titleUpdate: "MisStore からスキルを更新"
-        message: "{name} (v{version} / by {author}) を MisStore から取得します (mode={mode})。"
-        messageAlways: "{name} (v{version} / by {author}) を MisStore から取得します (mode=always: 常に system prompt に注入されます)。"
-        messageUpdate: "{name} (v{version} / by {author}) を MisStore から取得します (mode={mode})。既存の「{current}」を更新します。"
-        messageUpdateAlways: "{name} (v{version} / by {author}) を MisStore から取得します (mode=always: 常に system prompt に注入されます)。既存の「{current}」を更新します。"
+        message: "{name} (v{version} / by {author}) を MisStore から取得します (モード: {mode})。"
+        messageAlways: "{name} (v{version} / by {author}) を MisStore から取得します (モード: 常時。AI への指示に常に含まれます)。"
+        messageUpdate: "{name} (v{version} / by {author}) を MisStore から取得します (モード: {mode})。既存の「{current}」を更新します。"
+        messageUpdateAlways: "{name} (v{version} / by {author}) を MisStore から取得します (モード: 常時。AI への指示に常に含まれます)。既存の「{current}」を更新します。"
         okNew: "インストール"
         okUpdate: "更新"
       uninstall:
         title: "スキルを削除"
-        message: "{name} (v{version} / {mode} mode) を完全に削除します。frontmatter・本文・編集履歴ファイルは残りません。この操作は取り消せません。"
+        message: "{name} (v{version} / モード: {mode}) を完全に削除します。設定・本文・編集履歴は残りません。この操作は取り消せません。"
         ok: "削除"
+      modes:
+        always: "常時"
+        manual: "手動"
+        trigger: "自動"
+        heartbeat: "HEARTBEAT"
+      summary: "モード: {mode}"
     themes:
       create:
         title: "テーマをインストール"
         messageLight: "AI が生成したライトテーマをインストールします。"
         messageDark: "AI が生成したダークテーマをインストールします。"
         description_plural:
-          other: "{count} 個の CSS 変数を含む {base} テーマ"
+          other: "{count} 個の CSS 変数を含む{base}テーマ"
         ok: "インストール"
       update:
         title: "テーマを更新"
         messageProps_plural:
           other: "{name} の {count} 個の CSS 変数を更新します。"
         messageMeta: "{name} のメタ情報を更新します。"
-        description: "{base} テーマ"
+        description: "{base}テーマ"
         ok: "更新"
       revert:
         title: "テーマを過去の状態に戻す"
@@ -3541,11 +3678,14 @@ _native:
         message: "{name} ({base}) を完全に削除します。元に戻すには再インストールが必要です。"
         ok: "削除"
       summary_plural:
-        other: "{base} テーマ / {count} 変数"
+        other: "{base}テーマ / {count} 変数"
+      bases:
+        light: "ライト"
+        dark: "ダーク"
     plugins:
       setEnabled:
         title: "プラグインを有効化"
-        message: "{name} を有効化します。handler が起動し、以下の permissions の操作が走り得ます。"
+        message: "{name} を有効化します。プラグインが動き始め、以下の権限の操作が実行される可能性があります。"
         ok: "有効化"
       delete:
         title: "プラグインを削除"
@@ -3558,7 +3698,7 @@ _native:
       install:
         titleNew: "MisStore からプラグインを入れる"
         titleUpdate: "MisStore からプラグインを更新"
-        message: "{name} (v{version} / by {author}) を MisStore から取得します。インストール直後に自動で active=true で起動されます。"
+        message: "{name} (v{version} / by {author}) を MisStore から取得します。インストール後すぐに有効になり、動き始めます。"
         upToDate: "{name} は既にインストール済みで内容も最新です。全体スコープへの参照だけ追加します。"
         okNew: "インストール"
         okUpdate: "更新"
@@ -3590,14 +3730,14 @@ _native:
       set:
         title: "キーバインドを変更"
         message_plural:
-          other: "`{commandId}` の shortcut を {count} 個に変更します。keybinds.reset でデフォルトに戻せます。"
+          other: "コマンド「{commandId}」のショートカットを {count} 個に変更します。あとからデフォルトに戻せます。"
         ok: "変更"
       reset:
         title: "キーバインドをデフォルトに戻す"
-        message: "`{commandId}` のカスタム shortcut を破棄し、デフォルトに戻します。"
+        message: "コマンド「{commandId}」のカスタムショートカットを破棄し、デフォルトに戻します。"
       resetAll:
         title: "全キーバインドをデフォルトに戻す"
-        message: "全コマンドのカスタム shortcut を破棄し、すべてデフォルトに戻します。"
+        message: "すべてのコマンドのカスタムショートカットを破棄し、デフォルトに戻します。"
     navbar:
       reset:
         title: "ナビバー構成をデフォルトに戻す"
@@ -3606,19 +3746,19 @@ _native:
     performance:
       set:
         title: "パフォーマンス値を変更"
-        message: "{label} (`{key}`) を {value}{unit} に変更します。範囲外なら {min}..{max} に自動 clamp されます。"
-        messageUnknown: "`{key}` を {value} に変更します。"
+        message: "{label} を {value}{unit} に変更します。範囲外の値は {min}〜{max} に収まるよう調整されます。"
+        messageUnknown: "設定項目 {key} を {value} に変更します。"
         ok: "変更"
       reset:
         title: "パフォーマンス値をデフォルトに戻す"
-        message: "{label} (`{key}`) をデフォルトに戻します。"
-        messageUnknown: "`{key}` をデフォルトに戻します。"
+        message: "{label} をデフォルトに戻します。"
+        messageUnknown: "設定項目 {key} をデフォルトに戻します。"
       resetAll:
         title: "全パフォーマンス値をデフォルトに戻す"
-        message: "全 override を破棄し、すべてデフォルトに戻します (= 設定をクリーン状態に)。"
+        message: "変更した値をすべて破棄し、デフォルトに戻します。"
       applySlider:
         title: "パフォーマンスプリセットを適用"
-        message: "スライダー位置 t={t} ({label}) のプリセットを全 key に適用します。"
+        message: "スライダー位置 {t} ({label}) のプリセットをすべての項目に適用します。"
         ok: "適用"
         presetPowerSaving: "省電力寄り"
         presetRich: "リッチ寄り"
@@ -3640,15 +3780,15 @@ _native:
         ok: "承認して書き換える"
     persona:
       set:
-        title: "AI persona を切り替え"
-        switchMessage: "AI persona を「{name}」に切り替えます。chat / heartbeat / command / task すべての session に反映されます。"
-        unknownMessage: "不明な skill id \"{id}\" を persona にしようとしています。"
-        clearMessage: "AI persona を解除します (= 通常の汎用 AI として動作)。"
+        title: "AI のキャラクターを切り替え"
+        switchMessage: "AI のキャラクターを「{name}」に切り替えます。チャット / HEARTBEAT / コマンド / タスクのすべてのセッションに反映されます。"
+        unknownMessage: "不明なスキル (ID: {id}) をキャラクターにしようとしています。"
+        clearMessage: "AI のキャラクターを解除します (通常の AI として動作します)。"
     styles:
       write:
         title: "カスタム CSS を全置換"
         message_plural:
-          other: "custom.css の内容を {count} 文字に全置換します。現在の CSS は履歴に保存され、styles.revert で戻せます。"
+          other: "カスタム CSS (custom.css) の内容を {count} 文字の内容に置き換えます。現在の CSS は編集履歴に保存され、あとから戻せます。"
         ok: "上書き"
       append:
         title: "カスタム CSS に追記"
@@ -3681,7 +3821,7 @@ _native:
     stoppedFailures: "HEARTBEAT を停止しました ({count} 回連続で失敗しました)"
     sessionTitle: "{time} の HEARTBEAT"
     intentProposed: "「{label}」の実行を提案しました"
-    draftNeedsAccount: "accountId が無いので下書きにできません"
+    draftNeedsAccount: "アカウントが指定されていないので下書きにできません"
     failedMessage: "⚠ HEARTBEAT に失敗しました (source={source}): {error}"
     waitingNotConfigured: "HEARTBEAT の接続が設定されていません"
     waitingNoModel: "HEARTBEAT の接続のモデルが設定されていません"
@@ -3692,6 +3832,8 @@ _native:
     waitingOffline: "オフラインモード中なので HEARTBEAT は巡回していません (解除すると次の巡回から再開します)"
     offlineNoRun: "オフラインモード中は巡回できません"
     waitingBlocked: "HEARTBEAT の接続先の名前解決が内部アドレスを返したので送れません。接続の URL を確認してください: {detail}"
+    timedOut: "応答待ちの時間切れです"
+    alreadyRunning: "HEARTBEAT はすでに巡回中です"
   ai:
     httpUnauthorized: "API キーが無効です (HTTP {status}){detail}"
     httpForbidden: "API キーの権限または課金状態に問題があります (HTTP {status}){detail} — プロバイダーのコンソールで残高と API キーの権限を確認してください"
@@ -3701,16 +3843,16 @@ _native:
     notAiProvider: "選択された接続は AI プロバイダーではありません"
     apiKeyMissing: "接続「{name}」の API キーが設定されていません"
     requestTooLarge: "リクエストが大きすぎます ({size} KB / 上限 {max} KB)。長文は分割するか、不要な履歴を削除してください。"
-    budgetExceeded: "token 予算 (本日 {budget} tokens) を超えます: 使用済み {spent} + 見込み {estimate}"
+    budgetExceeded: "トークン予算 (本日 {budget} トークン) を超えます: 使用済み {spent} + 見込み {estimate}"
     resumeFailed: "ターンを再開できません: {error}"
     errorContent: "⚠️ {error}"
     errorContentAfter: "{partial}\n\n⚠️ {error}"
-    roundLimit: "{partial}\n\n⚠️ tool 呼び出しが上限 ({max} 回) に達しました。"
+    roundLimit: "{partial}\n\n⚠️ ツール呼び出しが上限 ({max} 回) に達しました。"
     redirectNotFollowed: "AI プロバイダーがリダイレクト (HTTP {status}) を返しました。{host} へは追従しません。接続の URL を最終的な宛先に直してください"
     endpointDenied: "AI 接続の URL ({host}) へは送れません: {reason}。内部アドレスやブラウザーが繋がないポートは AI プロバイダーの宛先に使えません"
     hostNotAllowed: "AI 接続の URL の host ({host}) が、この接続の許可ホストに入っていません。接続の設定で許可ホストに加えてください"
   backup:
-    dbNewer: "このデータベースは、今のアプリより新しい版で作られているため取り込めません。アプリを更新してから取り込んでください"
+    dbNewer: "このデータベースは、今のアプリより新しい版で作られているため取り込めません。アプリをアップデートしてから取り込んでください"
     dbIncompatible: "このデータベースは、今のアプリでは開けないため取り込めません"
     skippedSame: "スキップ (既存と内容が同じ): {items}"
     restoredRenamed: "別名で復元 (既存と衝突): {items} → {renamed}"
@@ -3734,7 +3876,7 @@ _native:
     yourFollowRequestAccepted: "フォローリクエストが承認されました"
     achievementEarned: "実績獲得"
     login: "ログイン検知"
-    pollEnded: "投票終了"
+    pollEnded: "アンケート終了"
     generic: "通知"
     test: "テスト通知"
     groupTitle_plural:

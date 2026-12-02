@@ -120,12 +120,13 @@ function onAudioError() {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .root {
   container-type: inline-size;
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: -2px;
+    @include nd-focus-ring-inset;
   }
 }
 

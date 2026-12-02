@@ -35,7 +35,7 @@ defineProps<{
 
 .text {
   font-size: var(--nd-font-sm);
-  color: var(--nd-fgTransparent);
+  color: var(--nd-fgMuted);
   font-variant-numeric: tabular-nums;
 }
 </style>

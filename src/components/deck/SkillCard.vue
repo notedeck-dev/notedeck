@@ -50,13 +50,13 @@ const emit = defineEmits<{
 const modeLabel = computed(() => {
   switch (props.skillMode) {
     case 'always':
-      return i18n.ts._deckSkillColumn.modeAlways
+      return i18n.ts._native.preview.skills.modes.always
     case 'manual':
-      return i18n.ts._deckSkillColumn.modeManual
+      return i18n.ts._native.preview.skills.modes.manual
     case 'trigger':
-      return i18n.ts._deckSkillColumn.modeTrigger
+      return i18n.ts._native.preview.skills.modes.trigger
     case 'heartbeat':
-      return 'HEARTBEAT'
+      return i18n.ts._native.preview.skills.modes.heartbeat
     default:
       return ''
   }
@@ -135,7 +135,7 @@ const updateTitle = computed(() =>
         <span :class="$style.version">v{{ version }}</span>
       </div>
       <div :class="$style.row2">
-        {{ description || 'No description' }}
+        {{ description || i18n.ts._common.noDescription }}
       </div>
       <div :class="$style.row3">
         <span v-if="author" :class="$style.author">{{ author }}</span>
@@ -143,6 +143,16 @@ const updateTitle = computed(() =>
         <span :class="$style.spacer" />
         <div :class="$style.actions">
           <template v-if="mode === 'installed'">
+            <!-- 条件で出るボタンは左、トグルは右端 (行ごとに位置が動かない)。QueryCard と同じ並び -->
+            <button
+              v-if="canEdit"
+              class="_button"
+              :class="$style.iconBtn"
+              :title="i18n.ts._common.edit"
+              @click.stop="emit('edit')"
+            >
+              <i class="ti ti-edit" />
+            </button>
             <button
               class="_button"
               :class="[$style.iconBtn, skillMode === 'heartbeat' && $style.heartbeatActive]"
@@ -158,15 +168,6 @@ const updateTitle = computed(() =>
               @click.stop="emit('delete')"
             >
               <i class="ti ti-trash" />
-            </button>
-            <button
-              v-if="canEdit"
-              class="_button"
-              :class="$style.iconBtn"
-              :title="i18n.ts._common.edit"
-              @click.stop="emit('edit')"
-            >
-              <i class="ti ti-edit" />
             </button>
             <button
               class="_button"
@@ -312,8 +313,7 @@ const updateTitle = computed(() =>
   flex-shrink: 1;
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: 2px;
+    @include nd-focus-ring;
     border-radius: var(--nd-radius-xs);
   }
 }
@@ -447,13 +447,15 @@ const updateTitle = computed(() =>
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
+  // 押せる範囲だけ 28px に広げ、行の高さ (22px) は変えない
+  margin: -3px 0;
   flex-shrink: 0;
   border-radius: var(--nd-radius-xs);
   color: var(--nd-fg);
   font-size: 13px;
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity-strong);
   transition: background var(--nd-duration-fast), opacity var(--nd-duration-fast);
 
   &:hover {
@@ -478,6 +480,7 @@ const updateTitle = computed(() =>
 }
 
 .primaryBtn {
+  @include btn-primary-fill;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -487,17 +490,7 @@ const updateTitle = computed(() =>
   font-size: 11px;
   font-weight: var(--nd-weight-bold);
   border-radius: var(--nd-radius-full);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
-  transition: filter var(--nd-duration-fast), opacity var(--nd-duration-fast);
-
-  &:hover:not(:disabled) {
-    filter: brightness(1.1);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-  }
+  transition: background var(--nd-duration-fast), opacity var(--nd-duration-fast);
 }
 
 .secondaryBtn {

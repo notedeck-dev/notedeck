@@ -199,14 +199,13 @@ const {
   copied: copiedMessage,
   imported: importedMessage,
   importError,
-  showCopied,
+  copyToClipboard,
   showImported,
   showImportError,
 } = useClipboardFeedback()
 
-function exportCss() {
-  navigator.clipboard.writeText(cssCode.value)
-  showCopied()
+async function exportCss() {
+  await copyToClipboard(cssCode.value)
 }
 
 // 履歴は開発者向けの面 (#1034)。入口だけ隠す
@@ -593,8 +592,6 @@ const { isSyncing } = useExternalEditSync<string>({
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .section {

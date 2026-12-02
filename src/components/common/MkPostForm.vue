@@ -24,10 +24,12 @@ import {
   type TriggerType,
   useAutocomplete,
 } from '@/composables/useAutocomplete'
+import { useBackButton } from '@/composables/useBackButton'
 import type { StoredDraft } from '@/composables/useDrafts'
 import { showLoginPrompt } from '@/composables/useLoginPrompt'
 import type { StoredMemo } from '@/composables/useMemos'
 import { useMfmInsert } from '@/composables/useMfmInsert'
+import { wrapTabFocus } from '@/composables/useNativeDialog'
 import { usePopupControl } from '@/composables/usePopupControl'
 import { usePostFormState } from '@/composables/usePostFormState'
 import { useScheduleDialog } from '@/composables/useScheduleDialog'
@@ -558,11 +560,11 @@ let closing = false
 
 /** ×・オーバーレイ・Esc の閉じ経路を集約。自動保存 OFF で書きかけが
  *  あるときだけ「保存して閉じる / 破棄 / キャンセル」を確認する */
-async function requestClose() {
-  if (closing) return
+async function requestClose(): Promise<boolean> {
+  if (closing) return false
   if (posted.value || autoSaveEnabled.value || !hasAnyContent()) {
     emit('close')
-    return
+    return true
   }
   closing = true
   try {
@@ -587,12 +589,38 @@ async function requestClose() {
     if (choice === 'save') {
       await saveCurrentSlot()
       emit('close')
-    } else if (choice === 'discard') {
-      emit('close')
+      return true
     }
+    if (choice === 'discard') {
+      emit('close')
+      return true
+    }
+    return false
   } finally {
     closing = false
   }
+}
+
+// Android back button / gesture。非 inline のフォームはどこから開いてもここで
+// 登録する (開く側では登録しない)。useBackButton は false → true の遷移で
+// 登録されるため mount 後に立てる
+const backRegistered = ref(false)
+onMounted(() => {
+  if (!props.inline) backRegistered.value = true
+})
+useBackButton(backRegistered, async () => {
+  backRegistered.value = false
+  // 確認でキャンセルされたら開いたままなので登録し直す
+  if (!(await requestClose())) backRegistered.value = true
+})
+
+// 画面を覆うフォームから Tab で外へ出ると、暗転の裏の操作に焦点が移り
+// Escape も届かなくなるので、中で折り返す。Escape はボタンに焦点があっても効かせる
+// (本文は補完の Escape を先に見るので onKeydown に任せる)
+function onFormKeydown(e: KeyboardEvent) {
+  if (props.inline) return
+  wrapTabFocus(e.currentTarget as HTMLElement, e)
+  if (e.key === 'Escape' && e.target !== textareaRef.value) requestClose()
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -617,7 +645,7 @@ function onPaste(e: ClipboardEvent) {
 
 <template>
   <div :class="[inline ? $style.postInlineWrapper : $style.postOverlay, { [$style.mobile]: isCompact }]" @pointerdown="!inline && onOverlayPointerDown($event)" @click="!inline && onOverlayClick($event)">
-    <div data-post-form :class="[$style.postForm, { [$style.postFormInline]: inline }]" :style="formThemeVars" @click.stop="closePopups">
+    <div data-post-form :class="[$style.postForm, { [$style.postFormInline]: inline }]" :style="formThemeVars" @click.stop="closePopups" @keydown="onFormKeydown">
       <!-- Header -->
       <header :class="$style.header">
         <div v-if="!inline" :class="$style.headerLeft">
@@ -735,9 +763,9 @@ function onPaste(e: ClipboardEvent) {
 
           <!-- Local only (hidden in inline channel mode: always local-only) -->
           <button
-            v-if="!inline && visibility !== 'specified' && visibility !== 'private'"
+            v-if="!inline"
             class="_button"
-            :class="[$style.headerBtn, $style.localOnlyBtn, { [$style.active]: localOnly }]"
+            :class="[$style.headerBtn, $style.localOnlyBtn, { [$style.active]: localOnly, [$style.localOnlyHidden]: visibility === 'specified' || visibility === 'private' }]"
             :title="localOnly ? i18n.ts._mkPostForm.localOnly : i18n.ts._mkPostForm.federated"
             @click="localOnly = !localOnly"
           >
@@ -1694,7 +1722,7 @@ function onPaste(e: ClipboardEvent) {
   }
 
   &:disabled {
-    opacity: 0.35;
+    opacity: var(--nd-disabled-opacity);
     cursor: not-allowed;
   }
 }
@@ -1704,6 +1732,11 @@ function onPaste(e: ClipboardEvent) {
   &.active {
     color: var(--nd-error);
   }
+}
+
+/* 連合を選べない公開範囲では出さないが、場所は残して隣の公開範囲ボタンを跳ばさない */
+.localOnlyHidden {
+  visibility: hidden;
 }
 
 /* ── More menu ── */
@@ -1765,18 +1798,18 @@ function onPaste(e: ClipboardEvent) {
 
 /* 予約投稿ダイアログ (AppPrompt/AppConfirm と同パターン) */
 .scheduleHeader {
-  padding: 16px 20px 4px;
+  padding: 32px 32px 0;
   text-align: center;
 }
 
 .scheduleTitle {
-  font-size: 1em;
+  font-size: var(--nd-font-lg);
   font-weight: var(--nd-weight-bold);
   color: var(--nd-fg);
 }
 
 .scheduleBody {
-  padding: 4px 20px 12px;
+  padding: 8px 32px 0;
 }
 
 .scheduleRow {
@@ -1804,8 +1837,9 @@ function onPaste(e: ClipboardEvent) {
 
 .scheduleActions {
   display: flex;
-  gap: 6px;
-  padding: 0 16px 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 32px 32px;
   justify-content: center;
 }
 
@@ -1814,7 +1848,13 @@ function onPaste(e: ClipboardEvent) {
 .scheduleBtnClear {
   @include btn-secondary;
   margin-right: auto;
-  color: var(--nd-danger, #e64c4c);
+  color: var(--nd-error);
+}
+
+.scheduleBtnOk,
+.scheduleBtnCancel,
+.scheduleBtnClear {
+  @include btn-dialog-shape;
 }
 
 /* ── Note mode button ── */
@@ -1947,7 +1987,6 @@ function onPaste(e: ClipboardEvent) {
   border-top: 1px solid color-mix(in srgb, var(--nd-fg) 12%, transparent);
   max-height: 360px;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .previewEmpty {
@@ -2122,13 +2161,15 @@ function onPaste(e: ClipboardEvent) {
   border-radius: 50%;
   font-size: var(--nd-font-sm);
   color: var(--nd-fg);
-  opacity: 0.5;
+  opacity: var(--nd-icon-opacity-soft);
   margin-left: 2px;
 
   &:hover {
     opacity: 1;
     background: color-mix(in srgb, var(--nd-fg) 5%, transparent);
   }
+
+  @include touch-target(18px);
 }
 
 
@@ -2186,7 +2227,7 @@ function onPaste(e: ClipboardEvent) {
   max-width: 520px;
   max-height: min(60vh, 520px);
   margin: 0 16px 16px;
-  background: var(--nd-panelBg, var(--nd-popup));
+  background: var(--nd-popup);
   border-radius: var(--nd-radius);
   overflow: hidden;
   box-shadow: var(--nd-shadow-l);
@@ -2215,9 +2256,9 @@ function onPaste(e: ClipboardEvent) {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity);
 
   &:hover {
     background: var(--nd-buttonHoverBg);
@@ -2254,7 +2295,7 @@ function onPaste(e: ClipboardEvent) {
     max-height: 50vh;
     border-radius: var(--nd-radius-sheet) var(--nd-radius-sheet) 0 0;
     margin: 0;
-    z-index: 100;
+    z-index: var(--nd-z-menu);
     box-shadow: var(--nd-shadow-sheet);
     padding-bottom: var(--nd-safe-area-bottom, env(safe-area-inset-bottom));
   }

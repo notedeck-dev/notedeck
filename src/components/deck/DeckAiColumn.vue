@@ -9,6 +9,7 @@ import {
 } from 'vue'
 import type { CapabilityId } from '@/capabilities/declarations.generated'
 import { CAPABILITY_DECLARATIONS } from '@/capabilities/declarations.generated'
+import { capabilityLabel } from '@/capabilities/declare'
 import { dispatchCapability } from '@/capabilities/dispatcher'
 import AppTime from '@/components/common/AppTime.vue'
 import CollapseBox from '@/components/common/CollapseBox.vue'
@@ -28,6 +29,7 @@ import {
 } from '@/composables/useAiSystemContext'
 import { isAiTurnRunning, useAiTurn } from '@/composables/useAiTurn'
 import { useBootstrapPending } from '@/composables/useAiWorkspace'
+import { writeClipboardText } from '@/composables/useClipboardFeedback'
 import { useColumnSetup } from '@/composables/useColumnSetup'
 import { isSlashCommand, runSlashCommand } from '@/composables/useSlashCommand'
 import { useTutorialStore } from '@/composables/useTutorial'
@@ -301,6 +303,7 @@ async function onRenameSession(
     title: i18n.ts._deckAiColumn.renameTitle,
     defaultValue: cur.title,
     placeholder: i18n.ts._deckAiColumn.renamePlaceholder,
+    okLabel: i18n.ts._common.rename,
   })
   if (next == null) return
   sessionsStore.setTitle(sessionId, next.trim())
@@ -772,10 +775,9 @@ function toggleToolDetail(msgId: string) {
 const intentBusy = ref<string | null>(null)
 
 function intentLabel(intent: AiIntent): string {
-  return (
-    CAPABILITY_DECLARATIONS[intent.capabilityId as CapabilityId]?.label ??
-    intent.capabilityId
-  )
+  return Object.hasOwn(CAPABILITY_DECLARATIONS, intent.capabilityId)
+    ? capabilityLabel(intent.capabilityId as CapabilityId)
+    : intent.capabilityId
 }
 
 function intentStatusLabel(intent: AiIntent): string {
@@ -863,15 +865,14 @@ function looksLikeJson(s: string): boolean {
 const copiedMessageId = ref<string | null>(null)
 
 async function copyMessage(msg: ChatMessage) {
-  try {
-    await navigator.clipboard.writeText(nativeField(msg, 'content'))
-    copiedMessageId.value = msg.id
-    setTimeout(() => {
-      if (copiedMessageId.value === msg.id) copiedMessageId.value = null
-    }, 1500)
-  } catch (e) {
-    console.warn('[ai-chat] copy failed:', e)
+  if (!(await writeClipboardText(nativeField(msg, 'content')))) {
+    toast.show(i18n.ts._common.copyFailed, 'error')
+    return
   }
+  copiedMessageId.value = msg.id
+  setTimeout(() => {
+    if (copiedMessageId.value === msg.id) copiedMessageId.value = null
+  }, 1500)
 }
 
 /**
@@ -965,7 +966,16 @@ function onKeydown(e: KeyboardEvent) {
     @header-click="scrollToTop"
   >
     <template #header-icon>
-      <i class="ti ti-brain" />
+      <button
+        v-if="viewMode === 'chat'"
+        class="_button"
+        :class="$style.headerAction"
+        :title="i18n.ts._deckAiColumn.backToSessions"
+        @click="backToSessions"
+      >
+        <i class="ti ti-arrow-left" />
+      </button>
+      <i v-else class="ti ti-brain" />
     </template>
 
     <template v-if="viewMode === 'chat'" #header-meta>
@@ -982,14 +992,6 @@ function onKeydown(e: KeyboardEvent) {
         />
         <i v-else class="ti ti-user-circle" />
       </div>
-      <button
-        class="_button"
-        :class="$style.headerAction"
-        :title="i18n.ts._deckAiColumn.backToSessions"
-        @click="backToSessions"
-      >
-        <i class="ti ti-arrow-left" />
-      </button>
     </template>
 
     <template v-if="viewMode === 'sessions'" #header-extra>
@@ -1238,7 +1240,7 @@ function onKeydown(e: KeyboardEvent) {
             <div :class="$style.chatBubbleWrapper">
               <div v-if="msg.heartbeat" :class="$style.heartbeatLabel">
                 <i class="ti ti-activity-heartbeat" />
-                <span>Heartbeat</span>
+                <span>HEARTBEAT</span>
               </div>
               <div :class="$style.chatBubble">
                 <!-- typing indicator はストリーム対象 (常に末尾に追加される placeholder)
@@ -1349,18 +1351,16 @@ function onKeydown(e: KeyboardEvent) {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  margin-right: 4px;
+  width: 28px;
+  height: 28px;
+  line-height: 1;
   border-radius: var(--nd-radius-sm);
-  opacity: 0.45;
-  font-size: var(--nd-font-body);
+  opacity: var(--nd-icon-opacity-soft);
   flex-shrink: 0;
-  transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {
     background: var(--nd-buttonHoverBg);
-    opacity: 1;
+    opacity: 0.8;
   }
 }
 
@@ -1372,6 +1372,9 @@ function onKeydown(e: KeyboardEvent) {
 // 敷いて SVG 側を「抜く」形に反転 (= color: var(--nd-bg) に切り替え、SVG 部分が
 // 背景色で打ち抜かれて見える)。
 .personaIndicator {
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
   overflow: hidden;
   padding: 0;
   opacity: 1;
@@ -1443,8 +1446,6 @@ function onKeydown(e: KeyboardEvent) {
   min-height: 0;
   overflow-y: auto;
   padding: 4px 0;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .group {
@@ -1507,9 +1508,10 @@ function onKeydown(e: KeyboardEvent) {
   font-size: var(--nd-font-lg);
 }
 
-// kind=heartbeat は accent カラーで強調 (avatar 背景 + アイコン + 左 border)
+// kind=heartbeat は accent カラーで強調 (avatar 背景 + アイコン + 左の線)。
+// 線は box-shadow で引く (border だと他の行より中身が 2px 右へずれる)
 .rowHeartbeat {
-  border-left: 2px solid var(--nd-accent);
+  box-shadow: inset 2px 0 0 var(--nd-accent);
 
   .rowAvatar {
     background: color-mix(in srgb, var(--nd-accent) 20%, transparent);
@@ -1581,13 +1583,15 @@ function onKeydown(e: KeyboardEvent) {
   border-radius: var(--nd-radius-xs);
   color: var(--nd-fg);
   font-size: var(--nd-font-body);
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity-strong);
   transition: background var(--nd-duration-fast), opacity var(--nd-duration-fast), color var(--nd-duration-fast);
 
   &:hover {
     opacity: 1;
-    background: var(--nd-overlay);
+    background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(24px, 1px);
 }
 
 // 危険操作（削除）— hover で赤くする。`--nd-love` / `--nd-love-hover` は
@@ -1611,8 +1615,6 @@ function onKeydown(e: KeyboardEvent) {
   min-height: 0;
   overflow-y: auto;
   padding: 8px 0;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 // MkChatMessage.vue (DM チャット) のバブルレイアウトに揃える。
@@ -1694,7 +1696,8 @@ function onKeydown(e: KeyboardEvent) {
   align-items: flex-start;
   gap: 4px;
 
-  &:hover .copyBtn {
+  &:hover .copyBtn,
+  &:focus-within .copyBtn {
     opacity: 0.5;
   }
 }
@@ -1725,10 +1728,17 @@ function onKeydown(e: KeyboardEvent) {
   font-size: var(--nd-font-md);
   transition: opacity var(--nd-duration-base);
 
+  // タッチ環境では常時表示（hover が無いため）
+  @media (hover: none) {
+    opacity: 0.5;
+  }
+
   &:hover {
     background: var(--nd-buttonHoverBg);
     opacity: 1 !important;
   }
+
+  @include touch-target(22px, 2px);
 }
 
 // --- Tool call / result event (中央寄せの控えめバブル) ---
@@ -1891,7 +1901,6 @@ function onKeydown(e: KeyboardEvent) {
   white-space: pre-wrap;
   word-break: break-all;
   overflow-x: auto;
-  scrollbar-width: thin;
 
   // shiki が <pre class="shiki"><code>...</code></pre> を埋め込むので、
   // 内側 pre の browser default margin / padding を打ち消して toolEventBody の
@@ -1981,7 +1990,7 @@ function onKeydown(e: KeyboardEvent) {
   }
   :global(code) {
     font-family: var(--nd-font-mono);
-    background: var(--nd-base);
+    background: var(--nd-inlineCodeBg, rgba(0, 0, 0, 0.15));
     padding: 1px 4px;
     border-radius: var(--nd-radius-xs);
     font-size: var(--nd-font-md);
@@ -2101,38 +2110,32 @@ function onKeydown(e: KeyboardEvent) {
   outline: none;
   field-sizing: content;
 
+  &:focus {
+    box-shadow: 0 0 0 2px var(--nd-accent);
+  }
+
   &::placeholder {
     opacity: 0.4;
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: not-allowed;
   }
 }
 
 .chatSend {
+  @include btn-primary-fill;
   width: 36px;
   height: 36px;
   border-radius: 50%;
   border: none;
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   font-size: 1em;
-  transition: filter var(--nd-duration-base);
-
-  &:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  &:not(:disabled):hover {
-    filter: brightness(1.1);
-  }
+  transition: background var(--nd-duration-base);
 }
 </style>

@@ -12,12 +12,14 @@ import { provideWindowEditAction } from '@/composables/useWindowEditAction'
 import { provideWindowExternalFile } from '@/composables/useWindowExternalFile'
 import { provideWindowExternalLink } from '@/composables/useWindowExternalLink'
 import { i18n } from '@/i18n'
+import { useToast } from '@/stores/toast'
 import { useIsCompactLayout } from '@/stores/ui'
 import {
   type DeckWindow,
   useWindowsStore,
   WINDOW_MIN_SIZE,
 } from '@/stores/windows'
+import { AppError } from '@/utils/errors'
 import { motionDuration, motionEasing } from '@/utils/motion'
 import { isTauri, openSettingsFileInEditor } from '@/utils/settingsFs'
 import { openSafeUrl } from '@/utils/url'
@@ -38,6 +40,7 @@ const emit = defineEmits<{ close: [] }>()
 
 const windowsStore = useWindowsStore()
 const spotlightStore = useSpotlightStore()
+const toast = useToast()
 
 const isSpotlighted = computed(() =>
   spotlightStore.spotlights.has(windowTargetId(props.window.id)),
@@ -54,6 +57,10 @@ async function openExternalFile() {
     await openSettingsFileInEditor(t.name, t.subdir)
   } catch (e) {
     console.warn('[DeckWindow] openExternalFile failed:', e)
+    toast.show(
+      i18n.tsx._deckWindow.openFailed({ reason: AppError.from(e).message }),
+      'error',
+    )
   }
 }
 
@@ -66,6 +73,10 @@ async function openExternalLink() {
     await openSafeUrl(t.url)
   } catch (e) {
     console.warn('[DeckWindow] openExternalLink failed:', e)
+    toast.show(
+      i18n.tsx._deckWindow.openFailed({ reason: AppError.from(e).message }),
+      'error',
+    )
   }
 }
 
@@ -78,6 +89,10 @@ function runEditAction() {
     t.onClick()
   } catch (e) {
     console.warn('[DeckWindow] editAction failed:', e)
+    toast.show(
+      i18n.tsx._deckWindow.editFailed({ reason: AppError.from(e).message }),
+      'error',
+    )
   }
 }
 
@@ -443,10 +458,10 @@ onBeforeUnmount(() => {
       >
         <i class="ti ti-external-link" />
       </button>
-      <button class="_button" :class="$style.windowBtn" :title="i18n.ts._deckWindow.minimize" @click="windowsStore.toggleMinimize(window.id)">
+      <button v-if="!isCompact" class="_button" :class="$style.windowBtn" :title="i18n.ts._deckWindow.minimize" @click="windowsStore.toggleMinimize(window.id)">
         <i class="ti ti-minus" />
       </button>
-      <button class="_button" :class="$style.windowBtn" :title="i18n.ts._deckWindow.maximize" @click="windowsStore.toggleMaximize(window.id)">
+      <button v-if="!isCompact" class="_button" :class="$style.windowBtn" :title="i18n.ts._deckWindow.maximize" @click="windowsStore.toggleMaximize(window.id)">
         <i :class="isMaximized ? 'ti ti-squares' : 'ti ti-square'" />
       </button>
       <button class="_button" :class="[$style.windowBtn, $style.windowClose]" :title="i18n.ts._common.close" @click="emit('close')">
@@ -627,7 +642,7 @@ onBeforeUnmount(() => {
   height: 32px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   flex-shrink: 0;
   // 閉じるボタンの赤 (color) も一緒に遷移させる
   @include nd-interactive;
@@ -638,7 +653,7 @@ onBeforeUnmount(() => {
   }
 
   &:disabled {
-    opacity: 0.3;
+    opacity: var(--nd-disabled-opacity-dim);
     cursor: not-allowed;
   }
 }

@@ -1,4 +1,4 @@
-// AI 設定のセクションで共有する行のレイアウト。
+// 設定の行のレイアウト (AI 設定のセクションで共有する行と、スイッチの行)。
 // Usage: @use '@/styles/settingsFields' as *;
 //
 // - 数値入力の行: label 左 / [input] [単位] 右の 1 行 + 下に補足。入力欄と単位は FormNumber
@@ -56,4 +56,57 @@
   @include key-hint;
   opacity: 1;
   color: var(--nd-error);
+}
+
+// スイッチを右端に置く行 (左 icon / 中 label stack / 右 switch) の見た目。
+// 部品は FormSwitchRow。行の中に別の要素を挟む画面 (権限プロファイルの警告
+// アイコン) だけ、この mixin で同じ見た目を組む。無効の行は .switchRowDisabled
+@mixin switch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  cursor: pointer;
+  border-radius: var(--nd-radius-sm);
+  transition: background var(--nd-duration-fast);
+
+  &:not(.switchRowDisabled):hover {
+    background: var(--nd-buttonHoverBg);
+  }
+}
+
+@mixin switch-row-disabled {
+  opacity: var(--nd-disabled-opacity);
+  cursor: default;
+}
+
+@mixin switch-row-icon {
+  font-size: 16px;
+  color: var(--nd-fg);
+  flex-shrink: 0;
+}
+
+@mixin switch-row-label {
+  flex: 1;
+  font-size: 13px;
+  color: var(--nd-fg);
+}
+
+@mixin switch-row-label-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  .switchRowLabel {
+    flex: none;
+  }
+}
+
+@mixin switch-row-sub-label {
+  font-size: 11px;
+  color: var(--nd-fg);
+  opacity: 0.6;
+  line-height: 1.3;
 }

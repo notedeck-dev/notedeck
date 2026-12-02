@@ -24,7 +24,11 @@ import { useUiStateStore } from './stores/uiState'
 import { disableMediaProxy, setMediaProxyToken } from './utils/mediaProxy'
 import { printSelfXssWarning } from './utils/selfXssWarning'
 import { isTauri } from './utils/settingsFs'
-import { logStartupSummary, markStartup } from './utils/startupTrace'
+import {
+  logStartupSummary,
+  markStartup,
+  traceStartup,
+} from './utils/startupTrace'
 import { listenTauri } from './utils/tauriEvents'
 import { commands } from './utils/tauriInvoke'
 import { isPipWindow } from './windows/kind'
@@ -125,7 +129,7 @@ app.use(pinia)
 wireAdapterFactory()
 
 // 表示言語を決めて辞書を読む (#135)。Tauri では下の設定ロードと並列に待つ
-const localeReady = initLocale()
+const localeReady = traceStartup('settings:locale', initLocale())
 
 // Global error handler — catch unhandled promise rejections
 // Vue component errors are caught by onErrorCaptured in App.vue (Vapor Mode compatible)
@@ -178,27 +182,29 @@ if (isTauri) {
   const settingsStore = useSettingsStore()
   markStartup('settings-await')
   await Promise.all([
-    settingsStore.load(),
+    traceStartup('settings:store', settingsStore.load()),
     // この機械の UI の状態 (state/ui.json5、#1333 §3)。ズームは初回描画前に当てる
-    useUiStateStore().load(),
+    traceStartup('settings:ui-state', useUiStateStore().load()),
     // 手動のオフラインモード (Rust が持つこの機械の状態、#1350)。カラムが繋ぎに行く
     // 前に揃える (遅れると、オフラインのまま起動したのにカラムが取りに行く)
-    useOfflineModeStore().load(),
+    traceStartup('settings:offline', useOfflineModeStore().load()),
     // 窓の名簿に名乗る (#1131)。代表窓かどうかを後続の移行・seed が読む
-    announceWindow(),
+    traceStartup('settings:window-role', announceWindow()),
     // 表示言語の辞書 (#135)。以降の初期化が出す toast も辞書を引くので先に揃える
     localeReady,
-    usePerformanceStore().init(),
+    traceStartup('settings:performance', usePerformanceStore().init()),
     // デッキプロファイル (#1042)。ファイルが唯一の正で、localStorage からの即時復元は
     // 無いので、初回描画が既定デッキで一瞬出ないよう描画前に読み終える。
     // 辞書を待ってから読む: ID が重複したファイルの通知文を辞書から作るので、
     // 辞書より先に読むと例外になり、プロファイルの読み込みごと失敗していた
-    localeReady.then(() => useDeckProfileStore().preloadFiles()),
+    traceStartup(
+      'settings:profiles',
+      localeReady.then(() => useDeckProfileStore().preloadFiles()),
+    ),
     // ナビバーの構成 (navbar.json5) も描画前に読む。デッキのマウント後に読むと
     // 既定の並びで描いてからカスタムの並びに差し替わり、項目が動いて見える
-    useDeckStore().initNavbar(),
-    commands
-      .getMediaProxyToken()
+    traceStartup('settings:navbar', useDeckStore().initNavbar()),
+    traceStartup('settings:media-token', commands.getMediaProxyToken())
       // null = 中継のポートを取れなかった (後から開いたウィンドウ、#1231)
       .then((token) =>
         token === null ? disableMediaProxy() : setMediaProxyToken(token),

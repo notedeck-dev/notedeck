@@ -16,7 +16,7 @@ import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import { useColumnSetup } from '@/composables/useColumnSetup'
 import { useVerticalResize } from '@/composables/useVerticalResize'
 import { i18n } from '@/i18n'
-import { getAccountAvatarUrl, useAccountsStore } from '@/stores/accounts'
+import { useAccountsStore } from '@/stores/accounts'
 import { type DeckColumn as DeckColumnType, useDeckStore } from '@/stores/deck'
 import {
   ALL_KINDS,
@@ -36,25 +36,15 @@ const props = defineProps<{
   column: DeckColumnType
 }>()
 
-const {
-  account,
-  columnThemeVars,
-  serverInfoImageUrl,
-  serverIconUrl: serverIcon,
-} = useColumnSetup(() => props.column)
+const { columnThemeVars, serverInfoImageUrl } = useColumnSetup(
+  () => props.column,
+)
 const deckStore = useDeckStore()
 const inspectorStore = useStreamInspectorStore()
 const accountsStore = useAccountsStore()
 const jsonLang = json()
 
 const isScopedToAccount = computed(() => props.column.accountId != null)
-const serverIconUrl = computed(() => {
-  const acc = account.value
-  if (!acc) return undefined
-  return (
-    serverIcon.value ?? proxyThumbUrl(`https://${acc.host}/favicon.ico`, 28)
-  )
-})
 
 // --- Per-column UI state ---
 const paused = ref(false)
@@ -319,10 +309,6 @@ function onDetailWheel(e: WheelEvent) {
       >
         <i class="ti ti-trash" />
       </button>
-      <div v-if="isScopedToAccount && account" :class="$style.headerAccount">
-        <img :src="proxyThumbUrl(getAccountAvatarUrl(account), 56)" :class="$style.headerAvatar" />
-        <img :class="$style.headerFavicon" :src="serverIconUrl" :title="account.host" />
-      </div>
     </template>
 
     <div ref="wrapperRef" :class="$style.wrapper">
@@ -375,7 +361,11 @@ function onDetailWheel(e: WheelEvent) {
           v-for="entry in displayBuffer"
           :key="entry.id"
           :class="[$style.row, selectedId === entry.id && $style.rowSelected]"
+          role="button"
+          tabindex="0"
           @click="selectRow(entry.id)"
+          @keydown.enter="selectRow(entry.id)"
+          @keydown.space.prevent="selectRow(entry.id)"
         >
           <span :class="$style.rowTime">{{ formatTime(entry.ts) }}</span>
           <span :class="$style.rowKind">{{ kindLabel(entry.kind) }}</span>
@@ -406,6 +396,7 @@ function onDetailWheel(e: WheelEvent) {
         </div>
         <ColumnEmptyState
           v-if="displayBuffer.length === 0"
+          :class="$style.listEmpty"
           :message="i18n.ts._deckStreamInspectorColumn.waiting"
           :image-url="serverInfoImageUrl"
         />
@@ -451,7 +442,7 @@ function onDetailWheel(e: WheelEvent) {
   height: 28px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   transition:
     background var(--nd-duration-fast),
     opacity var(--nd-duration-fast);
@@ -613,6 +604,11 @@ function onDetailWheel(e: WheelEvent) {
   overflow: auto;
 }
 
+/* 他のカラムの空状態と同じく面の縦中央に置く (.list は flex ではないので高さで埋める) */
+.listEmpty {
+  height: 100%;
+}
+
 .row {
   display: flex;
   gap: 8px;
@@ -631,7 +627,7 @@ function onDetailWheel(e: WheelEvent) {
 }
 
 .rowSelected {
-  background: rgba(var(--nd-accentRgb, 100, 150, 255), 0.15);
+  background: var(--nd-accent-hover);
   border-bottom-color: var(--nd-divider);
 }
 
@@ -644,6 +640,9 @@ function onDetailWheel(e: WheelEvent) {
 .rowKind {
   color: var(--nd-accentText);
   flex-shrink: 0;
+  // 種別の語の長さ (note〜mention) で後ろの列がずれないよう、最長の語の幅を取る
+  // (等幅なので ch がそのまま字数)
+  min-width: 7ch;
 }
 
 .rowBadges {
@@ -651,6 +650,8 @@ function onDetailWheel(e: WheelEvent) {
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
+  // アバター + サーバーアイコンの 1 組ぶん (14px x 2 + gap)。片方が欠けても概要の列を保つ
+  min-width: 30px;
 }
 
 .badge {

@@ -169,7 +169,11 @@ usePortal(overlayRef)
 usePortal(dropdownRef)
 
 const isDeepLink = computed(() => query.value.startsWith('notedeck://'))
-const cliMatch = computed(() => parseCliInput(query.value))
+// 「>」はコマンドを探すモードの印 (command-palette が付けて開く)。照合には含めない
+const commandQuery = computed(() =>
+  query.value.startsWith('>') ? query.value.slice(1).trimStart() : query.value,
+)
+const cliMatch = computed(() => parseCliInput(commandQuery.value))
 const cliMeta = computed(() =>
   cliMatch.value ? getCliMeta(cliMatch.value.name) : undefined,
 )
@@ -215,8 +219,8 @@ const filteredGroups = computed<CommandGroup[]>(() => {
     .getEnabled()
     .filter((c) => c.visible !== false && isExposed(c.exposure))
 
-  const matched = query.value
-    ? enabled.filter((c) => fuzzyMatch(query.value, c.label))
+  const matched = commandQuery.value
+    ? enabled.filter((c) => fuzzyMatch(commandQuery.value, c.label))
     : enabled
 
   const map = new Map<string, Command[]>()
@@ -509,6 +513,7 @@ function primaryShortcut(cmd: Command): string | null {
       <div v-if="currentQuickPickStep" :class="$style.quickPickHeader">
         <button
           v-if="commandStore.quickPickStack.length > 1"
+          :aria-label="i18n.ts._common.back"
           :class="$style.backBtn"
           @click="commandStore.popQuickPick(); selectedIndex = 0"
         >
@@ -691,7 +696,7 @@ function primaryShortcut(cmd: Command): string | null {
   border: 1px solid color-mix(in srgb, var(--nd-fg) 6%, transparent);
   border-top: none;
   border-radius: 0 0 var(--nd-radius-sm) var(--nd-radius-sm);
-  box-shadow: 0 8px 36px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--nd-shadow-l);
   font-family: var(--nd-font-mono);
   // 閉じるのは VS Code と同じく即時。開くときだけ入力欄から垂れ下がるように出す
   animation: paletteIn var(--nd-duration-base) var(--nd-ease-decel);
@@ -708,7 +713,6 @@ function primaryShortcut(cmd: Command): string | null {
   max-height: calc(20 * 22px);
   overflow-y: auto;
   padding: 4px 0;
-  scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--nd-fg) 15%, transparent) transparent;
 
   &::-webkit-scrollbar {
@@ -779,7 +783,7 @@ function primaryShortcut(cmd: Command): string | null {
 .itemIcon {
   font-size: 14px;
   opacity: 0.5;
-  width: 18px;
+  width: 24px;
   text-align: center;
   flex-shrink: 0;
 }

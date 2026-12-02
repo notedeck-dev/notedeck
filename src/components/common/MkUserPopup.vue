@@ -9,6 +9,7 @@ import {
   watch,
 } from 'vue'
 import type { NormalizedUserDetail, ServerAdapter } from '@/adapters/types'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import I18n from '@/components/common/I18n.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { useHoverPopupLeaving } from '@/composables/useHoverPopup'
@@ -21,6 +22,7 @@ import {
 } from '@/services/userDetailCache'
 import { useAccountsStore } from '@/stores/accounts'
 import { useIsCompactLayout } from '@/stores/ui'
+import { AppError } from '@/utils/errors'
 import { formatCount } from '@/utils/format'
 import { proxyUrl } from '@/utils/mediaProxy'
 import MkAvatar from './MkAvatar.vue'
@@ -53,6 +55,7 @@ const account = computed(() =>
 )
 const user = ref<NormalizedUserDetail | null>(null)
 const isLoading = ref(true)
+const error = ref<AppError | null>(null)
 // フォローボタン (#752) 用。キャッシュヒット時も factory のキャッシュから解決する
 const adapterRef = shallowRef<ServerAdapter | null>(null)
 
@@ -91,8 +94,8 @@ onMounted(async () => {
     user.value = await fetchUserDetail(props.accountId, props.userId, () =>
       adapter.api.getUserDetail(props.userId),
     )
-  } catch {
-    // Silently fail — popup is non-critical
+  } catch (e) {
+    error.value = AppError.from(e)
   } finally {
     isLoading.value = false
   }
@@ -146,6 +149,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
     @mouseleave="handleMouseLeave"
   >
     <div v-if="isLoading" :class="$style.popupLoading"><LoadingSpinner /></div>
+    <ColumnEmptyState v-else-if="error" :error="error" :account-id="accountId" is-error />
     <template v-else-if="user">
       <div :class="$style.popupBanner">
         <div

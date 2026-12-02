@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { NoteReaction } from '@/adapters/types'
+import { useClipboardFeedback } from '@/composables/useClipboardFeedback'
 import { useEmojiMute } from '@/composables/useEmojiMute'
 import { useHoverPopupLeaving } from '@/composables/useHoverPopup'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
@@ -9,8 +10,10 @@ import { useNavigation } from '@/composables/useNavigation'
 import { useVaporTransition } from '@/composables/useVaporTransition'
 import { i18n } from '@/i18n'
 import { normalizeEmojiMuteKey } from '@/services/emojiMute'
+import { AppError } from '@/utils/errors'
 import { proxyEmojiUrl } from '@/utils/mediaProxy'
 import { extractColumnThemeVars } from '@/utils/themeVars'
+import LoadingSpinner from './LoadingSpinner.vue'
 import MkAvatar from './MkAvatar.vue'
 import MkEmoji from './MkEmoji.vue'
 import MkMfm from './MkMfm.vue'
@@ -43,17 +46,9 @@ const isLeaving = useHoverPopupLeaving()
 
 // プレビュー内の軽量アクション (#612)。hover popup と右クリックメニューが
 // 重なるため、メニューは廃止してここに統合した
-const copiedCode = ref(false)
-async function copyReactionCode() {
-  try {
-    await navigator.clipboard.writeText(normalizeEmojiMuteKey(props.reaction))
-  } catch {
-    return // 権限拒否時に「コピーしました」と偽らない
-  }
-  copiedCode.value = true
-  setTimeout(() => {
-    copiedCode.value = false
-  }, 1500)
+const { copied: copiedCode, copyToClipboard } = useClipboardFeedback(1500)
+function copyReactionCode() {
+  void copyToClipboard(normalizeEmojiMuteKey(props.reaction))
 }
 
 function toggleMute() {
@@ -63,6 +58,7 @@ function toggleMute() {
 
 const reactions = ref<NoteReaction[]>([])
 const isLoading = ref(true)
+const error = ref<AppError | null>(null)
 
 // User hover popup
 const showUserPopup = ref(false)
@@ -76,6 +72,7 @@ const userPopupTr = useVaporTransition(showUserPopup, { leaveDuration: 150 })
 async function fetchReactions() {
   isLoading.value = true
   reactions.value = []
+  error.value = null
   try {
     const adapter = await forView(props.accountId)
     if (!adapter) return
@@ -84,8 +81,8 @@ async function fetchReactions() {
       props.reaction,
       PREVIEW_LIMIT,
     )
-  } catch {
-    // Non-critical tooltip
+  } catch (e) {
+    error.value = AppError.from(e)
   } finally {
     isLoading.value = false
   }
@@ -201,6 +198,7 @@ onUnmounted(() => {
 
       <!-- Right: user list (original style) -->
       <div :class="$style.users">
+        <div v-if="error" :class="$style.fetchError">{{ i18n.tsx._mkReactionUsersPopup.fetchFailed({ hint: error.hint }) }}</div>
         <button
           v-for="r in reactions"
           :key="r.id"
@@ -233,6 +231,7 @@ onUnmounted(() => {
         </button>
       </div>
     </template>
+    <div v-else :class="$style.loading"><LoadingSpinner :size="20" /></div>
   </div>
 
   <div v-if="userPopupTr.visible.value" ref="userPopupPopoverRef" popover="manual" :style="userPopupTheme">
@@ -273,6 +272,10 @@ onUnmounted(() => {
     right: 0;
     height: 8px;
   }
+}
+
+.loading {
+  padding: 4px 12px 4px 0;
 }
 
 .reaction {
@@ -344,7 +347,6 @@ onUnmounted(() => {
   min-width: 0;
   max-height: 96px;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .userRow {
@@ -392,6 +394,11 @@ onUnmounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.fetchError {
+  padding: 4px 12px 4px 0;
+  opacity: 0.6;
 }
 
 .more {

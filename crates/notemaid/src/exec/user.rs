@@ -20,12 +20,13 @@ pub(crate) fn lookup_args(params: &Value) -> Result<(String, Option<String>)> {
 pub async fn lookup(core: &Core, params: &Value, ctx: &ExecContext) -> Result<Value> {
     let account_id = resolve_account_id(params, ctx)?;
     let u = match param_str(params, "userId") {
-        Some(user_id) => user::api_get_user(core, account_id, user_id.to_string()).await?,
+        Some(user_id) => user::api_get_user(core, account_id.clone(), user_id.to_string()).await?,
         None => {
             let (username, host) = lookup_args(params)?;
-            user::api_lookup_user(core, account_id, username, host).await?
+            user::api_lookup_user(core, account_id.clone(), username, host).await?
         }
     };
+    ctx.see(|s| s.see_user(&account_id, &u));
     Ok(project::strip_credentials(serde_json::to_value(u)?))
 }
 
@@ -38,7 +39,13 @@ pub async fn search(core: &Core, params: &Value, ctx: &ExecContext) -> Result<Va
         .to_string();
     let account_id = resolve_account_id(params, ctx)?;
     let limit = clamp_limit(params, 10, 100);
-    let v = user::api_search_users_by_query(core, account_id, query, Some(limit as i64)).await?;
+    let v = user::api_search_users_by_query(core, account_id.clone(), query, Some(limit as i64))
+        .await?;
+    ctx.see(|s| {
+        for u in v.as_array().into_iter().flatten() {
+            s.see_user_value(&account_id, u);
+        }
+    });
     Ok(match v {
         Value::Array(a) => Value::Array(a.into_iter().map(project::strip_credentials).collect()),
         _ => Value::Array(Vec::new()),
@@ -77,11 +84,24 @@ async fn follow_list(
     let account_id = resolve_account_id(params, ctx)?;
     let limit = follow_limit(params)?;
     let until_id = param_str(params, "untilId").map(str::to_string);
-    if followers {
-        user::api_get_followers(core, account_id, user_id, Some(limit), until_id).await
+    let v = if followers {
+        user::api_get_followers(core, account_id.clone(), user_id, Some(limit), until_id).await?
     } else {
-        user::api_get_following(core, account_id, user_id, Some(limit), until_id).await
-    }
+        user::api_get_following(core, account_id.clone(), user_id, Some(limit), until_id).await?
+    };
+    // 各行の相手は followers なら `follower`、following なら `followee`
+    let side = if followers { "follower" } else { "followee" };
+    ctx.see(|s| {
+        for u in v
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|r| r.get(side))
+        {
+            s.see_user_value(&account_id, u);
+        }
+    });
+    Ok(v)
 }
 
 pub async fn followers(core: &Core, params: &Value, ctx: &ExecContext) -> Result<Value> {

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { NormalizedNote } from '@/adapters/types'
 import { useAccountMode } from '@/composables/useAccountMode'
+import { copyWithToast } from '@/composables/useClipboardFeedback'
 import { showLoginPrompt } from '@/composables/useLoginPrompt'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
 import { useNavigation } from '@/composables/useNavigation'
@@ -74,17 +75,7 @@ function openRenoteDetail() {
 }
 
 async function copyAndClose(text: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch {
-    const ta = document.createElement('textarea')
-    ta.value = text
-    ta.style.cssText = 'position:fixed;opacity:0'
-    document.body.appendChild(ta)
-    ta.select()
-    document.execCommand('copy')
-    document.body.removeChild(ta)
-  }
+  await copyWithToast(text)
   close()
 }
 
@@ -98,7 +89,7 @@ async function deleteRenote() {
   } catch (e) {
     const err = AppError.from(e)
     toast.show(
-      i18n.tsx._renoteMoreMenu.deleteFailed({ code: err.displayCode }),
+      i18n.tsx._renoteMoreMenu.deleteFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -114,10 +105,7 @@ async function submitReport() {
     close()
   } catch (e) {
     const err = AppError.from(e)
-    toast.show(
-      i18n.tsx._common.reportFailed({ code: err.displayCode }),
-      'error',
-    )
+    toast.show(i18n.tsx._common.reportFailed({ hint: err.hint }), 'error')
   }
 }
 

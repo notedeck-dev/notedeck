@@ -4,6 +4,8 @@
 //! 文面は辞書の `_native.preview` 節 (#135)。表示用の欄には英語の正本文が入り、
 //! `i18n` 欄の手がかりでデバイスが表示言語に描き直す (`notecore::i18n`)。
 
+use notecore::account_service;
+use notecore::context::Core;
 use notecore::i18n::{localize_fields, text, Text};
 use serde_json::{json, Value};
 
@@ -67,7 +69,7 @@ fn s<'a>(params: &'a Value, name: &str) -> &'a str {
 }
 
 /// capability 固有の確認。None = 汎用でよい。
-pub fn custom(id: &str, params: &Value) -> Option<Value> {
+pub fn custom(core: &Core, id: &str, params: &Value) -> Option<Value> {
     Some(match id {
         "notes.delete" => confirm(
             "danger",
@@ -104,10 +106,23 @@ pub fn custom(id: &str, params: &Value) -> Option<Value> {
             let message = if account.is_empty() {
                 text("_native.preview.markRead.messageAll", json!({}))
             } else {
-                text(
-                    "_native.preview.markRead.messageAccount",
-                    json!({ "accountId": account }),
-                )
+                // 口座の一覧は手元にある。引けたら @user@host、引けなければ従来どおり ID
+                let known = core
+                    .accounts()
+                    .and_then(|s| account_service::list_public_from(&*s))
+                    .ok()
+                    .and_then(|l| l.into_iter().find(|a| a.id == account))
+                    .filter(|a| !a.username.is_empty());
+                match known {
+                    Some(a) => text(
+                        "_native.preview.markRead.messageAccountKnown",
+                        json!({ "account": format!("@{}@{}", a.username, a.host) }),
+                    ),
+                    None => text(
+                        "_native.preview.markRead.messageAccount",
+                        json!({ "accountId": account }),
+                    ),
+                }
             };
             confirm(
                 "warning",
@@ -181,28 +196,82 @@ mod tests {
         assert!(empty.get("code").is_none());
     }
 
+    struct OneAccount;
+    impl notecore::accounts::AccountStore for OneAccount {
+        fn get(&self, id: &str) -> notecore::error::Result<Option<notecli::models::Account>> {
+            Ok(self.list()?.into_iter().find(|a| a.id == id))
+        }
+        fn list(&self) -> notecore::error::Result<Vec<notecli::models::Account>> {
+            Ok(vec![notecli::models::Account {
+                id: "acc1".into(),
+                host: "example.com".into(),
+                token: String::new(),
+                user_id: "u".into(),
+                username: "alice".into(),
+                display_name: None,
+                avatar_url: None,
+                software: "misskey".into(),
+            }])
+        }
+        fn clear_token(&self, _id: &str) -> notecore::error::Result<()> {
+            Ok(())
+        }
+    }
+
+    /// 既読化の確認は、手元の口座一覧から @user@host を出す。引けなければ ID のまま
+    #[test]
+    fn mark_read_names_the_account_when_it_is_known() {
+        let core = Core::new();
+        core.set_account_store(std::sync::Arc::new(OneAccount));
+        let known = custom(
+            &core,
+            "notifications.markRead",
+            &json!({"accountId": "acc1"}),
+        )
+        .unwrap();
+        assert_eq!(
+            ja(&known, "message"),
+            "@alice@example.com の通知をすべて既読にします。"
+        );
+        let unknown = custom(&core, "notifications.markRead", &json!({"accountId": "zz"})).unwrap();
+        assert_eq!(
+            ja(&unknown, "message"),
+            "アカウント (ID: zz) の通知をすべて既読にします。"
+        );
+        let no_store = custom(
+            &Core::new(),
+            "notifications.markRead",
+            &json!({"accountId": "acc1"}),
+        )
+        .unwrap();
+        assert!(ja(&no_store, "message").contains("ID: acc1"));
+    }
+
     #[test]
     fn custom_previews_carry_english_and_the_dictionary_hint() {
-        let d = custom("notes.delete", &json!({"noteId": "n1"})).unwrap();
+        let core = Core::new();
+        let core = &core;
+        let d = custom(core, "notes.delete", &json!({"noteId": "n1"})).unwrap();
         assert!(d["message"]
             .as_str()
             .unwrap()
-            .starts_with("Deletes noteId `n1`"));
-        assert!(ja(&d, "message").starts_with("noteId `n1` を削除します"));
-        let m = custom("notifications.markRead", &json!({})).unwrap();
+            .starts_with("Deletes the note (ID: n1)"));
+        assert!(ja(&d, "message").starts_with("ノート (ID: n1) を削除します"));
+        let m = custom(core, "notifications.markRead", &json!({})).unwrap();
         assert_eq!(
             ja(&m, "message"),
             "ログイン中の全アカウントの通知をすべて既読にします。"
         );
         let r = custom(
+            core,
             "registry.set",
             &json!({"scope": ["client", "x"], "key": "k", "value": {"a": 1}}),
         )
         .unwrap();
-        assert!(r["message"].as_str().unwrap().contains("`client/x/k`"));
+        assert!(r["message"].as_str().unwrap().contains("client/x/k"));
         assert!(r["code"].as_str().unwrap().contains("\"a\": 1"));
-        let r2 = custom("registry.delete", &json!({"scope": "bad"})).unwrap();
-        assert!(r2["message"].as_str().unwrap().contains("`?/?`"));
-        assert!(custom("notes.create", &json!({})).is_none());
+        let r2 = custom(core, "registry.delete", &json!({"scope": "bad"})).unwrap();
+        assert!(r2["message"].as_str().unwrap().contains("?/?"));
+        assert!(custom(core, "notes.create", &json!({})).is_none());
     }
 }

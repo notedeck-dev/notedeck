@@ -51,13 +51,32 @@ fn attribution(ctx: &ExecContext, p: &Value) -> Attribution {
     }
 }
 
-fn install_preview(sk: &SkillMeta) -> Value {
-    json!({
-        "kind": "skill",
-        "name": sk.name,
-        "version": sk.version,
-        "description": format!("{} mode", sk.mode),
-    })
+/// モードの表示名 (辞書の手がかり)。知らない値はそのまま出す
+fn mode_param(mode: &str) -> Value {
+    let key = match mode {
+        "always" => "_native.preview.skills.modes.always",
+        "manual" => "_native.preview.skills.modes.manual",
+        "trigger" => "_native.preview.skills.modes.trigger",
+        "heartbeat" => "_native.preview.skills.modes.heartbeat",
+        _ => return json!(mode),
+    };
+    text(key, json!({})).i18n
+}
+
+/// `description` は表示言語で描き直す欄 (入れ子の `i18n` 欄に手がかりを置く)
+fn install_preview(name: &str, version: &str, mode: &str) -> Value {
+    let mut v = json!({ "kind": "skill", "name": name, "version": version });
+    localize_fields(
+        &mut v,
+        vec![(
+            "description",
+            text(
+                "_native.preview.skills.summary",
+                json!({ "mode": mode_param(mode) }),
+            ),
+        )],
+    );
+    v
 }
 
 fn char_len(s: &str) -> usize {
@@ -458,7 +477,7 @@ pub async fn preview(core: &Core, id: &str, p: &Value, ctx: &ExecContext) -> Res
                 )),
                 text("_native.preview.skills.create.ok", json!({})),
                 json!({
-                    "installPreview": { "kind": "skill", "name": name, "version": DEFAULT_VERSION, "description": format!("{mode} mode") },
+                    "installPreview": install_preview(name, DEFAULT_VERSION, &mode),
                     "code": body,
                     "codeLanguage": "markdown",
                 }),
@@ -500,7 +519,7 @@ pub async fn preview(core: &Core, id: &str, p: &Value, ctx: &ExecContext) -> Res
                 Some(message),
                 ok,
                 json!({
-                    "installPreview": install_preview(&cur),
+                    "installPreview": install_preview(&cur.name, &cur.version, &cur.mode),
                     "diff": { "old": cur.body, "new": next, "language": "markdown" },
                 }),
             ))
@@ -537,7 +556,7 @@ pub async fn preview(core: &Core, id: &str, p: &Value, ctx: &ExecContext) -> Res
                 )),
                 text("_native.preview.skills.revert.ok", json!({})),
                 json!({
-                    "installPreview": install_preview(&cur),
+                    "installPreview": install_preview(&cur.name, &cur.version, &cur.mode),
                     "diff": { "old": cur.body, "new": next, "language": "markdown" },
                 }),
             ))
@@ -556,7 +575,7 @@ pub async fn preview(core: &Core, id: &str, p: &Value, ctx: &ExecContext) -> Res
                     "name": s(&entry, "name"),
                     "version": s(&entry, "version"),
                     "author": s(&entry, "author"),
-                    "mode": mode,
+                    "mode": mode_param(mode),
                     "current": current.unwrap_or(""),
                 })
             };
@@ -630,10 +649,10 @@ pub async fn preview(core: &Core, id: &str, p: &Value, ctx: &ExecContext) -> Res
                 text("_native.preview.skills.uninstall.title", json!({})),
                 Some(text(
                     "_native.preview.skills.uninstall.message",
-                    json!({ "name": cur.name, "version": cur.version, "mode": cur.mode }),
+                    json!({ "name": cur.name, "version": cur.version, "mode": mode_param(&cur.mode) }),
                 )),
                 text("_native.preview.skills.uninstall.ok", json!({})),
-                json!({ "installPreview": install_preview(&cur) }),
+                json!({ "installPreview": install_preview(&cur.name, &cur.version, &cur.mode) }),
             ))
         }
         _ => None,
@@ -673,6 +692,35 @@ mod tests {
         assert!(id.starts_with("my-skill-") && id.len() == "my-skill-".len() + 4);
     }
 
+    /// 確認に出すモードは生の値 (`trigger` など) ではなく表示名
+    #[tokio::test]
+    async fn delete_preview_shows_the_mode_by_its_display_name() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = core_in(dir.path());
+        let ctx = ExecContext::default();
+        create(
+            &core,
+            &json!({"name": "A", "body": "b", "mode": "trigger", "triggers": ["x"]}),
+            &ctx,
+        )
+        .unwrap();
+        let id = skills::list(&core).unwrap()[0].id.clone();
+        let pv = preview(&core, "skills.delete", &json!({"id": id}), &ctx)
+            .await
+            .unwrap()
+            .unwrap();
+        let ja = |hint: &Value| {
+            notecore::i18n::render("ja-JP", hint["key"].as_str().unwrap(), &hint["params"])
+        };
+        assert!(ja(&pv["i18n"]["message"]).contains("モード: 自動"));
+        assert!(pv["message"].as_str().unwrap().contains("mode: Auto"));
+        assert_eq!(pv["installPreview"]["description"], "Auto mode");
+        assert_eq!(
+            ja(&pv["installPreview"]["i18n"]["description"]),
+            "モード: 自動"
+        );
+    }
+
     #[tokio::test]
     async fn append_uses_staged_text_and_marks_taint() {
         let dir = tempfile::tempdir().unwrap();
@@ -699,7 +747,7 @@ mod tests {
         assert_eq!(pv["diff"]["new"], "# 見出し\n\n既存の本文\n追記した行");
         assert_eq!(
             pv["message"],
-            "Appends 5 characters to the body of A. The frontmatter is left untouched."
+            "Appends 5 characters to the body of A. Settings such as its name and mode are left untouched."
         );
         assert_eq!(
             pv["i18n"]["message"]["key"],

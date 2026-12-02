@@ -37,6 +37,8 @@ defineProps<{
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .track {
   position: relative;
   display: inline-block;
@@ -45,14 +47,13 @@ defineProps<{
   padding: 0;
   border: none;
   border-radius: var(--nd-radius-full);
-  background: var(--nd-buttonBg, rgba(255, 255, 255, 0.1));
+  background: var(--nd-switchBg, rgba(255, 255, 255, 0.15));
   cursor: pointer;
   flex-shrink: 0;
   transition: background var(--nd-duration-base);
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: 2px;
+    @include nd-focus-ring;
   }
 
   // 薄くするのは行の側 (FormSwitchRow 等) に任せる。ここでも薄くすると二重にかかる

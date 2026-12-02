@@ -12,9 +12,6 @@ vi.mock('@/composables/useDriveActions', () => ({
 vi.mock('@/composables/useNativeDialog', () => ({
   useNativeDialog: () => undefined,
 }))
-vi.mock('@/composables/useBackButton', () => ({
-  useBackButton: () => undefined,
-}))
 vi.mock('@/stores/theme', () => ({
   useThemeStore: () => ({ getStyleVarsForAccount: () => ({}) }),
 }))
@@ -84,7 +81,7 @@ function buttonByText(text: string): HTMLButtonElement | undefined {
 
 function createCellButton(): HTMLButtonElement | undefined {
   return Array.from(container?.querySelectorAll('button') ?? []).find(
-    (b) => b.getAttribute('aria-label') === '新規フォルダ',
+    (b) => b.getAttribute('aria-label') === '新規フォルダー',
   )
 }
 

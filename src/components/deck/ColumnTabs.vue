@@ -225,6 +225,12 @@ watch(
   &.active {
     opacity: 1;
   }
+
+  /* .tabs の overflow で外側のリングは上下左が切れて右の 1 辺しか見えない */
+  &:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
 }
 
 /* compact モードの非アクティブタブ (icon-only) は tabIcon の 20px 固定箱で

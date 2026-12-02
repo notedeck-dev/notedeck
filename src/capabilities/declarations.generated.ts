@@ -472,7 +472,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "ai.listPersonas": {
     id: "ai.listPersonas",
-    label: "persona 用 skill 一覧",
+    label: "キャラクター用のスキル一覧",
     category: "general",
     icon: "ti-user-circle",
     permissions: ["skills.read"],
@@ -560,7 +560,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "ai.setPersona": {
     id: "ai.setPersona",
-    label: "AI persona を切替",
+    label: "AI のキャラクターを切り替え",
     category: "general",
     icon: "ti-user-circle",
     permissions: ["ai.persona.write"],
@@ -670,7 +670,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "antenna.notes": {
     id: "antenna.notes",
-    label: "アンテナの note",
+    label: "アンテナのノート",
     category: "note",
     icon: "ti-antenna-bars-5",
     permissions: ["notes.read"],
@@ -758,7 +758,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "channel.list": {
     id: "channel.list",
-    label: "自分のフォロー中チャネル",
+    label: "自分のフォロー中チャンネル",
     category: "account",
     icon: "ti-device-tv",
     permissions: ["account.read"],
@@ -780,7 +780,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "channel.notes": {
     id: "channel.notes",
-    label: "チャネルの note",
+    label: "チャンネルのノート",
     category: "note",
     icon: "ti-message-circle",
     permissions: ["notes.read"],
@@ -1462,7 +1462,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "gallery.list": {
     id: "gallery.list",
-    label: "Gallery 一覧",
+    label: "ギャラリー一覧",
     category: "note",
     icon: "ti-photo",
     permissions: ["account.read"],
@@ -1550,7 +1550,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "keybinds.reset": {
     id: "keybinds.reset",
-    label: "キーバインドを default に戻す",
+    label: "キーバインドをデフォルトに戻す",
     category: "general",
     icon: "ti-arrow-back-up",
     permissions: ["keybinds.write"],
@@ -1572,7 +1572,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "keybinds.resetAll": {
     id: "keybinds.resetAll",
-    label: "全キーバインドを default に戻す",
+    label: "全キーバインドをデフォルトに戻す",
     category: "general",
     icon: "ti-arrow-back-up",
     permissions: ["keybinds.write"],
@@ -1880,7 +1880,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "meta.activeSkills": {
     id: "meta.activeSkills",
-    label: "active な skill 一覧",
+    label: "有効なスキル一覧",
     category: "general",
     icon: "ti-book-2",
     permissions: [],
@@ -1946,7 +1946,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "meta.permissions": {
     id: "meta.permissions",
-    label: "現在の permission を取得",
+    label: "現在の権限を取得",
     category: "general",
     icon: "ti-shield-check",
     permissions: [],
@@ -1968,7 +1968,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "meta.persona": {
     id: "meta.persona",
-    label: "現在の AI persona",
+    label: "現在の AI のキャラクター",
     category: "general",
     icon: "ti-user-circle",
     permissions: [],
@@ -2056,7 +2056,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "navbar.reset": {
     id: "navbar.reset",
-    label: "ナビバー構成を default に戻す",
+    label: "ナビバー構成をデフォルトに戻す",
     category: "general",
     icon: "ti-arrow-back-up",
     permissions: ["navbar.write"],
@@ -2100,7 +2100,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "notes.children": {
     id: "notes.children",
-    label: "リプライ取得",
+    label: "返信取得",
     category: "note",
     icon: "ti-corner-down-right",
     permissions: ["notes.read"],
@@ -2166,7 +2166,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "notes.pin": {
     id: "notes.pin",
-    label: "ノートをプロファイルに pin",
+    label: "ノートをプロフィールにピン留め",
     category: "note",
     icon: "ti-pin",
     permissions: ["notes.write"],
@@ -2298,7 +2298,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "notes.unpin": {
     id: "notes.unpin",
-    label: "ノートの pin を解除",
+    label: "ノートのピン留めを解除",
     category: "note",
     icon: "ti-pinned-off",
     permissions: ["notes.write"],
@@ -2408,7 +2408,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "pages.list": {
     id: "pages.list",
-    label: "Pages 一覧",
+    label: "ページ一覧",
     category: "note",
     icon: "ti-news",
     permissions: ["account.read"],
@@ -2430,7 +2430,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "pages.show": {
     id: "pages.show",
-    label: "Page 詳細",
+    label: "ページ詳細",
     category: "note",
     icon: "ti-file-text",
     permissions: ["account.read"],
@@ -2496,7 +2496,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "performance.reset": {
     id: "performance.reset",
-    label: "パフォーマンス値を default に戻す",
+    label: "パフォーマンス値をデフォルトに戻す",
     category: "general",
     icon: "ti-arrow-back-up",
     permissions: ["performance.write"],
@@ -2518,7 +2518,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "performance.resetAll": {
     id: "performance.resetAll",
-    label: "全パフォーマンス値を default に戻す",
+    label: "全パフォーマンス値をデフォルトに戻す",
     category: "general",
     icon: "ti-arrow-back-up",
     permissions: ["performance.write"],
@@ -2716,7 +2716,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "plugins.setEnabled": {
     id: "plugins.setEnabled",
-    label: "プラグインの有効/無効を切替",
+    label: "プラグインの有効/無効を切り替え",
     category: "general",
     icon: "ti-toggle-left",
     permissions: ["plugins.write"],
@@ -2936,7 +2936,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "registry.delete": {
     id: "registry.delete",
-    label: "registry の値を削除",
+    label: "レジストリの値を削除",
     category: "account",
     icon: "ti-database-x",
     permissions: ["account.write"],
@@ -2958,7 +2958,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "registry.get": {
     id: "registry.get",
-    label: "registry の値を取得",
+    label: "レジストリの値を取得",
     category: "account",
     icon: "ti-database",
     permissions: ["account.read"],
@@ -2980,7 +2980,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "registry.listKeys": {
     id: "registry.listKeys",
-    label: "registry の key 一覧",
+    label: "レジストリのキー一覧",
     category: "account",
     icon: "ti-database",
     permissions: ["account.read"],
@@ -3002,7 +3002,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "registry.set": {
     id: "registry.set",
-    label: "registry に値を書込",
+    label: "レジストリに値を書き込む",
     category: "account",
     icon: "ti-database-edit",
     permissions: ["account.write"],
@@ -3024,7 +3024,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "role.notes": {
     id: "role.notes",
-    label: "ロールの note",
+    label: "ロールのノート",
     category: "note",
     icon: "ti-badges",
     permissions: ["notes.read"],
@@ -3266,7 +3266,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "skills.setEnabled": {
     id: "skills.setEnabled",
-    label: "スキルの有効/無効を切替",
+    label: "スキルの有効/無効を切り替え",
     category: "general",
     icon: "ti-toggle-left",
     permissions: ["skills.write"],
@@ -3948,7 +3948,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "vault.fetch": {
     id: "vault.fetch",
-    label: "Vault 接続で HTTP リクエスト",
+    label: "外部サービス接続で HTTP リクエスト",
     category: "general",
     icon: "ti-plug-connected",
     permissions: ["vault.use"],
@@ -4124,7 +4124,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
   },
   "widgets.setAutoRun": {
     id: "widgets.setAutoRun",
-    label: "ウィジェットの自動実行を切替",
+    label: "ウィジェットの自動実行を切り替え",
     category: "general",
     icon: "ti-player-play",
     permissions: ["widgets.write"],

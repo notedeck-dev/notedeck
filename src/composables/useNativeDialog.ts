@@ -1,5 +1,34 @@
 import { nextTick, onScopeDispose, type Ref, watch } from 'vue'
 import { waitForAnimations } from '@/utils/motion'
+import { pushOverlay } from '@/utils/overlayBackStack'
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/**
+ * Tab を container の中で折り返す。
+ *
+ * WebKitGTK は modal な dialog の最後の要素で Tab を押すとフォーカスを WebView の
+ * 外へ出し、次の Tab で dialog 自身に載せる。どちらもリングの出ない空の一歩に
+ * なるので、端では自分で折り返す。dialog でない覆い (投稿フォーム) も同じ規則を使う
+ */
+export function wrapTabFocus(container: HTMLElement, e: KeyboardEvent) {
+  if (e.key !== 'Tab') return
+  const focusable = Array.from(
+    container.querySelectorAll<HTMLElement>(FOCUSABLE),
+  ).filter((node) => node.checkVisibility?.() ?? true)
+  const first = focusable[0]
+  const last = focusable[focusable.length - 1]
+  if (!first || !last) {
+    e.preventDefault()
+    return
+  }
+  const active = document.activeElement
+  if (e.shiftKey ? active === first || active === container : active === last) {
+    e.preventDefault()
+    ;(e.shiftKey ? last : first).focus()
+  }
+}
 
 interface NativeDialogOptions {
   /** Called when user presses Escape (cancel event) */
@@ -18,7 +47,7 @@ interface NativeDialogOptions {
  *
  * Replaces usePortal + useFocusTrap:
  * - showModal() places the dialog in the top layer (no z-index / overflow issues)
- * - Native focus trap keeps Tab cycling inside the dialog
+ * - Tab は dialog の中で折り返す (onKeydown。modal の既定の挙動には任せない)
  * - cancel event (Escape key) fires onCancel callback
  * - ::backdrop pseudo-element replaces _dialogBackdrop div
  */
@@ -41,6 +70,11 @@ export function useNativeDialog(
     if (e.target === dialogRef.value) {
       options.onCancel?.()
     }
+  }
+
+  function onKeydown(e: KeyboardEvent) {
+    const el = dialogRef.value
+    if (el) wrapTabFocus(el, e)
   }
 
   watch(show, (val) => {
@@ -72,12 +106,31 @@ export function useNativeDialog(
     }
   })
 
+  // Android の戻るは overlayBackStack に登録した面しか閉じない。ここで登録すれば
+  // useNativeDialog を使う面すべてに効く (Esc と同じ onCancel を呼ぶ)
+  let unregisterBack: (() => void) | null = null
+  watch(
+    show,
+    (val) => {
+      if (val) {
+        const cancel = options.onCancel
+        if (cancel && !unregisterBack) unregisterBack = pushOverlay(cancel)
+      } else {
+        unregisterBack?.()
+        unregisterBack = null
+      }
+    },
+    { immediate: true },
+  )
+
   watch(dialogRef, (el, oldEl) => {
     oldEl?.removeEventListener('cancel', onCancel)
     oldEl?.removeEventListener('click', onClick)
+    oldEl?.removeEventListener('keydown', onKeydown)
     if (el) {
       el.addEventListener('cancel', onCancel)
       el.addEventListener('click', onClick)
+      el.addEventListener('keydown', onKeydown)
       // v-if mount: show watch may have fired before ref was assigned
       if (show.value && !el.open) {
         el.showModal()
@@ -93,8 +146,11 @@ export function useNativeDialog(
 
   onScopeDispose(() => {
     closeSeq++
+    unregisterBack?.()
+    unregisterBack = null
     dialogRef.value?.removeEventListener('cancel', onCancel)
     dialogRef.value?.removeEventListener('click', onClick)
+    dialogRef.value?.removeEventListener('keydown', onKeydown)
     if (dialogRef.value?.open) dialogRef.value.close()
   })
 }

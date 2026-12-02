@@ -171,6 +171,7 @@ function closePopup() {
             />
             <template v-else>{{ user.username }}</template>
           </span>
+          <span :class="$style.acct">@{{ user.username }}<template v-if="user.host">@{{ user.host }}</template></span>
           <slot name="badges" />
           <span v-if="relation?.isFollowing" :class="$style.relationBadge">{{ i18n.ts._mkUserListItem.following }}</span>
           <span
@@ -178,7 +179,6 @@ function closePopup() {
             :class="[$style.relationBadge, $style.relationDanger]"
           >{{ i18n.ts._mkUserListItem.blocking }}</span>
           <span v-if="relation?.isMuted" :class="$style.relationBadge">{{ i18n.ts._mkUserListItem.muted }}</span>
-          <span :class="$style.acct">@{{ user.username }}<template v-if="user.host">@{{ user.host }}</template></span>
         </div>
         <div v-if="relation?.isFollowed" :class="$style.relationBadgeRow">
           <span :class="$style.relationBadge">{{ i18n.ts._common.followsYou }}</span>
@@ -208,6 +208,8 @@ function closePopup() {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 /* self-chain で WebView2 の _button 特異度衝突に備える（将来 _button を併用する
    呼び出し元が出ても崩れないように）。 */
 .item.item {
@@ -228,8 +230,7 @@ function closePopup() {
   }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--nd-focus);
+    @include nd-focus-ring-inset;
   }
 }
 

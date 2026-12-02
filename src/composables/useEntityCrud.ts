@@ -77,6 +77,7 @@ export function useEntityCrud(type: EntityType, getColumn: () => DeckColumn) {
     const newName = await prompt({
       title: i18n.tsx._useEntityCrud.renameTitle({ label: config.label }),
       defaultValue: col.name ?? '',
+      okLabel: i18n.ts._common.rename,
     })
     if (!newName) return
     try {
@@ -96,7 +97,7 @@ export function useEntityCrud(type: EntityType, getColumn: () => DeckColumn) {
       toast.show(
         i18n.tsx._useEntityCrud.renameFailed({
           label: config.label,
-          code: err.displayCode,
+          hint: err.hint,
         }),
         'error',
       )
@@ -138,7 +139,7 @@ export function useEntityCrud(type: EntityType, getColumn: () => DeckColumn) {
       toast.show(
         i18n.tsx._useEntityCrud.deleteFailed({
           label: config.label,
-          code: err.displayCode,
+          hint: err.hint,
         }),
         'error',
       )

@@ -221,6 +221,8 @@ function handlePrimaryClick() {
 </template>
 
 <style module lang="scss">
+@use '@/styles/buttons' as *;
+
 .card {
   position: relative;
   display: flex;
@@ -302,8 +304,7 @@ function handlePrimaryClick() {
   flex-shrink: 1;
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: 2px;
+    @include nd-focus-ring;
     border-radius: var(--nd-radius-xs);
   }
 }
@@ -437,7 +438,7 @@ function handlePrimaryClick() {
   border-radius: var(--nd-radius-xs);
   color: var(--nd-fg);
   font-size: 13px;
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity-strong);
   transition:
     background var(--nd-duration-fast),
     color var(--nd-duration-fast),
@@ -447,6 +448,8 @@ function handlePrimaryClick() {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px, 1px);
 }
 
 .iconBtnDanger {
@@ -457,6 +460,7 @@ function handlePrimaryClick() {
 }
 
 .primaryBtn {
+  @include btn-primary-fill;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -466,19 +470,9 @@ function handlePrimaryClick() {
   font-size: 11px;
   font-weight: var(--nd-weight-bold);
   border-radius: var(--nd-radius-full);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   transition:
-    filter var(--nd-duration-fast),
+    background var(--nd-duration-fast),
     opacity var(--nd-duration-fast);
-
-  &:hover:not(:disabled) {
-    filter: brightness(1.1);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-  }
 }
 
 .installedBadge {

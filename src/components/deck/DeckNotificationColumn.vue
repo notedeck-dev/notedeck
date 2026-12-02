@@ -411,6 +411,8 @@ function probeSuspensions(items: NormalizedNotification[]) {
   }
 }
 const followRequestStates = ref<Record<string, 'accepted' | 'rejected'>>({})
+/** 行ごとの処理中の操作 (二度押し防止とスピナー) */
+const followRequestPending = ref<Record<string, 'accepted' | 'rejected'>>({})
 /** 全アカウント取得の進捗 (#1095)。取得中以外は null */
 const crossProgress = ref<SettleProgress | null>(null)
 
@@ -1439,6 +1441,9 @@ async function handleFollowRequest(
     adapter = getAdapter()
   }
   if (!adapter) return
+  const key = notificationKey(notif)
+  if (followRequestPending.value[key]) return
+  followRequestPending.value = { ...followRequestPending.value, [key]: action }
   try {
     if (action === 'accepted')
       await adapter.api.acceptFollowRequest(notif.user.id)
@@ -1456,8 +1461,16 @@ async function handleFollowRequest(
         [notificationKey(notif)]: action,
       }
     } else {
-      toast.show(appErr.message, 'error')
+      toast.show(
+        i18n.tsx._deckNotificationColumn.followRequestFailed({
+          hint: appErr.hint,
+        }),
+        'error',
+      )
     }
+  } finally {
+    const { [key]: _, ...rest } = followRequestPending.value
+    followRequestPending.value = rest
   }
 }
 
@@ -1640,6 +1653,7 @@ onUnmounted(() => {
             />
             <div
               :class="$style.notifItem"
+              tabindex="0"
               @contextmenu.prevent="openNotifMenu(notif, $event)"
             >
               <div :class="$style.notifLayout">
@@ -1779,11 +1793,11 @@ onUnmounted(() => {
                       </span>
                     </template>
                     <template v-else>
-                      <button :class="[$style.followRequestBtn, $style.acceptBtn]" @click="handleFollowRequest(notif, 'accepted')">
-                        <i class="ti ti-check" /> {{ i18n.ts._deckNotificationColumn.accept }}
+                      <button :class="[$style.followRequestBtn, $style.acceptBtn]" :disabled="!!followRequestPending[notificationKey(notif)]" @click="handleFollowRequest(notif, 'accepted')">
+                        <i :class="followRequestPending[notificationKey(notif)] === 'accepted' ? 'ti ti-loader-2 nd-spin' : 'ti ti-check'" /> {{ i18n.ts._deckNotificationColumn.accept }}
                       </button>
-                      <button :class="[$style.followRequestBtn, $style.rejectBtn]" @click="handleFollowRequest(notif, 'rejected')">
-                        <i class="ti ti-x" /> {{ i18n.ts._deckNotificationColumn.reject }}
+                      <button :class="[$style.followRequestBtn, $style.rejectBtn]" :disabled="!!followRequestPending[notificationKey(notif)]" @click="handleFollowRequest(notif, 'rejected')">
+                        <i :class="followRequestPending[notificationKey(notif)] === 'rejected' ? 'ti ti-loader-2 nd-spin' : 'ti ti-x'" /> {{ i18n.ts._deckNotificationColumn.reject }}
                       </button>
                     </template>
                   </div>
@@ -1919,8 +1933,6 @@ onUnmounted(() => {
 .notifScroller {
   flex: 1;
   overflow-x: clip;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .notifItem {
@@ -2277,6 +2289,11 @@ onUnmounted(() => {
   border-radius: var(--nd-radius-full);
   cursor: pointer;
   transition: background var(--nd-duration-fast) ease, filter var(--nd-duration-base);
+
+  &:disabled {
+    opacity: var(--nd-disabled-opacity);
+    cursor: default;
+  }
 }
 
 .acceptBtn {

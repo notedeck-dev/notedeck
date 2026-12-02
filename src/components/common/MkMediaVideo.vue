@@ -315,6 +315,8 @@ onUnmounted(() => {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .root {
   container-type: inline-size;
   position: relative;
@@ -324,7 +326,7 @@ onUnmounted(() => {
   color: #fff;
 
   &:focus-visible {
-    outline: none;
+    @include nd-focus-ring-inset;
   }
 
   &:fullscreen {
@@ -454,8 +456,7 @@ onUnmounted(() => {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: -2px;
+    @include nd-focus-ring-inset;
   }
 }
 

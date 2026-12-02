@@ -403,7 +403,7 @@ function handleReset() {
         @click="handleReset"
       >
         <i class="ti ti-trash" />
-        {{ confirmingReset ? i18n.ts._common.confirmReset : i18n.ts._common.resetAll }}
+        {{ confirmingReset ? i18n.ts._common.confirmReset : i18n.ts._common.resetAllToDefault }}
       </button>
     </div>
   </div>
@@ -428,8 +428,6 @@ function handleReset() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .section {
@@ -579,13 +577,15 @@ function handleReset() {
   height: 20px;
   border-radius: var(--nd-radius-sm);
   font-size: var(--nd-font-sm);
-  opacity: 0.4;
+  opacity: var(--nd-icon-opacity-dim);
   transition: opacity var(--nd-duration-base), color var(--nd-duration-base);
 
   &:hover {
     opacity: 1;
     color: var(--nd-accentText);
   }
+
+  @include touch-target(20px, 2px);
 }
 
 .slider {

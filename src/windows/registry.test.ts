@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { WINDOW_COMPONENTS } from '@/components/window/windowComponents'
+import { i18n } from '@/i18n'
 import type { DeckWindow } from '@/stores/windows'
 import {
   ALL_WINDOW_TYPES,
@@ -8,6 +9,7 @@ import {
   WINDOW_LABELS,
   WINDOW_REGISTRY,
   WINDOW_SIZES,
+  windowTitle,
 } from './registry'
 
 function win(type: string, props: Record<string, unknown>): DeckWindow {
@@ -92,5 +94,19 @@ describe('ウィンドウレジストリ (#794 W6)', () => {
         buildWindowUri(win('note-detail', { noteId: 'n1' }), null),
       ).toBeNull()
     })
+  })
+})
+
+describe('windowTitle', () => {
+  it('接続の編集ウィンドウは、新規作成のとき「接続を追加」を見出しにする', () => {
+    expect(windowTitle(win('connectionEdit', { templateId: 'openai' }))).toBe(
+      i18n.ts._connectionsContent.addConnection,
+    )
+    expect(windowTitle(win('connectionEdit', {}))).toBe(
+      i18n.ts._connectionsContent.addConnection,
+    )
+    expect(windowTitle(win('connectionEdit', { connectionId: 'c1' }))).toBe(
+      i18n.ts._windows.connectionEdit,
+    )
   })
 })

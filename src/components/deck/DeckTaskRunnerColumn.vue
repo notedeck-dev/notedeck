@@ -104,18 +104,18 @@ const groupedDefinitions = computed<TaskSection[]>(() => {
   if (pinned.length > 0) {
     sections.push({
       key: PINNED_KEY,
-      title: 'Pinned',
+      title: i18n.ts._deckTaskRunnerColumn.pinned,
       pinned: true,
       items: pinned,
     })
   }
-  // グループ未指定は最下段の "General" に送る（VSCode の none に相当）
+  // グループ未指定は最下段の「その他」に送る（VSCode の none に相当）
   const keys = [...groups.keys()].filter((k) => k !== UNGROUPED_KEY)
   if (groups.has(UNGROUPED_KEY)) keys.push(UNGROUPED_KEY)
   for (const k of keys) {
     sections.push({
       key: k,
-      title: k === UNGROUPED_KEY ? 'General' : k,
+      title: k === UNGROUPED_KEY ? i18n.ts._deckTaskRunnerColumn.ungrouped : k,
       pinned: false,
       items: groups.get(k) ?? [],
     })
@@ -520,7 +520,7 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   height: 28px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   transition:
     background var(--nd-duration-fast),
     opacity var(--nd-duration-fast);
@@ -732,8 +732,16 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
     border-top: 1px solid color-mix(in srgb, var(--nd-divider) 40%, transparent);
   }
 
-  &:hover .aiTrigger {
+  &:hover .aiTrigger,
+  &:focus-within .aiTrigger {
     opacity: 0.7;
+  }
+
+  // タッチ環境では常時表示（hover が無いため）
+  @media (hover: none) {
+    .aiTrigger {
+      opacity: 0.7;
+    }
   }
 }
 
@@ -750,6 +758,8 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   transition: background var(--nd-duration-base);
 
   &:hover { background: var(--nd-buttonHoverBg); }
+  // 行はカラムの端まであるので、外側のリングは .scroll の overflow で切れる
+  &:focus-visible { @include nd-focus-ring-inset; }
 }
 
 .runIcon {
@@ -820,8 +830,7 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
 
   &:focus-visible {
     opacity: 1;
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: -2px;
+    @include nd-focus-ring-inset;
   }
 
   &:hover {
@@ -832,6 +841,8 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
 
 .statusBadge {
   flex-shrink: 0;
+  // 入力数のバッジ (.runBadge) の有無で左右にずれないよう、常に行の右端に置く
+  order: 1;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -844,8 +855,8 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   opacity: 0.75;
 
   &.statusOk {
-    background: color-mix(in srgb, var(--nd-mfmSuccess, #4a8) 14%, transparent);
-    color: var(--nd-mfmSuccess, #4a8);
+    background: color-mix(in srgb, var(--nd-success) 14%, transparent);
+    color: var(--nd-success);
     opacity: 1;
   }
   &.statusError {
@@ -872,13 +883,14 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   transition: background var(--nd-duration-base);
 
   &:hover { background: var(--nd-buttonHoverBg); }
+  &:focus-visible { @include nd-focus-ring-inset; }
   &.selected { background: var(--nd-accent-subtle, var(--nd-buttonHoverBg)); }
   & + & { border-top: 1px solid color-mix(in srgb, var(--nd-divider) 40%, transparent); }
 }
 
 .runItemIcon { flex-shrink: 0; }
 .statusRunning .runItemIcon { color: var(--nd-accentText); }
-.statusOk .runItemIcon { color: var(--nd-mfmSuccess, #4a8); }
+.statusOk .runItemIcon { color: var(--nd-success); }
 .statusError .runItemIcon { color: var(--nd-love); }
 
 .runItemBody {
@@ -921,7 +933,7 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   font-size: var(--nd-font-md);
 
   &.statusRunning { background: color-mix(in srgb, var(--nd-accent) 18%, transparent); color: var(--nd-accentText); }
-  &.statusOk { background: color-mix(in srgb, var(--nd-mfmSuccess, #4a8) 18%, transparent); color: var(--nd-mfmSuccess, #4a8); }
+  &.statusOk { background: color-mix(in srgb, var(--nd-success) 18%, transparent); color: var(--nd-success); }
   &.statusError { background: color-mix(in srgb, var(--nd-love) 18%, transparent); color: var(--nd-love); }
 }
 

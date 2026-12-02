@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { type Ref, ref, type ShallowRef, shallowRef } from 'vue'
 import { type ParsedPluginMeta, parsePluginMeta } from '@/aiscript/plugin-api'
 import { i18n } from '@/i18n'
+import { misskeyPermissionLabel } from '@/permissions/misskeyPermissionLabel'
 import {
   type DistributableKind,
   type DistributableMeta,
@@ -34,6 +35,7 @@ import {
 } from '@/stores/skills'
 import { type ThemeItem, useThemeStore } from '@/stores/theme'
 import { useWidgetsStore, type WidgetItem } from '@/stores/widgets'
+import { AppError } from '@/utils/errors'
 
 const STORE_BASE_URL = 'https://store.notedeck.io'
 const CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
@@ -223,10 +225,17 @@ async function computeSha512(source: string): Promise<string> {
     .join('')
 }
 
+/** 配布ソースを取る。失敗は利用者向けの文で throw (インストール失敗の行にそのまま出る) */
 async function fetchSourceText(url: string): Promise<string> {
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.text()
+  let failure: AppError
+  try {
+    const res = await fetch(url)
+    if (res.ok) return await res.text()
+    failure = new AppError('API', url, `HTTP ${res.status}`)
+  } catch {
+    failure = new AppError('NETWORK', url)
+  }
+  throw new Error(i18n.tsx._misstore.sourceFetchFailed({ hint: failure.hint }))
 }
 
 /** 更新確認の主表示はレジストリの updatedAt (#1040)。ロケール非依存で整形する */
@@ -403,15 +412,17 @@ function createRegistryFeed<E extends StoreEntryBase>(
     }
     loading.value = true
     error.value = null
+    const url = `${STORE_BASE_URL}/registry/${registryKey}.json`
     try {
-      const res = await fetch(`${STORE_BASE_URL}/registry/${registryKey}.json`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const res = await fetch(url)
+      if (!res.ok) throw new AppError('API', url, `HTTP ${res.status}`)
       const data = await res.json()
       entries.value = data[registryKey] ?? []
       lastFetchedAt = Date.now()
       recordBaselines(entries.value)
     } catch (e) {
-      error.value = e instanceof Error ? e.message : 'fetch failed'
+      const failure = e instanceof AppError ? e : new AppError('NETWORK', url)
+      error.value = i18n.tsx._misstore.sourceFetchFailed({ hint: failure.hint })
     } finally {
       loading.value = false
     }
@@ -636,7 +647,9 @@ export const useMisStoreStore = defineStore('misstore', () => {
       const before = new Set(existing.extra.permissions ?? [])
       const added = (meta.permissions ?? []).filter((p) => !before.has(p))
       return added.length > 0
-        ? i18n.tsx._misstore.newPermissions({ permissions: added.join(', ') })
+        ? i18n.tsx._misstore.newPermissions({
+            permissions: added.map(misskeyPermissionLabel).join(', '),
+          })
         : null
     },
     diff: (existing, { source }) => ({ old: existing.content, new: source }),

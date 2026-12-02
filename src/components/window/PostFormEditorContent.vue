@@ -26,6 +26,7 @@ import {
   type PostFormButtonId,
   usePostFormStore,
 } from '@/stores/postForm'
+import { useToast } from '@/stores/toast'
 import { useIsCompactLayout } from '@/stores/ui'
 
 const CodeEditor = defineAsyncComponent(
@@ -164,7 +165,7 @@ function applyFromCode() {
 }
 
 // ── Actions ──
-const { copied: copiedMessage, showCopied } = useClipboardFeedback()
+const { copied: copiedMessage, copyToClipboard } = useClipboardFeedback()
 const { confirming: confirmingReset, trigger: triggerReset } =
   useDoubleConfirm()
 
@@ -180,19 +181,17 @@ function handleReset() {
 }
 
 async function exportList() {
-  try {
-    await navigator.clipboard.writeText(itemsToJson())
-    showCopied()
-  } catch {
-    /* clipboard access denied */
-  }
+  await copyToClipboard(itemsToJson())
 }
 
 async function importList() {
   try {
     const text = await navigator.clipboard.readText()
     const parsed = JSON5.parse(text)
-    if (!Array.isArray(parsed)) return
+    if (!Array.isArray(parsed)) {
+      useToast().show(i18n.ts._common.importFailed, 'error')
+      return
+    }
     const filtered = parsed.filter(
       (x): x is PostFormButtonId =>
         typeof x === 'string' &&
@@ -200,7 +199,7 @@ async function importList() {
     )
     items.value = [...new Set(filtered)]
   } catch {
-    /* clipboard access denied or invalid */
+    useToast().show(i18n.ts._common.importFailed, 'error')
   }
 }
 </script>
@@ -357,7 +356,6 @@ async function importList() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .sectionHeader {
@@ -431,12 +429,18 @@ async function importList() {
   opacity: 0;
   transition: opacity var(--nd-duration-fast);
 
-  .btn:hover & {
+  .btn:hover &,
+  .btn:focus-within & {
     opacity: 1;
   }
 
   &:hover {
     color: var(--nd-love);
+  }
+
+  // ホバーの無い端末では常に出す
+  @media (hover: none) {
+    opacity: 1;
   }
 }
 

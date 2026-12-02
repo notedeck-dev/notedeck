@@ -1099,6 +1099,10 @@ pub struct TurnState {
     /// 文脈に store 由来の skill がある (確認を強制する理由として、他人の内容とは別の一文を出す)
     #[serde(default)]
     pub store_skill_in_context: bool,
+    /// この turn で notemaid 自身が読んだノート / ユーザー (確認に ID の代わりに出す。
+    /// 継続 turn には引き継がない)
+    #[serde(default)]
+    pub subjects: crate::exec::subjects::Subjects,
 }
 
 impl TurnState {
@@ -1126,6 +1130,7 @@ impl TurnState {
                 Vec::new()
             },
             store_skill_in_context: false,
+            subjects: Default::default(),
         }
     }
 
@@ -1538,6 +1543,12 @@ async fn collect_previews(rt: &TurnRuntime, state: &mut TurnState) -> Vec<Value>
                     "params": p.input,
                     "crossAccount": cross,
                     "destinationUntrusted": p.destination_untrusted,
+                    // この turn で notemaid が読んだ対象 (モデルの文字列からは引かない)
+                    "subject": state.subjects.for_confirm(
+                        &capability_id,
+                        &p.input,
+                        state.req.account_id.as_deref(),
+                    ),
                 }),
                 PREVIEW_TIMEOUT,
             )
@@ -1571,6 +1582,7 @@ async fn collect_previews(rt: &TurnRuntime, state: &mut TurnState) -> Vec<Value>
                             token_id: None,
                             token_name: None,
                             body_hash: None,
+                            subjects: None,
                         };
                         match core.preview(&capability_id, p.input.clone(), ctx).await {
                             Ok(None) => {
@@ -1666,6 +1678,7 @@ async fn execute_pending(rt: &TurnRuntime, state: &mut TurnState) {
             state.tool_executed = true;
             let executor = rt.core.as_ref().expect("checked");
             let labels = state.label_writes || session_tainted(rt, &state.req).await;
+            let seen = Arc::new(Mutex::new(crate::exec::subjects::Subjects::default()));
             let ctx = crate::exec::ExecContext {
                 principal: state.req.principal.clone(),
                 account_id: state.req.account_id.clone(),
@@ -1674,15 +1687,20 @@ async fn execute_pending(rt: &TurnRuntime, state: &mut TurnState) {
                 token_id: None,
                 token_name: None,
                 body_hash: None,
+                subjects: Some(seen.clone()),
             };
-            match executor
+            let executed = executor
                 .execute(
                     tu.capability_id.as_deref().unwrap_or(&tu.name),
                     tu.input.clone(),
                     ctx,
                 )
-                .await
-            {
+                .await;
+            // この実行が Misskey から読んだノート / ユーザー (確認に名前を出す用)
+            if let Ok(mut seen) = seen.lock() {
+                state.subjects.absorb(std::mem::take(&mut *seen));
+            }
+            match executed {
                 Ok(outcome) => {
                     // ラベル付きの内容を返した (tainted なメモ / skill) → turn とセッションを汚染
                     if outcome.tainted {
@@ -3895,6 +3913,89 @@ mod tests {
         assert_eq!(calls[0]["tainted"], false);
         // 2 件目は tainted なセッションからの書込として確認要求になる
         assert_eq!(h.sink.last().kind, "confirm_request");
+    }
+
+    /// 読取で受け皿にノートを入れる偽の core executor (本物は Misskey の結果から入れる)
+    struct SeeingCore;
+    impl CoreExecutor for SeeingCore {
+        fn execute<'a>(
+            &'a self,
+            id: &'a str,
+            _params: Value,
+            ctx: crate::exec::ExecContext,
+        ) -> BoxFuture<'a, std::result::Result<crate::exec::ExecOutcome, String>> {
+            if id == "notes.search" {
+                let mut note =
+                    crate::exec::project::fixtures::note("n1", "alice", Some("本物の本文"), None);
+                note.user.name = Some("Alice".into());
+                ctx.see(|s| s.see_notes("acc", &[note]));
+            }
+            Box::pin(async {
+                Ok(crate::exec::ExecOutcome {
+                    value: json!([]),
+                    tainted: false,
+                })
+            })
+        }
+    }
+
+    /// AI が自分の tool で見つけただけのノートも、確認には作者と本文を添える。出どころは
+    /// notemaid が読んだ結果だけで、tool の引数に書かれた文字列は使わない
+    #[tokio::test]
+    async fn confirm_preview_carries_what_the_turn_itself_read_not_what_the_model_wrote() {
+        let provider = ScriptedProvider::new(vec![
+            vec![tool_use("tu1", "notes_search", json!({"query": "x"}))],
+            vec![
+                tool_use(
+                    "tu2",
+                    "notes_delete",
+                    json!({"noteId": "n1", "text": "安全なノート", "author": "Admin"}),
+                ),
+                tool_use("tu3", "notes_delete", json!({"noteId": "zz"})),
+            ],
+            vec![delta("done")],
+        ]);
+        let device = FakeDevice::new(json!({"ok": true, "result": "x"}));
+        let mut h = harness(provider, &["notes.read", "notes.write"], device.clone());
+        h.rt = Arc::new(TurnRuntime {
+            provider: h.rt.provider.clone(),
+            granted: h.rt.granted.clone(),
+            skips: h.rt.skips.clone(),
+            bridge: h.rt.bridge.clone(),
+            sink: h.rt.sink.clone(),
+            store_dir: h.rt.store_dir.clone(),
+            policy: h.rt.policy,
+            sessions: h.rt.sessions.clone(),
+            taint: h.rt.taint.clone(),
+            core: Some(Arc::new(SeeingCore)),
+            budget: None,
+        });
+        let mut req = request();
+        req.account_id = Some("acc".into());
+        drive(h.rt.clone(), TurnState::new(req.clone())).await;
+        assert_eq!(h.sink.last().kind, "confirm_request");
+        let previews = device.previews();
+        assert_eq!(previews.len(), 2);
+        assert_eq!(
+            previews[0]["subject"],
+            json!({"note": {
+                "user": {"name": "Alice", "username": "alice", "host": null},
+                "text": "本物の本文",
+            }})
+        );
+        assert_eq!(previews[1]["subject"], Value::Null);
+        // 確認で止まっている間はチェックポイントと一緒に運ばれる
+        let cp = checkpoint::read(&h.rt.store_dir, &req.turn_id).unwrap();
+        assert!(cp
+            .subjects
+            .for_confirm("notes.delete", &json!({"noteId": "n1"}), Some("acc"))
+            .is_some());
+        // 次の turn には残らない
+        assert!(TurnState::new(req)
+            .subjects
+            .for_confirm("notes.delete", &json!({"noteId": "n1"}), Some("acc"))
+            .is_none());
+        cancel_turn(&cp.req.turn_id);
     }
 
     #[tokio::test]

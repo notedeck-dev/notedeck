@@ -15,7 +15,10 @@ import {
   listApiTokens,
   revokeApiToken,
 } from '@/composables/httpApiServer'
-import { useClipboardFeedback } from '@/composables/useClipboardFeedback'
+import {
+  useClipboardFeedback,
+  writeClipboardText,
+} from '@/composables/useClipboardFeedback'
 import { useDoubleConfirm } from '@/composables/useDoubleConfirm'
 import { useEditorTabs } from '@/composables/useEditorTabs'
 import { useLoopbackConsent } from '@/composables/useLoopbackConsent'
@@ -39,6 +42,7 @@ import {
   resolvePermissions,
 } from '@/permissions/schema'
 import {
+  confirmSkipKeyParts,
   defaultPermissionsFile,
   normalizePermissionsFile,
   removeConfirmSkip,
@@ -48,6 +52,7 @@ import {
 import { isExposed } from '@/settings/exposure'
 import { useClientLayerStore } from '@/stores/clientLayer'
 import { usePluginsStore } from '@/stores/plugins'
+import { useToast } from '@/stores/toast'
 import { useUiStore } from '@/stores/ui'
 import { useWidgetsStore } from '@/stores/widgets'
 import { useWindowsStore } from '@/stores/windows'
@@ -345,9 +350,12 @@ async function revokeToken(id: string): Promise<void> {
   }
 }
 
-function copyCreatedToken(): void {
+async function copyCreatedToken(): Promise<void> {
   if (!createdToken.value) return
-  navigator.clipboard.writeText(createdToken.value.token)
+  if (!(await writeClipboardText(createdToken.value.token))) {
+    useToast().show(i18n.ts._common.copyFailed, 'error')
+    return
+  }
   copied.value = true
   setTimeout(() => {
     copied.value = false
@@ -363,9 +371,12 @@ const mcpCommand = computed(() =>
     : '',
 )
 const mcpCopied = ref(false)
-function copyMcpCommand(): void {
+async function copyMcpCommand(): Promise<void> {
   if (!mcpCommand.value) return
-  navigator.clipboard.writeText(mcpCommand.value)
+  if (!(await writeClipboardText(mcpCommand.value))) {
+    useToast().show(i18n.ts._common.copyFailed, 'error')
+    return
+  }
   mcpCopied.value = true
   setTimeout(() => {
     mcpCopied.value = false
@@ -403,9 +414,12 @@ const mcpStdioConfig = computed(() => {
   )
 })
 const mcpStdioCopied = ref(false)
-function copyMcpStdioConfig(): void {
+async function copyMcpStdioConfig(): Promise<void> {
   if (!mcpStdioConfig.value) return
-  navigator.clipboard.writeText(mcpStdioConfig.value)
+  if (!(await writeClipboardText(mcpStdioConfig.value))) {
+    useToast().show(i18n.ts._common.copyFailed, 'error')
+    return
+  }
   mcpStdioCopied.value = true
   setTimeout(() => {
     mcpStdioCopied.value = false
@@ -495,6 +509,8 @@ interface ConfirmSkipEntry {
   scope: string
   capabilityId: string
   label: string
+  /** 引数ごとに記憶する操作の、引数の部分 (`target=user`) */
+  params: string | null
   /** plugin 行のみ: どの個体 (プラグイン / ウィジェット) の記憶か */
   owner: string | null
 }
@@ -508,15 +524,19 @@ function confirmSkipEntriesFor(id: ProfiledPrincipalId): ConfirmSkipEntry[] {
         ? Object.keys(skips).filter((s) => s.startsWith('plugin:'))
         : []
   return scopes.flatMap((scope) =>
-    (skips[scope] ?? []).map((capabilityId) => ({
-      scope,
-      capabilityId,
-      label: getCapability(capabilityId)?.label ?? capabilityId,
-      owner:
-        id === 'plugin'
-          ? pluginOwnerLabel(scope.slice('plugin:'.length))
-          : null,
-    })),
+    (skips[scope] ?? []).map((capabilityId) => {
+      const parts = confirmSkipKeyParts(capabilityId)
+      return {
+        scope,
+        capabilityId,
+        label: getCapability(parts.capabilityId)?.label ?? parts.capabilityId,
+        params: parts.params,
+        owner:
+          id === 'plugin'
+            ? pluginOwnerLabel(scope.slice('plugin:'.length))
+            : null,
+      }
+    }),
   )
 }
 
@@ -636,6 +656,7 @@ function handleReset() {
               >
                 <i class="ti ti-shield-check" :class="$style.tokenIcon" />
                 <span :class="$style.tokenName">{{ entry.label }}</span>
+                <span v-if="entry.params" :class="$style.skipOwner">{{ entry.params }}</span>
                 <span v-if="entry.owner" :class="$style.skipOwner">{{ entry.owner }}</span>
                 <button
                   class="_button"
@@ -832,7 +853,7 @@ function handleReset() {
         @click="handleReset"
       >
         <i class="ti ti-trash" />
-        {{ confirmingReset ? i18n.ts._common.confirmReset : i18n.ts._common.resetAll }}
+        {{ confirmingReset ? i18n.ts._common.confirmReset : i18n.ts._common.resetAllToDefault }}
       </button>
     </div>
   </div>
@@ -858,8 +879,6 @@ function handleReset() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .codePanel {
@@ -870,8 +889,6 @@ function handleReset() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .codeHint {
@@ -1091,7 +1108,7 @@ function handleReset() {
   font-size: var(--nd-font-sm);
 
   &:hover:not(:disabled) { background: var(--nd-buttonHoverBg); }
-  &:disabled { opacity: 0.5; }
+  &:disabled { opacity: var(--nd-disabled-opacity); }
 }
 
 .tokenCreated {

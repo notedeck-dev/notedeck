@@ -93,7 +93,7 @@ export function useCrossAccountNoteActions() {
           console.error('[crossAction:unreact]', err2.code, err2.message)
           toast.show(
             i18n.tsx._useCrossAccountNoteActions.unreactFailed({
-              code: err2.displayCode,
+              hint: err2.hint,
             }),
             'error',
           )
@@ -103,7 +103,7 @@ export function useCrossAccountNoteActions() {
       console.error('[crossAction:react]', err.code, err.message)
       toast.show(
         i18n.tsx._useCrossAccountNoteActions.reactionFailed({
-          code: err.displayCode,
+          hint: err.hint,
         }),
         'error',
       )
@@ -136,7 +136,7 @@ export function useCrossAccountNoteActions() {
       console.error('[crossAction:renote]', err.code, err.message)
       toast.show(
         i18n.tsx._useCrossAccountNoteActions.renoteFailed({
-          code: err.displayCode,
+          hint: err.hint,
         }),
         'error',
       )

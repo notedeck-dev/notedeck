@@ -6,6 +6,7 @@ import type {
   ServerAdapter,
   UserRelation,
 } from '@/adapters/types'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkFollowButton from '@/components/common/MkFollowButton.vue'
 import MkUserListItem from '@/components/common/MkUserListItem.vue'
@@ -16,7 +17,6 @@ import { i18n } from '@/i18n'
 import type { FollowApi, FollowState } from '@/services/followTransition'
 import { webUiUrl } from '@/services/safeUrl'
 import { isGuestAccount, useAccountsStore } from '@/stores/accounts'
-import { useToast } from '@/stores/toast'
 import { AppError } from '@/utils/errors'
 
 const props = defineProps<{
@@ -31,7 +31,6 @@ const props = defineProps<{
 const { forView } = useMultiAccountAdapters()
 
 const accountsStore = useAccountsStore()
-const toast = useToast()
 
 type TabType = 'following' | 'followers'
 const activeTab = ref<TabType>(props.initialTab ?? 'following')
@@ -59,8 +58,10 @@ let lastRelationId: string | undefined
 const {
   items: users,
   isLoading,
+  appError: listError,
   load: loadUsers,
   loadMore: loadMoreUsers,
+  retry: retryUsers,
   reset: resetUsers,
 } = usePaginatedList<NormalizedUser>({
   fetch: async (untilId) => {
@@ -93,27 +94,35 @@ const {
   onError: (e) => {
     const err = AppError.from(e)
     console.error('[follow:load]', err.code, err.message)
-    toast.show(
-      i18n.tsx._followListContent.fetchFailed({ code: err.displayCode }),
-      'error',
-    )
   },
 })
 
-onMounted(async () => {
+/** adapter の用意の失敗。一覧の取得の失敗 (listError) と同じ場所に出す */
+const initError = ref<AppError | null>(null)
+const error = computed(() => initError.value ?? listError.value)
+
+async function init() {
   if (!account) return
+  initError.value = null
   try {
     adapter = await forView(account.id)
     await loadUsers()
   } catch (e) {
-    const err = AppError.from(e)
-    console.error('[follow:init]', err.code, err.message)
-    toast.show(
-      i18n.tsx._followListContent.loadFailed({ code: err.displayCode }),
-      'error',
+    initError.value = AppError.from(e)
+    console.error(
+      '[follow:init]',
+      initError.value.code,
+      initError.value.message,
     )
   }
-})
+}
+
+onMounted(init)
+
+function retry() {
+  if (adapter) void retryUsers()
+  else void init()
+}
 
 watch(activeTab, () => {
   resetUsers()
@@ -230,9 +239,19 @@ function resolvePendingFor(userId: string) {
       </MkUserListItem>
 
       <div v-if="isLoading" :class="$style.stateMsg"><LoadingSpinner /></div>
-      <div v-else-if="users.length === 0" :class="$style.stateMsg">
-        {{ activeTab === 'following' ? i18n.ts._followListContent.noFollowing : i18n.ts._followListContent.noFollowers }}
-      </div>
+      <ColumnEmptyState
+        v-else-if="error"
+        :error="error"
+        :account-id="accountId"
+        is-error
+        :cta-label="i18n.ts._common.retry"
+        cta-icon="ti-refresh"
+        @cta="retry"
+      />
+      <ColumnEmptyState
+        v-else-if="users.length === 0"
+        :message="activeTab === 'following' ? i18n.ts._followListContent.noFollowing : i18n.ts._followListContent.noFollowers"
+      />
     </div>
   </div>
 </template>
@@ -277,8 +296,6 @@ function resolvePendingFor(userId: string) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
 }
 
 .cardBadge {

@@ -21,6 +21,32 @@ use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::sync::{mpsc, oneshot, watch, Notify};
 
+/// 繋がっていない理由の種別。文は端末が辞書で引く (`_aiHeartbeatSection._runtimeDisconnected`)
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+// 中継はデスクトップだけ (モバイルは作らない)
+#[cfg_attr(not(desktop), allow(dead_code))]
+pub enum RelayErrorKind {
+    /// 繋ぐ先に相手が居ない (socket が無い / 古い socket だけ残っている)
+    NotRunning,
+    /// OS に接続を拒まれた (権限)
+    Denied,
+    /// 繋がっていた接続が切れた
+    Closed,
+    /// 分類できない失敗。`last_error` を画面に添える
+    Other,
+}
+
+#[cfg_attr(not(desktop), allow(dead_code))]
+fn classify_connect_error(kind: std::io::ErrorKind) -> RelayErrorKind {
+    use std::io::ErrorKind;
+    match kind {
+        ErrorKind::NotFound | ErrorKind::ConnectionRefused => RelayErrorKind::NotRunning,
+        ErrorKind::PermissionDenied => RelayErrorKind::Denied,
+        _ => RelayErrorKind::Other,
+    }
+}
+
 /// 状態面 (`nd:client-layer-state` と `client_layer_state` コマンド)
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
@@ -32,7 +58,9 @@ pub struct ClientLayerState {
     pub daemon_version: Option<String>,
     /// 接続先のマニフェストの指紋がこのアプリと一致するか (未接続なら None)
     pub fingerprint_match: Option<bool>,
+    /// 英語のまま (繋ぐ先 + OS のエラー)。開発者向け。画面に出すのは種別が `other` のときだけ
     pub last_error: Option<String>,
+    pub last_error_kind: Option<RelayErrorKind>,
     /// 再接続の回数
     pub reconnects: u32,
     /// イベントの連番に欠落を見た回数 (再送はしない。復帰の catch-up が埋める)
@@ -97,6 +125,7 @@ pub fn disable(reason: &str) {
             s.backend = "embedded".into();
             s.connected = false;
             s.last_error = Some(reason.to_string());
+            s.last_error_kind = Some(RelayErrorKind::Other);
         });
     }
 }
@@ -185,6 +214,7 @@ impl RelayClient {
         self.update_state(|s| {
             s.socket = Some(display);
             s.last_error = None;
+            s.last_error_kind = None;
         });
         self.switch.notify_one();
     }
@@ -238,6 +268,7 @@ impl RelayClient {
                     self.update_state(|s| {
                         s.connected = false;
                         s.last_error = Some(format!("{endpoint}: {e}"));
+                        s.last_error_kind = Some(classify_connect_error(e.kind()));
                     });
                 }
             }
@@ -288,6 +319,7 @@ impl RelayClient {
             s.daemon_version = None;
             s.fingerprint_match = None;
             s.last_error = Some(reason.to_string());
+            s.last_error_kind = Some(RelayErrorKind::Closed);
         });
     }
 
@@ -352,6 +384,7 @@ impl RelayClient {
                         s.daemon_version = Some(version.clone());
                         s.fingerprint_match = Some(matches);
                         s.last_error = None;
+                        s.last_error_kind = None;
                     });
                     let _ = self.ready.send(true);
                     let hook = self.on_connected.lock().ok().and_then(|h| h.clone());
@@ -678,11 +711,72 @@ mod tests {
             Arc::new(|_| {}),
             Arc::new(|_, _, _| Box::pin(async { Err("none".into()) })),
         );
-        client.update_state(|s| s.last_error = Some("old.sock: gone".into()));
+        client.update_state(|s| {
+            s.last_error = Some("old.sock: gone".into());
+            s.last_error_kind = Some(RelayErrorKind::NotRunning);
+        });
         client.switch_to(Endpoint::Unix(dir.path().join("new.sock")));
         let s = client.state_snapshot();
         assert!(s.last_error.is_none());
+        assert!(s.last_error_kind.is_none());
         assert!(s.socket.unwrap().ends_with("new.sock"));
+    }
+
+    #[test]
+    fn a_connect_failure_is_classified_by_what_the_user_can_do() {
+        use std::io::ErrorKind;
+        // socket が無い / 古い socket だけ残っている = 相手が動いていない
+        assert_eq!(
+            classify_connect_error(ErrorKind::NotFound),
+            RelayErrorKind::NotRunning
+        );
+        assert_eq!(
+            classify_connect_error(ErrorKind::ConnectionRefused),
+            RelayErrorKind::NotRunning
+        );
+        assert_eq!(
+            classify_connect_error(ErrorKind::PermissionDenied),
+            RelayErrorKind::Denied
+        );
+        assert_eq!(
+            classify_connect_error(ErrorKind::Unsupported),
+            RelayErrorKind::Other
+        );
+    }
+
+    #[tokio::test]
+    async fn a_failed_connect_reports_the_kind_and_keeps_the_detail() {
+        let dir = tempfile::tempdir().unwrap();
+        let client = Arc::new(RelayClient::new(
+            Endpoint::Unix(dir.path().join("none.sock")),
+            Arc::new(|_, _| {}),
+            Arc::new(|_| {}),
+            Arc::new(|_, _, _| Box::pin(async { Err("none".into()) })),
+        ));
+        let runner = tokio::spawn(client.clone().run());
+        for _ in 0..200 {
+            if client.state_snapshot().last_error.is_some() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        runner.abort();
+        let s = client.state_snapshot();
+        assert_eq!(s.last_error_kind, Some(RelayErrorKind::NotRunning));
+        // 繋ぐ先と OS のエラーは自己診断向けに残す
+        assert!(s.last_error.unwrap().contains("none.sock"));
+    }
+
+    #[test]
+    fn the_error_kind_reaches_the_frontend_in_camel_case() {
+        let s = ClientLayerState {
+            last_error_kind: Some(RelayErrorKind::NotRunning),
+            ..Default::default()
+        };
+        assert_eq!(
+            serde_json::to_value(&s).unwrap()["lastErrorKind"],
+            "notRunning"
+        );
     }
 
     #[tokio::test]

@@ -239,7 +239,9 @@ describe('useMisStoreStore registry fetch', () => {
     const store = useMisStoreStore()
     fetchMock.mockResolvedValue(httpError(500))
     await store.feed('plugin').fetch()
-    expect(store.feed('plugin').error).toBe('HTTP 500')
+    expect(store.feed('plugin').error).toMatch(
+      /^配布元から取得できませんでした。/,
+    )
     expect(store.feed('plugin').entries).toHaveLength(0)
     expect(store.feed('plugin').loading).toBe(false)
   })
@@ -248,7 +250,10 @@ describe('useMisStoreStore registry fetch', () => {
     const store = useMisStoreStore()
     fetchMock.mockRejectedValue(new Error('offline'))
     await store.feed('plugin').fetch()
-    expect(store.feed('plugin').error).toBe('offline')
+    expect(store.feed('plugin').error).toMatch(
+      /^配布元から取得できませんでした。/,
+    )
+    expect(store.feed('plugin').error).not.toContain('offline')
     expect(store.feed('plugin').loading).toBe(false)
   })
 
@@ -284,6 +289,27 @@ describe('fetchWidgetSource', () => {
     fetchMock.mockResolvedValue(okText(source))
     const entry = widgetEntry({ sha512: sha512Hex('line1\nline2') })
     await expect(store.fetchWidgetSource(entry)).resolves.toBe(source)
+  })
+
+  it('配布元が HTTP エラーなら利用者向けの文で失敗する (生の HTTP 503 だけにしない)', async () => {
+    const store = useMisStoreStore()
+    fetchMock.mockResolvedValue(httpError(503))
+    const err = await store
+      .fetchWidgetSource(widgetEntry({ sha512: 'x' }))
+      .catch((e: unknown) => e)
+    expect((err as Error).message).toMatch(/^配布元から取得できませんでした。/)
+    expect((err as Error).message).toContain('HTTP 503')
+  })
+
+  it('配布元に繋がらなければ回線の案内を出す (fetch の生の文言を出さない)', async () => {
+    const store = useMisStoreStore()
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    const err = await store
+      .fetchWidgetSource(widgetEntry({ sha512: 'x' }))
+      .catch((e: unknown) => e)
+    expect((err as Error).message).toMatch(/^配布元から取得できませんでした。/)
+    expect((err as Error).message).toContain('ネットワークを確認')
+    expect((err as Error).message).not.toContain('Failed to fetch')
   })
 
   it('rejects on hash mismatch', async () => {
@@ -707,7 +733,7 @@ describe('installPlugin', () => {
       },
     ])
     const opts = h.confirm.mock.calls[0]?.[0] as Record<string, unknown>
-    expect(opts.message).toContain('新しい権限: write:notes')
+    expect(opts.message).toContain('新しい権限: ノートを作成・削除する')
     expect(opts.type).toBe('warning')
     expect(h.pluginsStore.applyStoreUpdate).toHaveBeenCalledWith(
       'p1',
@@ -1449,7 +1475,7 @@ describe('更新適用 (#1040)', () => {
       store.update('plugin', pluginEntry({ sha512: sha512Hex(newSrc) })),
     ).resolves.toBe(true)
     const opts = h.confirm.mock.calls[0]?.[0] as Record<string, unknown>
-    expect(opts.message).toContain('新しい権限: write:notes')
+    expect(opts.message).toContain('新しい権限: ノートを作成・削除する')
     expect(opts.type).toBe('warning')
     expect(opts.diff).toMatchObject({ new: newSrc, language: 'aiscript' })
     expect(h.pluginsStore.applyStoreUpdate).toHaveBeenCalledWith(

@@ -32,6 +32,22 @@ export function authErrorMessage(): string {
   return i18n.ts._errors.authRequired
 }
 
+/**
+ * 既知の失敗を「何が起きたか + 次の手」の一文にする。toast (`AppError.hint`) と
+ * 空表示 (ColumnEmptyState) が同じ文を出すための唯一の対応表。未知は null
+ */
+export function knownErrorHint(err: AppError): string | null {
+  if (err.code === 'OFFLINE_MODE') return i18n.ts._errors.offlineModeHint
+  if (err.isAuth) return authErrorMessage()
+  if (err.isRateLimited) return i18n.ts._errors.rateLimited
+  if (err.isNetwork) return i18n.ts._errors.network
+  // Misskey が 5xx で返す内部エラーと、応答を解釈できなかった場合。利用者が
+  // 打てる手は同じ (待つ) なので、コードは見せない
+  if (err.apiCode === 'INTERNAL_ERROR') return i18n.ts._errors.serverError
+  if (err.code === 'JSON') return i18n.ts._errors.invalidResponse
+  return null
+}
+
 /** サーバーが「この資格情報では通せない」と返すときの Misskey エラーコード */
 const AUTH_API_CODES = new Set(['AUTHENTICATION_FAILED', 'CREDENTIAL_REQUIRED'])
 
@@ -95,6 +111,14 @@ export class AppError extends Error {
   /** toast 用のエラーコード。API エラーならサーバー由来の Misskey コード */
   get displayCode(): string {
     return this.apiCode ?? this.code
+  }
+
+  /** 失敗文言に添える一文。既知の失敗は次の手、未知のコードだけコードを見せる */
+  get hint(): string {
+    return (
+      knownErrorHint(this) ??
+      i18n.tsx._errors.unknownCode({ code: this.displayCode })
+    )
   }
 
   /** Parse an error from Tauri invoke rejection or any thrown value */

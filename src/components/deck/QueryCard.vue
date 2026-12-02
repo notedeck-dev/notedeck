@@ -219,15 +219,8 @@ function handlePrimaryClick() {
           </template>
           <!-- library mode (スコープ未参加のライブラリ本体) -->
           <template v-else-if="mode === 'library'">
-            <button
-              class="_button"
-              :class="[$style.iconBtn, $style.iconBtnDanger]"
-              :title="i18n.ts._queryCard.deleteFromLibrary"
-              @click.stop="emit('delete')"
-            >
-              <i class="ti ti-trash" />
-            </button>
             <!--
+              条件で出る有効/無効は左端に置く (削除と追加の位置を行ごとに動かさない)。
               スコープ未参加でも適用済みカラムがあれば評価され続けるので、
               適用中のものだけここで止められる (#1043)。未適用ならプラグインの
               ライブラリと同じく「追加」だけ (走っていないものに有効/無効は無意味)
@@ -244,6 +237,14 @@ function handlePrimaryClick() {
             </button>
             <button
               class="_button"
+              :class="[$style.iconBtn, $style.iconBtnDanger]"
+              :title="i18n.ts._queryCard.deleteFromLibrary"
+              @click.stop="emit('delete')"
+            >
+              <i class="ti ti-trash" />
+            </button>
+            <button
+              class="_button"
               :class="$style.primaryBtn"
               @click.stop="emit('place')"
             >
@@ -254,6 +255,16 @@ function handlePrimaryClick() {
 
           <!-- installed mode (カラムのスコープに参加中) -->
           <template v-else>
+            <!-- 条件で出るボタンは左、トグルは右端 (行ごとに位置が動かない)。SkillCard と同じ並び -->
+            <button
+              v-if="canEdit"
+              class="_button"
+              :class="$style.iconBtn"
+              :title="i18n.ts._common.edit"
+              @click.stop="emit('edit')"
+            >
+              <i class="ti ti-edit" />
+            </button>
             <!-- 可逆な「外す」なので ti-trash (= 本体削除) とは別アイコン (#1048) -->
             <button
               v-if="detachTitle"
@@ -281,15 +292,6 @@ function handlePrimaryClick() {
             >
               {{ isDisabled ? i18n.ts._common.enable : i18n.ts._common.disable }}
             </button>
-            <button
-              v-if="canEdit"
-              class="_button"
-              :class="$style.primaryBtn"
-              @click.stop="emit('edit')"
-            >
-              <i class="ti ti-edit" />
-              {{ i18n.ts._common.edit }}
-            </button>
           </template>
         </div>
       </div>
@@ -298,6 +300,8 @@ function handlePrimaryClick() {
 </template>
 
 <style module lang="scss">
+@use '@/styles/buttons' as *;
+
 .card {
   position: relative;
   display: flex;
@@ -370,8 +374,7 @@ function handlePrimaryClick() {
   flex-shrink: 1;
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: 2px;
+    @include nd-focus-ring;
     border-radius: var(--nd-radius-xs);
   }
 }
@@ -521,13 +524,15 @@ function handlePrimaryClick() {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
+  // 押せる範囲だけ 28px に広げ、行の高さ (22px) は変えない
+  margin: -3px 0;
   flex-shrink: 0;
   border-radius: var(--nd-radius-xs);
   color: var(--nd-fg);
   font-size: 13px;
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity-strong);
   transition:
     background var(--nd-duration-fast),
     color var(--nd-duration-fast),
@@ -547,6 +552,7 @@ function handlePrimaryClick() {
 }
 
 .primaryBtn {
+  @include btn-primary-fill;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -556,19 +562,9 @@ function handlePrimaryClick() {
   font-size: 11px;
   font-weight: var(--nd-weight-bold);
   border-radius: var(--nd-radius-full);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   transition:
-    filter var(--nd-duration-fast),
+    background var(--nd-duration-fast),
     opacity var(--nd-duration-fast);
-
-  &:hover:not(:disabled) {
-    filter: brightness(1.1);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-  }
 }
 
 .secondaryBtn {

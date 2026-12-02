@@ -9,6 +9,7 @@ import {
 } from 'vue'
 import { aiscriptLanguage } from '@/aiscript/codemirror/language'
 import AiScriptDialog from '@/components/common/AiScriptDialog.vue'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import AiScriptUiRenderer, {
   type PostFormRequest,
@@ -21,6 +22,7 @@ import { useWindowExternalLink } from '@/composables/useWindowExternalLink'
 import { i18n } from '@/i18n'
 import { webUiUrl } from '@/services/safeUrl'
 import { useAccountsStore } from '@/stores/accounts'
+import { useToast } from '@/stores/toast'
 import { useWindowsStore } from '@/stores/windows'
 import { AppError } from '@/utils/errors'
 import { proxyThumbUrl } from '@/utils/mediaProxy'
@@ -72,7 +74,7 @@ type Mode = 'ready' | 'started'
 const mode = ref<Mode>('ready')
 const showSource = ref(false)
 const flash = ref<FlashDetail | null>(null)
-const fetchError = ref<string | null>(null)
+const fetchError = ref<AppError | null>(null)
 const fetching = ref(false)
 
 const dialogRef = ref<InstanceType<typeof AiScriptDialog> | null>(null)
@@ -152,7 +154,7 @@ async function loadFlash() {
       await apiFor(props.accountId)
     ).getFlash(props.flashId)) as FlashDetail
   } catch (e) {
-    fetchError.value = AppError.from(e).message
+    fetchError.value = AppError.from(e)
   } finally {
     fetching.value = false
   }
@@ -183,8 +185,11 @@ async function startPlay() {
   })
 }
 
+const toast = useToast()
+const liking = ref(false)
 async function toggleLike() {
-  if (!flash.value) return
+  if (!flash.value || liking.value) return
+  liking.value = true
   try {
     const api = await apiFor(props.accountId)
     if (flash.value.isLiked) {
@@ -194,8 +199,15 @@ async function toggleLike() {
     }
     flash.value.isLiked = !flash.value.isLiked
     flash.value.likedCount += flash.value.isLiked ? 1 : -1
-  } catch {
-    // ignore
+  } catch (e) {
+    toast.show(
+      i18n.tsx._playDetailContent.likeFailed({
+        hint: AppError.from(e).hint,
+      }),
+      'error',
+    )
+  } finally {
+    liking.value = false
   }
 }
 
@@ -215,7 +227,15 @@ onMounted(loadFlash)
     <template v-if="mode === 'ready'">
       <div :class="$style.scroll">
         <div v-if="fetching" :class="$style.loading"><LoadingSpinner /></div>
-        <div v-else-if="fetchError" :class="$style.error">{{ fetchError }}</div>
+        <ColumnEmptyState
+          v-else-if="fetchError"
+          :error="fetchError"
+          :account-id="accountId"
+          is-error
+          :cta-label="i18n.ts._common.retry"
+          cta-icon="ti-refresh"
+          @cta="loadFlash"
+        />
         <template v-else-if="flash">
           <div :class="$style.ready">
             <div :class="$style.readyTitle">{{ flash.title }}</div>
@@ -305,6 +325,9 @@ onMounted(loadFlash)
             <button
               class="_button"
               :class="[$style.actionBtn, { [$style.liked]: flash.isLiked }]"
+              :disabled="liking"
+              :aria-label="i18n.ts._playDetailContent.like"
+              :aria-pressed="flash.isLiked"
               @click="toggleLike"
             >
               <i class="ti ti-heart" />
@@ -351,7 +374,6 @@ onMounted(loadFlash)
   opacity: 0.7;
 }
 
-.error,
 .runError {
   margin: 12px;
   padding: 8px 10px;

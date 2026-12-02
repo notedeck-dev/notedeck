@@ -37,7 +37,7 @@ const emit = defineEmits<{
   max-width: 520px;
   max-height: min(75vh, 640px);
   margin: 0 16px 16px;
-  background: var(--nd-panelBg, var(--nd-popup));
+  background: var(--nd-popup);
   border-radius: var(--nd-radius);
   overflow: hidden;
   box-shadow: var(--nd-shadow-l);
@@ -67,9 +67,9 @@ const emit = defineEmits<{
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity);
 
   &:hover {
     background: var(--nd-buttonHoverBg);

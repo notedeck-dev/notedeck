@@ -24,12 +24,13 @@ mod performance;
 mod persona;
 mod plugins;
 pub(crate) mod preview;
-mod project;
+pub(crate) mod project;
 mod queries;
 mod server;
 mod skills;
 mod staged;
 mod styles;
+pub mod subjects;
 mod themes;
 mod time;
 mod user;
@@ -63,9 +64,19 @@ pub struct ExecContext {
     /// principal が plugin のとき、動かしている本文の hash (#1293)。loopback 同意の
     /// 判定が「動かしている本文 = ディスクの本文 = 同意した本文」を確かめるのに使う
     pub body_hash: Option<String>,
+    /// AI の turn が差す受け皿: この実行で読んだノート / ユーザー (確認に名前を出す用。
+    /// `subjects.rs`)。turn 以外の呼び出しは None
+    pub subjects: Option<std::sync::Arc<std::sync::Mutex<subjects::Subjects>>>,
 }
 
 impl ExecContext {
+    /// 読んだノート / ユーザーを turn の受け皿に入れる (受け皿が無ければ何もしない)
+    pub(crate) fn see(&self, f: impl FnOnce(&mut subjects::Subjects)) {
+        if let Some(mut s) = self.subjects.as_ref().and_then(|s| s.lock().ok()) {
+            f(&mut s);
+        }
+    }
+
     /// 編集履歴の帰属 `by` (`{ kind, pluginId?, tokenId?, tokenName? }`)。TS 側の
     /// `principalForRecord` と同じ形 (plugin の id、外部トークンの id / 名前、#1292)
     pub fn attribution_by(&self) -> Value {
@@ -203,7 +214,7 @@ pub async fn preview(
         return memory::preview(core, id, &params, ctx);
     }
     Ok(Some(
-        preview::custom(id, &params).unwrap_or_else(|| preview::generic(id, &params)),
+        preview::custom(core, id, &params).unwrap_or_else(|| preview::generic(id, &params)),
     ))
 }
 
@@ -589,6 +600,7 @@ mod tests {
             token_id: None,
             token_name: None,
             body_hash: None,
+            subjects: None,
         };
         assert_eq!(
             resolve_account_id(&serde_json::json!({"accountId": " p "}), &ctx).unwrap(),

@@ -6,7 +6,7 @@ const copyToClipboardMock = vi.fn()
 const openSafeUrlMock = vi.fn()
 
 vi.mock('@/composables/useClipboardFeedback', () => ({
-  useClipboardFeedback: () => ({ copyToClipboard: copyToClipboardMock }),
+  copyWithToast: (text: string) => copyToClipboardMock(text),
 }))
 vi.mock('@/utils/url', () => ({
   // vi.mock は hoist されるため、変数参照は呼び出し時まで遅延させる

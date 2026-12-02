@@ -266,6 +266,10 @@ pub struct FailureRecord {
     pub source: String,
     pub signature: String,
     pub message: String,
+    /// `{ message: { key, params } }`。失敗が表示言語の手がかりを持っていたときだけ
+    /// (デバイスは `localizeNative` で描き直す。無ければ `message` をそのまま出す)
+    #[serde(default, rename = "i18n", skip_serializing_if = "Option::is_none")]
+    pub i18n: Option<Value>,
 }
 
 const FAILURES_LIMIT: usize = 20;
@@ -335,10 +339,18 @@ pub fn record_failure(state: &mut PersistedState, source: &str, message: &str, n
             source: source.to_string(),
             signature: signature.clone(),
             message: message.chars().take(500).collect(),
+            i18n: None,
         },
     );
     state.failures.truncate(FAILURES_LIMIT);
     note_signature(state, signature, now)
+}
+
+/// 直前に `record_failure` で記録した失敗に、文を描き直す手がかりを付ける
+pub fn with_failure_hint(state: &mut PersistedState, hint: Option<Value>) {
+    if let (Some(record), Some(hint)) = (state.failures.first_mut(), hint) {
+        record.i18n = Some(json!({ "message": crate::redact::value(hint) }));
+    }
 }
 
 /// 待機 (provider 無し / 到達不能、#1321) に入る。失敗の記録には入れず `waiting` に置き、
@@ -1024,7 +1036,11 @@ async fn run_body(
             );
             return Ok(TickResult::skip("skip:unreachable"));
         }
-        Err(TickFailure::Failed { message, kind }) => {
+        Err(TickFailure::Failed {
+            message,
+            kind,
+            i18n: hint,
+        }) => {
             // 何かは受け取った (HTTP の応答 / 時間切れ / 切断) ので待機ではない
             state.waiting = None;
             if daily_consume(&mut state, limit, manual) {
@@ -1040,15 +1056,27 @@ async fn run_body(
                 "heartbeat inference failed ({n}/{MAX_CONSECUTIVE_FAILURES}): {message}"
             );
             // 理由を永続化し、同じ signature は初回だけ通知する
-            if record_failure(&mut state, source, &message, now) {
+            let first_seen = record_failure(&mut state, source, &message, now);
+            if first_seen {
                 let short: String = message.chars().take(120).collect();
                 toast(
                     core,
                     "warning",
-                    i18n::text("_native.heartbeat.failed", json!({ "error": short })),
+                    i18n::text(
+                        "_native.heartbeat.failed",
+                        json!({ "error": error_param(&short, hint.as_ref()) }),
+                    ),
                 );
             }
-            append_error(core, &cfg, source, &message, now).await;
+            append_error(
+                core,
+                &cfg,
+                source,
+                error_param(&message, hint.as_ref()),
+                now,
+            )
+            .await;
+            with_failure_hint(&mut state, hint);
             if n >= MAX_CONSECUTIVE_FAILURES {
                 state.consecutive_failures = 0;
                 save_state(&app_dir, &state);
@@ -1186,7 +1214,26 @@ enum TickFailure {
     Failed {
         message: String,
         kind: Option<String>,
+        /// `message` を表示言語で描き直す手がかり (ターンが付けていたときだけ)
+        i18n: Option<Value>,
     },
+}
+
+/// 通知と報告先の文の `{error}` に入れる値。失敗が手がかりを持っていれば入れ子の手がかり
+/// (デバイスが表示言語で描く)、無ければ文そのもの
+fn error_param(message: &str, hint: Option<&Value>) -> Value {
+    hint.map(|h| crate::redact::value(h.clone()))
+        .unwrap_or_else(|| json!(message))
+}
+
+/// 時間切れの失敗 (巡回全体の待ちが尽きた)
+fn timed_out() -> TickFailure {
+    let t = i18n::text("_native.heartbeat.timedOut", json!({}));
+    TickFailure::Failed {
+        message: t.text,
+        kind: Some("timeout".into()),
+        i18n: Some(t.i18n),
+    }
 }
 
 /// 推論の入口 (`resolve_connection`) の Err のうち「provider 無し」に落とすもの。文字列では
@@ -1212,9 +1259,10 @@ fn classify_start_error(e: NoteDeckError) -> TickFailure {
                 i18n: hint,
             })
         }
-        _ => TickFailure::Failed {
+        (_, hint) => TickFailure::Failed {
             message: e.to_string(),
             kind: None,
+            i18n: hint,
         },
     }
 }
@@ -1236,6 +1284,11 @@ fn classify_turn_error(e: &AiTurnEvent) -> TickFailure {
         kind => TickFailure::Failed {
             message,
             kind: kind.map(str::to_string),
+            // 送信側の時間切れは reqwest の英語の文なので、定型の文に描き直させる
+            i18n: e.error_i18n.clone().or_else(|| {
+                (kind == Some("timeout"))
+                    .then(|| i18n::text("_native.heartbeat.timedOut", json!({})).i18n)
+            }),
         },
     }
 }
@@ -1399,10 +1452,7 @@ async fn run_turn_collect(
     {
         abort.0.take();
         ai_turn::cancel_turn(&turn_id);
-        return Err(TickFailure::Failed {
-            message: "heartbeat turn timed out".into(),
-            kind: Some("timeout".into()),
-        });
+        return Err(timed_out());
     }
     abort.0.take();
     let events = sink.events.lock().map(|v| v.clone()).unwrap_or_default();
@@ -1554,8 +1604,10 @@ impl HeartbeatProbeResult {
 /// 最後の巡回も書かない。予算は消費する。実行中の印は timer の tick と共有する
 pub async fn probe(core: &Core) -> Result<HeartbeatProbeResult> {
     let Some(_guard) = try_begin() else {
-        return Err(NoteDeckError::InvalidInput(
-            "HEARTBEAT is already running".into(),
+        return Err(i18n::error(
+            "INVALID_INPUT",
+            "_native.heartbeat.alreadyRunning",
+            json!({}),
         ));
     };
     let app_dir = core.app_dir()?.to_path_buf();
@@ -1616,9 +1668,14 @@ pub async fn probe(core: &Core) -> Result<HeartbeatProbeResult> {
                 "_native.heartbeat.waitingUnreachable",
                 json!({ "detail": detail }),
             )),
-        Err(TickFailure::Failed { message, kind }) => {
+        Err(TickFailure::Failed {
+            message,
+            kind,
+            i18n: hint,
+        }) => {
             let mut r = HeartbeatProbeResult::outcome("error");
             r.message = Some(message);
+            r.i18n = hint.map(|h| json!({ "message": h }));
             r.error_kind = kind;
             r
         }
@@ -1913,7 +1970,7 @@ fn delivered_events(
     out
 }
 
-async fn append_error(core: &Core, cfg: &AiConfigLite, source: &str, err: &str, now: u64) {
+async fn append_error(core: &Core, cfg: &AiConfigLite, source: &str, err: Value, now: u64) {
     if cfg.heartbeat.target == "none" {
         return;
     }
@@ -2338,6 +2395,97 @@ mod tests {
         e.error = Some("boom".into());
         e.error_kind = kind.map(str::to_string);
         e
+    }
+
+    #[test]
+    fn a_counted_failure_keeps_the_hint_to_redraw_its_message() {
+        // 予算超過など、ターンが表示言語の手がかりを付けた失敗
+        let mut e = turn_error(None);
+        e.error_i18n = Some(json!({ "key": "_native.offline.modeOn", "params": {} }));
+        let TickFailure::Failed { i18n: hint, .. } = classify_turn_error(&e) else {
+            panic!("expected a counted failure");
+        };
+        assert_eq!(hint.unwrap()["key"], "_native.offline.modeOn");
+        // 推論の入口の失敗も同じ
+        let e = i18n::error(
+            "INVALID_INPUT",
+            "_native.ai.requestTooLarge",
+            json!({ "size": 1, "max": 1 }),
+        );
+        let TickFailure::Failed { i18n: hint, .. } = classify_start_error(e) else {
+            panic!("expected a counted failure");
+        };
+        assert_eq!(hint.unwrap()["key"], "_native.ai.requestTooLarge");
+        // 手がかりの無い失敗 (provider の応答など) は文だけ
+        assert!(matches!(
+            classify_turn_error(&turn_error(None)),
+            TickFailure::Failed { i18n: None, .. }
+        ));
+
+        // 記録は `localizeNative` が読む形 (`i18n.message`) で持つ
+        let mut st = PersistedState::default();
+        record_failure(&mut st, "scheduled", "Offline mode is on", 1);
+        with_failure_hint(&mut st, Some(json!({ "key": "_native.offline.modeOn" })));
+        assert_eq!(
+            serde_json::to_value(&st.failures[0]).unwrap()["i18n"]["message"]["key"],
+            "_native.offline.modeOn"
+        );
+        // 手がかりが無ければ欄ごと出さない (古い状態ファイルも読める)
+        record_failure(&mut st, "scheduled", "HTTP 503", 2);
+        with_failure_hint(&mut st, None);
+        assert!(serde_json::to_value(&st.failures[0])
+            .unwrap()
+            .get("i18n")
+            .is_none());
+        let old: FailureRecord = serde_json::from_value(
+            json!({ "at": 1, "source": "s", "signature": "x", "message": "x" }),
+        )
+        .unwrap();
+        assert!(old.i18n.is_none());
+    }
+
+    #[test]
+    fn a_timeout_and_the_failure_notice_carry_hints_to_redraw() {
+        // 応答待ちの時間切れ (送信側) も、巡回全体の時間切れも、同じ手がかりを持つ
+        let TickFailure::Failed { i18n: hint, .. } =
+            classify_turn_error(&turn_error(Some("timeout")))
+        else {
+            panic!("expected a counted failure");
+        };
+        assert_eq!(hint.unwrap()["key"], "_native.heartbeat.timedOut");
+        let TickFailure::Failed {
+            i18n: hint, kind, ..
+        } = timed_out()
+        else {
+            panic!("expected a counted failure");
+        };
+        assert_eq!(hint.unwrap()["key"], "_native.heartbeat.timedOut");
+        assert_eq!(kind.as_deref(), Some("timeout"));
+        // ターンが付けた手がかりがあればそちら
+        let mut e = turn_error(Some("timeout"));
+        e.error_i18n = Some(json!({ "key": "_native.offline.modeOn", "params": {} }));
+        let TickFailure::Failed { i18n: hint, .. } = classify_turn_error(&e) else {
+            panic!("expected a counted failure");
+        };
+        assert_eq!(hint.unwrap()["key"], "_native.offline.modeOn");
+
+        // 通知と報告先の文は、`{error}` に手がかりを入れ子で運ぶ (デバイスが先に描く)
+        let hint = json!({ "key": "_native.heartbeat.timedOut", "params": {} });
+        let t = i18n::text(
+            "_native.heartbeat.failed",
+            json!({ "error": error_param("raw", Some(&hint)) }),
+        );
+        assert_eq!(
+            t.i18n["params"]["error"]["key"],
+            "_native.heartbeat.timedOut"
+        );
+        assert!(!t.text.contains("raw"));
+        assert_eq!(
+            i18n::render("ja-JP", "_native.heartbeat.failed", &t.i18n["params"]),
+            "HEARTBEAT に失敗しました: 応答待ちの時間切れです"
+        );
+        // 手がかりが無ければ文そのもの
+        assert_eq!(error_param("HTTP 503", None), json!("HTTP 503"));
     }
 
     #[test]

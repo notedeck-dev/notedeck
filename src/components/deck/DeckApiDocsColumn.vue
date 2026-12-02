@@ -3,6 +3,7 @@ import { ApiReference } from '@scalar/api-reference'
 import { i18n } from '@/i18n'
 import '@scalar/api-reference/style.css'
 import { computed, onMounted, ref } from 'vue'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { openapiSpec } from '@/composables/httpApiServer'
 import { useColumnSetup } from '@/composables/useColumnSetup'
@@ -49,7 +50,7 @@ const config = computed(() => ({
     </template>
 
     <div ref="scroller" :class="$style.docsContainer">
-      <div v-if="error" :class="$style.docsError">{{ error.message }}</div>
+      <ColumnEmptyState v-if="error" :error="error" is-error />
       <div v-else-if="!spec" :class="$style.docsLoading"><LoadingSpinner /></div>
       <ApiReference v-else :key="isDark ? 'dark' : 'light'" :configuration="config" />
     </div>
@@ -73,12 +74,6 @@ const config = computed(() => ({
   .docsContainer :global(.t-doc__sidebar) {
     display: none !important;
   }
-}
-
-.docsError {
-  padding: 16px;
-  color: var(--nd-love);
-  font-size: var(--nd-font-md);
 }
 
 .docsLoading {

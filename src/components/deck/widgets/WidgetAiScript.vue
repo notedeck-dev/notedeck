@@ -366,6 +366,8 @@ onMounted(() => {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .widgetApp {
   display: flex;
   flex-direction: column;
@@ -417,7 +419,7 @@ onMounted(() => {
   color: var(--nd-fg);
   cursor: pointer;
   border-radius: var(--nd-radius-sm);
-  opacity: 0.35;
+  opacity: var(--nd-icon-opacity-dim);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {
@@ -425,6 +427,8 @@ onMounted(() => {
     color: var(--nd-love);
     background: var(--nd-love-subtle);
   }
+
+  @include touch-target(24px, 2px);
 }
 
 .dragHandle {
@@ -469,7 +473,7 @@ onMounted(() => {
   color: var(--nd-fg);
   cursor: pointer;
   font-size: var(--nd-font-md);
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {
@@ -487,10 +491,12 @@ onMounted(() => {
     }
 
     &:disabled {
-      opacity: 0.4;
+      opacity: var(--nd-disabled-opacity);
       cursor: not-allowed;
     }
   }
+
+  @include touch-target(24px, 2px);
 }
 
 .appError {

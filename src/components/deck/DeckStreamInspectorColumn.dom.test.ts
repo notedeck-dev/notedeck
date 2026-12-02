@@ -21,7 +21,7 @@ beforeEach(() => {
 })
 
 describe('DeckStreamInspectorColumn (共通基盤)', () => {
-  it('アカウント付きなら基盤の account とサーバーアイコン (無ければ favicon) をヘッダーに出す', async () => {
+  it('アカウント付きでも header-meta にアカウントを出さない (DeckColumn が出すので 2 回出る)', async () => {
     const column = makeColumn({ type: 'streamInspector' })
     const wrapper = await mountColumn(DeckStreamInspectorColumn, column, stubs)
 
@@ -29,10 +29,7 @@ describe('DeckStreamInspectorColumn (共通基盤)', () => {
       id: 'col-1',
       type: 'streamInspector',
     })
-    const favicon = wrapper
-      .findAll('img')
-      .find((img) => img.attributes('src')?.includes('favicon.ico'))
-    expect(favicon?.attributes('title')).toBe('example.com')
+    expect(wrapper.findAll('img')).toHaveLength(0)
     expect(wrapper.find('[data-empty-state]').exists()).toBe(true)
     wrapper.unmount()
   })

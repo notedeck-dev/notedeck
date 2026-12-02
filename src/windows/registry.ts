@@ -465,6 +465,10 @@ export function windowTitle(win: DeckWindow): string {
       username: String(win.props.username),
     })
   }
+  // connectionId が無い = 新規作成 (テンプレートからでも手動でも)
+  if (win.type === 'connectionEdit' && !win.props.connectionId) {
+    return i18n.ts._connectionsContent.addConnection
+  }
   return WINDOW_LABELS[win.type] ?? ''
 }
 

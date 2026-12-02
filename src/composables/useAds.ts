@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import type { ServerAd } from '@/adapters/types'
 import { useAccountsStore } from '@/stores/accounts'
+import { AppError } from '@/utils/errors'
 import { getStorageJson, STORAGE_KEYS, setStorageJson } from '@/utils/storage'
 import { commands, unwrap } from '@/utils/tauriInvoke'
 
@@ -25,10 +26,12 @@ export function useAds(
   const ads = ref<ServerAd[]>([])
   const notesPerOneAd = ref(0)
   const serverHost = ref('')
+  const error = ref<AppError | null>(null)
 
   async function fetchAds() {
     const accountId = getAccountId()
     if (!accountId) return
+    error.value = null
 
     const accountsStore = useAccountsStore()
     const account = accountsStore.accounts.find((a) => a.id === accountId)
@@ -58,7 +61,8 @@ export function useAds(
           notesPerOneAd: interval,
           fetchedAt: Date.now(),
         })
-      } catch {
+      } catch (e) {
+        error.value = AppError.from(e)
         ads.value = []
         notesPerOneAd.value = 0
         return
@@ -110,5 +114,5 @@ export function useAds(
     if (accountId) adsCache.delete(accountId)
   }
 
-  return { ads, serverHost, fetchAds, pickAd, shouldShowAd, muteAd }
+  return { ads, serverHost, error, fetchAds, pickAd, shouldShowAd, muteAd }
 }

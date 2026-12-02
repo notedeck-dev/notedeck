@@ -153,8 +153,10 @@ async function mountColumn(column: Partial<DeckColumnType> = {}) {
         },
         SafeModeNotice: true,
         ColumnEmptyState: {
-          props: ['message'],
-          template: '<div>{{ message }}</div>',
+          props: ['message', 'ctaLabel'],
+          emits: ['cta'],
+          template:
+            '<div>{{ message }}<button v-if="ctaLabel" @click="$emit(\'cta\')">{{ ctaLabel }}</button></div>',
         },
       },
     },
@@ -260,7 +262,7 @@ describe('DeckPluginManagerColumn — タブとスコープ', () => {
     wrapper = await mountColumn()
 
     expect(wrapper.find('input').attributes('placeholder')).toBe(
-      'インストール済みを探す',
+      'プラグインを探す',
     )
     expect(cardNames(wrapper, 'installed')).toEqual(['alpha'])
     expect(cards(wrapper, 'store')).toHaveLength(0)

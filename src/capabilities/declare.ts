@@ -43,6 +43,22 @@ export interface CapabilityImpl {
   enumOf?: Record<string, () => readonly string[]>
 }
 
+/**
+ * core が組んだ確認の本文に、デバイスだけが知る表示名を補う (手元のノート /
+ * ユーザー / コマンド名)。null = 補うものが無い (core の本文のまま)
+ */
+export type ConfirmDetail = (
+  params: Record<string, unknown> | undefined,
+  ctx: CapabilityContext,
+) => {
+  /** 本文を差し替える (ID を出す文 → 名前を出す文) */
+  message?: string
+  /** core の本文の引数に上書きで入る */
+  params?: Record<string, unknown>
+  /** 本文の下に引用の枠で出す他人由来の文 (アプリの文に混ぜない) */
+  quote?: string
+} | null
+
 /** capability の表示名 (辞書の `_capabilities.<id>`、原文は capabilities.json5 の label) */
 export function capabilityLabel(id: CapabilityId): string {
   let node: unknown = i18n.ts._capabilities
@@ -107,6 +123,7 @@ export function implement(id: CapabilityId, impl: CapabilityImpl): Capability {
 export function implementCore(
   id: CapabilityId,
   impl: Omit<CapabilityImpl, 'execute'> = {},
+  confirmDetail?: ConfirmDetail,
 ): Capability {
   const d = CAPABILITY_DECLARATIONS[id]
   if (d.exec !== 'core') {
@@ -118,8 +135,8 @@ export function implementCore(
     // 帰属 / 理由 / クロスアカウントの行は dispatcher 側が足す
     ...(d.confirm && !impl.requiresConfirmation
       ? {
-          requiresConfirmation: async (params, ctx) =>
-            (unwrap(
+          requiresConfirmation: async (params, ctx) => {
+            const preview = unwrap(
               await commands.capabilityPreview(
                 id,
                 (params ?? {}) as JsonValue,
@@ -131,7 +148,40 @@ export function implementCore(
                 tokenNameOf(ctx),
                 ctx?.pluginBodyHash ?? null,
               ),
-            ) as ConfirmOptions | null) ?? null,
+            ) as
+              | (ConfirmOptions & {
+                  i18n?: Record<
+                    string,
+                    { key: string; params?: Record<string, unknown> }
+                  >
+                })
+              | null
+            const hints = preview?.i18n
+            if (preview && hints?.message && confirmDetail) {
+              let detail: ReturnType<ConfirmDetail> = null
+              try {
+                detail = confirmDetail(params, ctx)
+              } catch {
+                // 補えなくても確認は止めない (core の本文のまま出す)
+              }
+              if (detail) {
+                if (detail.message) {
+                  preview.message = detail.message
+                  delete hints.message
+                } else {
+                  hints.message.params = {
+                    ...hints.message.params,
+                    ...detail.params,
+                  }
+                }
+                if (detail.quote) {
+                  preview.code = detail.quote
+                  preview.codeLanguage = 'plaintext'
+                }
+              }
+            }
+            return preview ?? null
+          },
         }
       : {}),
     execute: async (params, ctx) => {

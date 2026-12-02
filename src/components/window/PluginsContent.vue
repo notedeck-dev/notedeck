@@ -752,7 +752,13 @@ async function importPlugin() {
     opacity var(--nd-duration-fast),
     background var(--nd-duration-fast);
 
-  .nameRow:hover & {
+  .nameRow:hover &,
+  .nameRow:focus-within & {
+    opacity: 0.5;
+  }
+
+  // タッチ環境は hover が無いので常に見せる
+  @media (hover: none) {
     opacity: 0.5;
   }
 
@@ -762,6 +768,8 @@ async function importPlugin() {
     opacity: 1 !important;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px, 3px);
 }
 
 .renameRow {
@@ -869,13 +877,8 @@ async function importPlugin() {
 }
 
 .loopbackBtnPrimary {
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
+  @include btn-primary-fill;
   border-color: transparent;
-
-  &:hover {
-    background: var(--nd-accentDarken);
-  }
 }
 
 // --- Config tab ---
@@ -885,8 +888,6 @@ async function importPlugin() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
   padding: 8px 10px;
   gap: 8px;
 }
@@ -930,7 +931,7 @@ async function importPlugin() {
   height: 20px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.4;
+  opacity: var(--nd-icon-opacity-dim);
   font-size: var(--nd-font-sm);
   transition:
     opacity var(--nd-duration-fast),
@@ -941,6 +942,8 @@ async function importPlugin() {
     background: var(--nd-buttonHoverBg);
     color: var(--nd-accentText);
   }
+
+  @include touch-target(20px, 2px);
 }
 
 .configDesc {
@@ -1017,8 +1020,6 @@ async function importPlugin() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .logsList {

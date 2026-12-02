@@ -4,11 +4,11 @@
       "modeOn": "Offline mode is on"
     },
     "loopback": {
-      "notEligible": "ウィジェット / Play / ページは手元のポート ({port}) に接続できません。接続できるのはプラグインだけです",
-      "selfPort": "ポート {port} は NoteDeck 自身のものか、繋いではいけないポートです。宣言や同意に関係なく接続できません",
-      "undeclared": "このプラグインはヘッダーの loopback にポート {port} を宣言していません",
-      "stale": "動作中のプラグインの本文が保存されているものと違います。プラグインを再起動してください (ポート {port})",
-      "notGranted": "ポート {port} への接続はまだ許可されていません。プラグイン詳細の設定から許可できます"
+      "notEligible": "Widgets / Play / pages can't connect to a local port ({port}). Only plugins can",
+      "selfPort": "Port {port} is NoteDeck's own, or a port that must not be connected to. It can't be connected to regardless of declarations or consent",
+      "undeclared": "This plugin doesn't declare port {port} in loopback in its header",
+      "stale": "The running plugin's code differs from the saved one. Restart the plugin (port {port})",
+      "notGranted": "Connecting to port {port} isn't allowed yet. You can allow it from the settings in plugin details"
     },
     "acp": {
       "permission": {
@@ -22,57 +22,61 @@
       },
       "notesDelete": {
         "title": "Delete note",
-        "message": "Deletes noteId `{noteId}`. This can’t be undone (renotes, quotes, favorites, clips and so on go with it).",
+        "message": "Deletes the note (ID: {noteId}). This can’t be undone (renotes, quotes, favorites, clips and so on go with it).",
+        "messageKnown": "Deletes the note by {author}. This can’t be undone (renotes, quotes, favorites, clips and so on go with it).",
         "ok": "Delete"
       },
       "userFollow": {
         "title": "Send follow",
-        "message": "Sends a follow request to userId `{userId}` (they get a “followed you” notification). Locked accounts need to approve it.",
+        "message": "Sends a follow request to the user (ID: {userId}) (they get a “followed you” notification). Locked accounts need to approve it.",
+        "messageKnown": "Sends a follow request to {who} (they get a “followed you” notification). Locked accounts need to approve it.",
         "ok": "Follow"
       },
       "userUnfollow": {
         "title": "Unfollow",
-        "message": "Unfollows userId `{userId}` (they are not notified).",
+        "message": "Unfollows the user (ID: {userId}) (they are not notified).",
+        "messageKnown": "Unfollows {who} (they are not notified).",
         "ok": "Unfollow"
       },
       "markRead": {
         "title": "Mark all notifications as read",
         "messageAll": "Marks every notification of all logged-in accounts as read.",
-        "messageAccount": "Marks every notification of account `{accountId}` as read.",
+        "messageAccount": "Marks every notification of the account (ID: {accountId}) as read.",
+        "messageAccountKnown": "Marks every notification of {account} as read.",
         "ok": "Mark as read"
       },
       "registrySet": {
         "title": "Write to registry",
-        "message": "Writes a value to `{path}` in the Misskey server-side registry. **This area is shared with the official Misskey web client**, so it may change how the official UI behaves (themes / settings and so on).",
+        "message": "Writes a value to {path} in the Misskey server-side registry. This area is shared with the official Misskey web client, so it may change how the official UI behaves (themes / settings and so on).",
         "ok": "Write"
       },
       "registryDelete": {
         "title": "Delete registry value",
-        "message": "Deletes `{path}` from the Misskey server-side registry. **This area is shared with the official Misskey web client**, so the setting is reset in the official UI too.",
+        "message": "Deletes {path} from the Misskey server-side registry. This area is shared with the official Misskey web client, so the setting is reset in the official UI too.",
         "ok": "Delete"
       },
       "skills": {
         "create": {
           "title": "Create skill",
-          "messageAlways": "Saves the AI-generated skill “{name}” as a new skill. mode=always: once saved, it is always injected into the system prompt.",
-          "messageHeartbeat": "Saves the AI-generated skill “{name}” as a new skill. mode=heartbeat: runs automatically on every tick while HEARTBEAT is on.",
-          "messageTrigger": "Saves the AI-generated skill “{name}” as a new skill (mode=trigger: loads automatically on {triggers}).",
-          "messageManual": "Saves the AI-generated skill “{name}” as a new skill (mode=manual: not used until you enable it).",
+          "messageAlways": "Saves the AI-generated skill “{name}” as a new skill. Its mode is “Always”: once saved, it is always included in the instructions sent to the AI.",
+          "messageHeartbeat": "Saves the AI-generated skill “{name}” as a new skill. Its mode is “HEARTBEAT”: it runs automatically on every round while HEARTBEAT is on.",
+          "messageTrigger": "Saves the AI-generated skill “{name}” as a new skill. Its mode is “Auto”: it is used when your input contains {triggers}.",
+          "messageManual": "Saves the AI-generated skill “{name}” as a new skill. Its mode is “Manual”: it is not used until you enable it.",
           "ok": "Create"
         },
         "append": {
           "title": "Append to skill body",
           "message_plural": {
-            "one": "Appends {count} character to the body of {name}. The frontmatter is left untouched.",
-            "other": "Appends {count} characters to the body of {name}. The frontmatter is left untouched."
+            "one": "Appends {count} character to the body of {name}. Settings such as its name and mode are left untouched.",
+            "other": "Appends {count} characters to the body of {name}. Settings such as its name and mode are left untouched."
           },
           "ok": "Append"
         },
         "replaceSection": {
           "title": "Replace skill section",
           "message_plural": {
-            "one": "Replaces the `## {heading}` section of {name} with {count} character. If there is no such heading, it is added at the end (idempotent).",
-            "other": "Replaces the `## {heading}` section of {name} with {count} characters. If there is no such heading, it is added at the end (idempotent)."
+            "one": "Replaces the section under the heading “{heading}” of {name} with {count} character. If there is no such heading, it is added at the end.",
+            "other": "Replaces the section under the heading “{heading}” of {name} with {count} characters. If there is no such heading, it is added at the end."
           },
           "ok": "Replace"
         },
@@ -84,18 +88,25 @@
         "install": {
           "titleNew": "Install skill from MisStore",
           "titleUpdate": "Update skill from MisStore",
-          "message": "Fetches {name} (v{version} / by {author}) from MisStore (mode={mode}).",
-          "messageAlways": "Fetches {name} (v{version} / by {author}) from MisStore (mode=always: always injected into the system prompt).",
-          "messageUpdate": "Fetches {name} (v{version} / by {author}) from MisStore (mode={mode}). Updates the existing “{current}”.",
-          "messageUpdateAlways": "Fetches {name} (v{version} / by {author}) from MisStore (mode=always: always injected into the system prompt). Updates the existing “{current}”.",
+          "message": "Fetches {name} (v{version} / by {author}) from MisStore (mode: {mode}).",
+          "messageAlways": "Fetches {name} (v{version} / by {author}) from MisStore (mode: Always — always included in the instructions sent to the AI).",
+          "messageUpdate": "Fetches {name} (v{version} / by {author}) from MisStore (mode: {mode}). Updates the existing “{current}”.",
+          "messageUpdateAlways": "Fetches {name} (v{version} / by {author}) from MisStore (mode: Always — always included in the instructions sent to the AI). Updates the existing “{current}”.",
           "okNew": "Install",
           "okUpdate": "Update"
         },
         "uninstall": {
           "title": "Delete skill",
-          "message": "Permanently deletes {name} (v{version} / {mode} mode). Its frontmatter, body and edit history file are all removed. This can’t be undone.",
+          "message": "Permanently deletes {name} (v{version} / mode: {mode}). Its settings, body and edit history are all removed. This can’t be undone.",
           "ok": "Delete"
-        }
+        },
+        "modes": {
+          "always": "Always",
+          "manual": "Manual",
+          "trigger": "Auto",
+          "heartbeat": "HEARTBEAT"
+        },
+        "summary": "{mode} mode"
       },
       "themes": {
         "create": {
@@ -138,12 +149,16 @@
         "summary_plural": {
           "one": "{base} theme / {count} variable",
           "other": "{base} theme / {count} variables"
+        },
+        "bases": {
+          "light": "light",
+          "dark": "dark"
         }
       },
       "plugins": {
         "setEnabled": {
           "title": "Enable plugin",
-          "message": "Enables {name}. Its handlers start, and operations covered by the permissions below may run.",
+          "message": "Enables {name}. The plugin starts running, and operations covered by the permissions below may run.",
           "ok": "Enable"
         },
         "delete": {
@@ -159,7 +174,7 @@
         "install": {
           "titleNew": "Install plugin from MisStore",
           "titleUpdate": "Update plugin from MisStore",
-          "message": "Fetches {name} (v{version} / by {author}) from MisStore. It starts automatically with active=true right after installation.",
+          "message": "Fetches {name} (v{version} / by {author}) from MisStore. It is enabled and starts running right after installation.",
           "upToDate": "{name} is already installed and up to date. Only a reference from the global scope will be added.",
           "okNew": "Install",
           "okUpdate": "Update"
@@ -199,14 +214,14 @@
         "set": {
           "title": "Change keybinding",
           "message_plural": {
-            "one": "Sets {count} shortcut for `{commandId}`. keybinds.reset restores the default.",
-            "other": "Sets {count} shortcuts for `{commandId}`. keybinds.reset restores the default."
+            "one": "Sets {count} shortcut for the command “{commandId}”. You can restore the default later.",
+            "other": "Sets {count} shortcuts for the command “{commandId}”. You can restore the default later."
           },
           "ok": "Change"
         },
         "reset": {
           "title": "Reset keybinding to default",
-          "message": "Discards the custom shortcuts of `{commandId}` and restores the default."
+          "message": "Discards the custom shortcuts of the command “{commandId}” and restores the default."
         },
         "resetAll": {
           "title": "Reset all keybindings to default",
@@ -225,22 +240,22 @@
       "performance": {
         "set": {
           "title": "Change performance value",
-          "message": "Changes {label} (`{key}`) to {value}{unit}. Out-of-range values are clamped to {min}..{max}.",
-          "messageUnknown": "Changes `{key}` to {value}.",
+          "message": "Changes {label} to {value}{unit}. Out-of-range values are adjusted to fit {min}–{max}.",
+          "messageUnknown": "Changes the setting {key} to {value}.",
           "ok": "Change"
         },
         "reset": {
           "title": "Reset performance value to default",
-          "message": "Resets {label} (`{key}`) to default.",
-          "messageUnknown": "Resets `{key}` to default."
+          "message": "Resets {label} to default.",
+          "messageUnknown": "Resets the setting {key} to default."
         },
         "resetAll": {
           "title": "Reset all performance values to default",
-          "message": "Discards every override and restores all defaults (a clean configuration)."
+          "message": "Discards every changed value and restores all defaults."
         },
         "applySlider": {
           "title": "Apply performance preset",
-          "message": "Applies the preset at slider position t={t} ({label}) to every key.",
+          "message": "Applies the preset at slider position {t} ({label}) to every setting.",
           "ok": "Apply",
           "presetPowerSaving": "power saving",
           "presetRich": "rich",
@@ -269,18 +284,18 @@
       },
       "persona": {
         "set": {
-          "title": "Switch AI persona",
-          "switchMessage": "Switches the AI persona to \"{name}\". This applies to every chat / heartbeat / command / task session.",
-          "unknownMessage": "Trying to set the unknown skill id \"{id}\" as the persona.",
-          "clearMessage": "Clears the AI persona (the AI works as a general-purpose assistant)."
+          "title": "Switch AI character",
+          "switchMessage": "Switches the AI character to “{name}”. This applies to every chat / HEARTBEAT / command / task session.",
+          "unknownMessage": "Trying to set an unknown skill (ID: {id}) as the character.",
+          "clearMessage": "Clears the AI character (the AI works as a general-purpose assistant)."
         }
       },
       "styles": {
         "write": {
           "title": "Replace custom CSS",
           "message_plural": {
-            "one": "Replaces the whole content of custom.css with {count} character. The current CSS is saved to the history and can be restored with styles.revert.",
-            "other": "Replaces the whole content of custom.css with {count} characters. The current CSS is saved to the history and can be restored with styles.revert."
+            "one": "Replaces the whole content of custom CSS (custom.css) with {count} character. The current CSS is saved to the edit history and can be restored later.",
+            "other": "Replaces the whole content of custom CSS (custom.css) with {count} characters. The current CSS is saved to the edit history and can be restored later."
           },
           "ok": "Overwrite"
         },
@@ -326,7 +341,7 @@
       "stoppedFailures": "HEARTBEAT stopped (failed {count} times in a row)",
       "sessionTitle": "HEARTBEAT {time}",
       "intentProposed": "Proposed running “{label}”",
-      "draftNeedsAccount": "Can’t make a draft without an accountId",
+      "draftNeedsAccount": "Can’t make a draft without an account",
       "failedMessage": "⚠ HEARTBEAT failed (source={source}): {error}",
       "waitingNotConfigured": "No connection is set for HEARTBEAT",
       "waitingNoModel": "No model is set for the HEARTBEAT connection",
@@ -336,7 +351,9 @@
       "waitingUnreachable": "Waiting for the HEARTBEAT connection to come up (rounds resume once it does): {detail}",
       "waitingOffline": "HEARTBEAT is paused while offline mode is on (rounds resume once you turn it off)",
       "offlineNoRun": "HEARTBEAT can't run while offline mode is on",
-      "waitingBlocked": "The HEARTBEAT connection resolved to an internal address, so nothing was sent. Check the connection URL: {detail}"
+      "waitingBlocked": "The HEARTBEAT connection resolved to an internal address, so nothing was sent. Check the connection URL: {detail}",
+      "timedOut": "The response timed out",
+      "alreadyRunning": "HEARTBEAT is already running"
     },
     "ai": {
       "httpUnauthorized": "Invalid API key (HTTP {status}){detail}",
@@ -432,13 +449,13 @@
     },
     "ai": {
       "chat": "Ask AI",
-      "listPersonas": "List persona skills",
+      "listPersonas": "List character skills",
       "sessions": {
         "list": "List AI sessions",
         "read": "Read AI session",
         "search": "Search AI session contents"
       },
-      "setPersona": "Switch AI persona"
+      "setPersona": "Switch AI character"
     },
     "memory": {
       "update": "Update memory"
@@ -553,7 +570,7 @@
       "config": "Current AI settings snapshot",
       "heartbeat": "HEARTBEAT settings snapshot",
       "permissions": "Get current permissions",
-      "persona": "Current AI persona"
+      "persona": "Current AI character"
     },
     "metrics": {
       "read": "Get runtime metrics"
@@ -686,7 +703,7 @@
       "unrenoteMute": "Unmute renotes"
     },
     "vault": {
-      "fetch": "HTTP request via Vault connection"
+      "fetch": "HTTP request via external service connection"
     },
     "widgets": {
       "create": "Create widget",

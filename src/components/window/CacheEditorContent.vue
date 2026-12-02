@@ -441,7 +441,7 @@ onMounted(refreshStats)
   gap: 4px;
   padding: 12px;
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-panelBg, var(--nd-bgTransparentWeak));
+  background: var(--nd-panel);
 }
 
 .statLabel {
@@ -473,7 +473,7 @@ onMounted(refreshStats)
 
 .presetActive {
   background: var(--nd-accent, var(--nd-link));
-  color: var(--nd-onAccent, white);
+  color: var(--nd-fgOnAccent);
   font-weight: var(--nd-weight-bold);
 }
 

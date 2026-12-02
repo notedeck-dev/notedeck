@@ -9,6 +9,8 @@ import type {
 } from '@/bindings'
 import CollapseBox from '@/components/common/CollapseBox.vue'
 import FormInput from '@/components/common/form/FormInput.vue'
+import FormSwitchRow from '@/components/common/form/FormSwitchRow.vue'
+import EditorActionBar from '@/components/window/EditorActionBar.vue'
 import { useVault } from '@/composables/useVault'
 import { BUILTIN_TEMPLATES } from '@/data/connectionTemplates'
 import { i18n } from '@/i18n'
@@ -522,37 +524,31 @@ const testResultText = computed(() => {
           </label>
           <!-- ローカル接続は誰にも開示できない (vault.fetch の宛先にしない、#880) -->
           <template v-if="!isLocal">
-          <label :class="$style.toggleRow">
-            <input v-model="exposedAi" type="checkbox" />
-            <span>
-              <span :class="$style.toggleLabel">{{ i18n.ts._connectionEditContent.exposeAi }}</span>
-              <span :class="$style.toggleHint">
-                {{ i18n.ts._connectionEditContent.exposeAiHint }}
-              </span>
-            </span>
-          </label>
+          <FormSwitchRow
+            :label="i18n.ts._connectionEditContent.exposeAi"
+            :sub-label="i18n.ts._connectionEditContent.exposeAiHint"
+            :on="exposedAi"
+            @toggle="exposedAi = !exposedAi"
+          />
           <div v-if="exposedAi && !aiVaultUseEnabled" :class="$style.gateChip">
             <i class="ti ti-info-circle" />
             {{ i18n.ts._connectionEditContent.aiVaultUseDisabled }}
           </div>
-          <label :class="[$style.toggleRow, $style.toggleSub, !exposedAi && $style.toggleDisabled]">
-            <input v-model="trustedAi" type="checkbox" :disabled="!exposedAi" />
-            <span>
-              <span :class="$style.toggleLabel">{{ i18n.ts._connectionEditContent.trustAi }}</span>
-              <span :class="$style.toggleHint">
-                {{ i18n.ts._connectionEditContent.trustAiHint }}
-              </span>
-            </span>
-          </label>
-          <label :class="$style.toggleRow">
-            <input v-model="exposedPlugin" type="checkbox" />
-            <span>
-              <span :class="$style.toggleLabel">{{ i18n.ts._connectionEditContent.exposePlugin }}</span>
-              <span :class="$style.toggleHint">
-                {{ i18n.ts._connectionEditContent.exposePluginHint }}
-              </span>
-            </span>
-          </label>
+          <div :class="$style.toggleSub">
+            <FormSwitchRow
+              :label="i18n.ts._connectionEditContent.trustAi"
+              :sub-label="i18n.ts._connectionEditContent.trustAiHint"
+              :on="trustedAi"
+              :disabled="!exposedAi"
+              @toggle="trustedAi = !trustedAi"
+            />
+          </div>
+          <FormSwitchRow
+            :label="i18n.ts._connectionEditContent.exposePlugin"
+            :sub-label="i18n.ts._connectionEditContent.exposePluginHint"
+            :on="exposedPlugin"
+            @toggle="exposedPlugin = !exposedPlugin"
+          />
           <div v-if="exposedPlugin && !pluginVaultUseEnabled" :class="$style.gateChip">
             <i class="ti ti-info-circle" />
             {{ i18n.ts._connectionEditContent.pluginVaultUseDisabled }}
@@ -581,64 +577,53 @@ const testResultText = computed(() => {
               </button>
             </div>
           </div>
-          <label :class="$style.toggleRow">
-            <input v-model="exposedExternal" type="checkbox" />
-            <span>
-              <span :class="$style.toggleLabel">{{ i18n.ts._connectionEditContent.exposeExternal }}</span>
-              <span :class="$style.toggleHint">
-                {{ i18n.ts._connectionEditContent.exposeExternalHint }}
-              </span>
-            </span>
-          </label>
+          <FormSwitchRow
+            :label="i18n.ts._connectionEditContent.exposeExternal"
+            :sub-label="i18n.ts._connectionEditContent.exposeExternalHint"
+            :on="exposedExternal"
+            @toggle="exposedExternal = !exposedExternal"
+          />
           <div v-if="exposedExternal && !externalVaultUseEnabled" :class="$style.gateChip">
             <i class="ti ti-info-circle" />
             {{ i18n.ts._connectionEditContent.externalVaultUseDisabled }}
           </div>
-          <label :class="[$style.toggleRow, $style.toggleSub, !exposedExternal && $style.toggleDisabled]">
-            <input v-model="trustedExternal" type="checkbox" :disabled="!exposedExternal" />
-            <span>
-              <span :class="$style.toggleLabel">{{ i18n.ts._connectionEditContent.trustExternal }}</span>
-              <span :class="$style.toggleHint">
-                {{ i18n.ts._connectionEditContent.trustExternalHint }}
-              </span>
-            </span>
-          </label>
+          <div :class="$style.toggleSub">
+            <FormSwitchRow
+              :label="i18n.ts._connectionEditContent.trustExternal"
+              :sub-label="i18n.ts._connectionEditContent.trustExternalHint"
+              :on="trustedExternal"
+              :disabled="!exposedExternal"
+              @toggle="trustedExternal = !trustedExternal"
+            />
+          </div>
           </template>
         </div>
       </CollapseBox>
     </div>
 
-    <div :class="$style.divider" />
-
-    <!-- アクション -->
-    <div :class="$style.actions">
-      <button
-        v-if="!isNew"
-        class="_button"
-        :class="$style.testBtn"
-        :disabled="testing"
-        @click="runTest"
-      >
-        <i class="ti ti-plug" />
-        {{ testing ? i18n.ts._connectionEditContent.testing : i18n.ts._connectionEditContent.test }}
-      </button>
-      <button
-        class="_button"
-        :class="$style.saveBtn"
-        :disabled="saving"
-        @click="save"
-      >
-        {{ saving ? i18n.ts._common.saving : i18n.ts._common.save }}
-      </button>
-      <button
-        v-if="!isNew"
-        class="_button"
-        :class="$style.deleteBtn"
-        @click="remove"
-      >
-        {{ i18n.ts._common.delete }}
-      </button>
-    </div>
+    <!-- アクション (主アクションの保存は右端、テストと削除は補助側) -->
+    <EditorActionBar
+      :class="$style.actionBar"
+      :actions="
+        isNew
+          ? []
+          : [
+              {
+                key: 'test',
+                label: testing ? i18n.ts._connectionEditContent.testing : i18n.ts._connectionEditContent.test,
+                icon: 'plug',
+                disabled: testing,
+              },
+              { key: 'delete', label: i18n.ts._common.delete, variant: 'danger' },
+            ]
+      "
+      :primary="{
+        key: 'save',
+        label: saving ? i18n.ts._common.saving : i18n.ts._common.save,
+        disabled: saving,
+      }"
+      @action="(key) => (key === 'test' ? runTest() : key === 'delete' ? remove() : save())"
+    />
 
     <p
       v-if="testResultText"
@@ -663,8 +648,6 @@ const testResultText = computed(() => {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .section {
@@ -766,16 +749,8 @@ const testResultText = computed(() => {
   padding: 4px 0;
 }
 
-.toggleRow {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  cursor: pointer;
-}
-
 // 「AI からのアクセスを許可」の下にぶら下がるサブトグル。階層を視覚的に示す。
 .toggleSub {
-  margin-top: 8px;
   padding-left: 22px;
 }
 
@@ -819,11 +794,6 @@ const testResultText = computed(() => {
   &:hover {
     color: var(--nd-love);
   }
-}
-
-.toggleDisabled {
-  cursor: default;
-  opacity: 0.45;
 }
 
 // 二段 gate の受動表示 chip (#712 §6.3)
@@ -876,35 +846,9 @@ const testResultText = computed(() => {
   color: var(--nd-fgMuted);
 }
 
-.actions {
-  display: flex;
-  gap: 8px;
-}
-
-.testBtn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 12px;
-  border-radius: var(--nd-radius-sm);
-  background: var(--nd-buttonBg);
-  color: var(--nd-fg);
-  font-size: var(--nd-font-md);
-  cursor: pointer;
-}
-
-.saveBtn {
-  @include btn-action;
-  flex: 1;
-}
-
-.deleteBtn {
-  padding: 8px 12px;
-  border-radius: var(--nd-radius-sm);
-  background: color-mix(in srgb, var(--nd-love) 12%, transparent);
-  color: var(--nd-love);
-  font-size: var(--nd-font-md);
-  cursor: pointer;
+.content .actionBar {
+  margin-top: 16px;
+  padding: 12px 0 0;
 }
 
 .divider {

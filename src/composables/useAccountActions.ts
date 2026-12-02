@@ -148,6 +148,15 @@ export function useAccountActions() {
     if (ok && !(await blockedByOfflineMode())) logoutKeepData(acc)
   }
 
+  /**
+   * 残すか消すかを選ぶダイアログ (LogoutDialog) で「残す」を選んだ後のログアウト。
+   * 確認は済んでいるので重ねず、オフライン中の保護だけ通す
+   */
+  async function logoutConfirmed(acc: Account) {
+    if (await blockedByOfflineMode()) return
+    logoutKeepData(acc)
+  }
+
   /** データ全削除確認ダイアログを表示し実行する */
   async function deleteAccount(acc: Account) {
     // ゲスト (サーバーに何も持たない) は手元だけで済むので止めない
@@ -180,6 +189,7 @@ export function useAccountActions() {
     logoutKeepData,
     deleteAccountData,
     logout,
+    logoutConfirmed,
     deleteAccount,
     relogin,
     addAccount,

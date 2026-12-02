@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { GalleryPost } from '@/bindings'
-import { useClipboardFeedback } from '@/composables/useClipboardFeedback'
+import { copyWithToast } from '@/composables/useClipboardFeedback'
 import { i18n } from '@/i18n'
 import { webUiUrl } from '@/services/safeUrl'
 import { useAccountsStore } from '@/stores/accounts'
@@ -21,7 +21,6 @@ const emit = defineEmits<{
 }>()
 
 const accountsStore = useAccountsStore()
-const { copyToClipboard } = useClipboardFeedback()
 const popupMenuRef = ref<InstanceType<typeof PopupMenu>>()
 
 const postWebUrl = computed(() => {
@@ -48,7 +47,7 @@ function onOpen() {
 
 async function copyLink() {
   close()
-  if (postWebUrl.value) await copyToClipboard(postWebUrl.value)
+  if (postWebUrl.value) await copyWithToast(postWebUrl.value)
 }
 
 async function openInBrowser() {

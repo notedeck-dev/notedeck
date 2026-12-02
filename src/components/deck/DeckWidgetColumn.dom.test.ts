@@ -215,7 +215,12 @@ async function mountColumn(column: DeckColumn): Promise<VueWrapper> {
             '<div class="deck-column-stub"><slot name="header-icon" /><slot name="header-meta" /><slot /></div>',
         },
         AccountPickerSheet: true,
-        ColumnEmptyState: true,
+        ColumnEmptyState: {
+          props: ['message', 'ctaLabel'],
+          emits: ['cta'],
+          template:
+            '<div>{{ message }}<button v-if="ctaLabel" @click="$emit(\'cta\')">{{ ctaLabel }}</button></div>',
+        },
       },
     },
   })
@@ -865,7 +870,9 @@ describe('DeckWidgetColumn', () => {
       wrapper = await mountColumn(column)
       await switchToStoreTab(wrapper)
 
-      expect(useMisStoreStore().feed('widget').error).toBe('HTTP 503')
+      expect(useMisStoreStore().feed('widget').error).toMatch(
+        /^配布元から取得できませんでした。/,
+      )
       expect(wrapper.findAllComponents({ name: 'WidgetCard' })).toHaveLength(0)
       const retry = findButtonByText(wrapper, '再試行')
       expect(retry).toBeTruthy()

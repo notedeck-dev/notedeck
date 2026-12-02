@@ -200,14 +200,13 @@ const {
   copied: copiedMessage,
   imported: importedMessage,
   importError,
-  showCopied,
+  copyToClipboard,
   showImported,
   showImportError,
 } = useClipboardFeedback()
 
-function exportConfig() {
-  navigator.clipboard.writeText(JSON.stringify(config.value, null, 2))
-  showCopied()
+async function exportConfig() {
+  await copyToClipboard(JSON.stringify(config.value, null, 2))
 }
 
 async function importConfig() {
@@ -338,7 +337,7 @@ function handleReset() {
         @click="handleReset"
       >
         <i class="ti ti-trash" />
-        {{ confirmingReset ? i18n.ts._common.confirmReset : i18n.ts._common.resetAll }}
+        {{ confirmingReset ? i18n.ts._common.confirmReset : i18n.ts._common.resetAllToDefault }}
       </button>
     </div>
   </div>
@@ -363,8 +362,6 @@ function handleReset() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 // ── Code tab (prompt) ──

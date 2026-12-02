@@ -1,6 +1,47 @@
 // Shared button mixins for dialogs and editor windows.
 // Usage: @use '@/styles/buttons' as *;
 
+@use 'sass:math';
+
+// フォーカスリングの定義はこの 2 つだけ。値は global.css の
+// `._button:focus-visible` (正本) と同じにする。-inset は一覧の行やメディアの面の
+// ように、外側のリングが親の overflow で切れる部品用
+@mixin nd-focus-ring {
+  outline: 2px solid var(--nd-focusRing);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px var(--nd-focus);
+}
+
+@mixin nd-focus-ring-inset {
+  outline: 2px solid var(--nd-focusRing);
+  outline-offset: -2px;
+  // global.css の外側のぼかし (._button:focus-visible) も親で切れるので消す
+  box-shadow: none;
+}
+
+// タッチ環境 (pointer: coarse) でだけ、見た目を変えずに当たり判定を 40px 相当まで
+// 広げる。固定寸法が 28px 未満のボタンに付ける (lint で検査)。$size は部品の寸法。
+// 横に別の操作対象が並ぶときは $inline に「隣との隙間の半分」を渡して横の広げ幅を
+// 抑える (広げすぎると隣の見えている部分まで覆う)。::after を使うので、::after を
+// 見た目に使っている部品と position: absolute の部品には使えない
+@mixin touch-target($size, $inline: null) {
+  $block: math.div(40px - $size, 2);
+
+  @if $inline == null {
+    $inline: $block;
+  }
+
+  @media (pointer: coarse) {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: (-$block) (-$inline);
+    }
+  }
+}
+
 // hover を持つ部品の手触りを揃える。背景・色・不透明度は
 // --nd-duration-base で遷移し、._button の押下の縮み (transform) も残す。
 // フォーカスリングは遷移させない (global.css の ._button と同じ理由で、
@@ -13,8 +54,7 @@
     transform var(--nd-duration-fast) var(--nd-ease-spring);
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: 1px;
+    @include nd-focus-ring;
   }
 }
 
@@ -34,6 +74,15 @@
   &:active:not(:disabled) {
     transform: scale(var(--nd-active-scale));
   }
+
+  &:focus-visible {
+    @include nd-focus-ring;
+  }
+
+  &:disabled {
+    opacity: var(--nd-disabled-opacity);
+    cursor: not-allowed;
+  }
 }
 
 @mixin btn-secondary {
@@ -46,14 +95,34 @@
   }
 }
 
-@mixin btn-primary {
-  @include btn-base;
+// 主ボタン (アクセント色の塗り) の色と状態の定義はここ 1 つ。形 (余白・角丸・
+// 寸法) が btn-base と違う部品 (丸い送信ボタン・カードの小さなピル等) は、
+// 形だけ自分で書いてこれを include する
+@mixin btn-primary-fill {
   background: var(--nd-accent);
   color: var(--nd-fgOnAccent);
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--nd-accentDarken);
   }
+
+  &:active:not(:disabled) {
+    transform: scale(var(--nd-active-scale));
+  }
+
+  &:focus-visible {
+    @include nd-focus-ring;
+  }
+
+  &:disabled {
+    opacity: var(--nd-disabled-opacity);
+    cursor: not-allowed;
+  }
+}
+
+@mixin btn-primary {
+  @include btn-base;
+  @include btn-primary-fill;
 }
 
 @mixin btn-danger {
@@ -64,6 +133,15 @@
   &:hover {
     background: color-mix(in srgb, var(--nd-love) 80%, black);
   }
+}
+
+// ダイアログ (._dialog) のボタンの形。本家 MkDialog のボタン (MkButton の
+// inline rounded = 最小幅 100px の丸いボタン) に合わせる。色の mixin の後に include する
+@mixin btn-dialog-shape {
+  min-width: 100px;
+  padding: 8px 14px;
+  border-radius: var(--nd-radius-full);
+  font-size: var(--nd-font-body);
 }
 
 @mixin btn-danger-ghost {

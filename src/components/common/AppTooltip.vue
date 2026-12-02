@@ -3,7 +3,7 @@
 // 置き換えるため、document へのイベント委譲で `title` 属性を拾って表示する。
 // 初回ホバー時に title を data-nd-tip へ退避して OS 標準ツールチップを抑止する
 // (Vue の :title バインドは値が変わった再レンダで復活するが、次のホバーで再退避される)。
-import { onMounted, onUnmounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { prefersReducedMotion } from '@/utils/motion'
 
 const visible = ref(false)
@@ -12,6 +12,7 @@ const x = ref(0)
 const y = ref(0)
 const below = ref(false)
 const leaving = ref(false)
+const tipRef = ref<HTMLElement | null>(null)
 
 // タッチ環境はホバーが無いので何もしない (native title も出ないため現状維持)
 const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches
@@ -22,6 +23,9 @@ const LEAVE_DURATION = 100
 let showTimer: ReturnType<typeof setTimeout> | null = null
 let currentEl: HTMLElement | null = null
 let leaveTimer: ReturnType<typeof setTimeout> | null = null
+/** 対象が DOM から外れると mouseout / focusout が来ないので、出している間だけ見張る */
+const WATCH_INTERVAL = 200
+let watchTimer: ReturnType<typeof setInterval> | null = null
 
 function clearLeave() {
   if (leaveTimer) {
@@ -37,6 +41,19 @@ function reveal(el: HTMLElement, tip: string) {
   positionFor(el)
   text.value = tip
   visible.value = true
+  // 幅が決まってから、窓の左右の端からはみ出さない位置へ寄せる
+  void nextTick(() => {
+    const half = (tipRef.value?.offsetWidth ?? 0) / 2
+    x.value = Math.min(
+      Math.max(8 + half, x.value),
+      Math.max(8 + half, window.innerWidth - 8 - half),
+    )
+  })
+  if (!watchTimer) {
+    watchTimer = setInterval(() => {
+      if (!currentEl?.isConnected) hide(false)
+    }, WATCH_INTERVAL)
+  }
 }
 
 function findTipEl(target: EventTarget | null): HTMLElement | null {
@@ -52,6 +69,10 @@ function hide(animate = true) {
   if (showTimer) {
     clearTimeout(showTimer)
     showTimer = null
+  }
+  if (watchTimer) {
+    clearInterval(watchTimer)
+    watchTimer = null
   }
   currentEl = null
   if (!visible.value) return
@@ -104,7 +125,12 @@ function stashTip(el: HTMLElement): string | undefined {
 
 function onMouseOver(e: MouseEvent) {
   const el = findTipEl(e.target)
-  if (!el) return
+  if (!el) {
+    // 対象が消えた / 覆われたときは mouseout が来ないまま別の要素に載る
+    const over = e.target
+    if (currentEl && !(over instanceof Node && currentEl.contains(over))) hide()
+    return
+  }
   if (el === currentEl) return
   hide()
   currentEl = el
@@ -154,7 +180,7 @@ function onFocusOut() {
   if (visible.value || showTimer) hide()
 }
 
-// クリック (状態が変わる) / スクロール / キー操作では即座に消す
+// 押下・クリック (状態が変わる) / スクロール / キー操作 / ウィンドウの blur では即座に消す
 function onDocEvent() {
   if (visible.value || showTimer) hide(false)
 }
@@ -163,6 +189,11 @@ onMounted(() => {
   // フォーカス経路はポインタの有無と無関係なので touch 環境でも張る
   document.addEventListener('focusin', onFocusIn, { passive: true })
   document.addEventListener('focusout', onFocusOut, { passive: true })
+  document.addEventListener('pointerdown', onDocEvent, {
+    capture: true,
+    passive: true,
+  })
+  window.addEventListener('blur', onDocEvent)
   if (IS_TOUCH) return
   document.addEventListener('mouseover', onMouseOver, { passive: true })
   document.addEventListener('mouseout', onMouseOut, { passive: true })
@@ -176,8 +207,12 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (leaveTimer) clearTimeout(leaveTimer)
+  if (showTimer) clearTimeout(showTimer)
+  if (watchTimer) clearInterval(watchTimer)
   document.removeEventListener('focusin', onFocusIn)
   document.removeEventListener('focusout', onFocusOut)
+  document.removeEventListener('pointerdown', onDocEvent, true)
+  window.removeEventListener('blur', onDocEvent)
   if (IS_TOUCH) return
   document.removeEventListener('mouseover', onMouseOver)
   document.removeEventListener('mouseout', onMouseOut)
@@ -190,6 +225,7 @@ onUnmounted(() => {
 <template>
   <div
     v-if="visible"
+    ref="tipRef"
     :class="[$style.tooltip, below && $style.below, leaving && $style.leave]"
     :style="{ left: `${x}px`, top: `${y}px` }"
     role="tooltip"
@@ -203,6 +239,8 @@ onUnmounted(() => {
   position: fixed;
   z-index: var(--nd-z-toast);
   translate: -50% -100%;
+  /* 窓の右端の近くでも縮めない (left からの残り幅で折り返すと縦 1 列になる) */
+  width: max-content;
   max-width: 280px;
   padding: 4px 8px;
   border-radius: var(--nd-radius-sm);

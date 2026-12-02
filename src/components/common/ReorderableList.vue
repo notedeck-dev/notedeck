@@ -160,7 +160,7 @@ const { dragFromIndex, dragOverIndex, startDrag } = usePointerReorder({
   margin-left: 4px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.35;
+  opacity: var(--nd-icon-opacity-dim);
   transition: opacity var(--nd-duration-fast), color var(--nd-duration-fast), background var(--nd-duration-fast);
 
   &:hover {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkAchievementsGrid from '@/components/common/MkAchievementsGrid.vue'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
@@ -11,13 +12,15 @@ const props = defineProps<{
   accountId: string
   userId: string
   active: boolean
+  infoImageUrl?: string
+  errorImageUrl?: string
 }>()
 
 const { apiFor } = useMultiAccountAdapters()
 
 const achievements = ref<Achievement[]>([])
 const isLoading = ref(false)
-const error = ref<string | null>(null)
+const error = ref<AppError | null>(null)
 const loaded = ref(false)
 
 async function load() {
@@ -30,7 +33,7 @@ async function load() {
       await apiFor(props.accountId)
     ).getUserAchievements(props.userId)) as Achievement[]
   } catch (e) {
-    error.value = AppError.from(e).message
+    error.value = AppError.from(e)
     loaded.value = false
   } finally {
     isLoading.value = false
@@ -51,12 +54,21 @@ watch(
     <div v-if="isLoading" :class="$style.stateMessage">
       <LoadingSpinner />
     </div>
-    <div v-else-if="error" :class="[$style.stateMessage, $style.stateError]">
-      {{ error }}
-    </div>
-    <div v-else-if="achievements.length === 0" :class="$style.stateMessage">
-      {{ i18n.ts._userProfileAchievementsPane.empty }}
-    </div>
+    <ColumnEmptyState
+      v-else-if="error"
+      :error="error"
+      :account-id="accountId"
+      is-error
+      :image-url="errorImageUrl"
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="load"
+    />
+    <ColumnEmptyState
+      v-else-if="achievements.length === 0"
+      :message="i18n.ts._userProfileAchievementsPane.empty"
+      :image-url="infoImageUrl"
+    />
     <MkAchievementsGrid v-else :achievements="achievements" />
   </div>
 </template>
@@ -74,10 +86,5 @@ watch(
   color: var(--nd-fg);
   opacity: 0.6;
   font-size: var(--nd-font-body);
-}
-
-.stateError {
-  color: var(--nd-love);
-  opacity: 1;
 }
 </style>

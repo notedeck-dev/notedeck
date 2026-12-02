@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import { useColumnSetup } from '@/composables/useColumnSetup'
 import { i18n } from '@/i18n'
 import { compileColumnQuery } from '@/services/columnQuery/compiler'
@@ -45,7 +46,7 @@ const accountsStore = useAccountsStore()
 const misStore = useMisStoreStore()
 const windowsStore = useWindowsStore()
 const { confirm } = useConfirm()
-useColumnSetup(() => props.column)
+const { serverInfoImageUrl } = useColumnSetup(() => props.column)
 
 queriesStore.ensureLoaded()
 
@@ -249,20 +250,18 @@ function openStoreDetail(entry: StoreQueryEntry): void {
     @create="createNew"
   >
     <template #installed-empty>
-      <div :class="$style.empty">
-        <i class="ti ti-filter" :class="$style.emptyIcon" />
-        <span>{{ i18n.ts._deckQueryManagerColumn.empty }}</span>
+      <!-- 包むのは ColumnEmptyState の flex: 1 を効かせないため (下にピッカーが続く) -->
+      <div :class="$style.emptyState">
+        <ColumnEmptyState
+          :message="i18n.ts._deckQueryManagerColumn.empty"
+          :image-url="serverInfoImageUrl"
+          :cta-label="canCreate ? i18n.ts._deckQueryManagerColumn.createQuery : undefined"
+          cta-icon="ti-plus"
+          @cta="createNew"
+        />
         <span :class="$style.emptyHint">
           {{ i18n.ts._deckQueryManagerColumn.emptyHint }}
         </span>
-        <button
-          v-if="canCreate"
-          class="_button"
-          :class="$style.emptyLink"
-          @click="createNew"
-        >
-          {{ i18n.ts._deckQueryManagerColumn.createQuery }}
-        </button>
       </div>
     </template>
 
@@ -308,32 +307,17 @@ function openStoreDetail(entry: StoreQueryEntry): void {
 </template>
 
 <style lang="scss" module>
-.empty {
+.emptyState {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 32px 16px;
-  opacity: 0.75;
-  text-align: center;
-}
-
-.emptyIcon {
-  font-size: 2em;
-  opacity: 0.5;
+  flex-shrink: 0;
 }
 
 .emptyHint {
+  padding: 0 16px 16px;
   font-size: var(--nd-font-sm);
-  opacity: 0.8;
+  opacity: 0.6;
   line-height: 1.6;
-}
-
-.emptyLink {
-  margin-top: 4px;
-  padding: 6px 14px;
-  border-radius: var(--nd-radius-sm);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
+  text-align: center;
 }
 </style>

@@ -345,7 +345,7 @@ async function save(): Promise<void> {
   line-height: 1.5;
 
   code {
-    background: var(--nd-bg-secondary, rgba(128, 128, 128, 0.15));
+    background: rgba(128, 128, 128, 0.15);
     border-radius: var(--nd-radius-xs);
     padding: 1px 4px;
   }

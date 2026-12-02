@@ -96,10 +96,8 @@ if (uiStore.isMobilePlatform) {
   useBackButton(mobileDrawerOpen, () => {
     mobileDrawerOpen.value = false
   })
-  useBackButton(showCompose, closeCompose)
-  useBackButton(showAddMenu, () => {
-    showAddMenu.value = false
-  })
+  // 投稿フォーム (MkPostForm) は自分で登録する
+  // カラム追加 (AddColumnDialog) は useNativeDialog が登録する
 }
 
 const wallpaperStyle = computed(() =>
@@ -524,7 +522,7 @@ function acceptCrossWindowDrop() {
   }
 
   &:active {
-    transform: scale(0.92);
+    transform: scale(var(--nd-active-scale-sm));
   }
 }
 

@@ -53,7 +53,11 @@ import { dedup } from '@/utils/dedup'
 import { AppError } from '@/utils/errors'
 import { logWarn } from '@/utils/logger'
 import { scrollToTopSmart } from '@/utils/motion'
-import { logStartupSummary, markStartup } from '@/utils/startupTrace'
+import {
+  logStartupSummary,
+  markStartup,
+  markStartupDetail,
+} from '@/utils/startupTrace'
 
 /** QIR キャッシュ検索が 1 度に返すノート数 (#783 Phase 3) */
 const CACHE_SEARCH_LIMIT = 40
@@ -476,9 +480,13 @@ export function useNoteColumn(config: NoteColumnConfig) {
     const cacheKey = config.cache?.getKey()
     if (!column.accountId || !cacheKey) return []
     try {
+      markStartupDetail('cache:ipc-sent')
       const cached = await loadCachedTimeline(column.accountId, cacheKey)
+      markStartupDetail('cache:ipc-returned')
       advanceFetchCursor(cached)
-      return await applyFilter(cached)
+      const filtered = await applyFilter(cached)
+      markStartupDetail('cache:filtered')
+      return filtered
     } catch (e) {
       logWarn(label, e)
       return []
@@ -1320,6 +1328,7 @@ export function useNoteColumn(config: NoteColumnConfig) {
   }
 
   onMounted(() => {
+    markStartupDetail('column:mounted')
     // 初回の取得が終わるまでは「読み込み中」として扱う。ここで立てないと、
     // DB キャッシュの IPC 往復 (TL はポリシー検出も) の間に空状態が一瞬出て
     // からノートに差し替わる

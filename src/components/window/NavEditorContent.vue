@@ -30,6 +30,7 @@ import {
   useDeckStore,
 } from '@/stores/deck'
 import { useServersStore } from '@/stores/servers'
+import { useToast } from '@/stores/toast'
 import { useIsCompactLayout } from '@/stores/ui'
 
 const AddColumnDialog = defineAsyncComponent(
@@ -210,7 +211,7 @@ function applyFromCode() {
 }
 
 // ── Actions ──
-const { copied: copiedMessage, showCopied } = useClipboardFeedback()
+const { copied: copiedMessage, copyToClipboard } = useClipboardFeedback()
 const { confirming: confirmingReset, trigger: triggerReset } =
   useDoubleConfirm()
 
@@ -228,24 +229,22 @@ function handleReset() {
 }
 
 async function exportNav() {
-  try {
-    await navigator.clipboard.writeText(itemsToJson())
-    showCopied()
-  } catch {
-    /* clipboard access denied */
-  }
+  await copyToClipboard(itemsToJson())
 }
 
 async function importNav() {
   try {
     const text = await navigator.clipboard.readText()
     const parsed = JSON5.parse(text)
-    if (!Array.isArray(parsed)) return
+    if (!Array.isArray(parsed)) {
+      useToast().show(i18n.ts._common.importFailed, 'error')
+      return
+    }
     items.value = (parsed as NavItem[]).filter(
       (item): item is NavColumnItem => item.type !== 'divider',
     )
   } catch {
-    /* clipboard access denied or invalid */
+    useToast().show(i18n.ts._common.importFailed, 'error')
   }
 }
 </script>
@@ -418,7 +417,6 @@ async function importNav() {
   width: 56px;
   flex-shrink: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .navPreview {
@@ -493,12 +491,18 @@ async function importNav() {
   opacity: 0;
   transition: opacity var(--nd-duration-fast);
 
-  .navTab:hover & {
+  .navTab:hover &,
+  .navTab:focus-within & {
     opacity: 1;
   }
 
   &:hover {
     color: var(--nd-love);
+  }
+
+  // ホバーの無い端末では常に出す
+  @media (hover: none) {
+    opacity: 1;
   }
 }
 
@@ -510,7 +514,6 @@ async function importNav() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .mobileSectionHeader {
@@ -546,7 +549,6 @@ async function importNav() {
   flex: 1;
   min-width: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 // ── Code tab ──

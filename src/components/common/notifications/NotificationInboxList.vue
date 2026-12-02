@@ -188,8 +188,8 @@ onBeforeUnmount(() => {
         <div :class="$style.main">
           <span :class="[$style.text, $style.clamped]">{{ recentStatus.text }}</span>
           <div :class="$style.meta">
-            <span v-if="recentStatus.source" :class="$style.source">{{ recentStatus.source }}</span>
             <span :class="$style.time"><AppTime :at="recentStatus.time" /></span>
+            <span v-if="recentStatus.source" :class="$style.source">{{ recentStatus.source }}</span>
             <span :class="$style.time">{{ i18n.ts._notificationCenter.recentStatus }}</span>
           </div>
         </div>
@@ -217,8 +217,8 @@ onBeforeUnmount(() => {
             :class="[$style.text, !expanded.has(item.id) && $style.clamped]"
           ><span v-if="freshIds.has(item.id)" :class="$style.srOnly">{{ i18n.ts._notificationCenter.fresh }}: </span>{{ item.text }}</span>
           <div :class="$style.meta">
-            <span v-if="item.source" :class="$style.source">{{ item.source }}</span>
             <span :class="$style.time"><AppTime :at="item.time" /></span>
+            <span v-if="item.source" :class="$style.source">{{ item.source }}</span>
             <span
               v-if="item.count > 1"
               :class="$style.count"
@@ -260,6 +260,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .root {
   display: contents;
 }
@@ -289,7 +291,7 @@ onBeforeUnmount(() => {
   height: 28px;
   border-radius: var(--nd-radius-sm);
   font-size: 16px;
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover:not(:disabled) {
@@ -298,7 +300,7 @@ onBeforeUnmount(() => {
   }
 
   &:disabled {
-    opacity: 0.25;
+    opacity: var(--nd-disabled-opacity-dim);
     cursor: default;
   }
 }
@@ -337,8 +339,7 @@ onBeforeUnmount(() => {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: -2px;
+    @include nd-focus-ring-inset;
   }
 
   &:hover .remove,
@@ -458,12 +459,14 @@ onBeforeUnmount(() => {
   margin-left: auto;
   border-radius: var(--nd-radius-sm);
   font-size: 14px;
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
 
   &:hover {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(20px, 2px);
 }
 
 .remove {
@@ -481,6 +484,8 @@ onBeforeUnmount(() => {
   &:focus-visible {
     opacity: 1;
   }
+
+  @include touch-target(22px, 4px);
 }
 
 /* タッチ環境は hover が無いので常に見せる */

@@ -297,13 +297,10 @@ usePortal(postPortalRef)
     sound-enabled
   >
     <template #header-icon>
-      <i class="ti ti-compass" :class="$style.tlHeaderIcon" />
-    </template>
-
-    <template #header-meta>
       <button v-if="selectedRole" class="_button" :class="$style.headerRefresh" :title="i18n.ts._common.back" @click.stop="closeRole">
         <i class="ti ti-arrow-left" />
       </button>
+      <i v-else class="ti ti-compass" :class="$style.tlHeaderIcon" />
     </template>
 
     <div ref="columnContentRef" :class="$style.exploreContent">

@@ -213,8 +213,9 @@
     'Hiragino Sans', 'Hiragino Maru Gothic Pro', 'BIZ UDGothic',
     Roboto, HelveticaNeue, Arial, sans-serif;
   /* Non-theme layout constants */
-  /* Radius: xs 小物 (チップ・kbd) / sm ボタン・入力 / md カード・メニュー /
-     lg カラムの面 / (無印) ウィンドウ・ポップアップ / sheet ボトムシート上端 */
+  /* Radius: xs 小物 (チップ・kbd) / sm ボタン・入力 / md カード・入力欄から開く
+     候補の面 (dropdown-panel) / lg カラムの面 / (無印) ウィンドウ・ポップアップ・
+     メニュー (本家の ._popup = --MI-radius と同じ 12px) / sheet ボトムシート上端 */
   --nd-radius-xs: 4px;
   --nd-radius-sm: 6px;
   --nd-radius-md: 8px;
@@ -265,6 +266,17 @@
   --nd-active-scale: 0.97;
   --nd-active-scale-sm: 0.93; /* Small inline buttons (note footer etc.) */
   --nd-active-scale-heavy: 0.94; /* Destructive / heavy actions (delete, report) */
+  /* 無効な操作部品の薄さ。-dim は平常時から半透明のアイコンボタン用
+     (平常時と同じ 0.5 では無効と見分けられない) */
+  --nd-disabled-opacity: 0.5;
+  --nd-disabled-opacity-dim: 0.3;
+  /* アイコンボタンの静止時の薄さ (hover / focus で 1 に戻す)。無印が標準で、
+     -strong は面の主な操作、-soft は本文に添える補助の操作、-dim は行ごとに
+     並ぶ「戻す / 外す」のように普段は目立たせない操作 */
+  --nd-icon-opacity-strong: 0.7;
+  --nd-icon-opacity: 0.6;
+  --nd-icon-opacity-soft: 0.5;
+  --nd-icon-opacity-dim: 0.35;
   /* Header vibrancy */
   --nd-header-opacity: 0.75;
   --nd-hairline: rgba(255, 255, 255, 0.08);
@@ -328,7 +340,16 @@ html {
   touch-action: manipulation;
   user-select: none;
 
+  /* スクロールバーの色。継承するので html に 1 回書けば全要素に効く */
   scrollbar-color: var(--nd-scrollbarHandle) transparent;
+}
+
+/* スクロールバーの幅は継承しないので全要素に置く。詳細度 0 なので、隠したい部品の
+   `scrollbar-width: none` はそのまま勝つ。部品側で thin / 色を重ねて書かない
+   (lint で検査)。scrollbar-color / scrollbar-width を解釈するエンジンは下の
+   ::-webkit-scrollbar を無視する (Chromium 121 以降)。解釈しない古い WebKit では
+   ::-webkit-scrollbar の 6px が使われる */
+:where(*) {
   scrollbar-width: thin;
 }
 
@@ -451,40 +472,62 @@ summary,
   background: var(--nd-glassBg);
   backdrop-filter: var(--nd-vibrancy);
   -webkit-backdrop-filter: var(--nd-vibrancy);
-  border-radius: var(--nd-radius-md);
+  border-radius: var(--nd-radius);
   box-shadow: var(--nd-shadow-m);
-  padding: 6px 0;
+  padding: 8px 0;
   z-index: var(--nd-z-menu);
   contain: paint;
 }
 
 /* ---- Popup menu items (shared) ---- */
 
+/* 寸法と状態は本家 MkMenu の .item: 字 0.9em / 行の高さ 20px / 横の余白 16px、
+   hover とフォーカスは左右を 8px ずつ空けた角丸 6px の面に accentedBg を敷いて字を
+   アクセント色にする。縦の余白は本家の 5px を偶数に丸めた 6px。
+   面は本家の ::before の代わりに、左右の透明な枠 + background-clip で内側だけ塗る
+   (内側の角丸 = 外の角丸 - 枠の幅) */
 ._popupItem {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 8px 22px;
-  border: none;
-  border-radius: 0;
+  padding: 6px 8px;
+  border: solid transparent;
+  border-width: 0 8px;
+  border-radius: calc(var(--nd-radius-sm) + 8px);
   background: none;
+  background-clip: padding-box;
   cursor: pointer;
   color: var(--nd-fg);
-  font-size: var(--nd-font-md);
+  font-size: var(--nd-font-body);
+  line-height: 20px;
   text-align: left;
-  transition: background var(--nd-duration-base), transform var(--nd-duration-fast) var(--nd-ease-spring);
+  transition: background-color var(--nd-duration-fast), color var(--nd-duration-fast), transform var(--nd-duration-fast) var(--nd-ease-spring);
 }
 
 @media (hover: hover) {
-  ._popupItem:hover {
-    background: var(--nd-buttonHoverBg);
+  ._popupItem:hover:not(:disabled) {
+    background-color: var(--nd-accentedBg);
+    color: var(--nd-accentText);
   }
 }
 
 ._popupItem:focus-visible {
   outline: none;
-  background: var(--nd-buttonHoverBg);
+  background-color: var(--nd-accentedBg);
+  color: var(--nd-accentText);
+  box-shadow: inset 0 0 0 2px var(--nd-focusRing);
+}
+
+/* スマホ幅 (メニューがボトムシートになる幅) は本家のドロワーの寸法:
+   字 1em / 余白 12px 24px / 面は左右 12px 空けて角丸 12px */
+@media (max-width: 420px) {
+  ._popupItem {
+    padding: 12px;
+    border-width: 0 12px;
+    border-radius: calc(var(--nd-radius) + 12px);
+    font-size: 1em;
+  }
 }
 
 ._popupItem:active:not(:disabled) {
@@ -493,7 +536,7 @@ summary,
 }
 
 ._popupItem:disabled {
-  opacity: 0.5;
+  opacity: var(--nd-disabled-opacity);
   cursor: default;
 }
 
@@ -520,9 +563,17 @@ summary,
   color: var(--nd-error);
 }
 
+/* 本家 MkMenu の .danger: hover は警告色の面に白い字 */
+@media (hover: hover) {
+  ._popupItemDanger:hover:not(:disabled) {
+    background-color: var(--nd-error);
+    color: #fff;
+  }
+}
+
 ._popupDivider {
   height: 1px;
-  margin: 4px 0;
+  margin: 8px 0;
   background: var(--nd-divider);
 }
 
@@ -545,7 +596,7 @@ summary,
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 22px 6px;
+  padding: 8px 16px 6px;
   max-width: 260px;
 }
 
@@ -579,7 +630,7 @@ summary,
 }
 
 ._popupConfirmText {
-  padding: 8px 22px;
+  padding: 8px 16px;
   font-size: var(--nd-font-md);
   font-weight: var(--nd-weight-bold);
   color: var(--nd-fg);
@@ -601,7 +652,7 @@ summary,
 }
 
 ._popupReportInput::placeholder {
-  color: var(--nd-fgTransparent);
+  color: var(--nd-fgMuted);
 }
 
 /* ---- Dialog (shared modal shell) ---- */
@@ -617,7 +668,7 @@ dialog._nativeDialog {
 }
 
 dialog._nativeDialog::backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--nd-modalBg);
 }
 
 /* Center dialog content via flexbox on the dialog element itself */
@@ -637,14 +688,17 @@ dialog._nativeDialog[open] {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--nd-modalBg);
 }
 
+/* 寸法は本家 MkDialog (min-width 320px / max-width 480px / 角丸 16px)。
+   狭い画面では幅からはみ出さないよう 90vw で抑える */
 ._dialog {
-  width: 300px;
-  max-width: 90vw;
+  width: fit-content;
+  min-width: min(320px, 90vw);
+  max-width: min(480px, 90vw);
   background: var(--nd-panel, var(--nd-bg));
-  border-radius: var(--nd-radius);
+  border-radius: var(--nd-radius-sheet);
   box-shadow: var(--nd-shadow-l);
   overflow: hidden;
 }
@@ -685,17 +739,44 @@ dialog._nativeDialog[open] {
 }
 
 ._button:disabled {
-  opacity: 0.5;
+  opacity: var(--nd-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* 無効なときのカーソルの規約は 2 つ: ボタンは not-allowed、メニューの項目
+   (._popupItem と各部品のメニュー項目) は default。素の <button> が部品側の
+   cursor: pointer を無効のときも引きずらないよう、既定を not-allowed にする。
+   メニュー項目は `.x:disabled { cursor: default }` (クラス + 擬似クラス) で
+   これに勝つ */
+button:disabled {
   cursor: not-allowed;
 }
 
 /* フォーカスリングは transition を持たない。キーボード操作でフォーカスが
    移った瞬間に見えている必要があるため (フェードインするリングは
    移動中インジケータが無い状態を作る) */
+/* 素の <button> (._button を付けていないもの) も同じリングにする。:where で
+   詳細度 0 にしてあるので、部品が自前で書いた outline / box-shadow が常に勝つ。
+   入力欄には置かない (欄ごとに枠の作りが違うので、各部品が自分で焦点を見せる) */
+:where(button):focus-visible,
 ._button:focus-visible {
   outline: 2px solid var(--nd-focusRing);
   outline-offset: 1px;
   box-shadow: 0 0 0 4px var(--nd-focus);
+}
+
+/* ボタン以外で Tab が止まる要素 (ノートや一覧の行など tabindex="0" のもの) は、
+   親の overflow で外側が切れる面が多いので内側のリングにする。これが無いと
+   エンジン既定の青いリングが出て、左右が切れる */
+:where([tabindex='0']):focus-visible {
+  outline: 2px solid var(--nd-focusRing);
+  outline-offset: -2px;
+}
+
+/* リンクも同じ色にする (本文中のリンクだけエンジン既定の青いリングが残っていた) */
+:where(a):focus-visible {
+  outline: 2px solid var(--nd-focusRing);
+  outline-offset: 0;
 }
 
 ._buttonPrimary {
@@ -729,12 +810,12 @@ dialog._nativeDialog[open] {
 
 ._buttonPrimary:focus-visible {
   outline: 2px solid var(--nd-focusRing);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--nd-focus);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px var(--nd-focus);
 }
 
 ._buttonPrimary:disabled {
-  opacity: 0.5;
+  opacity: var(--nd-disabled-opacity);
   cursor: not-allowed;
 }
 

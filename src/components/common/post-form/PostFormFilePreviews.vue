@@ -90,6 +90,7 @@ async function onRename() {
     await prompt({
       title: i18n.ts._postFormFilePreviews.renameFile,
       defaultValue: file.name,
+      okLabel: i18n.ts._common.rename,
     })
   )?.trim()
   if (!name || name === file.name) return
@@ -114,6 +115,7 @@ async function onEditCaption() {
     defaultValue: file.comment ?? '',
     multiline: true,
     allowEmpty: true,
+    okLabel: i18n.ts._common.save,
   })
   if (caption === null || caption === (file.comment ?? '')) return
   emit('updateMeta', file.id, { comment: caption || null })
@@ -280,8 +282,7 @@ async function onDelete() {
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: 2px;
+    @include nd-focus-ring;
   }
 
   &.dragging {
@@ -358,5 +359,7 @@ async function onDelete() {
   &:hover {
     background: color-mix(in srgb, var(--nd-fg) 5%, transparent);
   }
+
+  @include touch-target(24px, 1px);
 }
 </style>

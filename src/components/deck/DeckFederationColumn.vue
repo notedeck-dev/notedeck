@@ -336,6 +336,7 @@ function onInstanceClick(inst: FederationInstance) {
 
 <style module lang="scss">
 @use './column-common.module.scss';
+@use '@/styles/buttons' as *;
 
 .headerCount {
   font-size: var(--nd-font-xs);
@@ -460,6 +461,10 @@ function onInstanceClick(inst: FederationInstance) {
 
   &:hover {
     background: var(--nd-buttonHoverBg);
+  }
+
+  &:focus-visible {
+    @include nd-focus-ring-inset;
   }
 }
 

@@ -73,6 +73,7 @@ import {
 import { useAccountsStore } from '@/stores/accounts'
 import { useNoteStore } from '@/stores/notes'
 import { useServersStore } from '@/stores/servers'
+import { useToast } from '@/stores/toast'
 import { AppError } from '@/utils/errors'
 import { formatDate } from '@/utils/format'
 import { proxyEmojiUrl, proxyUrl } from '@/utils/mediaProxy'
@@ -92,6 +93,7 @@ usePortal(portalRef)
 const accountsStore = useAccountsStore()
 const noteStore = useNoteStore()
 const serversStore = useServersStore()
+const toast = useToast()
 
 // Declared up-front because `topTabs` (below) reads `isOwnProfile` / `user`
 // inside its computed getter, and `useEditorTabs` triggers an immediate getter
@@ -235,17 +237,14 @@ const pinnedNoteIds = ref<string[]>([])
 const isLoading = ref(true)
 const error = ref<AppError | null>(null)
 
-// notes / files タブはウィンドウ全体のエラー表示 (error ref) に集約する
-function raiseWindowError(e: unknown) {
-  error.value = AppError.from(e)
-}
-
 // Files top-tab (image/video grid). 内タブの activeTab='files' とは別物。
 const {
   items: filesNotes,
   isLoading: isLoadingFiles,
+  appError: filesError,
   load: loadFilesTab,
   loadMore: loadMoreFilesTab,
+  retry: retryFilesTab,
 } = usePaginatedList<NormalizedNote>({
   fetch: (untilId) =>
     adapter.value
@@ -256,7 +255,6 @@ const {
         })
       : Promise.resolve([]),
   maxItems: MAX_PROFILE_NOTES,
-  onError: raiseWindowError,
 })
 // 明示的に開いた対象なので、対象由来の材料（ミュート・凍結）は貫通させる（#606）
 const { filterVisible } = useNoteVisibility()
@@ -284,9 +282,10 @@ interface UserReactionEntry {
 const {
   items: reactionEntries,
   isLoading: isLoadingReactions,
-  error: reactionsError,
+  appError: reactionsError,
   load: loadReactionsTab,
   loadMore: loadMoreReactions,
+  retry: retryReactionsTab,
 } = usePaginatedList<UserReactionEntry>({
   fetch: (untilId) => fetchUserReactions(untilId),
 })
@@ -381,7 +380,9 @@ function openRemoteProfile() {
 // メニュー子コンポーネントにも渡すため reactive に持つ (代入は onMounted の 1 回のみ)
 const adapter = shallowRef<ServerAdapter | null>(null)
 
-onMounted(async () => {
+async function loadProfile() {
+  isLoading.value = true
+  error.value = null
   const account = accountsStore.accounts.find((a) => a.id === props.accountId)
   if (!account) {
     error.value = new AppError(
@@ -428,7 +429,9 @@ onMounted(async () => {
   } finally {
     isLoading.value = false
   }
-})
+}
+
+onMounted(loadProfile)
 
 function applyUserDetail(userDetail: NormalizedUserDetail) {
   user.value = userDetail
@@ -612,7 +615,12 @@ async function handleReaction(reaction: string, note: NormalizedNote) {
       applyNotePatch(note, compute),
     )
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[reaction]', err.code, err.message)
+    toast.show(
+      i18n.tsx._useColumnSetup.reactionFailed({ hint: err.hint }),
+      'error',
+    )
   }
 }
 
@@ -624,7 +632,9 @@ async function handleVote(choice: number, target: NormalizedNote) {
       applyNotePatch(target, compute),
     )
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[vote]', err.code, err.message)
+    toast.show(i18n.tsx._useColumnSetup.voteFailed({ hint: err.hint }), 'error')
   }
 }
 
@@ -636,7 +646,12 @@ async function handleRenote(target: NormalizedNote) {
       visibility: await renoteVisibilityFor(target, props.accountId),
     })
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[renote]', err.code, err.message)
+    toast.show(
+      i18n.tsx._useColumnSetup.renoteFailed({ hint: err.hint }),
+      'error',
+    )
   }
 }
 
@@ -679,7 +694,12 @@ async function handlePin(target: NormalizedNote) {
       pinnedNotes.value = [...pinnedNotes.value, target]
     }
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[pin]', err.code, err.message)
+    toast.show(
+      i18n.tsx._userProfileContent.pinFailed({ hint: err.hint }),
+      'error',
+    )
   }
 }
 
@@ -705,7 +725,12 @@ async function handleDelete(target: NormalizedNote) {
     await adapter.value.api.deleteNote(target.id)
     dropDeleted(target)
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[delete]', err.code, err.message)
+    toast.show(
+      i18n.tsx._useColumnSetup.deleteFailed({ hint: err.hint }),
+      'error',
+    )
   }
 }
 
@@ -724,7 +749,12 @@ async function handleDeleteAndEdit(target: NormalizedNote) {
     postFormInitialNote.value = target
     showPostForm.value = true
   } catch (e) {
-    error.value = AppError.from(e)
+    const err = AppError.from(e)
+    console.error('[delete]', err.code, err.message)
+    toast.show(
+      i18n.tsx._useColumnSetup.deleteFailed({ hint: err.hint }),
+      'error',
+    )
   }
 }
 
@@ -753,9 +783,16 @@ async function handlePosted(editedNoteId?: string) {
   <div :class="$style.userProfileContent">
     <div v-if="isLoading" :class="$style.stateMessage"><LoadingSpinner /></div>
 
-    <div v-else-if="error" :class="[$style.stateMessage, $style.stateError]">
-      <p>{{ error.message }}</p>
-    </div>
+    <ColumnEmptyState
+      v-else-if="error"
+      :error="error"
+      :account-id="accountId"
+      is-error
+      :image-url="serverErrorImageUrl"
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="loadProfile"
+    />
 
     <template v-else-if="user">
       <EditorTabs v-model="topTab" :tabs="topTabDefs" />
@@ -784,7 +821,6 @@ async function handlePosted(editedNoteId?: string) {
           @open-menu="userMenuRef?.open($event)"
           @open-qr="qrCodeRef?.open()"
           @memo-saved="handleMemoSaved"
-          @error="(e) => (error = e)"
         />
 
         <!-- Pinned notes (overview only) -->
@@ -814,8 +850,11 @@ async function handlePosted(editedNoteId?: string) {
         <UserProfileNotesList
           ref="notesListRef"
           :adapter="adapter"
+          :account-id="accountId"
           :user-id="userId"
           :pinned-note-ids="pinnedNoteIds"
+          :info-image-url="serverInfoImageUrl"
+          :error-image-url="serverErrorImageUrl"
           @react="handleReaction"
           @reply="handleReply"
           @renote="handleRenote"
@@ -825,7 +864,6 @@ async function handlePosted(editedNoteId?: string) {
           @delete-and-edit="handleDeleteAndEdit"
           @pin="handlePin"
           @vote="handleVote"
-          @error="raiseWindowError"
         />
       </div>
         </div>
@@ -835,6 +873,16 @@ async function handlePosted(editedNoteId?: string) {
           <div v-if="isLoadingFiles" :class="$style.stateMessage">
             <LoadingSpinner />
           </div>
+          <ColumnEmptyState
+            v-else-if="filesError"
+            :error="filesError"
+            :account-id="accountId"
+            is-error
+            :image-url="serverErrorImageUrl"
+            :cta-label="i18n.ts._common.retry"
+            cta-icon="ti-refresh"
+            @cta="retryFilesTab"
+          />
           <ColumnEmptyState
             v-else-if="!hasFilesContent"
             :message="i18n.ts._userProfileContent.noFiles"
@@ -908,9 +956,13 @@ async function handlePosted(editedNoteId?: string) {
           </div>
           <ColumnEmptyState
             v-else-if="reactionsError"
-            :message="reactionsError"
+            :error="reactionsError"
+            :account-id="accountId"
             is-error
             :image-url="serverErrorImageUrl"
+            :cta-label="i18n.ts._common.retry"
+            cta-icon="ti-refresh"
+            @cta="retryReactionsTab"
           />
           <ColumnEmptyState
             v-else-if="reactionEntries.length === 0"
@@ -969,6 +1021,8 @@ async function handlePosted(editedNoteId?: string) {
           :account-id="accountId"
           :user-id="userId"
           :active="topTab === 'achievements'"
+          :info-image-url="serverInfoImageUrl"
+          :error-image-url="serverErrorImageUrl"
         />
 
         <div v-show="topTab === 'raw'" :class="$style.rawPane">
@@ -1080,11 +1134,6 @@ async function handlePosted(editedNoteId?: string) {
   color: var(--nd-fg);
   opacity: 0.6;
   font-size: var(--nd-font-body);
-}
-
-.stateError {
-  color: var(--nd-love);
-  opacity: 1;
 }
 
 .rawPane {

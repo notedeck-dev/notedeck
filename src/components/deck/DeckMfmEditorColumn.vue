@@ -262,27 +262,19 @@ const sampleLabels = computed<Record<MfmPlaygroundSample['id'], string>>(
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 /* ヘッダーの送信ボタン: スクラッチパッドの実行ボタンと同じ寸法と塗り */
 .headerSendBtn {
+  @include btn-primary-fill;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   font-size: var(--nd-font-md);
   transition: background var(--nd-duration-base), opacity var(--nd-duration-base);
-
-  &:hover:not(:disabled) {
-    background: var(--nd-accentDarken);
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
 }
 
 .colBody {

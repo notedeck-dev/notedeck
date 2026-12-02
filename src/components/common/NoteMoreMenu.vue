@@ -8,6 +8,10 @@ import {
 import { useCommandStore } from '@/commands/registry'
 import { loadTranslatorAvailable } from '@/composables/noteTranslation'
 import { useAccountMode } from '@/composables/useAccountMode'
+import {
+  copyWithToast,
+  shareWithToast,
+} from '@/composables/useClipboardFeedback'
 import { showLoginPrompt } from '@/composables/useLoginPrompt'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
 import { useVaporTransitionSwitch } from '@/composables/useVaporTransition'
@@ -198,26 +202,12 @@ const canShare = typeof navigator.share === 'function'
 
 async function shareNote() {
   const url = noteWebUrl.value
-  try {
-    await navigator.share({ url })
-  } catch {
-    // User cancelled or share failed — ignore
-  }
+  await shareWithToast({ url })
   close()
 }
 
 async function copyAndClose(text: string) {
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch {
-    const ta = document.createElement('textarea')
-    ta.value = text
-    ta.style.cssText = 'position:fixed;opacity:0'
-    document.body.appendChild(ta)
-    ta.select()
-    document.execCommand('copy')
-    document.body.removeChild(ta)
-  }
+  await copyWithToast(text)
   close()
 }
 
@@ -249,7 +239,7 @@ async function addToClip(clipId: string, clipName: string) {
           console.error('[clip:remove]', err2.code, err2.message)
           toast.show(
             i18n.tsx._noteMoreMenu.removeFromClipFailed({
-              code: err2.displayCode,
+              hint: err2.hint,
             }),
             'error',
           )
@@ -258,7 +248,7 @@ async function addToClip(clipId: string, clipName: string) {
     } else {
       console.error('[clip:add]', err.code, err.message)
       toast.show(
-        i18n.tsx._noteMoreMenu.addToClipFailed({ code: err.displayCode }),
+        i18n.tsx._noteMoreMenu.addToClipFailed({ hint: err.hint }),
         'error',
       )
     }
@@ -270,6 +260,7 @@ async function createClipAndAdd() {
   const name = await prompt({
     title: i18n.ts._noteMoreMenu.createClip,
     placeholder: i18n.ts._noteMoreMenu.clipNamePlaceholder,
+    okLabel: i18n.ts._common.create,
   })
   if (!name) return
   try {
@@ -281,7 +272,7 @@ async function createClipAndAdd() {
     const err = AppError.from(e)
     console.error('[clip:create]', err.code, err.message)
     toast.show(
-      i18n.tsx._noteMoreMenu.createClipFailed({ code: err.displayCode }),
+      i18n.tsx._noteMoreMenu.createClipFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -414,7 +405,7 @@ async function openClipQuickPick() {
     const err = AppError.from(e)
     console.error('[clip:list]', err.code, err.message)
     toast.show(
-      i18n.tsx._noteMoreMenu.fetchClipsFailed({ code: err.displayCode }),
+      i18n.tsx._noteMoreMenu.fetchClipsFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -431,10 +422,7 @@ async function submitReport() {
   } catch (e) {
     const err = AppError.from(e)
     console.error('[user:report]', err.code, err.message)
-    toast.show(
-      i18n.tsx._common.reportFailed({ code: err.displayCode }),
-      'error',
-    )
+    toast.show(i18n.tsx._common.reportFailed({ hint: err.hint }), 'error')
   }
 }
 

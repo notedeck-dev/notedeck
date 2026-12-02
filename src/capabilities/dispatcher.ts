@@ -27,6 +27,7 @@ import {
   windowTargetId,
 } from '@/composables/useSpotlight'
 import { i18n } from '@/i18n'
+import { localizeNative } from '@/i18n/native'
 import {
   loopbackReasonLabel,
   notifyLoopbackDenialInteraction,
@@ -157,6 +158,8 @@ export interface DispatchContext {
   origin?: 'ui' | 'other'
   /** principal が plugin のとき、動かしている本文の hash (#1293) */
   pluginBodyHash?: string
+  /** AI の turn の確認に notemaid が添えた対象 (`CapabilityContext.turnSubject`) */
+  turnSubject?: unknown
 }
 
 /** エラー文用: 実行体と (あれば) 呼び出し元を並べる。 */
@@ -773,6 +776,7 @@ export async function previewConfirmation(
     aiConfig: useAiConfig().config.value,
     principal: ctx.principal,
     ...(ctx.accountId ? { accountId: ctx.accountId } : {}),
+    ...(ctx.turnSubject ? { turnSubject: ctx.turnSubject } : {}),
   }
   const crossAccountId = opts.crossAccount
     ? pickAccountId(params?.accountId)
@@ -833,7 +837,10 @@ async function buildConfirmOptions(
 ): Promise<ConfirmOptions | null> {
   if (!cap.requiresConfirmation && !opts?.force) return null
   if (typeof cap.requiresConfirmation === 'function') {
-    return await cap.requiresConfirmation(params, ctx)
+    // core が組んだ確認は英語の正本文 + 辞書の手がかり。前後に行を足す前に表示言語に
+    // する (後から描き直すと、足した行が本文ごと上書きされる)
+    const built = await cap.requiresConfirmation(params, ctx)
+    return built ? localizeNative(built) : built
   }
   // boolean true → 汎用モーダル。signature.description は AI 向けの tool 説明で
   // 人間向けの確認には冗長 — 出さない (タイトル + 引数 JSON で足りる)。

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import FormSwitch from '@/components/common/form/FormSwitch.vue'
 import { useClickOutside } from '@/composables/useClickOutside'
+import { useMenuKeyboard } from '@/composables/useMenuKeyboard'
 import { i18n } from '@/i18n'
 import {
   FALLBACK_PRESET_OPTION,
@@ -16,6 +17,7 @@ import {
   type PresetKey,
   setPermissionPreset,
 } from '@/permissions/schema'
+import { useToast } from '@/stores/toast'
 
 /**
  * 権限プロファイル 1 つ分の編集面 (preset ピッカー + カテゴリ見出し付きトグル)。
@@ -57,10 +59,28 @@ useClickOutside(dropdownRef, () => {
   showDropdown.value = false
 })
 
+const triggerRef = ref<HTMLElement | null>(null)
+const panelRef = ref<HTMLElement | null>(null)
+
+function closeToTrigger() {
+  showDropdown.value = false
+  triggerRef.value?.focus()
+}
+
 function selectPreset(next: PresetKey) {
   emit('update:modelValue', setPermissionPreset(props.modelValue, next))
-  showDropdown.value = false
+  closeToTrigger()
 }
+
+const { activate, deactivate } = useMenuKeyboard({
+  containerRef: panelRef,
+  itemSelector: 'button',
+  onClose: closeToTrigger,
+})
+watch(showDropdown, (v) => {
+  if (v) nextTick(activate)
+  else deactivate()
+})
 
 const disabledRuleByKey = computed(() => {
   const map = new Map<PermissionKey, { reason: string; fixedValue: boolean }>()
@@ -73,6 +93,12 @@ const disabledRuleByKey = computed(() => {
 })
 
 const HIGH_RISK_SET = new Set<PermissionKey>(HIGH_RISK_PERMISSION_KEYS)
+
+// 警告アイコンの意味は title にしか無い。タッチ環境は tooltip が出ないので押すと toast で出す
+const toast = useToast()
+function showHighRisk() {
+  toast.show(i18n.ts._permissionProfileEditor.highRisk, 'info')
+}
 
 function isRowDisabled(key: PermissionKey): boolean {
   return preset.value !== 'custom' || disabledRuleByKey.value.has(key)
@@ -92,20 +118,25 @@ function toggle(key: PermissionKey) {
   <div>
     <div ref="dropdownRef" :class="$style.dropdown">
       <button
+        ref="triggerRef"
         class="_button"
         :class="$style.dropdownTrigger"
+        aria-haspopup="listbox"
+        :aria-expanded="showDropdown"
         @click="showDropdown = !showDropdown"
       >
         <i :class="'ti ' + currentPresetOption.icon" />
         <span>{{ currentPresetOption.label }}</span>
         <i class="ti ti-chevron-down" :class="$style.dropdownChevron" />
       </button>
-      <div v-if="showDropdown" :class="$style.dropdownPanel">
+      <div v-if="showDropdown" ref="panelRef" :class="$style.dropdownPanel" role="listbox">
         <button
           v-for="opt in PRESET_OPTIONS"
           :key="opt.value"
           class="_button"
           :class="[$style.dropdownItem, { [$style.selected]: preset === opt.value }]"
+          role="option"
+          :aria-selected="preset === opt.value"
           @click="selectPreset(opt.value)"
         >
           <i :class="'ti ' + opt.icon" />
@@ -138,6 +169,12 @@ function toggle(key: PermissionKey) {
             class="ti ti-alert-triangle"
             :class="$style.warningIcon"
             :title="i18n.ts._permissionProfileEditor.highRisk"
+            role="button"
+            tabindex="0"
+            :aria-label="i18n.ts._permissionProfileEditor.highRisk"
+            @click.stop="showHighRisk"
+            @keydown.enter.stop="showHighRisk"
+            @keydown.space.prevent.stop="showHighRisk"
           />
           <FormSwitch
             :model-value="resolved[key]"
@@ -152,6 +189,9 @@ function toggle(key: PermissionKey) {
 </template>
 
 <style module lang="scss">
+@use '@/styles/inputs' as *;
+@use '@/styles/settingsFields' as *;
+
 .dropdown {
   position: relative;
   width: 100%;
@@ -182,18 +222,7 @@ function toggle(key: PermissionKey) {
 }
 
 .dropdownPanel {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  max-height: 240px;
-  overflow-y: auto;
-  margin-top: 2px;
-  border: 1px solid var(--nd-divider);
-  border-radius: var(--nd-radius-sm);
-  background: var(--nd-panel);
-  box-shadow: var(--nd-shadow-m);
+  @include dropdown-panel;
 }
 
 .dropdownItem {
@@ -241,48 +270,30 @@ function toggle(key: PermissionKey) {
 }
 
 .switchRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  @include switch-row;
+  // 枠で囲んだ一覧の中の行なので、左を枠から離し、角は丸めない
   padding: 8px 4px 8px 8px;
-  cursor: pointer;
-  transition: background var(--nd-duration-fast);
-
-  &:not(.switchRowDisabled):hover {
-    background: var(--nd-buttonHoverBg);
-  }
+  border-radius: 0;
 }
 
 .switchRowDisabled {
-  opacity: 0.5;
-  cursor: default;
+  @include switch-row-disabled;
 }
 
 .switchRowIcon {
-  font-size: 16px;
-  color: var(--nd-fg);
-  flex-shrink: 0;
+  @include switch-row-icon;
 }
 
 .switchRowLabel {
-  flex: 1;
-  font-size: 13px;
-  color: var(--nd-fg);
+  @include switch-row-label;
 }
 
 .switchRowLabelStack {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  @include switch-row-label-stack;
 }
 
 .switchRowSubLabel {
-  font-size: 11px;
-  color: var(--nd-fg);
-  opacity: 0.6;
-  line-height: 1.3;
+  @include switch-row-sub-label;
 }
 
 .warningIcon {

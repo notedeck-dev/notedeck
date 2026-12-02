@@ -36,7 +36,6 @@ const emit = defineEmits<{
   openQr: []
   /** メモ保存成功。親が user.memo を更新する (prop の直接変異を避ける) */
   memoSaved: [memo: string]
-  error: [error: AppError]
 }>()
 
 const toast = useToast()
@@ -106,7 +105,7 @@ async function saveMemo() {
     const err = AppError.from(e)
     console.error('[user:memo]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileHero.memoSaveFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileHero.memoSaveFailed({ hint: err.hint }),
       'error',
     )
     memoDraft.value = props.user.memo ?? '' // 失敗時は元に戻す
@@ -238,7 +237,10 @@ onMounted(() => {
         :class="$style.role"
         :style="role.color ? { borderColor: role.color } : {}"
         :title="role.description || role.name"
+        role="link"
+        tabindex="0"
         @click="openSafeUrl(`https://${user.host || accountHost}/roles/${role.id}`)"
+        @keydown.enter="openSafeUrl(`https://${user.host || accountHost}/roles/${role.id}`)"
       >
         <img v-if="role.iconUrl" :src="proxyThumbUrl(role.iconUrl, 28)" :class="$style.roleIcon" />
         {{ role.name }}
@@ -504,6 +506,11 @@ onMounted(() => {
   border: 1px solid var(--nd-divider);
   border-radius: var(--nd-radius);
   background: var(--nd-buttonBg);
+
+  // 入力欄は枠なしなので、焦点は囲みの枠で見せる
+  &:focus-within {
+    border-color: var(--nd-accent);
+  }
 }
 
 .memoHeading {

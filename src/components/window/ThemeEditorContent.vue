@@ -22,6 +22,7 @@ import { useClipboardFeedback } from '@/composables/useClipboardFeedback'
 import { openEditHistoryWindow } from '@/composables/useEditHistoryWindow'
 import { useEditorTabs } from '@/composables/useEditorTabs'
 import { useExternalEditSync } from '@/composables/useExternalEditSync'
+import { useMenuKeyboard } from '@/composables/useMenuKeyboard'
 import { useWindowExternalFile } from '@/composables/useWindowExternalFile'
 import { i18n } from '@/i18n'
 import { isExposed } from '@/settings/exposure'
@@ -410,7 +411,7 @@ const {
   copied: copiedMessage,
   imported: importedMessage,
   importError,
-  showCopied,
+  copyToClipboard,
   showImported,
   showImportError,
 } = useClipboardFeedback()
@@ -484,7 +485,7 @@ function onBarAction(key: string) {
   else if (key === 'reset') resetToSnapshot()
 }
 
-function exportTheme() {
+async function exportTheme() {
   if (tab.value === 'code') syncVisualFromCode()
   const theme: MisskeyTheme = {
     id: `custom-${Date.now()}`,
@@ -493,8 +494,7 @@ function exportTheme() {
     props: { ...baseTheme.value.props, ...overrides.value },
   }
   const json = JSON.stringify(theme, null, 2)
-  navigator.clipboard.writeText(json)
-  showCopied()
+  await copyToClipboard(json)
 }
 
 async function importTheme() {
@@ -637,17 +637,53 @@ const showLoadDropdown = ref(false)
 const showAddPropDropdown = ref(false)
 const cssModule = useCssModule()
 
+const loadTriggerRef = ref<HTMLElement | null>(null)
+const loadPanelRef = ref<HTMLElement | null>(null)
+const addPropTriggerRef = ref<HTMLElement | null>(null)
+const addPropPanelRef = ref<HTMLElement | null>(null)
+
+function closeLoadDropdown() {
+  showLoadDropdown.value = false
+  loadTriggerRef.value?.focus()
+}
+
+function closeAddPropDropdown() {
+  showAddPropDropdown.value = false
+  addPropSearch.value = ''
+  addPropTriggerRef.value?.focus()
+}
+
 function selectInstalledTheme(theme: ThemeItem) {
   loadFromInstalled(misskeyThemeOf(theme))
-  showLoadDropdown.value = false
+  closeLoadDropdown()
 }
 
 function selectAddProp(key: string) {
   const baseVal = baseTheme.value.props[key] ?? ''
   overrides.value = { ...overrides.value, [key]: baseVal }
-  showAddPropDropdown.value = false
-  addPropSearch.value = ''
+  closeAddPropDropdown()
 }
+
+const loadKeyboard = useMenuKeyboard({
+  containerRef: loadPanelRef,
+  itemSelector: '[role="menuitem"]',
+  onClose: closeLoadDropdown,
+})
+watch(showLoadDropdown, (v) => {
+  if (v) nextTick(loadKeyboard.activate)
+  else loadKeyboard.deactivate()
+})
+
+// 検索欄も矢印キーの並びに入れる (開いたらそのまま絞り込める)
+const addPropKeyboard = useMenuKeyboard({
+  containerRef: addPropPanelRef,
+  itemSelector: 'input, button',
+  onClose: closeAddPropDropdown,
+})
+watch(showAddPropDropdown, (v) => {
+  if (v) nextTick(addPropKeyboard.activate)
+  else addPropKeyboard.deactivate()
+})
 
 // Resolve accent color from a theme for preview swatch
 function themeAccentColor(theme: MisskeyTheme): string {
@@ -766,19 +802,26 @@ onUnmounted(() => {
             <div :class="$style.sectionBody">
               <div :class="$style.dropdown">
                 <button
+                  ref="loadTriggerRef"
                   class="_button"
                   :class="$style.dropdownTrigger"
+                  aria-haspopup="menu"
+                  :aria-expanded="showLoadDropdown"
                   @click="showLoadDropdown = !showLoadDropdown"
                 >
                   <span>{{ i18n.ts._themeEditorContent.selectTheme }}</span>
                   <i class="ti ti-chevron-down" :class="$style.dropdownChevron" />
                 </button>
-                <div v-if="showLoadDropdown" :class="$style.dropdownPanel">
+                <div v-if="showLoadDropdown" ref="loadPanelRef" :class="$style.dropdownPanel" role="menu">
                   <div
                     v-for="t in themeStore.items"
                     :key="t.id"
                     :class="$style.dropdownItem"
+                    role="menuitem"
+                    tabindex="0"
                     @click="selectInstalledTheme(t)"
+                    @keydown.enter="selectInstalledTheme(t)"
+                    @keydown.space.prevent="selectInstalledTheme(t)"
                   >
                     <div
                       :class="$style.themeSwatch"
@@ -940,15 +983,18 @@ onUnmounted(() => {
         <div :class="$style.section">
           <div :class="$style.dropdown">
             <button
+              ref="addPropTriggerRef"
               class="_button"
               :class="$style.dropdownTrigger"
+              aria-haspopup="true"
+              :aria-expanded="showAddPropDropdown"
               @click="showAddPropDropdown = !showAddPropDropdown"
             >
               <i class="ti ti-plus" />
               <span>{{ i18n.tsx._themeEditorContent.addProperty({ n: availableSecondaryProps.length }) }}</span>
               <i class="ti ti-chevron-down" :class="$style.dropdownChevron" />
             </button>
-            <div v-if="showAddPropDropdown" :class="$style.dropdownPanel">
+            <div v-if="showAddPropDropdown" ref="addPropPanelRef" :class="$style.dropdownPanel">
               <div :class="$style.dropdownSearch">
                 <i class="ti ti-search" :class="$style.searchIcon" />
                 <input
@@ -1167,18 +1213,7 @@ onUnmounted(() => {
 }
 
 .dropdownPanel {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  max-height: 240px;
-  overflow-y: auto;
-  margin-top: 2px;
-  border: 1px solid var(--nd-divider);
-  border-radius: var(--nd-radius-sm);
-  background: var(--nd-panel);
-  box-shadow: var(--nd-shadow-m);
+  @include dropdown-panel;
 }
 
 .dropdownSearch {
@@ -1262,7 +1297,7 @@ onUnmounted(() => {
   height: 20px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.3;
+  opacity: var(--nd-icon-opacity-dim);
   flex-shrink: 0;
   transition: opacity var(--nd-duration-base), color var(--nd-duration-base);
 
@@ -1270,6 +1305,8 @@ onUnmounted(() => {
     opacity: 1;
     color: var(--nd-love);
   }
+
+  @include touch-target(20px);
 }
 
 .dropdownEmpty {
@@ -1405,7 +1442,7 @@ onUnmounted(() => {
   height: 22px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.3;
+  opacity: var(--nd-icon-opacity-dim);
   flex-shrink: 0;
   transition: opacity var(--nd-duration-base), color var(--nd-duration-base);
 
@@ -1413,6 +1450,8 @@ onUnmounted(() => {
     opacity: 1;
     color: var(--nd-love);
   }
+
+  @include touch-target(22px, 2px);
 }
 
 .codePanel {

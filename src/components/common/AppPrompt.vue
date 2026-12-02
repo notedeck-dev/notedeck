@@ -77,7 +77,7 @@ function submit() {
             :disabled="!options.allowEmpty && !inputValue.trim()"
             :title="!options.allowEmpty && !inputValue.trim() ? i18n.ts._common.inputRequiredHint : undefined"
           >
-            {{ options.okLabel || 'OK' }}
+            {{ options.okLabel || i18n.ts._common.ok }}
           </button>
         </div>
       </form>
@@ -89,27 +89,26 @@ function submit() {
 @use '@/styles/popup';
 @use '@/styles/inputs' as *;
 
+/* 余白と字の大きさは AppConfirm と同じ (本家 MkDialog) */
 .header {
-  padding: 16px 20px 4px;
+  padding: 32px 32px 0;
   text-align: center;
 }
 
 .title {
-  font-size: 1em;
+  font-size: var(--nd-font-lg);
   font-weight: var(--nd-weight-bold);
   color: var(--nd-fg);
 }
 
 .body {
-  padding: 4px 20px 12px;
+  padding: 8px 32px 0;
 }
 
 .message {
   margin: 0 0 8px;
   color: var(--nd-fg);
-  font-size: var(--nd-font-md);
   line-height: 1.5;
-  opacity: 0.8;
   text-align: center;
 }
 
@@ -127,12 +126,18 @@ function submit() {
 
 .actions {
   display: flex;
-  gap: 6px;
-  padding: 0 16px 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 32px 32px;
   justify-content: center;
 }
 
 .btnCancel { @include btn-secondary; }
 .btnOk { @include btn-primary; }
+
+.btnCancel,
+.btnOk {
+  @include btn-dialog-shape;
+}
 
 </style>

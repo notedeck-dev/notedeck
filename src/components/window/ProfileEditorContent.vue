@@ -319,7 +319,7 @@ const {
   copied: copiedMessage,
   imported: importedMessage,
   importError,
-  showCopied,
+  copyToClipboard,
   showImported,
   showImportError,
 } = useClipboardFeedback()
@@ -341,14 +341,13 @@ function applyParsedProfile(parsed: Record<string, unknown>) {
   profileStore.flushPersist()
 }
 
-function exportToClipboard() {
+async function exportToClipboard() {
   const data = {
     name: editingName.value,
     columns: editingColumns.value,
     layout: editingLayout.value,
   }
-  navigator.clipboard.writeText(JSON5.stringify(data, null, 2))
-  showCopied()
+  await copyToClipboard(JSON5.stringify(data, null, 2))
 }
 
 async function importFromClipboard() {
@@ -468,7 +467,12 @@ async function importFromClipboard() {
                 v-if="!isOtherProfile"
                 :class="[$style.columnTab, $style.addColumnTab]"
                 :title="i18n.ts._commands.addColumn"
+                :aria-label="i18n.ts._commands.addColumn"
+                role="button"
+                tabindex="0"
                 @click="showAddColumn = !showAddColumn"
+                @keydown.enter="showAddColumn = !showAddColumn"
+                @keydown.space.prevent="showAddColumn = !showAddColumn"
               >
                 <i class="ti ti-plus" />
               </div>
@@ -479,7 +483,12 @@ async function importFromClipboard() {
               v-if="isCompact && !isOtherProfile"
               :class="[$style.columnTab, $style.addColumnTab]"
               :title="i18n.ts._commands.addColumn"
+              :aria-label="i18n.ts._commands.addColumn"
+              role="button"
+              tabindex="0"
               @click="showAddColumn = !showAddColumn"
+              @keydown.enter="showAddColumn = !showAddColumn"
+              @keydown.space.prevent="showAddColumn = !showAddColumn"
             >
               <i class="ti ti-plus" />
             </div>
@@ -725,22 +734,28 @@ async function importFromClipboard() {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--nd-error);
-  color: #fff;
+  background: var(--nd-panel);
+  color: var(--nd-fg);
   font-size: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1;
   opacity: 0;
-  transition: opacity var(--nd-duration-fast), filter var(--nd-duration-base);
+  transition: opacity var(--nd-duration-fast);
 
-  .columnTab:hover & {
+  .columnTab:hover &,
+  .columnTab:focus-within & {
     opacity: 1;
   }
 
   &:hover {
-    filter: brightness(0.85);
+    color: var(--nd-love);
+  }
+
+  // ホバーの無い端末では常に出す
+  @media (hover: none) {
+    opacity: 1;
   }
 }
 

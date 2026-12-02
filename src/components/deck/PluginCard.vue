@@ -4,6 +4,7 @@ import { i18n } from '@/i18n'
 import { loopbackReasonLabel } from '@/permissions/pluginDenials'
 import type { LoopbackDenialReason } from '@/services/loopbackPorts'
 import { readOnlyHint } from '@/services/sidecarFileCollection'
+import { useToast } from '@/stores/toast'
 import { formatDate } from '@/utils/format'
 import { isProxiable, proxyCssUrl } from '@/utils/mediaProxy'
 
@@ -88,6 +89,30 @@ const updateTitle = computed(() => {
       })
     : i18n.tsx._common.storeUpdated({ date })
 })
+
+const deniedTitle = computed(() => {
+  const d = props.deniedBadge
+  if (!d) return ''
+  return d.reason
+    ? i18n.tsx._pluginCard.loopbackDenied_plural({
+        reason: loopbackReasonLabel(d.reason),
+        count: d.count,
+      })
+    : i18n.tsx._pluginCard.denied_plural({
+        target: d.lastTarget,
+        keys: d.lastKeys.join(', '),
+        count: d.count,
+      })
+})
+// アイコンだけのバッジで、理由は title にしか無い。タッチ環境は tooltip が出ないので
+// 押したときに同じ文を toast でも出す
+const toast = useToast()
+function onDeniedClick() {
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    toast.show(deniedTitle.value, 'info')
+  }
+  emit('denied-click')
+}
 </script>
 
 <template>
@@ -124,10 +149,8 @@ const updateTitle = computed(() => {
           v-if="deniedBadge"
           class="_button"
           :class="$style.deniedBadge"
-          :title="deniedBadge.reason
-            ? i18n.tsx._pluginCard.loopbackDenied_plural({ reason: loopbackReasonLabel(deniedBadge.reason), count: deniedBadge.count })
-            : i18n.tsx._pluginCard.denied_plural({ target: deniedBadge.lastTarget, keys: deniedBadge.lastKeys.join(', '), count: deniedBadge.count })"
-          @click.stop="emit('denied-click')"
+          :title="deniedTitle"
+          @click.stop="onDeniedClick"
         >
           <i class="ti ti-shield-x" />
         </button>
@@ -135,7 +158,7 @@ const updateTitle = computed(() => {
         <span :class="$style.version">v{{ version }}</span>
       </div>
       <div :class="$style.row2">
-        {{ description || 'No description' }}
+        {{ description || i18n.ts._common.noDescription }}
       </div>
       <div :class="$style.row3">
         <span v-if="author" :class="$style.author">{{ author }}</span>
@@ -321,8 +344,7 @@ const updateTitle = computed(() => {
   flex-shrink: 1;
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: 2px;
+    @include nd-focus-ring;
     border-radius: var(--nd-radius-xs);
   }
 }
@@ -462,13 +484,15 @@ const updateTitle = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
+  // 押せる範囲だけ 28px に広げ、行の高さ (22px) は変えない
+  margin: -3px 0;
   flex-shrink: 0;
   border-radius: var(--nd-radius-xs);
   color: var(--nd-fg);
   font-size: 13px;
-  opacity: 0.7;
+  opacity: var(--nd-icon-opacity-strong);
   transition:
     background var(--nd-duration-fast),
     color var(--nd-duration-fast),
@@ -489,6 +513,7 @@ const updateTitle = computed(() => {
 }
 
 .primaryBtn {
+  @include btn-primary-fill;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -498,19 +523,9 @@ const updateTitle = computed(() => {
   font-size: 11px;
   font-weight: var(--nd-weight-bold);
   border-radius: var(--nd-radius-full);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   transition:
-    filter var(--nd-duration-fast),
+    background var(--nd-duration-fast),
     opacity var(--nd-duration-fast);
-
-  &:hover:not(:disabled) {
-    filter: brightness(1.1);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-  }
 }
 
 .secondaryBtn {

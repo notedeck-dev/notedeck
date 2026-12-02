@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { dispatchCapability } from '@/capabilities/dispatcher'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { useEditTargetText } from '@/composables/useEditTargetText'
 import { i18n } from '@/i18n'
 import {
@@ -8,6 +10,7 @@ import {
   historyActorLabel,
   historyDiffPair,
 } from '@/services/editHistory'
+import { AppError } from '@/utils/errors'
 import { formatAbsoluteTime } from '@/utils/formatTime'
 import { type HistoryEntry, listSnapshots } from '@/utils/historyFs'
 import type { HistoryKind } from '@/utils/settingsFs'
@@ -55,11 +58,19 @@ const entries = ref<HistoryEntry[]>([])
 const selected = ref(0)
 const loading = ref(true)
 
+const loadError = ref<AppError | null>(null)
+
 async function reload() {
   loading.value = true
-  entries.value = await listSnapshots(props.kind, props.basename)
-  if (selected.value >= entries.value.length) selected.value = 0
-  loading.value = false
+  loadError.value = null
+  try {
+    entries.value = await listSnapshots(props.kind, props.basename)
+    if (selected.value >= entries.value.length) selected.value = 0
+  } catch (e) {
+    loadError.value = AppError.from(e)
+  } finally {
+    loading.value = false
+  }
 }
 
 watch(() => [props.kind, props.basename], reload, { immediate: true })
@@ -117,8 +128,16 @@ function isSelfEdit(entry: HistoryEntry): boolean {
     </div>
 
     <div v-if="loading" :class="$style.empty">
-      <span>{{ i18n.ts._editHistoryContent.loading }}</span>
+      <LoadingSpinner />
     </div>
+    <ColumnEmptyState
+      v-else-if="loadError"
+      :error="loadError"
+      is-error
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="reload"
+    />
     <div v-else-if="entries.length === 0" :class="$style.empty">
       <i class="ti ti-history-off" />
       <span>{{ i18n.ts._editHistoryContent.empty }}</span>
@@ -386,7 +405,7 @@ function isSelfEdit(entry: HistoryEntry): boolean {
   cursor: pointer;
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: default;
   }
 }

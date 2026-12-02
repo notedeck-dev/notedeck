@@ -16,6 +16,7 @@ import AiHeartbeatSection from './AiHeartbeatSection.vue'
 
 const connections = ref<Connection[]>([])
 const status = ref<HeartbeatStatus | null>(null)
+const triggerNow = vi.fn(async () => undefined)
 
 vi.mock('@/composables/useVault', () => ({
   useVault: () => ({
@@ -55,7 +56,7 @@ vi.mock('@/composables/useHeartbeatStatus', () => ({
     status,
     loading: ref(false),
     refresh: vi.fn(async () => undefined),
-    triggerNow: vi.fn(async () => undefined),
+    triggerNow: () => triggerNow(),
     probe: vi.fn(async () => ({ outcome: 'ok' })),
   }),
 }))
@@ -71,6 +72,36 @@ function conn(id: string, local: boolean): Connection {
     createdAt: 0,
     updatedAt: 0,
   } as unknown as Connection
+}
+
+// JsonValue (再帰型) の欄を含むので、リテラルの直接代入は TS2589 になる。形はここで固定する
+function waiting(): HeartbeatStatus {
+  return {
+    mounted: true,
+    running: false,
+    lastTickAt: Date.now() - 60_000,
+    lastTickSource: 'scheduled',
+    lastOutcome: 'skip:unreachable',
+    consecutiveFailures: 0,
+    dailyCount: 0,
+    config: null,
+    recentFailures: [],
+    provider: null,
+    usage: null,
+    lastErrorKind: null,
+    waiting: {
+      kind: 'unreachable',
+      since: 1,
+      message: 'Waiting (en)',
+      i18n: {
+        message: {
+          key: '_native.heartbeat.waitingUnreachable',
+          params: { detail: 'refused' },
+        },
+      },
+    },
+    nextTickAt: null,
+  } as unknown as HeartbeatStatus
 }
 
 function mountSection() {
@@ -156,34 +187,7 @@ describe('AiHeartbeatSection — 巡回に使う AI (#1321)', () => {
   })
 
   it('状態行は outcome の文字列を表示に落とし、待機の文言は notemaid の手がかりで描く', async () => {
-    // JsonValue (再帰型) の欄を含むので、リテラルの直接代入は TS2589 になる。形はここで固定する
-    const waiting: HeartbeatStatus = {
-      mounted: true,
-      running: false,
-      lastTickAt: Date.now() - 60_000,
-      lastTickSource: 'scheduled',
-      lastOutcome: 'skip:unreachable',
-      consecutiveFailures: 0,
-      dailyCount: 0,
-      config: null,
-      recentFailures: [],
-      provider: null,
-      usage: null,
-      lastErrorKind: null,
-      waiting: {
-        kind: 'unreachable',
-        since: 1,
-        message: 'Waiting (en)',
-        i18n: {
-          message: {
-            key: '_native.heartbeat.waitingUnreachable',
-            params: { detail: 'refused' },
-          },
-        },
-      },
-      nextTickAt: null,
-    } as unknown as HeartbeatStatus
-    status.value = waiting
+    status.value = waiting()
     const w = mountSection()
     await flushPromises()
     expect(w.text()).toContain(
@@ -191,6 +195,31 @@ describe('AiHeartbeatSection — 巡回に使う AI (#1321)', () => {
     )
     // 失敗ではないので「失敗しました」は出ない
     expect(w.text()).not.toContain('失敗しました')
+  })
+
+  it('最近の失敗は、手がかりがあれば表示言語で描き直す', async () => {
+    status.value = {
+      ...waiting(),
+      lastOutcome: 'error',
+      waiting: null,
+      recentFailures: [
+        {
+          at: 1,
+          source: 'scheduled',
+          signature: 'x',
+          message: 'Offline mode is on',
+          i18n: { message: { key: '_native.offline.modeOn', params: {} } },
+        },
+      ],
+    } as unknown as HeartbeatStatus
+    const w = mountSection()
+    await flushPromises()
+    expect(w.text()).toContain(
+      i18n.tsx._aiHeartbeatSection.outcomeError({
+        error: i18n.ts._native.offline.modeOn,
+      }),
+    )
+    expect(w.text()).not.toContain('Offline mode is on')
   })
 
   it('接続はあるがモデルが未設定なら警告し、試走は押せない', async () => {
@@ -208,6 +237,59 @@ describe('AiHeartbeatSection — 巡回に使う AI (#1321)', () => {
     await flushPromises()
     expect(w.text()).not.toContain(i18n.ts._aiHeartbeatSection.modelMissing)
     expect(probe?.attributes('disabled')).toBeUndefined()
+  })
+
+  it('巡回を開始できなかった理由に、Rust の英語の文をそのまま出さない', async () => {
+    vi.spyOn(useAiConfig(), 'save').mockResolvedValue(true)
+    const w = mountSection()
+    await flushPromises()
+    const runNow = () =>
+      w
+        .findAll('button')
+        .find((b) => b.text() === i18n.ts._aiHeartbeatSection.runNow)
+        ?.trigger('click')
+
+    // 手がかりの無い失敗は、文ではなくコードで出す
+    triggerNow.mockRejectedValueOnce({
+      code: 'INVALID_INPUT',
+      message: 'HEARTBEAT is already running',
+    })
+    await runNow()
+    await flushPromises()
+    expect(w.text()).not.toContain('HEARTBEAT is already running')
+    expect(w.text()).toContain(
+      i18n.tsx._aiHeartbeatSection.runNowFailed({
+        reason: i18n.tsx._errors.unknownCode({ code: 'INVALID_INPUT' }),
+      }),
+    )
+
+    // AI のプロセスに繋がっていないときは、コードではなく理由を出す
+    triggerNow.mockRejectedValueOnce({
+      code: 'NO_CONNECTION',
+      message: 'notemaid is not connected',
+    })
+    await runNow()
+    await flushPromises()
+    expect(w.text()).not.toContain('NO_CONNECTION')
+    expect(w.text()).toContain(
+      i18n.tsx._aiHeartbeatSection.runNowFailed({
+        reason: i18n.ts._aiHeartbeatSection.notConnected,
+      }),
+    )
+
+    // Rust が手がかりを付けた失敗は、表示言語で描き直した文を出す
+    triggerNow.mockRejectedValueOnce({
+      code: 'OFFLINE_MODE',
+      message: 'Offline mode is on',
+      i18n: { key: '_native.offline.modeOn', params: {} },
+    })
+    await runNow()
+    await flushPromises()
+    expect(w.text()).toContain(
+      i18n.tsx._aiHeartbeatSection.runNowFailed({
+        reason: i18n.ts._native.offline.modeOn,
+      }),
+    )
   })
 
   it('最初の巡回の前は「未実行」', async () => {

@@ -56,6 +56,10 @@ AI チャット、手元の CLI、人格と記憶、capability、資格情報、
 
 確認が要る core capability の表示内容は notemaid の `capability_preview` が組む (`exec/preview.rs`。固有の文面が無いものはラベル + 引数 JSON の汎用形)。AI のターンでは、デバイスが居るときは従来どおりデバイスの dispatcher が確認内容に帰属 / 理由の行を足す。デバイスが答えられないとき (`ai/confirm-preview` の失敗) に限り、core の capability なら `CoreExecutor::preview` (notemaid 自身) で組む。
 
+**確認には ID ではなく「何に対する操作か」を出す**: 口座 (`@user@host`) / skill のモード / テーマの明暗のように notemaid が知っているものは `exec/preview.rs` 側で表示名にする。ノートの作者と本文・ユーザーの名前・コマンドの表示名はデバイスにしか無いので、`implementCore` の第 3 引数 (`ConfirmDetail`) で本文を補う (`src/capabilities/confirmDetail.ts`)。**確認を出すためだけの通信はしない** — 読み込み済みのノート / 開いたプロフィールに無ければ ID のまま出す。他人由来の文字列は `confirmText` で 1 行に畳み (改行・制御文字・書字方向の制御を落とし、長さを切る)、ノートの本文はアプリの文に混ぜず引用の枠 (`code`) に出す。dispatcher は core の確認 (英語の正本文 + 辞書の手がかり) を表示言語にしてから帰属 / 実行アカウントなどの行を足す (後から描き直すと足した行が消える)。
+
+**AI がその turn で読んだだけの対象 (turn の小さな表)**: AI が自分の tool で見つけたノート / ユーザーは notemaid が Misskey から直接読むのでデバイスのストアに残らない。そこで turn の間だけ、notemaid 自身が実行した読取 capability の結果からノート (作者の表示名 / username / host / 本文の冒頭) とユーザー (表示名 / username / host) を `accountId` + ID で引ける表に持つ (`crates/notemaid/src/exec/subjects.rs`、持ち主は `TurnState`)。**入るのは Misskey API の結果だけで、モデルが書いた文字列 (tool の引数 / 応答文) からは引かない** — 偽の作者名や本文を確認に出させないため。拾うのはノート / ユーザーを返す読取の本体が明示的に `ctx.see(..)` を呼んだものだけで (結果の JSON を総なめしない)、入れる時点で `confirmText` と同じ規則 (`confirm_text`) で無害化して長さを切り、件数にも上限がある。表は確認待ちのチェックポイントと一緒に運ばれ、turn が終われば消える (継続 turn にも引き継がない)。notemaid は確認要求 (`ai/confirm-preview`) に、その操作の対象だけを `subject` として添える (どの capability のどの引数が何を指すかは `Subjects::for_confirm` に列挙。引数から使うのは ID だけ)。デバイス側は `confirmUser` / `confirmNote` (`confirmDetail.ts`) が「手元 (利用者が画面で見ているもの) → turn の表」の順で引き、文面と引用の枠は手元のときと同じ。確認の要否・権限・汚染の判定には関わらない。手元の索引の検索 (`notes.searchArchive`) の結果、デバイスが実行する capability の結果、手元の CLI (ACP) 経由の呼び出し、無人実行の受信箱カードは表の対象外で、従来どおり手元に無ければ ID で出る。
+
 AI のターン経路は dispatcher を通らないので、dispatcher の実行後 hook (AI Spotlight) は core capability の AI 実行では光らない (プラグイン / 本人操作の経路では従来どおり)。
 
 ### 設定フォルダへの書込と変更通知

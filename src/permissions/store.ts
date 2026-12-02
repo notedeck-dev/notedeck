@@ -647,6 +647,16 @@ export function confirmSkipKey(
   return `${capabilityId}?${parts.join('&')}`
 }
 
+/** 記憶キーを表示用に capability の id と引数の部分 (`target=user`) へ分ける */
+export function confirmSkipKeyParts(key: string): {
+  capabilityId: string
+  params: string | null
+} {
+  const at = key.indexOf('?')
+  if (at < 0) return { capabilityId: key, params: null }
+  return { capabilityId: key.slice(0, at), params: key.slice(at + 1) }
+}
+
 export function isConfirmSkipped(scope: string, capabilityId: string): boolean {
   usePermissionsConfig()
   return _file.value.confirmSkips[scope]?.includes(capabilityId) ?? false

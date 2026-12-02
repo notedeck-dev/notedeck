@@ -214,9 +214,7 @@ describe('DeckThemeManagerColumn', () => {
   it('インストール済み / ストアのタブを切り替えると、検索欄とカード面が入れ替わる', async () => {
     const wrapper = mountColumn(null)
     await flushPromises()
-    expect(wrapper.find('input').attributes('placeholder')).toBe(
-      'インストール済みを探す',
-    )
+    expect(wrapper.find('input').attributes('placeholder')).toBe('テーマを探す')
     expect(wrapper.text()).toContain('インストール済み')
     expect(wrapper.text()).not.toContain('Registry Theme')
 

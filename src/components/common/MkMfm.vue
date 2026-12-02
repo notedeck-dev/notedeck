@@ -560,8 +560,8 @@ function unixtimeValue(token: MfmFn): number | null {
   <span class="mfm" :class="[$style.mfm, nowrap && $style.mfmNowrap]"><template v-for="(token, i) in resolvedTokens" :key="i"><!--
     --><!-- URL --><a v-if="token.type === 'url'" :href="isSafeUrl(token.props.url) ? token.props.url : '#'" :class="$style.mfmUrl" target="_blank" rel="noopener noreferrer" @click.stop="handleLinkClick($event, token.props.url)">{{ token.props.url }}</a><!--
     --><!-- Link --><a v-else-if="token.type === 'link'" :href="isSafeUrl(token.props.url) ? token.props.url : '#'" :title="token.props.url" :class="$style.mfmUrl" target="_blank" rel="noopener noreferrer" @click.stop="handleLinkClick($event, token.props.url)"><MkMfm :tokens="token.children" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="currentScale" /></a><!--
-    --><!-- Mention --><span v-else-if="token.type === 'mention'" :class="isMentionMe(token.props.username, token.props.host) ? $style.mfmMentionMe : $style.mfmMention" @click.stop="emit('mentionClick', token.props.username, token.props.host)" @mouseenter="emit('mentionHover', $event, token.props.username, token.props.host)" @mouseleave="emit('mentionLeave')">{{ token.props.acct }}</span><!--
-    --><!-- Hashtag --><span v-else-if="token.type === 'hashtag'" :class="$style.mfmHashtag" @click.stop="navigateToHashtag(token.props.hashtag)">#{{ token.props.hashtag }}</span><!--
+    --><!-- Mention --><span v-else-if="token.type === 'mention'" :class="isMentionMe(token.props.username, token.props.host) ? $style.mfmMentionMe : $style.mfmMention" role="link" tabindex="0" @click.stop="emit('mentionClick', token.props.username, token.props.host)" @keydown.enter.stop="emit('mentionClick', token.props.username, token.props.host)" @mouseenter="emit('mentionHover', $event, token.props.username, token.props.host)" @mouseleave="emit('mentionLeave')">{{ token.props.acct }}</span><!--
+    --><!-- Hashtag --><span v-else-if="token.type === 'hashtag'" :class="$style.mfmHashtag" role="link" tabindex="0" @click.stop="navigateToHashtag(token.props.hashtag)" @keydown.enter.stop="navigateToHashtag(token.props.hashtag)">#{{ token.props.hashtag }}</span><!--
     --><!-- Bold --><b v-else-if="token.type === 'bold'"><MkMfm :tokens="token.children" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="currentScale" /></b><!--
     --><!-- Italic --><i v-else-if="token.type === 'italic'" :class="$style.mfmItalic"><MkMfm :tokens="token.children" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="currentScale" /></i><!--
     --><!-- Strike --><s v-else-if="token.type === 'strike'"><MkMfm :tokens="token.children" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="currentScale" /></s><!--
@@ -573,7 +573,7 @@ function unixtimeValue(token: MfmFn): number | null {
     --><!-- Unicode Emoji --><MkEmoji v-else-if="token.type === 'unicodeEmoji'" :emoji="token.props.emoji" class="twemoji" :class="$style.twemoji" /><!--
     --><!-- MFM Function: ruby --><ruby v-else-if="token.type === 'fn' && token.props.name === 'ruby'"><MkMfm :tokens="rubyParts(token).base" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="currentScale" /><rp>(</rp><rt>{{ rubyParts(token).rt }}</rt><rp>)</rp></ruby><!--
     --><!-- MFM Function: unixtime --><time v-else-if="token.type === 'fn' && token.props.name === 'unixtime'" :datetime="unixtimeISO(token)" :class="$style.mfmUnixtime"><i class="ti ti-clock" :class="$style.mfmUnixtimeIcon"></i>{{ unixtimeDisplay(token) }}</time><!--
-    --><!-- MFM Function: clickable (本家の clickEv) --><span v-else-if="token.type === 'fn' && token.props.name === 'clickable'" :class="$style.mfmClickable" @click.stop.prevent="emit('clickEv', clickableEv(token))"><MkMfm :tokens="token.children" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="currentScale" /></span><!--
+    --><!-- MFM Function: clickable (本家の clickEv) --><span v-else-if="token.type === 'fn' && token.props.name === 'clickable'" :class="$style.mfmClickable" role="button" tabindex="0" @click.stop.prevent="emit('clickEv', clickableEv(token))" @keydown.enter.self.stop.prevent="emit('clickEv', clickableEv(token))" @keydown.space.self.stop.prevent="emit('clickEv', clickableEv(token))"><MkMfm :tokens="token.children" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="currentScale" /></span><!--
     --><!-- MFM Function: sparkle (粒子) --><MkSparkle v-else-if="token.type === 'fn' && token.props.name === 'sparkle' && animatedMfm"><MkMfm :tokens="token.children" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="currentScale" /></MkSparkle><!--
     --><!-- MFM Function: known --><span v-else-if="token.type === 'fn' && isFnKnown(token)" :class="[fnClass(token), fnZoomClass(token)]" :style="fnStyle(token)"><MkMfm :tokens="token.children" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="childScale(token)" /></span><!--
     --><!-- MFM Function: unknown → 本家と同じく原文のまま --><span v-else-if="token.type === 'fn'">$[{{ token.props.name }} <MkMfm :tokens="token.children" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="currentScale" />]</span><!--
@@ -597,6 +597,8 @@ function unixtimeValue(token: MfmFn): number | null {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .mfm {
   white-space: pre-wrap;
   word-break: break-word;
@@ -731,7 +733,7 @@ function unixtimeValue(token: MfmFn): number | null {
   margin: 8px 0;
   padding: 4px 0 4px 16px;
   border-left: 3px solid var(--nd-divider);
-  color: var(--nd-fg-muted, var(--nd-fg));
+  color: var(--nd-fg);
   opacity: 0.85;
 }
 
@@ -769,24 +771,19 @@ function unixtimeValue(token: MfmFn): number | null {
   padding: 6px 10px;
   border: 1px solid var(--nd-divider);
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-bg-secondary, rgba(0, 0, 0, 0.05));
+  background: rgba(0, 0, 0, 0.05);
   color: var(--nd-fg);
   font-size: var(--nd-font-body);
 }
 
 .mfmSearchButton {
+  @include btn-primary-fill;
   padding: 6px 16px;
   border: none;
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-accent);
-  color: #fff;
   cursor: pointer;
   font-size: var(--nd-font-body);
   white-space: nowrap;
-
-  &:hover {
-    opacity: 0.85;
-  }
 }
 
 /* Math */
@@ -797,7 +794,7 @@ function unixtimeValue(token: MfmFn): number | null {
 .mfmMathBlock {
   display: block;
   overflow-wrap: anywhere;
-  background: var(--nd-bg-secondary, rgba(0, 0, 0, 0.05));
+  background: rgba(0, 0, 0, 0.05);
   padding: 0 1em;
   margin: 0.5em 0;
   overflow: auto;

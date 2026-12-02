@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { showReloginPrompt } from '@/composables/useLoginPrompt'
 import { i18n } from '@/i18n'
-import { type AppError, authErrorMessage } from '@/utils/errors'
+import { type AppError, knownErrorHint } from '@/utils/errors'
 import { proxyUrl } from '@/utils/mediaProxy'
 import { restrictedAccessNotice } from '@/utils/restrictedAccess'
 import SystemIcon from './SystemIcon.vue'
@@ -49,12 +49,14 @@ const emit = defineEmits<{
   cta: []
 }>()
 
-/** 生の error.message を出さないフレンドリー文言。コードは括弧で残す */
+/** 生の error.message を出さないフレンドリー文言。未知のコードだけコードを残す */
 function friendlyErrorMessage(err: AppError): string {
-  if (err.isAuth) return authErrorMessage()
+  // カラムは自動で再試行するので、レート制限だけ toast と別の文にする
   if (err.isRateLimited) return i18n.ts._columnEmptyState.rateLimited
-  if (err.isNetwork) return i18n.ts._columnEmptyState.networkError
-  return i18n.tsx._columnEmptyState.loadFailed({ code: err.displayCode })
+  return (
+    knownErrorHint(err) ??
+    i18n.tsx._columnEmptyState.loadFailed({ hint: err.hint })
+  )
 }
 
 /** error 指定時、CREDENTIAL_REQUIRED 等を案内文に変換（該当しなければフレンドリー文言）。 */
@@ -201,6 +203,9 @@ watch(
   text-align: center;
   line-height: 1.5;
   padding: 0 1rem;
+  /* 中央寄せの 2 行目に数文字だけ残さず、小書きの仮名の前でも切らない */
+  text-wrap: balance;
+  line-break: strict;
 }
 
 .error {

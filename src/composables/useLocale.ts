@@ -23,6 +23,7 @@ import {
   readLocaleSettingFile,
   writeLocaleSettingFile,
 } from '@/utils/settingsFs'
+import { markStartupDetail } from '@/utils/startupTrace'
 import { emitTauri, listenTauri } from '@/utils/tauriEvents'
 import { commands, unwrap } from '@/utils/tauriInvoke'
 import { isRepresentativeNow } from '@/windows/roles'
@@ -57,6 +58,7 @@ export async function initLocale(): Promise<void> {
   if (isTauri) {
     try {
       setting = await readSetting()
+      markStartupDetail('locale:file-read')
     } catch (e) {
       console.warn('[i18n] locale.json5 unavailable, using auto:', e)
     }

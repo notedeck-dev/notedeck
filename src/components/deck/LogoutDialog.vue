@@ -53,13 +53,17 @@ useNativeDialog(dialogRef, visible, {
         </div>
 
         <div :class="$style.actions">
+          <!-- 壊す操作 (すべて削除) は補助側、主・安全な操作を右端に置く。ゲストは削除が主 -->
+          <button v-if="!isGuest" class="_button" :class="$style.btnDelete" @click="emit('delete-all')">
+            {{ i18n.ts._logoutDialog.deleteAll }}
+          </button>
           <button class="_button" :class="$style.btnCancel" @click="emit('cancel')">
             {{ i18n.ts._common.cancel }}
           </button>
-          <button class="_button" :class="$style.btnDelete" @click="emit('delete-all')">
-            {{ isGuest ? i18n.ts._common.delete : i18n.ts._logoutDialog.deleteAll }}
+          <button v-if="isGuest" class="_button" :class="$style.btnDelete" @click="emit('delete-all')">
+            {{ i18n.ts._common.delete }}
           </button>
-          <button v-if="!isGuest" class="_button" :class="$style.btnKeep" @click="emit('keep-data')">
+          <button v-else class="_button" :class="$style.btnKeep" @click="emit('keep-data')">
             {{ i18n.ts._logoutDialog.keepData }}
           </button>
         </div>
@@ -76,7 +80,7 @@ useNativeDialog(dialogRef, visible, {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 16px 20px 4px;
+  padding: 32px 32px 0;
 }
 
 .icon {
@@ -86,22 +90,20 @@ useNativeDialog(dialogRef, visible, {
 }
 
 .title {
-  font-size: 1em;
+  font-size: var(--nd-font-lg);
   font-weight: var(--nd-weight-bold);
   color: var(--nd-fg);
 }
 
 .body {
-  padding: 4px 20px 12px;
+  padding: 8px 32px 0;
   text-align: center;
 }
 
 .message {
   margin: 0;
   color: var(--nd-fg);
-  font-size: var(--nd-font-md);
   line-height: 1.5;
-  opacity: 0.8;
 }
 
 .hint {
@@ -113,13 +115,20 @@ useNativeDialog(dialogRef, visible, {
 
 .actions {
   display: flex;
-  gap: 6px;
-  padding: 0 16px 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 32px 32px;
   justify-content: center;
 }
 
 .btnCancel { @include btn-secondary; }
 .btnDelete { @include btn-danger; }
 .btnKeep { @include btn-primary; }
+
+.btnCancel,
+.btnDelete,
+.btnKeep {
+  @include btn-dialog-shape;
+}
 
 </style>

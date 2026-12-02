@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { NormalizedDriveFile } from '@/adapters/types'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkFileGrid from '@/components/common/MkFileGrid.vue'
 import MkFolderGrid from '@/components/common/MkFolderGrid.vue'
@@ -9,7 +10,7 @@ import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
 import { i18n } from '@/i18n'
 import { useThemeStore } from '@/stores/theme'
 import { useUiStore } from '@/stores/ui'
-import { AppError, authErrorMessage } from '@/utils/errors'
+import { AppError } from '@/utils/errors'
 
 const props = defineProps<{
   accountId: string
@@ -110,7 +111,7 @@ fetchDrive()
   <div :class="$style.drivePicker" :style="themeVars" @click.stop>
     <!-- Header -->
     <div :class="$style.dpHeader">
-      <button v-if="folderStack.length > 0" class="_button" :class="$style.dpHeaderBtn" @click="goUp">
+      <button v-if="folderStack.length > 0" class="_button" :class="$style.dpHeaderBtn" :aria-label="i18n.ts._common.back" @click="goUp">
         <i class="ti ti-arrow-left" />
       </button>
       <span :class="$style.dpTitle">
@@ -146,7 +147,15 @@ fetchDrive()
     <!-- Content -->
     <div :class="$style.dpContent">
       <div v-if="loading" :class="$style.dpEmpty"><LoadingSpinner /></div>
-      <div v-else-if="error" :class="[$style.dpEmpty, $style.dpError]">{{ error.isAuth ? authErrorMessage() : error.message }}</div>
+      <ColumnEmptyState
+        v-else-if="error"
+        :error="error"
+        :account-id="accountId"
+        is-error
+        :cta-label="i18n.ts._common.retry"
+        cta-icon="ti-refresh"
+        @cta="fetchDrive()"
+      />
       <template v-else>
         <!-- ドライブカラムと同じ連続配置 (3 列固定)。アップロードはヘッダーに集約 -->
         <div :class="$style.dpItemsGrid">
@@ -168,6 +177,8 @@ fetchDrive()
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .drivePicker {
   width: 100%;
   max-width: 520px;
@@ -175,7 +186,7 @@ fetchDrive()
   margin: 0 16px 16px;
   display: flex;
   flex-direction: column;
-  background: var(--nd-panelBg, var(--nd-popup));
+  background: var(--nd-popup);
   border-radius: var(--nd-radius);
   box-shadow: var(--nd-shadow-l);
   overflow: hidden;
@@ -211,7 +222,7 @@ fetchDrive()
   height: 28px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
-  opacity: 0.6;
+  opacity: var(--nd-icon-opacity);
   transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {
@@ -223,8 +234,6 @@ fetchDrive()
 .dpContent {
   flex: 1;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 /* フォルダ + ファイルを 3 列で連続配置（ドライブカラムと同型） */
@@ -242,11 +251,6 @@ fetchDrive()
   opacity: 0.5;
 }
 
-.dpError {
-  color: var(--nd-love);
-  opacity: 1;
-}
-
 .dpUploadError {
   padding: 8px 12px;
   font-size: var(--nd-font-xs);
@@ -254,25 +258,15 @@ fetchDrive()
 }
 
 .dpConfirm {
+  @include btn-primary-fill;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   font-size: var(--nd-font-sm);
   font-weight: var(--nd-weight-bold);
-  transition: opacity var(--nd-duration-base);
-
-  &:hover {
-    opacity: 0.85;
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
+  transition: background var(--nd-duration-base);
 }
 
 .dpConfirmCount {

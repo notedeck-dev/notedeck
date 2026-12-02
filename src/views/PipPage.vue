@@ -25,45 +25,9 @@ import type { DeckColumn } from '@/stores/deck'
 import { useThemeStore } from '@/stores/theme'
 import type { WindowType } from '@/stores/windows'
 import { catchIgnore } from '@/utils/logger'
+import { WINDOW_LABELS } from '@/windows/registry'
 
 type WindowPayload = { type: WindowType; props: Record<string, unknown> }
-
-// 表示言語の切り替えに追従するため、タイトルは参照のたびに辞書から引く
-const WINDOW_TITLES: Partial<Record<WindowType, () => string>> = {
-  'note-detail': () => i18n.ts._windows.noteDetail,
-  'note-inspector': () => i18n.ts._pipPage.noteInspector,
-  'notification-inspector': () => i18n.ts._pipPage.notificationInspector,
-  'user-profile': () => i18n.ts._windows.userProfile,
-  'federation-instance': () => i18n.ts._windows.federationInstance,
-  'follow-list': () => i18n.ts._windows.followList,
-  login: () => i18n.ts._pipPage.login,
-  plugins: () => i18n.ts._windows.plugins,
-  keybinds: () => i18n.ts._windows.keybinds,
-  cssEditor: () => i18n.ts._pipPage.cssEditor,
-  themeEditor: () => i18n.ts._windows.themeEditor,
-  profileEditor: () => i18n.ts._common.profile,
-  aiSettings: () => i18n.ts._windows.aiSettings,
-  permissions: () => i18n.ts._windows.permissions,
-  about: () => i18n.ts._windows.about,
-  navEditor: () => i18n.ts._windows.navEditor,
-  performanceEditor: () => i18n.ts._windows.performanceEditor,
-  appearanceEditor: () => i18n.ts._pipPage.appearanceEditor,
-  backup: () => i18n.ts._windows.backup,
-  cacheEditor: () => i18n.ts._windows.cacheEditor,
-  tasksEditor: () => i18n.ts._pipPage.tasksEditor,
-  snippetsEditor: () => i18n.ts._windows.snippetsEditor,
-  memoEditor: () => i18n.ts._windows.memoEditor,
-  'page-detail': () => i18n.ts._windows.pageDetail,
-  'play-detail': () => 'Play',
-  'gallery-detail': () => i18n.ts._windows.galleryDetail,
-  'list-detail': () => i18n.ts._windows.listDetail,
-  'clip-detail': () => i18n.ts._windows.clipDetail,
-  'drive-file-detail': () => i18n.ts._windows.driveFileDetail,
-  'page-edit': () => i18n.ts._pipPage.pageEdit,
-  'play-edit': () => i18n.ts._pipPage.playEdit,
-  'widget-edit': () => i18n.ts._windows.widgetEdit,
-  'skill-edit': () => i18n.ts._windows.skillEdit,
-}
 
 // Lazy-loaded window content components (same set as DeckWindowLayer uses).
 const NoteDetailContent = defineAsyncComponent(
@@ -194,7 +158,7 @@ const themeVars = computed(() => {
 const windowTitle = computed(() => {
   const t = windowPayload.value?.type
   if (!t) return ''
-  return WINDOW_TITLES[t]?.() ?? t
+  return WINDOW_LABELS[t] ?? t
 })
 
 // OS ウィンドウタイトルに表示内容を反映し、複数 PiP を区別可能にする (#748)
@@ -528,7 +492,7 @@ onMounted(async () => {
   background: none;
   color: var(--nd-panelHeaderFg);
   border-radius: var(--nd-radius-sm);
-  opacity: 0.35;
+  opacity: var(--nd-icon-opacity-dim);
   cursor: pointer;
 
   &:hover {

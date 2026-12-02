@@ -238,6 +238,7 @@ mod tests {
             token_id: None,
             token_name: None,
             body_hash: None,
+            subjects: None,
         }
     }
 

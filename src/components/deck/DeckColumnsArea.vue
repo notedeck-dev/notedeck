@@ -456,6 +456,8 @@ defineExpose({
   scroll-snap-type: x mandatory;
   gap: 0;
   padding: 0;
+  /* 1 画面 1 カラムで位置はボトムナビが示す。つまみはノート本文に重なるだけ */
+  scrollbar-width: none;
 
   .columnSection {
     flex: 0 0 100% !important;

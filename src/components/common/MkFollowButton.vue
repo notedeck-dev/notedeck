@@ -65,6 +65,25 @@ const label = computed(() => {
   return i18n.ts._mkFollowButton.follow
 })
 
+// いまの状態で取りうるラベル。重ねて置いて、hover と読み込み中で幅を変えない
+const stateLabels = computed(() => {
+  if (props.hasPendingRequest) {
+    return [
+      i18n.ts._mkFollowButton.pending,
+      i18n.ts._mkFollowButton.cancelRequest,
+    ]
+  }
+  if (props.isFollowing) {
+    return [
+      props.isFollowed
+        ? i18n.ts._mkFollowButton.mutual
+        : i18n.ts._mkFollowButton.following,
+      i18n.ts._mkFollowButton.unfollow,
+    ]
+  }
+  return [i18n.ts._mkFollowButton.follow]
+})
+
 async function onClick() {
   if (!props.api || loading.value) return
   // フォロー解除だけは誤タップに備えて確認を挟む (リクエスト取消は再申請可能)
@@ -97,10 +116,7 @@ async function onClick() {
   } catch (e) {
     const err = AppError.from(e)
     console.error('[follow:toggle]', err.code, err.message)
-    toast.show(
-      i18n.tsx._mkFollowButton.failed({ code: err.displayCode }),
-      'error',
-    )
+    toast.show(i18n.tsx._mkFollowButton.failed({ hint: err.hint }), 'error')
   } finally {
     loading.value = false
   }
@@ -120,8 +136,14 @@ async function onClick() {
     @mouseenter="hover = true"
     @mouseleave="hover = false"
   >
-    <i v-if="loading" class="ti ti-loader-2 nd-spin" />
-    <template v-else>{{ label }}</template>
+    <span :class="$style.stack">
+      <span
+        v-for="l in stateLabels"
+        :key="l"
+        :class="[$style.stackItem, (loading || l !== label) && $style.stackHidden]"
+      >{{ l }}</span>
+      <i v-if="loading" class="ti ti-loader-2 nd-spin" :class="$style.stackItem" />
+    </span>
   </button>
 </template>
 
@@ -141,7 +163,7 @@ async function onClick() {
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
   }
 
   /* フォロー済み・許可待ちは塗りを外して未フォロー (accent 塗り) と区別。
@@ -156,6 +178,19 @@ async function onClick() {
       opacity: 1;
     }
   }
+}
+
+.stack {
+  display: grid;
+  place-items: center;
+}
+
+.stackItem {
+  grid-area: 1 / 1;
+}
+
+.stackHidden {
+  visibility: hidden;
 }
 
 .md {

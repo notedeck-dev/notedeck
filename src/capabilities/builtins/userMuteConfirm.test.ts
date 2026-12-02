@@ -78,7 +78,7 @@ describe('AI 経路のミュート操作の確認に相手の名前を出す', (
   it('相手を引けなければ ID を出す', async () => {
     getUser.mockRejectedValue(new Error('no such user'))
     const msg = await confirmMessage(userMuteCapability, { userId: 'u3' })
-    expect(msg).toContain('userId `u3`')
+    expect(msg).toContain('ユーザー (ID: u3)')
   })
 
   it('解除・リノートミュート・その解除も同じ', async () => {
