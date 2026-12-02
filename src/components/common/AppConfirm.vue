@@ -147,7 +147,7 @@ useNativeDialog(dialogRef, visible, {
           <div
             v-else-if="options.code"
             :key="`code-${highlightRevision}`"
-            :class="$style.codeBlock"
+            :class="[$style.codeBlock, options.codeLanguage === 'plaintext' && $style.quoteBlock]"
             v-html="highlightCode(options.code, options.codeLanguage ?? 'json')"
           />
         </div>
@@ -432,6 +432,17 @@ useNativeDialog(dialogRef, visible, {
     font-family: var(--nd-font-mono);
     white-space: pre;
     word-break: normal;
+  }
+}
+
+/* 文章の引用 (ストアの説明文 / 他人のノートの冒頭)。コードと違って折り返し、
+   アプリの文と見分けがつくよう枠で囲む */
+.quoteBlock {
+  border: 1px solid var(--nd-divider);
+
+  :global(code) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }
 
