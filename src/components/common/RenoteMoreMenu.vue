@@ -89,7 +89,7 @@ async function deleteRenote() {
   } catch (e) {
     const err = AppError.from(e)
     toast.show(
-      i18n.tsx._renoteMoreMenu.deleteFailed({ code: err.displayCode }),
+      i18n.tsx._renoteMoreMenu.deleteFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -105,10 +105,7 @@ async function submitReport() {
     close()
   } catch (e) {
     const err = AppError.from(e)
-    toast.show(
-      i18n.tsx._common.reportFailed({ code: err.displayCode }),
-      'error',
-    )
+    toast.show(i18n.tsx._common.reportFailed({ hint: err.hint }), 'error')
   }
 }
 

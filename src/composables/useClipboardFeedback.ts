@@ -27,7 +27,7 @@ export async function copyWithToast(
 ): Promise<boolean> {
   const ok = await writeClipboardText(text)
   if (ok) useToast().show(message)
-  else useToast().show(i18n.ts._useClipboardFeedback.copyFailed, 'error')
+  else useToast().show(i18n.ts._common.copyFailed, 'error')
   return ok
 }
 
@@ -64,9 +64,11 @@ export function useClipboardFeedback(duration = 2000) {
     }, duration)
   }
 
-  async function copyToClipboard(text: string) {
-    await writeClipboardText(text)
-    showCopied()
+  async function copyToClipboard(text: string): Promise<boolean> {
+    const ok = await writeClipboardText(text)
+    if (ok) showCopied()
+    else useToast().show(i18n.ts._common.copyFailed, 'error')
+    return ok
   }
 
   async function readFromClipboard(): Promise<string | null> {

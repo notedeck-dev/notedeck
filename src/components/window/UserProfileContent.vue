@@ -618,7 +618,7 @@ async function handleReaction(reaction: string, note: NormalizedNote) {
     const err = AppError.from(e)
     console.error('[reaction]', err.code, err.message)
     toast.show(
-      i18n.tsx._useColumnSetup.reactionFailed({ code: err.displayCode }),
+      i18n.tsx._useColumnSetup.reactionFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -634,10 +634,7 @@ async function handleVote(choice: number, target: NormalizedNote) {
   } catch (e) {
     const err = AppError.from(e)
     console.error('[vote]', err.code, err.message)
-    toast.show(
-      i18n.tsx._useColumnSetup.voteFailed({ code: err.displayCode }),
-      'error',
-    )
+    toast.show(i18n.tsx._useColumnSetup.voteFailed({ hint: err.hint }), 'error')
   }
 }
 
@@ -652,7 +649,7 @@ async function handleRenote(target: NormalizedNote) {
     const err = AppError.from(e)
     console.error('[renote]', err.code, err.message)
     toast.show(
-      i18n.tsx._useColumnSetup.renoteFailed({ code: err.displayCode }),
+      i18n.tsx._useColumnSetup.renoteFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -700,7 +697,7 @@ async function handlePin(target: NormalizedNote) {
     const err = AppError.from(e)
     console.error('[pin]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileContent.pinFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileContent.pinFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -731,7 +728,7 @@ async function handleDelete(target: NormalizedNote) {
     const err = AppError.from(e)
     console.error('[delete]', err.code, err.message)
     toast.show(
-      i18n.tsx._useColumnSetup.deleteFailed({ code: err.displayCode }),
+      i18n.tsx._useColumnSetup.deleteFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -755,7 +752,7 @@ async function handleDeleteAndEdit(target: NormalizedNote) {
     const err = AppError.from(e)
     console.error('[delete]', err.code, err.message)
     toast.show(
-      i18n.tsx._useColumnSetup.deleteFailed({ code: err.displayCode }),
+      i18n.tsx._useColumnSetup.deleteFailed({ hint: err.hint }),
       'error',
     )
   }

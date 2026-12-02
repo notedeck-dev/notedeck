@@ -139,7 +139,7 @@ async function toggleFavorite() {
   } catch (e) {
     toast.show(
       i18n.tsx._listDetailContent.favoriteFailed({
-        code: AppError.from(e).displayCode,
+        hint: AppError.from(e).hint,
       }),
       'error',
     )

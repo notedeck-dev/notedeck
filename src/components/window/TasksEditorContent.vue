@@ -449,18 +449,13 @@ const {
   copied: copiedMessage,
   imported: importedMessage,
   importError,
-  showCopied,
+  copyToClipboard,
   showImported,
   showImportError,
 } = useClipboardFeedback()
 
 async function exportTasks() {
-  try {
-    await navigator.clipboard.writeText(code.value)
-    showCopied()
-  } catch {
-    /* clipboard denied */
-  }
+  await copyToClipboard(code.value)
 }
 
 async function importTasks() {

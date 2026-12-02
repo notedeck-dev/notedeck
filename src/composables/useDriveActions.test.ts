@@ -34,9 +34,11 @@ vi.mock('@/utils/tauriInvoke', async () => {
 })
 
 import type { NormalizedDriveFile } from '@/adapters/types'
+import { i18n } from '@/i18n'
 import { useUiStore } from '@/stores/ui'
+import { AppError } from '@/utils/errors'
 import { commands } from '@/utils/tauriInvoke'
-import { useDriveActions } from './useDriveActions'
+import { driveErrorMessage, useDriveActions } from './useDriveActions'
 
 const mocked = commands as unknown as {
   apiCreateDriveFolder: ReturnType<typeof vi.fn>
@@ -116,6 +118,18 @@ describe('useDriveActions (#792)', () => {
       expect.stringContaining('回数制限'),
       'error',
     )
+  })
+
+  it('driveErrorMessage: 既知の Misskey コードは意訳、他は共通の案内に落とす', () => {
+    expect(
+      driveErrorMessage(new AppError('API', 'raw', 'INVALID_FILE_NAME')),
+    ).toBe(i18n.ts._useDriveActions.invalidFileName)
+    const network = driveErrorMessage(new AppError('NETWORK', 'raw timeout'))
+    expect(network).toBe(
+      i18n.tsx._useDriveActions.failed({ hint: i18n.ts._errors.network }),
+    )
+    expect(network).not.toContain('raw timeout')
+    expect(driveErrorMessage(new Error('boom'))).not.toContain('boom')
   })
 
   it('renameFolder: 現名と同じ・キャンセルでは API を呼ばない', async () => {

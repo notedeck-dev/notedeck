@@ -192,7 +192,7 @@ async function handleMuteUser(periodMs: number | null) {
     }
     console.error('[user:mute]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.muteFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.muteFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -216,7 +216,7 @@ async function handleUnmuteUser() {
     const err = AppError.from(e)
     console.error('[user:unmute]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.unmuteFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.unmuteFailed({ hint: err.hint }),
       'error',
     )
     // 表示が実態に追随するように (失敗の原因が古い relation のこともある)
@@ -235,7 +235,7 @@ async function handleBlockUser() {
     const err = AppError.from(e)
     console.error('[user:block]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.blockFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.blockFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -252,7 +252,7 @@ async function handleUnblockUser() {
     const err = AppError.from(e)
     console.error('[user:unblock]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.unblockFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.unblockFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -269,7 +269,7 @@ async function handleRenoteMuteUser() {
     const err = AppError.from(e)
     console.error('[user:renote-mute]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.renoteMuteFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.renoteMuteFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -286,7 +286,7 @@ async function handleUnrenoteMuteUser() {
     const err = AppError.from(e)
     console.error('[user:renote-unmute]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.renoteUnmuteFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.renoteUnmuteFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -304,7 +304,7 @@ async function handleInvalidateFollower() {
     console.error('[user:invalidate-follower]', err.code, err.message)
     toast.show(
       i18n.tsx._userProfileMenu.invalidateFollowerFailed({
-        code: err.displayCode,
+        hint: err.hint,
       }),
       'error',
     )
@@ -321,7 +321,7 @@ async function handleReportUser() {
     const err = AppError.from(e)
     console.error('[user:report]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.reportFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.reportFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -333,7 +333,7 @@ async function copyText(text: string, successMessage: string) {
     toast.show(successMessage)
   } catch (e) {
     console.error('[user:copy]', e)
-    toast.show(i18n.ts._userProfileMenu.copyFailed, 'error')
+    toast.show(i18n.ts._common.copyFailed, 'error')
   } finally {
     closeUserMenu()
   }
@@ -387,7 +387,7 @@ async function openListPicker() {
     const err = AppError.from(e)
     console.error('[list:fetch]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.fetchListsFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.fetchListsFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -403,7 +403,7 @@ async function addToList(listId: string) {
     const err = AppError.from(e)
     console.error('[list:add]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.addToListFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.addToListFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -467,7 +467,7 @@ async function toggleWithReplies() {
     const err = AppError.from(e)
     console.error('[following:withReplies]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.updateSettingsFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.updateSettingsFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -488,7 +488,7 @@ async function toggleNotify() {
     const err = AppError.from(e)
     console.error('[following:notify]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.updateSettingsFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.updateSettingsFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -505,7 +505,7 @@ async function openAntennaPicker() {
     const err = AppError.from(e)
     console.error('[antenna:fetch]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.fetchAntennasFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.fetchAntennasFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -535,7 +535,7 @@ async function addToAntenna(antenna: Antenna) {
     const err = AppError.from(e)
     console.error('[antenna:add]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileMenu.addToAntennaFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileMenu.addToAntennaFailed({ hint: err.hint }),
       'error',
     )
   } finally {

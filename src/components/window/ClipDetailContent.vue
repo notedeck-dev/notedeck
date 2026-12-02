@@ -92,7 +92,7 @@ async function handleReaction(reaction: string, target: NormalizedNote) {
   } catch (e) {
     const err = AppError.from(e)
     toast.show(
-      i18n.tsx._clipDetailContent.reactionFailed({ code: err.displayCode }),
+      i18n.tsx._clipDetailContent.reactionFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -108,7 +108,7 @@ async function handleVote(choice: number, target: NormalizedNote) {
   } catch (e) {
     const err = AppError.from(e)
     toast.show(
-      i18n.tsx._clipDetailContent.voteFailed({ code: err.displayCode }),
+      i18n.tsx._clipDetailContent.voteFailed({ hint: err.hint }),
       'error',
     )
   }
@@ -160,7 +160,7 @@ async function toggleFavorite() {
   } catch (e) {
     toast.show(
       i18n.tsx._clipDetailContent.favoriteFailed({
-        code: AppError.from(e).displayCode,
+        hint: AppError.from(e).hint,
       }),
       'error',
     )

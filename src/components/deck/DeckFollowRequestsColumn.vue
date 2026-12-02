@@ -194,7 +194,7 @@ async function handleAction(
     } else {
       toast.show(
         i18n.tsx._deckFollowRequestsColumn.failed({
-          code: appErr.displayCode,
+          hint: appErr.hint,
         }),
         'error',
       )

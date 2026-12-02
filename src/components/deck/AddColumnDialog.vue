@@ -229,6 +229,8 @@ const {
   query: userSearchQuery,
   results: userSearchResults,
   searching: userSearching,
+  error: userSearchError,
+  retry: retryUserSearch,
 } = useUserSearch(() => selectAccountId.value)
 
 watch(userSearchResults, (users) => {
@@ -242,6 +244,10 @@ watch(userSearchResults, (users) => {
 
 watch(userSearching, (v) => {
   if (selectConfig.value?.type === 'user') selectLoading.value = v
+})
+
+watch(userSearchError, (e) => {
+  if (selectConfig.value?.type === 'user') selectError.value = e
 })
 
 // Dispatch search by config type
@@ -299,6 +305,10 @@ function retrySelectItems() {
   const config = selectConfig.value
   const accountId = selectAccountId.value
   if (!config || !accountId) return
+  if (config.type === 'user') {
+    void retryUserSearch()
+    return
+  }
   const q = searchQuery.value.trim()
   if (q && config.spec.search) void searchSelectItems(config, q)
   else void fetchInitialItems(config, accountId)
@@ -488,7 +498,7 @@ async function createNewItem() {
     useToast().show(
       i18n.tsx._addColumnDialog.createFailed({
         label: config.label,
-        code: AppError.from(e).displayCode,
+        hint: AppError.from(e).hint,
       }),
       'error',
     )
@@ -612,7 +622,7 @@ function close() {
             </div>
             <div v-if="sourceLoading[account.id]" :class="$style.addPopupLoading"><LoadingSpinner /></div>
             <div v-else-if="sourceErrors[account.id]" :class="[$style.addPopupEmpty, $style.addPopupError]">
-              <div>{{ i18n.tsx._addColumnDialog.fetchFailed({ label: sourcesConfig.label, code: sourceErrors[account.id]!.displayCode }) }}</div>
+              <div>{{ i18n.tsx._addColumnDialog.fetchFailed({ label: sourcesConfig.label, hint: sourceErrors[account.id]!.hint }) }}</div>
               <button class="_button" :class="$style.retryBtn" @click="loadSourceItems(account.id, sourceQuery)">
                 <i class="ti ti-refresh" />
                 {{ i18n.ts._common.retry }}
@@ -703,7 +713,7 @@ function close() {
 
         <div v-if="!selectConfig.spec.search && selectLoading" :class="$style.addPopupLoading"><LoadingSpinner /></div>
         <div v-else-if="!selectLoading && selectError" :class="[$style.addPopupEmpty, $style.addPopupError]">
-          <div>{{ i18n.tsx._addColumnDialog.fetchFailed({ label: selectConfig.label, code: selectError.displayCode }) }}</div>
+          <div>{{ i18n.tsx._addColumnDialog.fetchFailed({ label: selectConfig.label, hint: selectError.hint }) }}</div>
           <button class="_button" :class="$style.retryBtn" @click="retrySelectItems">
             <i class="ti ti-refresh" />
             {{ i18n.ts._common.retry }}

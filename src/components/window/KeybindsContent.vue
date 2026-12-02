@@ -628,7 +628,7 @@ function handleReset() {
         @click="handleReset"
       >
         <i class="ti ti-trash" />
-        {{ confirmingReset ? i18n.ts._common.confirmReset : i18n.ts._common.resetAll }}
+        {{ confirmingReset ? i18n.ts._common.confirmReset : i18n.ts._common.resetAllToDefault }}
       </button>
     </div>
   </div>

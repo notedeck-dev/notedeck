@@ -1442,7 +1442,7 @@ onBeforeUnmount(() => {
         </template>
       </NoteScroller>
 
-      <div v-if="error" :class="$style.chatError">{{ i18n.tsx._deckChatColumn.failed({ code: error.displayCode }) }}</div>
+      <div v-if="error" :class="$style.chatError">{{ i18n.tsx._deckChatColumn.failed({ hint: error.hint }) }}</div>
 
       <!-- Reaction picker popup -->
       <div
