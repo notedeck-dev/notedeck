@@ -74,3 +74,47 @@ describe('TitleBarMenu の設定', () => {
     expect(buttonWith(label)).toBeUndefined()
   })
 })
+
+describe('TitleBarMenu のキーボード操作', () => {
+  beforeEach(() => {
+    // happy-dom は offsetParent を持たないので、表示判定が通るように与える
+    Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+      configurable: true,
+      get: () => document.body,
+    })
+  })
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'offsetParent')
+  })
+
+  const press = (key: string) =>
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true }),
+    )
+
+  it('開くと先頭の項目に焦点が入り、矢印キーで項目を移れる', async () => {
+    await mountOpened()
+    await nextTick()
+    const items = [
+      ...document.querySelectorAll<HTMLButtonElement>('button._popupItem'),
+    ]
+    expect(document.activeElement).toBe(items[0])
+    press('ArrowDown')
+    expect(document.activeElement).toBe(items[1])
+    press('ArrowUp')
+    expect(document.activeElement).toBe(items[0])
+  })
+
+  it('Esc で閉じ、開く前に焦点のあった要素へ戻す', async () => {
+    const trigger = document.createElement('button')
+    document.body.appendChild(trigger)
+    trigger.focus()
+    await mountOpened()
+    await nextTick()
+    expect(document.activeElement).not.toBe(trigger)
+    press('Escape')
+    await nextTick()
+    expect(document.activeElement).toBe(trigger)
+    trigger.remove()
+  })
+})

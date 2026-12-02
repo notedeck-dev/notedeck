@@ -32,10 +32,7 @@ import { useNoteVisibility } from '@/composables/useNoteVisibility'
 import { usePortal } from '@/composables/usePortal'
 import { useRippleEffect } from '@/composables/useRippleEffect'
 import { noteTargetId, useSpotlightStore } from '@/composables/useSpotlight'
-import {
-  useVaporTransition,
-  useVaporTransitionGroup,
-} from '@/composables/useVaporTransition'
+import { useVaporTransitionGroup } from '@/composables/useVaporTransition'
 import { useVisibleReactionCounts } from '@/composables/useVisibleReactionCounts'
 import { i18n } from '@/i18n'
 import { displayAcct, tickerInfo } from '@/services/noteFrame'
@@ -62,7 +59,6 @@ import { proxyEmojiUrl, proxyThumbUrl } from '@/utils/mediaProxy'
 import {
   buildReactionsData,
   canRenoteNote,
-  clampMenuPosition,
   deriveActiveModeFlags,
   deriveChannelInfo,
   extractNoteUrls,
@@ -91,6 +87,7 @@ import NoteMoreMenu from './NoteMoreMenu.vue'
 import NoteReactionPickerPopup from './NoteReactionPickerPopup.vue'
 import NoteReactionUsersPopup from './NoteReactionUsersPopup.vue'
 import NoteVariantsPopup from './NoteVariantsPopup.vue'
+import PopupMenu from './PopupMenu.vue'
 import RenoteMoreMenu from './RenoteMoreMenu.vue'
 
 const MkUserPopup = defineAsyncComponent(() => import('./MkUserPopup.vue'))
@@ -315,30 +312,17 @@ const instanceTickerStyle = computed(() => {
   }
 })
 
-const renoteMenuPos = ref<{ x: number; y: number } | null>(null)
-const renoteMenuShow = computed(() => renoteMenuPos.value !== null)
-const { visible: renoteMenuVisible, leaving: renoteMenuLeaving } =
-  // 退場は CSS の renotePopup*Leave (--nd-duration-base) と揃える
-  useVaporTransition(renoteMenuShow, { enterDuration: 200, leaveDuration: 150 })
-const renoteMenuTheme = ref<Record<string, string>>({})
+const renoteMenuRef = ref<InstanceType<typeof PopupMenu> | null>(null)
+const renoteMenuOpen = ref(false)
 const myRenoteId = ref<string | null>(null)
 const isRenoted = ref(false)
 
 function openRenoteMenu(e: MouseEvent) {
-  if (renoteMenuPos.value) {
-    renoteMenuPos.value = null
-    return
-  }
-  const el = e.currentTarget as HTMLElement
-  renoteMenuTheme.value = extractColumnThemeVars(el)
-  renoteMenuPos.value = clampMenuPosition(
-    el.getBoundingClientRect(),
-    { width: 200, height: 80 },
-    {
-      width: document.documentElement.clientWidth,
-      height: document.documentElement.clientHeight,
-    },
-  )
+  // 開いている間の再押下は PopupMenu 側でトグル (close) になる
+  const wasOpen = renoteMenuOpen.value
+  renoteMenuRef.value?.open(e)
+  if (wasOpen) return
+  renoteMenuOpen.value = true
 
   // Check if already renoted
   myRenoteId.value = null
@@ -356,7 +340,7 @@ function openRenoteMenu(e: MouseEvent) {
 }
 
 function closeRenoteMenu() {
-  renoteMenuPos.value = null
+  renoteMenuRef.value?.close()
 }
 
 async function handleUnrenote() {
@@ -744,6 +728,7 @@ async function handleMentionClick(username: string, host: string | null) {
     navToUser(props.note._accountId, user.id)
   } catch (e) {
     console.warn('[MkNote] failed to lookup user:', username, host, e)
+    useToast().show(i18n.ts._mkNote.userLookupFailed, 'error')
   }
 }
 
@@ -782,9 +767,6 @@ function onMentionLeave() {
 function closeMentionPopup() {
   mentionPopup.forceClose()
 }
-
-const renotePortalRef = useTemplateRef<HTMLElement>('renotePortalRef')
-usePortal(renotePortalRef)
 
 const userPopupPortalRef = useTemplateRef<HTMLElement>('userPopupPortalRef')
 usePortal(userPopupPortalRef)
@@ -1336,13 +1318,13 @@ function handlePickerReaction(reaction: string) {
 
         <!-- Footer -->
         <footer v-if="!embedded" :class="$style.footer">
-          <button :class="[$style.footerButton, $style.replyButton, { [$style.footerDisabled]: isGuest }]" :disabled="isGuest" @click.stop="canInteract ? emit('reply', effectiveNote) : showLoginPrompt()">
+          <button :aria-label="i18n.ts._common.reply" :class="[$style.footerButton, $style.replyButton, { [$style.footerDisabled]: isGuest }]" :disabled="isGuest" @click.stop="canInteract ? emit('reply', effectiveNote) : showLoginPrompt()">
             <i class="ti ti-arrow-back-up" />
             <span v-if="effectiveNote.repliesCount > 0" :class="$style.buttonCount">
               {{ effectiveNote.repliesCount }}
             </span>
           </button>
-          <button v-if="canRenote" :class="[$style.footerButton, $style.renoteButton, { [$style.renoted]: isRenoted, [$style.footerDisabled]: isGuest }]" :disabled="isGuest" @click.stop="canInteract ? openRenoteMenu($event) : showLoginPrompt()">
+          <button v-if="canRenote" :aria-label="i18n.ts._common.renote" :class="[$style.footerButton, $style.renoteButton, { [$style.renoted]: isRenoted, [$style.footerDisabled]: isGuest }]" :disabled="isGuest" @click.stop="canInteract ? openRenoteMenu($event) : showLoginPrompt()">
             <i class="ti ti-repeat" />
             <span v-if="effectiveNote.renoteCount > 0" class="note-renote-count" :class="$style.buttonCount">
               {{ effectiveNote.renoteCount }}
@@ -1373,32 +1355,21 @@ function handlePickerReaction(reaction: string) {
   </div>
 
   <!-- Renote popup menu -->
-    <div
-      v-if="renoteMenuVisible"
-      ref="renotePortalRef"
-      :class="[$style.renoteBackdrop, renoteMenuLeaving ? $style.renotePopupLeave : $style.renotePopupEnter]"
-      @click="closeRenoteMenu"
+  <PopupMenu v-if="canRenote" ref="renoteMenuRef" @close="renoteMenuOpen = false">
+    <!-- リノート済みの照会が後から届いても焦点を失わないよう、同じ要素のまま中身を替える -->
+    <button
+      class="_popupItem"
+      :class="[$style.renoteMenuItem, myRenoteId && $style.renoteMenuItemActive]"
+      @click="if (myRenoteId) handleUnrenote(); else { emit('renote', effectiveNote); closeRenoteMenu(); isRenoted = true }"
     >
-      <div
-        :class="[$style.renotePopup, renoteMenuLeaving ? $style.renotePopupContentLeave : $style.renotePopupContentEnter]"
-        class="_popup"
-        :style="renoteMenuPos ? { ...renoteMenuTheme, top: renoteMenuPos.y + 'px', left: renoteMenuPos.x + 'px' } : renoteMenuTheme"
-        @click.stop
-      >
-        <button v-if="myRenoteId" :class="[$style.renotePopupItem, $style.renotePopupItemActive]" @click="handleUnrenote()">
-          <i class="ti ti-trash" />
-          {{ i18n.ts._mkNote.unrenote }}
-        </button>
-        <button v-else :class="$style.renotePopupItem" @click="emit('renote', effectiveNote); closeRenoteMenu(); isRenoted = true">
-          <i class="ti ti-repeat" />
-          {{ i18n.ts._common.renote }}
-        </button>
-        <button :class="$style.renotePopupItem" @click="emit('quote', effectiveNote); closeRenoteMenu()">
-          <i class="ti ti-quote" />
-          {{ i18n.ts._common.quote }}
-        </button>
-      </div>
-    </div>
+      <i :class="myRenoteId ? 'ti ti-trash' : 'ti ti-repeat'" />
+      {{ myRenoteId ? i18n.ts._mkNote.unrenote : i18n.ts._common.renote }}
+    </button>
+    <button class="_popupItem" :class="$style.renoteMenuItem" @click="emit('quote', effectiveNote); closeRenoteMenu()">
+      <i class="ti ti-quote" />
+      {{ i18n.ts._common.quote }}
+    </button>
+  </PopupMenu>
 
   <div v-if="userPopup.isVisible.value" ref="userPopupPortalRef">
     <MkUserPopup
@@ -1710,12 +1681,17 @@ function handlePickerReaction(reaction: string) {
 }
 
 .renoteAvatar {
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
   border-radius: 50%;
 }
 
 .renoteUser {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: var(--nd-weight-bold);
   cursor: pointer;
 
@@ -1730,10 +1706,14 @@ function handlePickerReaction(reaction: string) {
 }
 
 .renoteLabel {
+  flex-shrink: 0;
+  white-space: nowrap;
   opacity: 0.7;
 }
 
 .renoteTime {
+  flex-shrink: 0;
+  white-space: nowrap;
   opacity: 0.6;
 }
 
@@ -1741,6 +1721,7 @@ function handlePickerReaction(reaction: string) {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   padding: 2px 4px;
   margin-left: auto;
   background: none;
@@ -2211,63 +2192,16 @@ function handlePickerReaction(reaction: string) {
 }
 
 /* Renote popup menu */
-.renoteBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--nd-z-popup);
-  background: transparent;
-}
-
-.renotePopup {
-  position: fixed;
-  min-width: 180px;
-  max-width: 250px;
-  padding: 6px 0;
-  z-index: calc(var(--nd-z-popup) + 1);
-}
-
-.renotePopupItem {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 22px;
-  border: none;
-  border-radius: 0;
-  background: none;
-  cursor: pointer;
-  color: var(--nd-fg);
-  font-size: var(--nd-font-md);
-  text-align: left;
-  transition: background var(--nd-duration-base);
-
-  &:hover {
-    background: var(--nd-buttonHoverBg);
+/* self-chain: global.css の ._popupItem と読み込み順に依らず勝つ */
+@media (hover: hover) {
+  .renoteMenuItem.renoteMenuItem:hover {
     color: var(--nd-renote);
   }
-
-  :global(.ti) {
-    opacity: 0.8;
-    flex-shrink: 0;
-    width: 1em;
-    text-align: center;
-  }
 }
 
-.renotePopupItemActive {
+.renoteMenuItemActive.renoteMenuItemActive {
   color: var(--nd-renote);
 }
-
-/* Renote popup animations — メニューの役割の時間と曲線 (styles/_popup.scss の先頭の表) */
-.renotePopupEnter { animation: renotePopupBdIn var(--nd-duration-base) var(--nd-ease-decel); }
-.renotePopupLeave { animation: renotePopupBdOut var(--nd-duration-base) var(--nd-ease-decel) forwards; }
-@keyframes renotePopupBdIn { from { opacity: 0; } }
-@keyframes renotePopupBdOut { to { opacity: 0; } }
-
-.renotePopupContentEnter { animation: renotePopupIn var(--nd-duration-medium) var(--nd-ease-menu); }
-.renotePopupContentLeave { animation: renotePopupOut var(--nd-duration-base) var(--nd-ease-decel) forwards; }
-@keyframes renotePopupIn { from { opacity: 0; transform: scale(0.85) translateY(4px); } }
-@keyframes renotePopupOut { to { opacity: 0; transform: scale(0.92); } }
 
 /* Divider between notes */
 .noteRoot + .noteRoot {

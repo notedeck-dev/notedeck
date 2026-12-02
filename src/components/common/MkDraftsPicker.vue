@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type {
   NormalizedNote,
   NormalizedUser,
   NoteVisibility,
 } from '@/adapters/types'
 import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import MkNote from '@/components/common/MkNote.vue'
+import PopupMenu from '@/components/common/PopupMenu.vue'
 import ColumnTabs, { type ColumnTabDef } from '@/components/deck/ColumnTabs.vue'
 import {
   deleteDraft,
@@ -15,7 +17,6 @@ import {
   refreshDrafts,
   type StoredDraft,
 } from '@/composables/useDrafts'
-import { usePortal } from '@/composables/usePortal'
 import { useTabSlide } from '@/composables/useTabSlide'
 import { i18n } from '@/i18n'
 import { localNoteIdentity } from '@/services/noteUrl'
@@ -293,33 +294,18 @@ function onPick(entry: DraftEntry) {
 }
 
 // --- Custom right-click menu (overrides MkNote's default NoteMoreMenu) ---
-const menuState = ref<{
-  x: number
-  y: number
-  entry: DraftEntry
-} | null>(null)
-const menuRef = ref<HTMLElement | null>(null)
-const menuPortalRef = useTemplateRef<HTMLElement>('menuPortalRef')
-usePortal(menuPortalRef)
+const menuEntry = ref<DraftEntry | null>(null)
+const menuRef = ref<InstanceType<typeof PopupMenu>>()
 
 function onContextMenu(e: MouseEvent, entry: DraftEntry) {
   e.preventDefault()
   e.stopPropagation()
-  menuState.value = { x: e.clientX, y: e.clientY, entry }
-  void nextTick(() => {
-    const el = menuRef.value
-    if (!el || !menuState.value) return
-    const rect = el.getBoundingClientRect()
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-    const nx = Math.min(menuState.value.x, vw - rect.width - 4)
-    const ny = Math.min(menuState.value.y, vh - rect.height - 4)
-    menuState.value = { x: nx, y: ny, entry: menuState.value.entry }
-  })
+  menuEntry.value = entry
+  menuRef.value?.open(e)
 }
 
 function closeMenu() {
-  menuState.value = null
+  menuRef.value?.close()
 }
 
 async function onDelete(entry: DraftEntry) {
@@ -370,18 +356,17 @@ async function onDeleteAll() {
     type: 'danger',
   })
   if (!ok) return
-  try {
-    // 予約投稿を誤って巻き込まないよう、下書きタブのエントリだけを個別削除
-    await Promise.allSettled(
-      regularEntries.value.map((e) => deleteDraft(props.accountId, e.key)),
-    )
+  // 予約投稿を誤って巻き込まないよう、下書きタブのエントリだけを個別削除
+  const results = await Promise.allSettled(
+    regularEntries.value.map((e) => deleteDraft(props.accountId, e.key)),
+  )
+  const failed = results.filter((r) => r.status === 'rejected').length
+  if (failed === 0) {
     toast.show(i18n.ts._mkDraftsPicker.allDeleted, 'info')
-  } catch (e) {
+  } else {
     toast.show(
-      i18n.tsx._mkDraftsPicker.deleteFailed({
-        error: e instanceof Error ? e.message : String(e),
-      }),
-      'error',
+      i18n.tsx._mkDraftsPicker.deleteAllPartlyFailed({ count: failed }),
+      'warning',
     )
   }
 }
@@ -421,7 +406,7 @@ async function onDeleteAll() {
 
     <!-- Body -->
     <div ref="bodyRef" :class="$style.dpBody">
-      <div v-if="!loaded" :class="$style.dpEmpty">{{ i18n.ts._common.loading }}</div>
+      <div v-if="!loaded" :class="$style.dpEmpty"><LoadingSpinner /></div>
       <ColumnEmptyState
         v-else-if="entries.length === 0"
         :message="activeTab === 'scheduled' ? i18n.ts._mkDraftsPicker.noScheduled : i18n.ts._mkDraftsPicker.noDrafts"
@@ -492,42 +477,20 @@ async function onDeleteAll() {
 
   </div>
 
-  <!-- Context menu (usePortal moves the backdrop to <body> to escape contain/overflow) -->
-  <div
-    v-if="menuState"
-    ref="menuPortalRef"
-    :class="$style.menuBackdrop"
-    :style="themeVars"
-    @click="closeMenu"
-    @contextmenu.prevent="closeMenu"
-  >
-    <div
-      ref="menuRef"
-      class="_popup"
-      :class="$style.menu"
-      :style="{ top: `${menuState.y}px`, left: `${menuState.x}px` }"
-      @click.stop
-      @contextmenu.stop.prevent
-    >
-      <button
-        class="_button"
-        :class="$style.menuItem"
-        @click="onPick(menuState.entry); closeMenu()"
-      >
-        <i :class="menuState.entry.draft.data.scheduledAt ? 'ti ti-pencil' : 'ti ti-arrow-back-up'" />
-        {{ menuState.entry.draft.data.scheduledAt ? i18n.ts._mkDraftsPicker.editContentAndTime : i18n.ts._mkDraftsPicker.restoreToForm }}
+  <!-- Context menu -->
+  <PopupMenu ref="menuRef" :style="themeVars">
+    <template v-if="menuEntry">
+      <button class="_popupItem" @click="onPick(menuEntry); closeMenu()">
+        <i :class="menuEntry.draft.data.scheduledAt ? 'ti ti-pencil' : 'ti ti-arrow-back-up'" />
+        {{ menuEntry.draft.data.scheduledAt ? i18n.ts._mkDraftsPicker.editContentAndTime : i18n.ts._mkDraftsPicker.restoreToForm }}
       </button>
-      <div :class="$style.menuDivider" />
-      <button
-        class="_button"
-        :class="[$style.menuItem, $style.menuItemDanger]"
-        @click="onDelete(menuState.entry); closeMenu()"
-      >
+      <div class="_popupDivider" />
+      <button class="_popupItem _popupItemDanger" @click="onDelete(menuEntry); closeMenu()">
         <i class="ti ti-trash" />
-        {{ menuState.entry.draft.data.scheduledAt ? i18n.ts._mkDraftsPicker.cancelSchedule : i18n.ts._common.delete }}
+        {{ menuEntry.draft.data.scheduledAt ? i18n.ts._mkDraftsPicker.cancelSchedule : i18n.ts._common.delete }}
       </button>
-    </div>
-  </div>
+    </template>
+  </PopupMenu>
 </template>
 
 <style lang="scss" module>
@@ -680,49 +643,5 @@ async function onDeleteAll() {
   gap: 8px;
   padding: 40px 16px;
   text-align: center;
-}
-
-.menuBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--nd-z-popup);
-}
-
-.menu {
-  position: fixed;
-  min-width: 220px;
-  padding: 6px;
-  border-radius: var(--nd-radius-lg);
-  background: var(--nd-popup);
-  box-shadow: var(--nd-shadow-m);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.menuItem {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 12px;
-  font-size: var(--nd-font-md);
-  color: var(--nd-fg);
-  border-radius: var(--nd-radius-sm);
-  transition: background var(--nd-duration-base);
-
-  &:hover {
-    background: color-mix(in srgb, var(--nd-fg) 6%, transparent);
-  }
-}
-
-.menuItemDanger {
-  color: var(--nd-danger, #e64c4c);
-}
-
-.menuDivider {
-  height: 1px;
-  margin: 2px 6px;
-  background: var(--nd-divider);
 }
 </style>
