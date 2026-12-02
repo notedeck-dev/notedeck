@@ -732,6 +732,14 @@ button:disabled {
   box-shadow: 0 0 0 4px var(--nd-focus);
 }
 
+/* ボタン以外で Tab が止まる要素 (ノートや一覧の行など tabindex="0" のもの) は、
+   親の overflow で外側が切れる面が多いので内側のリングにする。これが無いと
+   エンジン既定の青いリングが出て、左右が切れる */
+:where([tabindex='0']):focus-visible {
+  outline: 2px solid var(--nd-focusRing);
+  outline-offset: -2px;
+}
+
 ._buttonPrimary {
   appearance: none;
   display: inline-block;

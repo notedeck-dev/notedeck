@@ -758,6 +758,8 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   transition: background var(--nd-duration-base);
 
   &:hover { background: var(--nd-buttonHoverBg); }
+  // 行はカラムの端まであるので、外側のリングは .scroll の overflow で切れる
+  &:focus-visible { @include nd-focus-ring-inset; }
 }
 
 .runIcon {
@@ -881,6 +883,7 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
   transition: background var(--nd-duration-base);
 
   &:hover { background: var(--nd-buttonHoverBg); }
+  &:focus-visible { @include nd-focus-ring-inset; }
   &.selected { background: var(--nd-accent-subtle, var(--nd-buttonHoverBg)); }
   & + & { border-top: 1px solid color-mix(in srgb, var(--nd-divider) 40%, transparent); }
 }
