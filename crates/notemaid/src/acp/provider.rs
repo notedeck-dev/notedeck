@@ -449,7 +449,7 @@ pub fn map_update(update: &Value) -> Shown {
     }
 }
 
-/// 許可要求の選択肢から、受諾 / 拒否に当たる optionId を選ぶ
+/// 許可要求の選択肢から、受諾 / 拒否に当たる optionId を選ぶ (拒否に当たるものが無ければ None)
 pub fn choose_option(options: &[Value], accepted: bool) -> Option<String> {
     let kind_of = |o: &Value| {
         o.get("kind")
@@ -472,13 +472,9 @@ pub fn choose_option(options: &[Value], accepted: bool) -> Option<String> {
         .iter()
         .find(|o| kind_of(o) == wanted)
         .or_else(|| options.iter().find(|o| kind_of(o).starts_with(prefix)))
-        .or_else(|| {
-            if accepted {
-                options.first()
-            } else {
-                options.last()
-            }
-        })
+        // 種別の分からない選択肢に倒すのは受諾のときだけ。拒否では選ばない
+        // (許可の選択肢しか無いと、拒否のつもりで許可を返してしまう)。None は cancelled になる
+        .or_else(|| accepted.then(|| options.first()).flatten())
         .and_then(id_of)
 }
 
@@ -628,6 +624,7 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
             let idle = Duration::from_millis(req.read_timeout_ms.unwrap_or(120_000).max(10_000));
             let started = tokio::time::Instant::now();
             let mut reply = reply;
+            let mut seen_tool_calls = std::collections::HashMap::new();
             let result = loop {
                 let remaining = TURN_HARD_LIMIT.saturating_sub(started.elapsed());
                 if remaining.is_zero() {
@@ -652,7 +649,9 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                                 "{} sent nothing for {} seconds", self.harness.name, idle.as_secs()
                             ))),
                             Ok(None) => break Err(RoundError::from(format!("{} went away", self.harness.name))),
-                            Ok(Some(Incoming::Update(u))) => match map_update(&u) {
+                            Ok(Some(Incoming::Update(u))) => {
+                              remember_tool_call(&mut seen_tool_calls, &u);
+                              match map_update(&u) {
                                 Shown::Text(t) => sink.emit(text_event(&req.stream_id, t)),
                                 Shown::Call { call, outcome } => {
                                     sink.emit(tool_call_event(&req.stream_id, &call));
@@ -664,11 +663,28 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                                     sink.emit(tool_result_event(&req.stream_id, &id, None, &outcome));
                                 }
                                 Shown::Nothing => {}
+                              }
                             },
-                            Ok(Some(Incoming::Permission { params, reply: permission_reply })) => {
+                            Ok(Some(Incoming::Permission { params: asked, reply: permission_reply })) => {
+                                let resolved = resolve_permission(&asked, &seen_tool_calls);
+                                let params = resolved.clone().unwrap_or(asked);
                                 let tool = params.get("toolCall").cloned().unwrap_or(Value::Null);
+                                let accepted = if resolved.is_none() {
+                                    // 何をするのか分からない要求は、人に聞かずに拒否する
+                                    // (中身の無い確認を承認させない)
+                                    let id = tool.get("toolCallId").and_then(Value::as_str).unwrap_or("acp");
+                                    sink.emit(tool_result_event(
+                                        &req.stream_id,
+                                        id,
+                                        None,
+                                        &ToolOutcomeShown {
+                                            text: "Error (blocked): the CLI asked for permission without saying what it wants to do".into(),
+                                            is_error: true,
+                                        },
+                                    ));
+                                    false
                                 // 保護パスの拒否は tool 名に関わらず最初に効かせる (名前は CLI の申告)
-                                let accepted = if touches_protected_paths(&params, &self.persona_dir, &self.workspace) {
+                                } else if touches_protected_paths(&params, &self.persona_dir, &self.workspace) {
                                     // 人格 / 記憶のファイルは CLI からは書かせない (認可と汚染規則を
                                     // 通らないため)。人に聞かずに拒否し、tool の結果として残す (#1162)
                                     let call = tool_call_shown(&tool);
@@ -708,6 +724,70 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
             result
         })
     }
+}
+
+/// tool 呼び出しの通知 (`tool_call` / `tool_call_update`) を id ごとに覚える。許可要求が
+/// toolCallId しか持たない CLI (ACP では他の欄は省略できる) の中身を補うため
+pub fn remember_tool_call(seen: &mut std::collections::HashMap<String, Value>, update: &Value) {
+    if !matches!(
+        update.get("sessionUpdate").and_then(Value::as_str),
+        Some("tool_call" | "tool_call_update")
+    ) {
+        return;
+    }
+    let (Some(id), Some(fields)) = (
+        update.get("toolCallId").and_then(Value::as_str),
+        update.as_object(),
+    ) else {
+        return;
+    };
+    let entry = seen.entry(id.to_string()).or_insert_with(|| json!({}));
+    if let Some(known) = entry.as_object_mut() {
+        for (k, v) in fields {
+            // 補うのに使う欄だけ (出力まで turn の終わりまで抱えない)
+            if !v.is_null() && matches!(k.as_str(), "title" | "kind" | "rawInput" | "locations") {
+                known.insert(k.clone(), v.clone());
+            }
+        }
+    }
+}
+
+/// 許可要求の `toolCall` に、先に届いた通知の中身を補ったもの (要求が自分で持つ欄が優先)。
+/// 補っても何をするのか (名前 / 引数 / 場所) が 1 つも分からなければ None: 保護パスの検査も
+/// 確認の表示もできないので、人に聞かずに拒否する
+pub fn resolve_permission(
+    params: &Value,
+    seen: &std::collections::HashMap<String, Value>,
+) -> Option<Value> {
+    let tool = params.get("toolCall")?.as_object()?;
+    let known = tool
+        .get("toolCallId")
+        .and_then(Value::as_str)
+        .and_then(|id| seen.get(id))
+        .and_then(Value::as_object);
+    let mut merged = tool.clone();
+    for key in ["title", "kind", "rawInput", "locations"] {
+        if merged.get(key).is_none_or(Value::is_null) {
+            if let Some(v) = known.and_then(|k| k.get(key)) {
+                merged.insert(key.into(), v.clone());
+            }
+        }
+    }
+    let described = merged
+        .get("title")
+        .and_then(Value::as_str)
+        .is_some_and(|t| !t.trim().is_empty())
+        || merged.get("rawInput").is_some_and(|v| !v.is_null())
+        || merged
+            .get("locations")
+            .and_then(Value::as_array)
+            .is_some_and(|l| !l.is_empty());
+    if !described {
+        return None;
+    }
+    let mut out = params.clone();
+    out["toolCall"] = Value::Object(merged);
+    Some(out)
 }
 
 /// 許可要求が NoteDeck の MCP tool へのものなら (capability id, 引数)。ファイルやコマンドに
@@ -1264,6 +1344,11 @@ mod tests {
         assert_eq!(choose_option(only_always, true).as_deref(), Some("a"));
         assert_eq!(choose_option(only_always, false).as_deref(), Some("r"));
         assert_eq!(choose_option(&[], true), None);
+        // 拒否の選択肢が無いときに、拒否のつもりで許可を選ばない (None = cancelled で返す)
+        let only_allow = json!([{ "optionId": "a", "name": "Allow once", "kind": "allow_once" }]);
+        assert_eq!(choose_option(only_allow.as_array().unwrap(), false), None);
+        let unknown = json!([{ "optionId": "x" }, { "optionId": "y" }]);
+        assert_eq!(choose_option(unknown.as_array().unwrap(), false), None);
     }
 
     #[test]
@@ -1310,5 +1395,47 @@ mod tests {
         let items = permission_items("Claude Code", &bare);
         assert!(items[0]["preview"].get("code").is_none());
         assert!(items[0]["preview"].get("message").is_none());
+    }
+
+    /// 許可要求が toolCallId しか持たない CLI (DeepSeek Harness) では、先に届いた
+    /// tool_call の通知から中身を補う。補えなければ、何を許すのか分からないので聞かずに拒否する
+    #[test]
+    fn a_bare_permission_request_is_filled_from_the_earlier_tool_call_or_refused() {
+        let mut seen = std::collections::HashMap::new();
+        remember_tool_call(
+            &mut seen,
+            &json!({ "sessionUpdate": "tool_call", "toolCallId": "c1", "title": "bash", "kind": "execute" }),
+        );
+        remember_tool_call(
+            &mut seen,
+            &json!({ "sessionUpdate": "tool_call_update", "toolCallId": "c1", "rawInput": { "command": "echo hi > /data/notedeck/notemaid/USER.md" } }),
+        );
+        // 補うのに使わない欄 (出力など) は覚えない
+        remember_tool_call(
+            &mut seen,
+            &json!({ "sessionUpdate": "tool_call_update", "toolCallId": "c1", "status": "completed", "content": [{ "type": "text", "text": "big" }], "rawOutput": "big" }),
+        );
+        let kept: Vec<&String> = seen["c1"].as_object().unwrap().keys().collect();
+        assert_eq!(kept, ["kind", "rawInput", "title"]);
+        let bare = json!({ "toolCall": { "toolCallId": "c1" }, "options": [] });
+        let filled = resolve_permission(&bare, &seen).unwrap();
+        assert_eq!(filled["toolCall"]["title"], "bash");
+        assert_eq!(filled["options"], json!([]));
+        // 補った中身で保護パスの検査が効く
+        assert!(touches_protected_paths(
+            &filled,
+            std::path::Path::new("/data/notedeck/notemaid"),
+            std::path::Path::new("/state/notemaid/workspace"),
+        ));
+        // 要求が自分で持っている欄は要求側を使う
+        let own = json!({ "toolCall": { "toolCallId": "c1", "title": "edit" } });
+        assert_eq!(
+            resolve_permission(&own, &seen).unwrap()["toolCall"]["title"],
+            "edit"
+        );
+        // 対応する通知が無い id だけの要求は拒否
+        let unknown = json!({ "toolCall": { "toolCallId": "c9" } });
+        assert!(resolve_permission(&unknown, &seen).is_none());
+        assert!(resolve_permission(&json!({}), &seen).is_none());
     }
 }

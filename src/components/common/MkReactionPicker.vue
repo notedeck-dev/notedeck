@@ -762,7 +762,6 @@ onMounted(() => {
   overflow-y: auto;
   padding: 8px;
   contain: paint;
-  scrollbar-width: none;
 }
 
 .pickerPinned {

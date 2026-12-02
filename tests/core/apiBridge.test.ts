@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   _clearCapabilitiesForTest,
   registerCapability,
@@ -18,7 +18,9 @@ import {
   _resetPermissionsForTest,
   usePermissionsConfig,
 } from '@/permissions/store'
+import { consumePreapproval } from '@/services/acpPreapproval'
 import { createBoundedCache } from '@/services/boundedCache'
+import { _resetConfirmForTest, useConfirm } from '@/stores/confirm'
 import { useStreamInspectorStore } from '@/stores/streamInspector'
 import { markStartup } from '@/utils/startupTrace'
 
@@ -55,6 +57,7 @@ beforeEach(() => {
 
 afterEach(() => {
   _clearCapabilitiesForTest()
+  _resetConfirmForTest()
 })
 
 describe('handleQuery: capabilities/list', () => {
@@ -141,6 +144,93 @@ describe('handleQuery: capabilities/execute', () => {
     })) as { ok: boolean; result?: unknown }
     expect(result.ok).toBe(true)
     expect(result.result).toEqual({ id: 'note1', text: 'hello' })
+  })
+
+  it('待つ側が居なくなったら、確認待ちのダイアログを閉じて実行しない (#1188)', async () => {
+    setPrincipalPreset('external', 'full')
+    let executed = false
+    registerCapability(
+      makeCapability({
+        id: 'notes.create',
+        permissions: ['notes.write'],
+        requiresConfirmation: true,
+        execute: () => {
+          executed = true
+          return 'posted'
+        },
+      }),
+    )
+    const { visible } = useConfirm()
+    const abandoned = new AbortController()
+    const pending = handleQuery(
+      'capabilities/execute',
+      { capabilityId: 'notes.create', params: {} },
+      abandoned.signal,
+    )
+    await vi.waitFor(() => expect(visible.value).toBe(true))
+    abandoned.abort()
+    expect(await pending).toMatchObject({ ok: false, code: 'user_cancelled' })
+    expect(visible.value).toBe(false)
+    expect(executed).toBe(false)
+  })
+
+  it('手元の CLI の許可要求も、待つ側が居なくなったら確認を閉じて事前承認を残さない', async () => {
+    setPrincipalPreset('ai.chat', 'full')
+    registerCapability(
+      makeCapability({
+        id: 'notes.create',
+        permissions: ['notes.write'],
+        requiresConfirmation: true,
+      }),
+    )
+    const { visible } = useConfirm()
+    const abandoned = new AbortController()
+    const pending = handleQuery(
+      'acp/confirm',
+      {
+        capabilityId: 'notes.create',
+        params: { text: 'x' },
+        principal: 'ai.chat',
+      },
+      abandoned.signal,
+    )
+    await vi.waitFor(() => expect(visible.value).toBe(true))
+    abandoned.abort()
+    expect(await pending).toMatchObject({ ok: false })
+    expect(visible.value).toBe(false)
+    expect(consumePreapproval('notes.create', { text: 'x' })).toBe(false)
+  })
+
+  it('AI のターンからの実行要求も、待つ側が居なくなったら確認を閉じて実行しない', async () => {
+    let executed = false
+    registerCapability(
+      makeCapability({
+        // 実行前に権限ファイルを読み直す経路なので、権限の要らない capability で確かめる
+        id: 'test.confirmed',
+        requiresConfirmation: true,
+        execute: () => {
+          executed = true
+          return 'posted'
+        },
+      }),
+    )
+    const { visible } = useConfirm()
+    const abandoned = new AbortController()
+    const pending = handleQuery(
+      'ai/execute-capability',
+      {
+        capabilityId: 'test.confirmed',
+        params: {},
+        principal: 'ai.chat',
+        turnId: 't1',
+      },
+      abandoned.signal,
+    )
+    await vi.waitFor(() => expect(visible.value).toBe(true))
+    abandoned.abort()
+    expect(await pending).toMatchObject({ ok: false })
+    expect(visible.value).toBe(false)
+    expect(executed).toBe(false)
   })
 
   it('未登録 capability は unknown_capability を返す', async () => {

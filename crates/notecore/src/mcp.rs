@@ -10,6 +10,8 @@
 //!   発行した外部アプリ用は external、NoteDeck が AI として起動した手元の CLI (ACP、#1104) に
 //!   渡した harness 用は ai.chat (#1188。AI 本人なので第三者向けの恒久 deny を受けない)
 
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde_json::{json, Map, Value};
@@ -74,11 +76,49 @@ fn tool_result(text: String, is_error: bool) -> Value {
     Value::Object(m)
 }
 
+/// 実行中の `tools/call` (取り消しの届け先)。呼び手が待ちきれずに送る
+/// `notifications/cancelled` で実行要求を打ち切るために持つ。状態なしの transport でも
+/// 取り消しは別の POST で届くので、「どのトークンの、どの要求か」で引き当てる。
+/// 同じトークンを複数のクライアントが使うと id が重なりうるが、transport が状態なしで
+/// 見分ける手がかりが無い。重なった要求は並べて持ち、取り消しは全部に届ける
+/// (止めすぎる側に倒す。取り消したのに承認後に実行される、を作らない)
+#[derive(Default)]
+pub struct InFlight(Mutex<HashMap<String, Vec<Arc<tokio::sync::Notify>>>>);
+
+impl InFlight {
+    fn key(token: &Value, request_id: &Value) -> String {
+        format!(
+            "{}\u{0}{request_id}",
+            token.get("id").unwrap_or(&Value::Null)
+        )
+    }
+}
+
+/// 実行が終わったら (取り消しでも) 自分の届け先だけを外す
+struct InFlightEntry<'a> {
+    in_flight: &'a InFlight,
+    key: String,
+    cancelled: Arc<tokio::sync::Notify>,
+}
+
+impl Drop for InFlightEntry<'_> {
+    fn drop(&mut self) {
+        let mut map = self.in_flight.0.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(waiting) = map.get_mut(&self.key) {
+            waiting.retain(|n| !Arc::ptr_eq(n, &self.cancelled));
+            if waiting.is_empty() {
+                map.remove(&self.key);
+            }
+        }
+    }
+}
+
 /// JSON-RPC のメッセージを 1 つ処理する。通知 (id なし) は None (応答を返さない)。
 /// `principal` は tools/call を dispatcher に渡すときの呼び手 (トークンの種別から決まる)。
 /// `token` はどのトークンか (id / name / scope、#1292。ephemeral 直用は Null)
 pub async fn handle(
     bridge: &dyn FrontendBridge,
+    in_flight: &InFlight,
     principal: PrincipalId,
     token: &Value,
     message: Value,
@@ -97,6 +137,21 @@ pub async fn handle(
         return id.map(|id| rpc_error(id, INVALID_REQUEST, "missing method"));
     };
     let params = obj.get("params").cloned().unwrap_or(Value::Null);
+    if method == "notifications/cancelled" {
+        if let Some(request_id) = params.get("requestId") {
+            let waiting = in_flight
+                .0
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .get(&InFlight::key(token, request_id))
+                .cloned()
+                .unwrap_or_default();
+            for n in waiting {
+                n.notify_one();
+            }
+        }
+        return None;
+    }
     if method.starts_with("notifications/") {
         return None;
     }
@@ -135,10 +190,34 @@ pub async fn handle(
                 ));
             }
             let arguments = params.get("arguments").cloned().unwrap_or(Value::Null);
-            rpc_result(
-                id,
-                call(bridge, principal, token, &capability_id, arguments).await,
-            )
+            let key = InFlight::key(token, &id);
+            let cancelled = Arc::new(tokio::sync::Notify::new());
+            in_flight
+                .0
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .entry(key.clone())
+                .or_default()
+                .push(cancelled.clone());
+            let _entry = InFlightEntry {
+                in_flight,
+                key,
+                cancelled: cancelled.clone(),
+            };
+            // 取り消されたら橋の問い合わせごと捨てる (確認待ちのダイアログは橋の実装が閉じる)。
+            // 人の承認を待っている間に呼び手が時間切れになっても、後から承認して反映される
+            // ことが無いようにする (#1188)
+            // 結果が同時に出ていたら結果を返す。確認を過ぎて実行に入っていた分は
+            // 捨てても止まらないので、「未実行」とは言い切らない (再実行で二重になる)
+            let result = tokio::select! {
+                biased;
+                r = call(bridge, principal, token, &capability_id, arguments) => r,
+                () = cancelled.notified() => tool_result(
+                    "cancelled: stopped waiting because the caller gave up. A pending confirmation was closed and will not run, but if it was already running it may already have run; check before retrying".into(),
+                    true,
+                ),
+            };
+            rpc_result(id, result)
         }
         other => rpc_error(id, METHOD_NOT_FOUND, format!("unknown method: {other}")),
     })
@@ -197,6 +276,7 @@ async fn call(
 /// HTTP の本文 (単体か配列) を処理し、応答の本文を返す。応答が無ければ None (202)
 pub async fn handle_body(
     bridge: &dyn FrontendBridge,
+    in_flight: &InFlight,
     principal: PrincipalId,
     token: &Value,
     body: Value,
@@ -209,13 +289,17 @@ pub async fn handle_body(
             }
             let mut out = Vec::new();
             for item in items {
-                if let Some(r) = handle(bridge, principal, token, item, app_version).await {
+                if let Some(r) =
+                    handle(bridge, in_flight, principal, token, item, app_version).await
+                {
                     out.push(r);
                 }
             }
             Ok((!out.is_empty()).then_some(Value::Array(out)))
         }
-        Value::Object(_) => Ok(handle(bridge, principal, token, body, app_version).await),
+        Value::Object(_) => {
+            Ok(handle(bridge, in_flight, principal, token, body, app_version).await)
+        }
         _ => Err(rpc_error(
             Value::Null,
             PARSE_ERROR,
@@ -272,6 +356,7 @@ mod tests {
         let b = fake(Ok(Value::Null));
         let r = handle(
             &b,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             req(1, "initialize", json!({ "protocolVersion": "2025-03-26" })),
@@ -283,6 +368,7 @@ mod tests {
         assert_eq!(r["result"]["serverInfo"]["version"], "1.2.3");
         let r = handle(
             &b,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             req(2, "initialize", json!({ "protocolVersion": "1999-01-01" })),
@@ -299,6 +385,7 @@ mod tests {
         let b = fake(Ok(Value::Null));
         assert!(handle(
             &b,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }),
@@ -308,6 +395,7 @@ mod tests {
         .is_none());
         let r = handle(
             &b,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             req(3, "resources/list", json!({})),
@@ -318,6 +406,7 @@ mod tests {
         assert_eq!(r["error"]["code"], METHOD_NOT_FOUND);
         let r = handle(
             &b,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             req(4, "ping", json!({})),
@@ -333,6 +422,7 @@ mod tests {
         let b = fake(Ok(Value::Null));
         let r = handle(
             &b,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             req(5, "tools/list", json!({})),
@@ -365,6 +455,7 @@ mod tests {
         let ok = fake(Ok(json!({ "ok": true, "result": { "notes": [1, 2] } })));
         let r = handle(
             &ok,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             req(
@@ -393,6 +484,7 @@ mod tests {
         ));
         let r = handle(
             &denied,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             req(
@@ -413,6 +505,7 @@ mod tests {
         let gone = fake(Err("no device is connected".into()));
         let r = handle(
             &gone,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             req(8, "tools/call", json!({ "name": "time_now" })),
@@ -425,6 +518,7 @@ mod tests {
         // 宣言に無い名前と、AI に見せない capability は dispatcher に届かない
         let r = handle(
             &ok,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             req(9, "tools/call", json!({ "name": "no_such_tool" })),
@@ -442,7 +536,7 @@ mod tests {
     async fn harness_calls_reach_the_dispatcher_as_the_ai() {
         let ok = fake(Ok(json!({ "ok": true, "result": null })));
         let r = handle(
-            &ok,
+            &ok, &InFlight::default(),
             PrincipalId::AiChat, &Value::Null,
             req(
                 10,
@@ -466,6 +560,7 @@ mod tests {
         let token = json!({ "id": "t1", "name": "Raycast", "scope": { "preset": "readonly" } });
         handle(
             &ok,
+            &InFlight::default(),
             PrincipalId::External,
             &token,
             req(
@@ -487,6 +582,7 @@ mod tests {
         let b = fake(Ok(Value::Null));
         let out = handle_body(
             &b,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             json!([
@@ -501,6 +597,7 @@ mod tests {
         assert_eq!(out.as_array().unwrap().len(), 1);
         assert!(handle_body(
             &b,
+            &InFlight::default(),
             PrincipalId::External,
             &Value::Null,
             json!([{ "jsonrpc": "2.0", "method": "notifications/x" }]),
@@ -509,10 +606,204 @@ mod tests {
         .await
         .unwrap()
         .is_none());
-        assert!(
-            handle_body(&b, PrincipalId::External, &Value::Null, json!("nope"), "1")
-                .await
-                .is_err()
+        assert!(handle_body(
+            &b,
+            &InFlight::default(),
+            PrincipalId::External,
+            &Value::Null,
+            json!("nope"),
+            "1"
+        )
+        .await
+        .is_err());
+    }
+
+    /// 答えない橋。問い合わせが捨てられたことを旗で知らせる
+    struct Hang {
+        dropped: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    }
+    struct DropFlag(std::sync::Arc<std::sync::atomic::AtomicBool>);
+    impl Drop for DropFlag {
+        fn drop(&mut self) {
+            self.0.store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+    }
+    impl FrontendBridge for Hang {
+        fn query<'a>(&'a self, _t: &'a str, _p: Value, _d: Duration) -> BridgeFuture<'a> {
+            let flag = DropFlag(self.dropped.clone());
+            Box::pin(async move {
+                let _flag = flag;
+                std::future::pending::<Result<Value, String>>().await
+            })
+        }
+        fn health_report(&self) -> BridgeFuture<'_> {
+            Box::pin(async { Ok(Value::Null) })
+        }
+        fn archive_search(
+            &self,
+            _r: crate::frontend_bridge::ArchiveSearchRequest,
+        ) -> BridgeFuture<'_> {
+            Box::pin(async { Ok(json!([])) })
+        }
+        fn issue_harness_token(&self, _n: String) -> BridgeFuture<'_> {
+            Box::pin(async { Err("no".into()) })
+        }
+        fn revoke_harness_token(&self, _i: String) -> BridgeFuture<'_> {
+            Box::pin(async { Ok(Value::Null) })
+        }
+    }
+    fn cancelled(request_id: i64) -> Value {
+        json!({ "jsonrpc": "2.0", "method": "notifications/cancelled", "params": { "requestId": request_id } })
+    }
+
+    /// 呼び手が待ちきれずに取り消したら、実行要求を打ち切って橋の問い合わせを捨てる
+    /// (確認ダイアログを閉じる合図は橋の実装が出す)。「失敗と返ったのに、後から承認すると
+    /// 反映される」を作らない (#1188)
+    #[tokio::test]
+    async fn a_cancelled_notification_stops_the_pending_tools_call() {
+        let dropped = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let b = Hang {
+            dropped: dropped.clone(),
+        };
+        let in_flight = InFlight::default();
+        let token = json!({ "id": "t1" });
+        let call = handle(
+            &b,
+            &in_flight,
+            PrincipalId::AiChat,
+            &token,
+            req(
+                11,
+                "tools/call",
+                json!({ "name": "notes_create", "arguments": { "text": "x" } }),
+            ),
+            "1",
         );
+        let cancel = async {
+            tokio::task::yield_now().await;
+            handle(
+                &b,
+                &in_flight,
+                PrincipalId::AiChat,
+                &token,
+                cancelled(11),
+                "1",
+            )
+            .await
+        };
+        let (r, c) = tokio::join!(call, cancel);
+        assert!(c.is_none());
+        let r = r.unwrap();
+        assert_eq!(r["result"]["isError"], true);
+        assert!(r["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .starts_with("cancelled"));
+        // 確認を過ぎて実行に入っていた分は止められないので、「未実行」とは言い切らない
+        assert!(r["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("may already have run"));
+        assert!(dropped.load(std::sync::atomic::Ordering::SeqCst));
+        assert!(in_flight.0.lock().unwrap().is_empty());
+    }
+
+    /// 別のトークンや別の id からの取り消しは、他人の実行を止めない
+    #[tokio::test]
+    async fn a_cancellation_from_another_token_or_id_is_ignored() {
+        let b = Hang {
+            dropped: Default::default(),
+        };
+        let in_flight = InFlight::default();
+        let token = json!({ "id": "t1" });
+        let other = json!({ "id": "t2" });
+        let call = handle(
+            &b,
+            &in_flight,
+            PrincipalId::AiChat,
+            &token,
+            req(
+                12,
+                "tools/call",
+                json!({ "name": "notes_create", "arguments": { "text": "x" } }),
+            ),
+            "1",
+        );
+        let cancel = async {
+            tokio::task::yield_now().await;
+            handle(
+                &b,
+                &in_flight,
+                PrincipalId::AiChat,
+                &other,
+                cancelled(12),
+                "1",
+            )
+            .await;
+            handle(
+                &b,
+                &in_flight,
+                PrincipalId::AiChat,
+                &token,
+                cancelled(13),
+                "1",
+            )
+            .await;
+        };
+        let raced = tokio::time::timeout(Duration::from_millis(50), async {
+            tokio::join!(call, cancel)
+        })
+        .await;
+        assert!(raced.is_err(), "the call must still be pending");
+    }
+
+    /// 同じトークンの別のクライアントが同じ id を使っていても、先に終わった側が
+    /// 後の登録を消さない。取り消しは区別できないので両方を止める (実行しない側に倒す)
+    #[tokio::test]
+    async fn requests_sharing_a_token_and_an_id_are_both_stopped_by_a_cancellation() {
+        let first = fake(Ok(json!({ "ok": true, "result": null })));
+        let hanging = Hang {
+            dropped: Default::default(),
+        };
+        let in_flight = InFlight::default();
+        let token = json!({ "id": "t1" });
+        let call = |b| {
+            handle(
+                b,
+                &in_flight,
+                PrincipalId::AiChat,
+                &token,
+                req(
+                    1,
+                    "tools/call",
+                    json!({ "name": "notes_create", "arguments": { "text": "x" } }),
+                ),
+                "1",
+            )
+        };
+        let a = call(&hanging as &dyn FrontendBridge);
+        let b = call(&hanging as &dyn FrontendBridge);
+        let rest = async {
+            tokio::task::yield_now().await;
+            // 同じキーの 3 つ目が先に終わっても、待っている 2 つの登録は残る
+            call(&first as &dyn FrontendBridge).await;
+            handle(
+                &hanging,
+                &in_flight,
+                PrincipalId::AiChat,
+                &token,
+                cancelled(1),
+                "1",
+            )
+            .await;
+        };
+        let (a, b, ()) = tokio::time::timeout(Duration::from_millis(200), async {
+            tokio::join!(a, b, rest)
+        })
+        .await
+        .expect("both pending calls must be stopped");
+        assert_eq!(a.unwrap()["result"]["isError"], true);
+        assert_eq!(b.unwrap()["result"]["isError"], true);
+        assert!(in_flight.0.lock().unwrap().is_empty());
     }
 }

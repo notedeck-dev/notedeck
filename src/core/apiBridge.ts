@@ -38,7 +38,11 @@ export interface QueryRequest {
   params: Record<string, unknown>
 }
 
-type QueryHandler = (params: Record<string, unknown>) => unknown
+type QueryHandler = (
+  params: Record<string, unknown>,
+  /** Rust 側で結果を待つ側が居なくなったら abort される (#1188) */
+  signal?: AbortSignal,
+) => unknown
 
 /**
  * Query Bridge トレース (#977 / #897 の IPC 可視化)。往復ごとに種別と
@@ -166,7 +170,7 @@ const handlers: Record<string, QueryHandler> = {
       requiresConfirmation: !!cap.requiresConfirmation,
     })),
 
-  'capabilities/execute': async (params) => {
+  'capabilities/execute': async (params, signal) => {
     const kind = params.principal ?? 'external'
     if (kind !== 'external' && kind !== 'ai.chat') {
       return {
@@ -199,8 +203,8 @@ const handlers: Record<string, QueryHandler> = {
       preConfirmed
         ? { preConfirmed: true }
         : kind === 'ai.chat'
-          ? { viaHarness: true }
-          : undefined,
+          ? { viaHarness: true, signal }
+          : { signal },
     )
   },
 
@@ -208,7 +212,7 @@ const handlers: Record<string, QueryHandler> = {
   // CLI が NoteDeck の tool を呼ぶ前に送ってくる許可要求に対して、権限の判定と
   // 確認ダイアログをここで済ませる (人のペースで待てる段階)。承認なら記録し、
   // 直後の同じ tool 呼び出し (capabilities/execute) が確認なしで通る。
-  'acp/confirm': async (params) => {
+  'acp/confirm': async (params, signal) => {
     if (params.principal !== 'ai.chat') {
       return {
         ok: false,
@@ -224,9 +228,10 @@ const handlers: Record<string, QueryHandler> = {
       capabilityId,
       capParams,
       { principal: { kind: 'ai.chat' } },
-      { confirmOnly: true, viaHarness: true },
+      { confirmOnly: true, viaHarness: true, signal },
     )
-    if (result.ok) grantPreapproval(capabilityId, capParams)
+    // 待つ側が居なくなった要求の承認は残さない (使われない事前承認になる)
+    if (result.ok && !signal?.aborted) grantPreapproval(capabilityId, capParams)
     return result
   },
 
@@ -235,7 +240,7 @@ const handlers: Record<string, QueryHandler> = {
   // 確認の要否・確認要求は Rust 側で済んでいる。ここでは既存の dispatcher を
   // 同じ principal で走らせ、capability 本体はデバイス側のまま使う。dispatcher
   // の権限検査は Rust の写しとして二重に通す。
-  'ai/execute-capability': async (params) => {
+  'ai/execute-capability': async (params, signal) => {
     const kind = params.principal
     if (kind !== 'ai.chat' && kind !== 'ai.heartbeat') {
       return {
@@ -255,6 +260,10 @@ const handlers: Record<string, QueryHandler> = {
       console.warn('[ai-turn] config reload before dispatch failed:', e)
     }
     const controller = beginTurnExecution(turnId)
+    // 待つ側が居なくなった (Rust 側の時間切れ) ときも、ターン中断と同じく確認を閉じる
+    const abandon = () => controller.abort()
+    if (signal?.aborted) abandon()
+    signal?.addEventListener('abort', abandon, { once: true })
     // 返す内容にラベル付きのメモ / skill が含まれたら結果に添える (notecore が
     // 読んだセッションを tainted にする、#1103)
     let taintedResult = false
@@ -281,6 +290,7 @@ const handlers: Record<string, QueryHandler> = {
       )
       return taintedResult ? { ...result, tainted: true } : result
     } finally {
+      signal?.removeEventListener('abort', abandon)
       endTurnExecution(turnId, controller)
     }
   },
@@ -332,17 +342,20 @@ if (import.meta.env.DEV) {
 export async function handleQuery(
   type: string,
   params: Record<string, unknown>,
+  signal?: AbortSignal,
 ): Promise<unknown> {
   const handler = handlers[type]
   if (!handler) return { error: `Unknown query type: ${type}` }
   try {
-    return await handler(params)
+    return await handler(params, signal)
   } catch (e) {
     return { error: failureMessage(e) }
   }
 }
 
 let unlisten: (() => void) | null = null
+// 処理中の問い (id → 打ち切りの口)。Rust が「待つ側が居なくなった」と知らせてきたら abort する
+const inFlight = new Map<string, AbortController>()
 
 export async function initApiBridge() {
   if (unlisten) return
@@ -358,15 +371,29 @@ export async function initApiBridge() {
         params !== null && typeof params === 'object' && !Array.isArray(params)
           ? (params as Record<string, unknown>)
           : {}
-      const result = await handleQuery(type, record)
+      const abandoned = new AbortController()
+      inFlight.set(id, abandoned)
+      let result: unknown
+      try {
+        result = await handleQuery(type, record, abandoned.signal)
+      } finally {
+        inFlight.delete(id)
+      }
       recordQueryTrace(type, performance.now() - started, result)
 
       // 動的イベント名なので TauriEventPayloads の対象外 (型付け不可)
       await emit(`nd:query-response-${id}`, result)
     },
   )
+  // 全窓に届く。自分が処理中の id にだけ反応する
+  const unlistenCancelled = await events.queryCancelled.listen((e) => {
+    inFlight.get(e.payload.id)?.abort()
+  })
 
-  unlisten = unlistenFn
+  unlisten = () => {
+    unlistenFn()
+    unlistenCancelled()
+  }
 }
 
 export function destroyApiBridge() {

@@ -3293,6 +3293,7 @@ noteCaptureBatch: NoteCaptureBatchEvent,
 notificationClickAddressed: NotificationClickAddressed,
 offlineModeChanged: OfflineModeChanged,
 pipReturnRequested: PipReturnRequested,
+queryCancelled: QueryCancelled,
 queryDelta: QueryDeltaEvent,
 queryRequest: QueryRequest,
 streamChatMessageReacted: StreamChatMessageReacted,
@@ -3318,6 +3319,7 @@ noteCaptureBatch: "note-capture-batch",
 notificationClickAddressed: "notification-click-addressed",
 offlineModeChanged: "offline-mode-changed",
 pipReturnRequested: "pip-return-requested",
+queryCancelled: "query-cancelled",
 queryDelta: "query-delta",
 queryRequest: "query-request",
 streamChatMessageReacted: "stream-chat-message-reacted",
@@ -4804,6 +4806,11 @@ export type QirValidation = { ok: boolean; nodeCount: number; maxDepth: number;
  * ok=false のときの理由 (人間可読)。
  */
 errors: string[] }
+/**
+ * 問い合わせを待つ側が居なくなった知らせ (呼び手の取り消し / 時間切れ)。全窓に流し、
+ * その `id` を処理中の窓だけが反応する (確認待ちのダイアログを閉じて、実行しない)
+ */
+export type QueryCancelled = { id: string }
 export type QueryDelta = { queryId: string; revision: number; inserts: QueryItem[]; deletes: string[]; 
 /**
  * Partial note updates (reaction add/remove, poll vote, etc.) routed

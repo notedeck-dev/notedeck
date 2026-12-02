@@ -372,6 +372,14 @@ pub struct QueryRequest {
     pub params: serde_json::Value,
 }
 
+/// 問い合わせを待つ側が居なくなった知らせ (呼び手の取り消し / 時間切れ)。全窓に流し、
+/// その `id` を処理中の窓だけが反応する (確認待ちのダイアログを閉じて、実行しない)
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct QueryCancelled {
+    pub id: String,
+}
+
 /// 名乗りの返事。自分の label と、現在の役
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]

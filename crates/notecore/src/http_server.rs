@@ -426,6 +426,10 @@ pub async fn serve(config: ServeConfig, ready_tx: tokio::sync::oneshot::Sender<(
         .merge(meta_routes)
         .split_for_parts();
 
+    let mcp_state = McpState {
+        deck: deck_state_for_mcp,
+        in_flight: Arc::default(),
+    };
     // MCP (#555): JSON-RPC なので OpenAPI には載せない。認証と CORS は deck ルートと同じ
     let mcp_routes = Router::new()
         .route(
@@ -435,15 +439,11 @@ pub async fn serve(config: ServeConfig, ready_tx: tokio::sync::oneshot::Sender<(
                 .delete(mcp_delete),
         )
         .layer(middleware::from_fn_with_state(
-            McpState {
-                deck: deck_state_for_mcp.clone(),
-            },
+            mcp_state.clone(),
             mcp_auth_middleware,
         ))
         .layer(cors_layer())
-        .with_state(McpState {
-            deck: deck_state_for_mcp,
-        });
+        .with_state(mcp_state);
 
     // Rate limiter for upstream Misskey API requests
     let rate_limiter = RateLimiter::new(config.perf);
@@ -1007,6 +1007,7 @@ fn token_json(token: Option<&crate::permissions_gate::PersistentTokenMarker>) ->
 #[derive(Clone)]
 struct McpState {
     deck: DeckState,
+    in_flight: Arc<crate::mcp::InFlight>,
 }
 
 /// deck ルートと同じ Bearer 検査 (state の形だけ違う)
@@ -1042,6 +1043,7 @@ async fn mcp_post(
     let app_version = env!("CARGO_PKG_VERSION");
     match crate::mcp::handle_body(
         state.deck.bridge.as_ref(),
+        &state.in_flight,
         token_principal(token.as_deref()),
         &token_json(token.as_deref()),
         parsed,

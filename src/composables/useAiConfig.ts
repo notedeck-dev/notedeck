@@ -215,7 +215,7 @@ export interface AiConfig {
   budgets: Record<string, number>
   /**
    * 利用者が足した手元の CLI (#1104)。組み込み (Claude Agent / Codex / OpenCode /
-   * Hermes Agent / Grok Build) 以外の ACP エージェント。検出と起動は Rust 側で、
+   * Hermes Agent / Grok Build / DeepSeek Harness) 以外の ACP エージェント。検出と起動は Rust 側で、
    * ここは ai.json5 を書き戻すときに落とさないための写し。
    */
   harnesses: CustomHarness[]

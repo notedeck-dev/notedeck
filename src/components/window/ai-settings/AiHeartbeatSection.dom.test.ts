@@ -126,27 +126,44 @@ describe('AiHeartbeatSection — 巡回に使う AI (#1321)', () => {
     const cfg = useAiConfig().config.value
     cfg.activeConnectionId = 'cloud'
     cfg.heartbeat.connectionId = ''
-    cfg.heartbeat.enabled = false
+    cfg.heartbeat.enabled = true
   })
 
-  it('既定はチャットと同じで、モデル / 予算の欄は出ない', async () => {
+  it('無効のあいだは有効化のトグルだけで、巡回の設定は出さない', async () => {
+    useAiConfig().config.value.heartbeat.enabled = false
     const w = mountSection()
     await flushPromises()
-    expect(w.text()).toContain(
-      i18n.tsx._aiHeartbeatSection.sameAsChat({ name: 'name-cloud' }),
-    )
-    expect(w.find('[data-test="model-field"]').exists()).toBe(false)
-    expect(w.find('[data-test="budget-field"]').exists()).toBe(false)
-    expect(w.text()).toContain(i18n.ts._aiHeartbeatSection.disclosure)
-    // 有効でなくても「巡回に使う AI」は出る
-    expect(w.text()).toContain(i18n.ts._aiHeartbeatSection.provider)
+    expect(w.text()).toContain(i18n.ts._aiHeartbeatSection.enable)
+    expect(w.text()).not.toContain(i18n.ts._aiHeartbeatSection.provider)
+    expect(w.text()).not.toContain(i18n.ts._aiHeartbeatSection.runNow)
+    expect(w.text()).not.toContain(i18n.ts._aiHeartbeatSection.probe)
   })
 
-  it('チャットが手元の CLI で追従しているなら「動きません」を出す', async () => {
+  it('既定はチャットと同じで、モデル / 予算の欄も開示の文も出ない', async () => {
+    const w = mountSection()
+    await flushPromises()
+    // カードの名前は短く。チャットの接続名は title に回す
+    const card = w
+      .findAll('button')
+      .find((b) => b.text() === i18n.ts._aiHeartbeatSection.sameAsChat)
+    expect(card?.attributes('title')).toBe('name-cloud')
+    expect(w.find('[data-test="model-field"]').exists()).toBe(false)
+    expect(w.find('[data-test="budget-field"]').exists()).toBe(false)
+    // チャットと同じ接続なら、送り先について新しく知らせることは無い
+    expect(w.text()).not.toContain(i18n.ts._aiHeartbeatSection.disclosure)
+  })
+
+  it('チャットが手元の CLI なら「チャットと同じ」は選べず、別の接続を促す', async () => {
     useAiConfig().config.value.activeConnectionId = 'harness:codex'
     const w = mountSection()
     await flushPromises()
     expect(w.text()).toContain(i18n.ts._aiHeartbeatSection.harnessWarning)
+    const card = w
+      .findAll('button')
+      .find((b) => b.text() === i18n.ts._aiHeartbeatSection.sameAsChat)
+    expect(card?.attributes('disabled')).toBeDefined()
+    // 動かない接続は試せない
+    expect(w.text()).not.toContain(i18n.ts._aiHeartbeatSection.probe)
   })
 
   it('別のクラウド接続を選ぶとモデルと予算の欄が出る', async () => {

@@ -1463,6 +1463,7 @@ pub fn build_specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::NotificationClickAddressed,
             commands::TrayToggle,
             commands::QueryRequest,
+            commands::QueryCancelled,
             commands::UpdateState,
             commands::ChildClosed,
             commands::ChildGeometry,
