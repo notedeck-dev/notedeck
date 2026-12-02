@@ -212,7 +212,7 @@ const handlers: Record<string, QueryHandler> = {
   // CLI が NoteDeck の tool を呼ぶ前に送ってくる許可要求に対して、権限の判定と
   // 確認ダイアログをここで済ませる (人のペースで待てる段階)。承認なら記録し、
   // 直後の同じ tool 呼び出し (capabilities/execute) が確認なしで通る。
-  'acp/confirm': async (params) => {
+  'acp/confirm': async (params, signal) => {
     if (params.principal !== 'ai.chat') {
       return {
         ok: false,
@@ -228,9 +228,10 @@ const handlers: Record<string, QueryHandler> = {
       capabilityId,
       capParams,
       { principal: { kind: 'ai.chat' } },
-      { confirmOnly: true, viaHarness: true },
+      { confirmOnly: true, viaHarness: true, signal },
     )
-    if (result.ok) grantPreapproval(capabilityId, capParams)
+    // 待つ側が居なくなった要求の承認は残さない (使われない事前承認になる)
+    if (result.ok && !signal?.aborted) grantPreapproval(capabilityId, capParams)
     return result
   },
 

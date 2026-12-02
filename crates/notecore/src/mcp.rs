@@ -78,9 +78,12 @@ fn tool_result(text: String, is_error: bool) -> Value {
 
 /// 実行中の `tools/call` (取り消しの届け先)。呼び手が待ちきれずに送る
 /// `notifications/cancelled` で実行要求を打ち切るために持つ。状態なしの transport でも
-/// 取り消しは別の POST で届くので、「どのトークンの、どの要求か」で引き当てる
+/// 取り消しは別の POST で届くので、「どのトークンの、どの要求か」で引き当てる。
+/// 同じトークンを複数のクライアントが使うと id が重なりうるが、transport が状態なしで
+/// 見分ける手がかりが無い。重なった要求は並べて持ち、取り消しは全部に届ける
+/// (止めすぎる側に倒す。取り消したのに承認後に実行される、を作らない)
 #[derive(Default)]
-pub struct InFlight(Mutex<HashMap<String, Arc<tokio::sync::Notify>>>);
+pub struct InFlight(Mutex<HashMap<String, Vec<Arc<tokio::sync::Notify>>>>);
 
 impl InFlight {
     fn key(token: &Value, request_id: &Value) -> String {
@@ -91,19 +94,22 @@ impl InFlight {
     }
 }
 
-/// 実行が終わったら (取り消しでも) 届け先を外す
+/// 実行が終わったら (取り消しでも) 自分の届け先だけを外す
 struct InFlightEntry<'a> {
     in_flight: &'a InFlight,
     key: String,
+    cancelled: Arc<tokio::sync::Notify>,
 }
 
 impl Drop for InFlightEntry<'_> {
     fn drop(&mut self) {
-        self.in_flight
-            .0
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .remove(&self.key);
+        let mut map = self.in_flight.0.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(waiting) = map.get_mut(&self.key) {
+            waiting.retain(|n| !Arc::ptr_eq(n, &self.cancelled));
+            if waiting.is_empty() {
+                map.remove(&self.key);
+            }
+        }
     }
 }
 
@@ -138,9 +144,10 @@ pub async fn handle(
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
                 .get(&InFlight::key(token, request_id))
-                .cloned();
-            if let Some(waiting) = waiting {
-                waiting.notify_one();
+                .cloned()
+                .unwrap_or_default();
+            for n in waiting {
+                n.notify_one();
             }
         }
         return None;
@@ -189,15 +196,24 @@ pub async fn handle(
                 .0
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
-                .insert(key.clone(), cancelled.clone());
-            let _entry = InFlightEntry { in_flight, key };
+                .entry(key.clone())
+                .or_default()
+                .push(cancelled.clone());
+            let _entry = InFlightEntry {
+                in_flight,
+                key,
+                cancelled: cancelled.clone(),
+            };
             // 取り消されたら橋の問い合わせごと捨てる (確認待ちのダイアログは橋の実装が閉じる)。
             // 人の承認を待っている間に呼び手が時間切れになっても、後から承認して反映される
             // ことが無いようにする (#1188)
+            // 結果が同時に出ていたら結果を返す。確認を過ぎて実行に入っていた分は
+            // 捨てても止まらないので、「未実行」とは言い切らない (再実行で二重になる)
             let result = tokio::select! {
+                biased;
                 r = call(bridge, principal, token, &capability_id, arguments) => r,
                 () = cancelled.notified() => tool_result(
-                    "cancelled: the caller gave up waiting, so this was not run".into(),
+                    "cancelled: stopped waiting because the caller gave up. A pending confirmation was closed and will not run, but if it was already running it may already have run; check before retrying".into(),
                     true,
                 ),
             };
@@ -683,6 +699,11 @@ mod tests {
             .as_str()
             .unwrap()
             .starts_with("cancelled"));
+        // 確認を過ぎて実行に入っていた分は止められないので、「未実行」とは言い切らない
+        assert!(r["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("may already have run"));
         assert!(dropped.load(std::sync::atomic::Ordering::SeqCst));
         assert!(in_flight.0.lock().unwrap().is_empty());
     }
@@ -734,5 +755,55 @@ mod tests {
         })
         .await;
         assert!(raced.is_err(), "the call must still be pending");
+    }
+
+    /// 同じトークンの別のクライアントが同じ id を使っていても、先に終わった側が
+    /// 後の登録を消さない。取り消しは区別できないので両方を止める (実行しない側に倒す)
+    #[tokio::test]
+    async fn requests_sharing_a_token_and_an_id_are_both_stopped_by_a_cancellation() {
+        let first = fake(Ok(json!({ "ok": true, "result": null })));
+        let hanging = Hang {
+            dropped: Default::default(),
+        };
+        let in_flight = InFlight::default();
+        let token = json!({ "id": "t1" });
+        let call = |b| {
+            handle(
+                b,
+                &in_flight,
+                PrincipalId::AiChat,
+                &token,
+                req(
+                    1,
+                    "tools/call",
+                    json!({ "name": "notes_create", "arguments": { "text": "x" } }),
+                ),
+                "1",
+            )
+        };
+        let a = call(&hanging as &dyn FrontendBridge);
+        let b = call(&hanging as &dyn FrontendBridge);
+        let rest = async {
+            tokio::task::yield_now().await;
+            // 同じキーの 3 つ目が先に終わっても、待っている 2 つの登録は残る
+            call(&first as &dyn FrontendBridge).await;
+            handle(
+                &hanging,
+                &in_flight,
+                PrincipalId::AiChat,
+                &token,
+                cancelled(1),
+                "1",
+            )
+            .await;
+        };
+        let (a, b, ()) = tokio::time::timeout(Duration::from_millis(200), async {
+            tokio::join!(a, b, rest)
+        })
+        .await
+        .expect("both pending calls must be stopped");
+        assert_eq!(a.unwrap()["result"]["isError"], true);
+        assert_eq!(b.unwrap()["result"]["isError"], true);
+        assert!(in_flight.0.lock().unwrap().is_empty());
     }
 }

@@ -18,6 +18,7 @@ import {
   _resetPermissionsForTest,
   usePermissionsConfig,
 } from '@/permissions/store'
+import { consumePreapproval } from '@/services/acpPreapproval'
 import { createBoundedCache } from '@/services/boundedCache'
 import { _resetConfirmForTest, useConfirm } from '@/stores/confirm'
 import { useStreamInspectorStore } from '@/stores/streamInspector'
@@ -171,6 +172,33 @@ describe('handleQuery: capabilities/execute', () => {
     expect(await pending).toMatchObject({ ok: false, code: 'user_cancelled' })
     expect(visible.value).toBe(false)
     expect(executed).toBe(false)
+  })
+
+  it('手元の CLI の許可要求も、待つ側が居なくなったら確認を閉じて事前承認を残さない', async () => {
+    setPrincipalPreset('ai.chat', 'full')
+    registerCapability(
+      makeCapability({
+        id: 'notes.create',
+        permissions: ['notes.write'],
+        requiresConfirmation: true,
+      }),
+    )
+    const { visible } = useConfirm()
+    const abandoned = new AbortController()
+    const pending = handleQuery(
+      'acp/confirm',
+      {
+        capabilityId: 'notes.create',
+        params: { text: 'x' },
+        principal: 'ai.chat',
+      },
+      abandoned.signal,
+    )
+    await vi.waitFor(() => expect(visible.value).toBe(true))
+    abandoned.abort()
+    expect(await pending).toMatchObject({ ok: false })
+    expect(visible.value).toBe(false)
+    expect(consumePreapproval('notes.create', { text: 'x' })).toBe(false)
   })
 
   it('未登録 capability は unknown_capability を返す', async () => {

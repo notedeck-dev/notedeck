@@ -203,8 +203,12 @@ fn find_in(
 
 /// 組み込み + 利用者の定義を、使えるかどうかの判定つきで返す
 pub fn list(custom: &[CustomHarness]) -> Vec<HarnessInfo> {
+    let usable = |c: &CustomHarness| !c.id.trim().is_empty() && !c.command.trim().is_empty();
     let mut out: Vec<HarnessInfo> = BUILTINS
         .iter()
+        // 同じ id の利用者定義があればそちらを使う (組み込みを後から足しても、
+        // 先に定義していた人の接続先を黙って変えない)
+        .filter(|b| !custom.iter().any(|c| usable(c) && c.id == b.id))
         .map(|b| {
             let command = find_in_path(b.command);
             let missing: Vec<&str> = b
@@ -244,7 +248,7 @@ pub fn list(custom: &[CustomHarness]) -> Vec<HarnessInfo> {
         })
         .collect();
     for c in custom {
-        if c.id.trim().is_empty() || c.command.trim().is_empty() {
+        if !usable(c) {
             continue;
         }
         let command = find_in_path(&c.command);
@@ -373,5 +377,21 @@ mod tests {
         assert!(all.iter().all(|h| !h.id.is_empty()));
         assert_eq!(harness_id("harness:codex"), Some("codex"));
         assert_eq!(harness_id("01ABC"), None);
+    }
+
+    /// 組み込みを後から足しても、同じ id で利用者が先に定義していたものを置き換えない
+    #[test]
+    fn a_custom_entry_wins_over_a_builtin_with_the_same_id() {
+        let custom = vec![CustomHarness {
+            id: "dsh".into(),
+            name: "My DSH".into(),
+            command: "definitely-not-a-real-binary-xyz".into(),
+            args: vec!["serve".into()],
+        }];
+        let all = list(&custom);
+        assert_eq!(all.iter().filter(|h| h.id == "dsh").count(), 1);
+        let dsh = find(&custom, "dsh").unwrap();
+        assert!(dsh.custom);
+        assert_eq!(dsh.args, ["serve"]);
     }
 }
