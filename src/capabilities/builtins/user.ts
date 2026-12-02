@@ -1,12 +1,12 @@
 import type { Capability, CapabilityContext } from '@/capabilities/types'
 import { i18n } from '@/i18n'
-import { acctOf } from '@/services/userRef'
 import { useAccountsStore } from '@/stores/accounts'
 import { useMutesStore } from '@/stores/mutes'
 import { AppError } from '@/utils/errors'
 import { formatMuteExpiry } from '@/utils/formatTime'
 import { getApiAdapter, resolveAccountId } from '../accountContext'
-import { implement, implementCore } from '../declare'
+import { knownUser, userLabel } from '../confirmDetail'
+import { type ConfirmDetail, implement, implementCore } from '../declare'
 
 /**
  * `user.lookup` — username (+ optional host) から Misskey ユーザー情報を引く。
@@ -72,9 +72,7 @@ async function describeUser(
     const host = useAccountsStore().accountMap.get(accountId)?.host
     if (!host) throw new Error('account not found')
     const api = await getApiAdapter(accountId, ctx)
-    const user = await api.getUser(userId)
-    const acct = `@${acctOf(user, host)}`
-    return user.name ? `${user.name} (${acct})` : acct
+    return userLabel(await api.getUser(userId), host)
   } catch {
     return i18n.tsx._userCapability.whoById({ userId })
   }
@@ -224,9 +222,40 @@ export const userUnrenoteMuteCapability = implement('user.unrenoteMute', {
   },
 })
 
-export const userFollowCapability = implementCore('user.follow')
+/**
+ * `user.follow` / `user.unfollow` の確認に出す相手。手元に情報があるときだけ
+ * 名前で出す (確認のために通信はしない。無ければ core の本文どおり ID)
+ */
+function followDetail(
+  message: (args: { who: string }) => string,
+): ConfirmDetail {
+  return (params, ctx) => {
+    const accountId = resolveAccountId(params?.accountId, ctx)
+    const host = useAccountsStore().accountMap.get(accountId)?.host
+    const user =
+      typeof params?.userId === 'string'
+        ? knownUser(accountId, params.userId)
+        : null
+    if (!host || !user) return null
+    return { message: message({ who: userLabel(user, host) }) }
+  }
+}
 
-export const userUnfollowCapability = implementCore('user.unfollow')
+export const userFollowCapability = implementCore(
+  'user.follow',
+  {},
+  followDetail((args) =>
+    i18n.tsx._native.preview.userFollow.messageKnown(args),
+  ),
+)
+
+export const userUnfollowCapability = implementCore(
+  'user.unfollow',
+  {},
+  followDetail((args) =>
+    i18n.tsx._native.preview.userUnfollow.messageKnown(args),
+  ),
+)
 
 export const userFollowersCapability = implementCore('user.followers')
 

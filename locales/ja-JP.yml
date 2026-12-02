@@ -3473,19 +3473,23 @@ _native:
     notesDelete:
       title: "ノートを削除"
       message: "ノート (ID: {noteId}) を削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。"
+      messageKnown: "{author} のノートを削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。"
       ok: "削除"
     userFollow:
       title: "フォローを送る"
       message: "ユーザー (ID: {userId}) にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。"
+      messageKnown: "{who} にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。"
       ok: "フォロー"
     userUnfollow:
       title: "フォローを解除"
       message: "ユーザー (ID: {userId}) のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。"
+      messageKnown: "{who} のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。"
       ok: "フォロー解除"
     markRead:
       title: "通知をすべて既読にする"
       messageAll: "ログイン中の全アカウントの通知をすべて既読にします。"
       messageAccount: "アカウント (ID: {accountId}) の通知をすべて既読にします。"
+      messageAccountKnown: "{account} の通知をすべて既読にします。"
       ok: "既読にする"
     registrySet:
       title: "レジストリに書き込み"
@@ -3530,20 +3534,26 @@ _native:
         title: "スキルを削除"
         message: "{name} (v{version} / モード: {mode}) を完全に削除します。設定・本文・編集履歴は残りません。この操作は取り消せません。"
         ok: "削除"
+      modes:
+        always: "常時"
+        manual: "手動"
+        trigger: "自動"
+        heartbeat: "HEARTBEAT"
+      summary: "モード: {mode}"
     themes:
       create:
         title: "テーマをインストール"
         messageLight: "AI が生成したライトテーマをインストールします。"
         messageDark: "AI が生成したダークテーマをインストールします。"
         description_plural:
-          other: "{count} 個の CSS 変数を含む {base} テーマ"
+          other: "{count} 個の CSS 変数を含む{base}テーマ"
         ok: "インストール"
       update:
         title: "テーマを更新"
         messageProps_plural:
           other: "{name} の {count} 個の CSS 変数を更新します。"
         messageMeta: "{name} のメタ情報を更新します。"
-        description: "{base} テーマ"
+        description: "{base}テーマ"
         ok: "更新"
       revert:
         title: "テーマを過去の状態に戻す"
@@ -3560,7 +3570,10 @@ _native:
         message: "{name} ({base}) を完全に削除します。元に戻すには再インストールが必要です。"
         ok: "削除"
       summary_plural:
-        other: "{base} テーマ / {count} 変数"
+        other: "{base}テーマ / {count} 変数"
+      bases:
+        light: "ライト"
+        dark: "ダーク"
     plugins:
       setEnabled:
         title: "プラグインを有効化"
@@ -3609,11 +3622,11 @@ _native:
       set:
         title: "キーバインドを変更"
         message_plural:
-          other: "コマンド {commandId} のショートカットを {count} 個に変更します。あとからデフォルトに戻せます。"
+          other: "コマンド「{commandId}」のショートカットを {count} 個に変更します。あとからデフォルトに戻せます。"
         ok: "変更"
       reset:
         title: "キーバインドをデフォルトに戻す"
-        message: "コマンド {commandId} のカスタムショートカットを破棄し、デフォルトに戻します。"
+        message: "コマンド「{commandId}」のカスタムショートカットを破棄し、デフォルトに戻します。"
       resetAll:
         title: "全キーバインドをデフォルトに戻す"
         message: "すべてのコマンドのカスタムショートカットを破棄し、デフォルトに戻します。"

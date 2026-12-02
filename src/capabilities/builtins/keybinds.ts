@@ -3,13 +3,30 @@ import { useCommandStore } from '@/commands/registry'
 import { TASK_COMMAND_PREFIX } from '@/commands/taskCommandPrefix'
 import { isExposed } from '@/settings/exposure'
 import { useKeybindsStore } from '@/stores/keybinds'
-import { implement, implementCore } from '../declare'
+import { type ConfirmDetail, implement, implementCore } from '../declare'
 
 export const keybindsListCapability = implementCore('keybinds.list')
 
-export const keybindsSetCapability = implementCore('keybinds.set')
+/** 確認にはコマンドの ID ではなくパレットの表示名を出す (引けなければ ID のまま) */
+const commandLabelDetail: ConfirmDetail = (params) => {
+  const label =
+    typeof params?.commandId === 'string'
+      ? useCommandStore().commands.get(params.commandId)?.label
+      : undefined
+  return label ? { params: { commandId: label } } : null
+}
 
-export const keybindsResetCapability = implementCore('keybinds.reset')
+export const keybindsSetCapability = implementCore(
+  'keybinds.set',
+  {},
+  commandLabelDetail,
+)
+
+export const keybindsResetCapability = implementCore(
+  'keybinds.reset',
+  {},
+  commandLabelDetail,
+)
 
 export const keybindsResetAllCapability = implementCore('keybinds.resetAll')
 

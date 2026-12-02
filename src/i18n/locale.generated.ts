@@ -6281,6 +6281,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "title": string
         /** ノート (ID: {noteId}) を削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。 */
         readonly "message": ParameterizedString<'noteId'>
+        /** {author} のノートを削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。 */
+        readonly "messageKnown": ParameterizedString<'author'>
         /** 削除 */
         readonly "ok": string
       }
@@ -6289,6 +6291,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "title": string
         /** ユーザー (ID: {userId}) にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。 */
         readonly "message": ParameterizedString<'userId'>
+        /** {who} にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。 */
+        readonly "messageKnown": ParameterizedString<'who'>
         /** フォロー */
         readonly "ok": string
       }
@@ -6297,6 +6301,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "title": string
         /** ユーザー (ID: {userId}) のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。 */
         readonly "message": ParameterizedString<'userId'>
+        /** {who} のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。 */
+        readonly "messageKnown": ParameterizedString<'who'>
         /** フォロー解除 */
         readonly "ok": string
       }
@@ -6307,6 +6313,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "messageAll": string
         /** アカウント (ID: {accountId}) の通知をすべて既読にします。 */
         readonly "messageAccount": ParameterizedString<'accountId'>
+        /** {account} の通知をすべて既読にします。 */
+        readonly "messageAccountKnown": ParameterizedString<'account'>
         /** 既読にする */
         readonly "ok": string
       }
@@ -6391,6 +6399,18 @@ AI プロバイダーの API キーを登録すると使えるようになりま
           /** 削除 */
           readonly "ok": string
         }
+        readonly "modes": {
+          /** 常時 */
+          readonly "always": string
+          /** 手動 */
+          readonly "manual": string
+          /** 自動 */
+          readonly "trigger": string
+          /** HEARTBEAT */
+          readonly "heartbeat": string
+        }
+        /** モード: {mode} */
+        readonly "summary": ParameterizedString<'mode'>
       }
       readonly "themes": {
         readonly "create": {
@@ -6400,7 +6420,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
           readonly "messageLight": string
           /** AI が生成したダークテーマをインストールします。 */
           readonly "messageDark": string
-          /** {count} 個の CSS 変数を含む {base} テーマ */
+          /** {count} 個の CSS 変数を含む{base}テーマ */
           readonly "description_plural": PluralString<'base' | 'count'>
           /** インストール */
           readonly "ok": string
@@ -6412,7 +6432,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
           readonly "messageProps_plural": PluralString<'count' | 'name'>
           /** {name} のメタ情報を更新します。 */
           readonly "messageMeta": ParameterizedString<'name'>
-          /** {base} テーマ */
+          /** {base}テーマ */
           readonly "description": ParameterizedString<'base'>
           /** 更新 */
           readonly "ok": string
@@ -6445,8 +6465,14 @@ AI プロバイダーの API キーを登録すると使えるようになりま
           /** 削除 */
           readonly "ok": string
         }
-        /** {base} テーマ / {count} 変数 */
+        /** {base}テーマ / {count} 変数 */
         readonly "summary_plural": PluralString<'base' | 'count'>
+        readonly "bases": {
+          /** ライト */
+          readonly "light": string
+          /** ダーク */
+          readonly "dark": string
+        }
       }
       readonly "plugins": {
         readonly "setEnabled": {
@@ -6543,7 +6569,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "set": {
           /** キーバインドを変更 */
           readonly "title": string
-          /** コマンド {commandId} のショートカットを {count} 個に変更します。あとからデフォルトに戻せます。 */
+          /** コマンド「{commandId}」のショートカットを {count} 個に変更します。あとからデフォルトに戻せます。 */
           readonly "message_plural": PluralString<'commandId' | 'count'>
           /** 変更 */
           readonly "ok": string
@@ -6551,7 +6577,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "reset": {
           /** キーバインドをデフォルトに戻す */
           readonly "title": string
-          /** コマンド {commandId} のカスタムショートカットを破棄し、デフォルトに戻します。 */
+          /** コマンド「{commandId}」のカスタムショートカットを破棄し、デフォルトに戻します。 */
           readonly "message": ParameterizedString<'commandId'>
         }
         readonly "resetAll": {
