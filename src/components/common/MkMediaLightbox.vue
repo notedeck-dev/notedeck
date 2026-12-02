@@ -10,7 +10,10 @@ import {
 import type { NormalizedDriveFile } from '@/adapters/types'
 import { saveImageToFile } from '@/composables/imageFiles'
 import { useBackButton } from '@/composables/useBackButton'
-import { useClipboardFeedback } from '@/composables/useClipboardFeedback'
+import {
+  copyWithToast,
+  writeClipboardText,
+} from '@/composables/useClipboardFeedback'
 import { useLongPress } from '@/composables/useLongPress'
 import { usePinchZoom } from '@/composables/usePinchZoom'
 import { usePortal } from '@/composables/usePortal'
@@ -18,6 +21,7 @@ import { useSwipeTab } from '@/composables/useSwipeTab'
 import { i18n } from '@/i18n'
 import { isSafeUrl } from '@/services/safeUrl'
 import { useSystemStateStore } from '@/stores/systemState'
+import { useToast } from '@/stores/toast'
 import { proxyUrl } from '@/utils/mediaProxy'
 import { openSafeUrl } from '@/utils/url'
 import MkMediaVideo from './MkMediaVideo.vue'
@@ -243,7 +247,6 @@ usePortal(portalRef)
 // Long-press context menu for lightbox images
 const menuRef = ref<InstanceType<typeof PopupMenu>>()
 const canShare = typeof navigator.share === 'function'
-const { copyToClipboard } = useClipboardFeedback()
 
 const { handlers: longPressHandlers } = useLongPress((e) => {
   menuRef.value?.open(e)
@@ -278,6 +281,8 @@ async function fetchImageAsPng(url: string): Promise<Blob> {
   )
 }
 
+const toast = useToast()
+
 async function copyImage() {
   const f = file.value
   if (!f?.url || !isSafeUrl(f.url)) return
@@ -289,9 +294,14 @@ async function copyImage() {
   png.catch(() => undefined)
   try {
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+    toast.show(i18n.ts._common.copiedToClipboard)
   } catch {
     // Fallback: copy URL as text
-    await copyToClipboard(url)
+    if (await writeClipboardText(url)) {
+      toast.show(i18n.ts._mkMediaLightbox.copyImageFallback, 'warning')
+    } else {
+      toast.show(i18n.ts._useClipboardFeedback.copyFailed, 'error')
+    }
   }
   menuRef.value?.close()
 }
@@ -306,7 +316,7 @@ async function downloadImage() {
 async function copyImageLink() {
   const f = file.value
   if (!f?.url) return
-  await copyToClipboard(f.url)
+  await copyWithToast(f.url)
   menuRef.value?.close()
 }
 
@@ -332,33 +342,29 @@ async function openInBrowser() {
 <template>
   <div v-if="file" ref="portalRef" :class="$style.lightboxOverlay" @click="close">
       <button :aria-label="i18n.ts._common.close" :class="$style.lightboxClose" @click="close">
-        <svg viewBox="0 0 24 24" width="24" height="24">
-          <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        </svg>
+        <i class="ti ti-x" />
       </button>
 
       <!-- Prev button -->
       <button
         v-if="files.length > 1 && index > 0"
+        :aria-label="i18n.ts._common.previous"
         :class="$style.lightboxNav"
         :style="{ left: '16px' }"
         @click.stop="prevImage()"
       >
-        <svg viewBox="0 0 24 24" width="28" height="28">
-          <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        <i class="ti ti-chevron-left" />
       </button>
 
       <!-- Next button -->
       <button
         v-if="files.length > 1 && index < files.length - 1"
+        :aria-label="i18n.ts._common.next"
         :class="$style.lightboxNav"
         :style="{ right: '16px' }"
         @click.stop="nextImage()"
       >
-        <svg viewBox="0 0 24 24" width="28" height="28">
-          <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+        <i class="ti ti-chevron-right" />
       </button>
 
       <div
@@ -463,6 +469,7 @@ async function openInBrowser() {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.15);
   color: #fff;
+  font-size: 24px;
   cursor: pointer;
   transition: background var(--nd-duration-base);
   z-index: 1;
@@ -502,6 +509,7 @@ async function openInBrowser() {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.15);
   color: #fff;
+  font-size: 28px;
   cursor: pointer;
   z-index: 1;
   transition: background var(--nd-duration-base);

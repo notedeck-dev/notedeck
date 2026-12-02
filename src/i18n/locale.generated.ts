@@ -702,6 +702,8 @@ export interface Locale {
     readonly "deleteAllOk": string
     /** 下書きをすべて削除しました */
     readonly "allDeleted": string
+    /** {count} 件の下書きを削除できませんでした */
+    readonly "deleteAllPartlyFailed": ParameterizedString<'count'>
   }
   readonly "_mkDriveFolderSelectDialog": {
     /** ルート */
@@ -746,6 +748,8 @@ export interface Locale {
     readonly "downloadImage": string
     /** 画像のリンクをコピー */
     readonly "copyImageLink": string
+    /** 画像をコピーできなかったため、リンクをコピーしました */
+    readonly "copyImageFallback": string
     /** 画像を共有 */
     readonly "shareImage": string
     /** ブラウザーで開く */
@@ -784,6 +788,8 @@ export interface Locale {
     readonly "translatedFrom": ParameterizedString<'lang'>
     /** 翻訳できませんでした */
     readonly "translateFailed": string
+    /** ユーザーを照会できませんでした */
+    readonly "userLookupFailed": string
     /** ピン留めされたノート */
     readonly "pinned": string
     /** がリノート */
@@ -1236,6 +1242,8 @@ export interface Locale {
     readonly "choicePlaceholder": ParameterizedString<'n'>
     /** 選択肢を追加 */
     readonly "addChoice": string
+    /** 選択肢 {n} を削除 */
+    readonly "removeChoice": ParameterizedString<'n'>
     /** 複数選択 */
     readonly "multiple": string
     /** 期限 */
@@ -5382,6 +5390,10 @@ AI プロバイダーの API キーを登録すると使えるようになりま
   readonly "_useNoteColumn": {
     /** 新着が多すぎるため一部をスキップしました */
     readonly "overflowSkipped": string
+  }
+  readonly "_useClipboardFeedback": {
+    /** コピーできませんでした */
+    readonly "copyFailed": string
   }
   readonly "_useNoteFocus": {
     /** このノートを削除しますか？ */

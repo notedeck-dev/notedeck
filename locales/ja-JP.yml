@@ -382,6 +382,7 @@ _mkDraftsPicker:
     other: "下書き {count} 件をすべて削除しますか？ (予約投稿は対象外)"
   deleteAllOk: "すべて削除"
   allDeleted: "下書きをすべて削除しました"
+  deleteAllPartlyFailed: "{count} 件の下書きを削除できませんでした"
 
 _mkDriveFolderSelectDialog:
   root: "ルート"
@@ -412,6 +413,7 @@ _mkMediaLightbox:
   copyImage: "画像をコピー"
   downloadImage: "画像をダウンロード"
   copyImageLink: "画像のリンクをコピー"
+  copyImageFallback: "画像をコピーできなかったため、リンクをコピーしました"
   shareImage: "画像を共有"
   openInBrowser: "ブラウザーで開く"
 
@@ -433,6 +435,7 @@ _mkNote:
   translating: "翻訳中..."
   translatedFrom: "{lang} から翻訳"
   translateFailed: "翻訳できませんでした"
+  userLookupFailed: "ユーザーを照会できませんでした"
   pinned: "ピン留めされたノート"
   renotedSuffix: "がリノート"
   modeTitle: "{mode}モード"
@@ -686,6 +689,7 @@ _postFormFilePreviews:
 _postFormPollEditor:
   choicePlaceholder: "選択肢 {n}"
   addChoice: "選択肢を追加"
+  removeChoice: "選択肢 {n} を削除"
   multiple: "複数選択"
   expiry: "期限"
   noExpiry: "無期限"
@@ -2957,6 +2961,9 @@ _useMfmInsert:
 
 _useNoteColumn:
   overflowSkipped: "新着が多すぎるため一部をスキップしました"
+
+_useClipboardFeedback:
+  copyFailed: "コピーできませんでした"
 
 _useNoteFocus:
   confirmDelete: "このノートを削除しますか？"
