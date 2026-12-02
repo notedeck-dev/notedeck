@@ -1238,7 +1238,7 @@ function onKeydown(e: KeyboardEvent) {
             <div :class="$style.chatBubbleWrapper">
               <div v-if="msg.heartbeat" :class="$style.heartbeatLabel">
                 <i class="ti ti-activity-heartbeat" />
-                <span>Heartbeat</span>
+                <span>HEARTBEAT</span>
               </div>
               <div :class="$style.chatBubble">
                 <!-- typing indicator はストリーム対象 (常に末尾に追加される placeholder)
@@ -1349,18 +1349,16 @@ function onKeydown(e: KeyboardEvent) {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  margin-right: 4px;
+  width: 28px;
+  height: 28px;
+  line-height: 1;
   border-radius: var(--nd-radius-sm);
-  opacity: 0.45;
-  font-size: var(--nd-font-body);
+  opacity: 0.5;
   flex-shrink: 0;
-  transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {
     background: var(--nd-buttonHoverBg);
-    opacity: 1;
+    opacity: 0.8;
   }
 }
 
@@ -1372,6 +1370,9 @@ function onKeydown(e: KeyboardEvent) {
 // 敷いて SVG 側を「抜く」形に反転 (= color: var(--nd-bg) に切り替え、SVG 部分が
 // 背景色で打ち抜かれて見える)。
 .personaIndicator {
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
   overflow: hidden;
   padding: 0;
   opacity: 1;
@@ -1507,9 +1508,10 @@ function onKeydown(e: KeyboardEvent) {
   font-size: var(--nd-font-lg);
 }
 
-// kind=heartbeat は accent カラーで強調 (avatar 背景 + アイコン + 左 border)
+// kind=heartbeat は accent カラーで強調 (avatar 背景 + アイコン + 左の線)。
+// 線は box-shadow で引く (border だと他の行より中身が 2px 右へずれる)
 .rowHeartbeat {
-  border-left: 2px solid var(--nd-accent);
+  box-shadow: inset 2px 0 0 var(--nd-accent);
 
   .rowAvatar {
     background: color-mix(in srgb, var(--nd-accent) 20%, transparent);
@@ -1586,7 +1588,7 @@ function onKeydown(e: KeyboardEvent) {
 
   &:hover {
     opacity: 1;
-    background: var(--nd-overlay);
+    background: var(--nd-buttonHoverBg);
   }
 }
 
@@ -1724,6 +1726,11 @@ function onKeydown(e: KeyboardEvent) {
   opacity: 0;
   font-size: var(--nd-font-md);
   transition: opacity var(--nd-duration-base);
+
+  // タッチ環境では常時表示（hover が無いため）
+  @media (hover: none) {
+    opacity: 0.5;
+  }
 
   &:hover {
     background: var(--nd-buttonHoverBg);
@@ -2100,6 +2107,10 @@ function onKeydown(e: KeyboardEvent) {
   max-height: 120px;
   outline: none;
   field-sizing: content;
+
+  &:focus {
+    box-shadow: 0 0 0 2px var(--nd-accent);
+  }
 
   &::placeholder {
     opacity: 0.4;

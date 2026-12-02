@@ -732,8 +732,16 @@ const { value: detailHeight, start: onDividerPointerDown } = useVerticalResize({
     border-top: 1px solid color-mix(in srgb, var(--nd-divider) 40%, transparent);
   }
 
-  &:hover .aiTrigger {
+  &:hover .aiTrigger,
+  &:focus-within .aiTrigger {
     opacity: 0.7;
+  }
+
+  // タッチ環境では常時表示（hover が無いため）
+  @media (hover: none) {
+    .aiTrigger {
+      opacity: 0.7;
+    }
   }
 }
 
