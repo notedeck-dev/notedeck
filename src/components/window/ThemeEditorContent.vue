@@ -782,7 +782,11 @@ onUnmounted(() => {
                     v-for="t in themeStore.items"
                     :key="t.id"
                     :class="$style.dropdownItem"
+                    role="button"
+                    tabindex="0"
                     @click="selectInstalledTheme(t)"
+                    @keydown.enter="selectInstalledTheme(t)"
+                    @keydown.space.prevent="selectInstalledTheme(t)"
                   >
                     <div
                       :class="$style.themeSwatch"

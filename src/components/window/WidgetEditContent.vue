@@ -547,7 +547,13 @@ function toggleAutoRun() {
     opacity var(--nd-duration-fast),
     background var(--nd-duration-fast);
 
-  .nameRow:hover & {
+  .nameRow:hover &,
+  .nameRow:focus-within & {
+    opacity: 0.5;
+  }
+
+  // タッチ環境は hover が無いので常に見せる
+  @media (hover: none) {
     opacity: 0.5;
   }
 

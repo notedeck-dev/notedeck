@@ -174,7 +174,7 @@ function closeLightbox() {
 <template>
   <!-- Banner: Audio files (outside grid, like Misskey's MkMediaBanner) -->
   <div v-for="file in audioFiles" :key="file.id" :class="$style.mediaBanner">
-    <div v-if="file.isSensitive && !revealedIds.has(file.id)" :class="$style.bannerSensitive" @click="toggleSensitive(file, $event)">
+    <div v-if="file.isSensitive && !revealedIds.has(file.id)" :class="$style.bannerSensitive" role="button" tabindex="0" @click="toggleSensitive(file, $event)" @keydown.enter="toggleSensitive(file, $event)" @keydown.space.prevent="toggleSensitive(file, $event)">
       <i class="ti ti-eye-off" :class="$style.bannerSensitiveIcon" />
       <b>NSFW</b>
       <span>{{ file.name }}</span>

@@ -176,7 +176,10 @@ fetchFile()
               :src="previewSrc"
               :alt="file.name"
               :class="[$style.previewImage, { [$style.blurred]: blurred, [$style.zoomable]: !blurred }]"
+              :role="blurred ? undefined : 'button'"
+              :tabindex="blurred ? undefined : 0"
               @click="onImageClick"
+              @keydown.enter="onImageClick"
               @error="onPreviewError"
             />
             <div v-if="blurred" class="_sensitiveOverlay" role="button" tabindex="0" @click.stop="toggleReveal" @keydown.enter.stop="toggleReveal" @keydown.space.prevent.stop="toggleReveal">

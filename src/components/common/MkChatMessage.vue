@@ -231,7 +231,12 @@ usePortal(mentionPortalRef)
             :src="message.file.thumbnailUrl || message.file.url"
             :class="$style.chatImage"
             loading="lazy"
+            role="button"
+            tabindex="0"
+            :alt="message.file.name"
             @click="lightboxOpen = true"
+            @keydown.enter="lightboxOpen = true"
+            @keydown.space.prevent="lightboxOpen = true"
           />
           <a v-else :href="message.file.url" target="_blank" rel="noopener">
             {{ message.file.name }}
@@ -318,7 +323,6 @@ usePortal(mentionPortalRef)
 </template>
 
 <style lang="scss" module>
-@use '@/styles/buttons' as *;
 // 寸法は本家 (pages/chat/XMessage.vue) に揃える。カラムが 450px 以下なら
 // 小さい段 (本文 0.9em・アバター 42px・自分のアバターは隠す)、それより広ければ
 // 本文 14px 相当・アバター 50px の大きい段 (#1207)。DeckColumn が
@@ -542,6 +546,4 @@ usePortal(mentionPortalRef)
     height: 22px;
   }
 }
-
-/* Add reaction button */
 </style>

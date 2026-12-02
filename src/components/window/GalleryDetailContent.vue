@@ -188,7 +188,10 @@ function onKeydown(e: KeyboardEvent) {
                 :src="proxyUrl(safeUrl(currentFile.url))"
                 :alt="currentFile.name"
                 :class="[$style.viewerImg, { [$style.blurred]: isBlurred(currentFile), [$style.zoomable]: !isBlurred(currentFile) }]"
+                :role="isBlurred(currentFile) ? undefined : 'button'"
+                :tabindex="isBlurred(currentFile) ? undefined : 0"
                 @click="openLightbox(currentFile)"
+                @keydown.enter="openLightbox(currentFile)"
               />
               <div v-if="isBlurred(currentFile)" class="_sensitiveOverlay" role="button" tabindex="0" @click.stop="toggleReveal(currentFile)" @keydown.enter.stop="toggleReveal(currentFile)" @keydown.space.prevent.stop="toggleReveal(currentFile)">
                 <i class="ti ti-eye-off" />

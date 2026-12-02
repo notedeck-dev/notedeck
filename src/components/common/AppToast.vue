@@ -135,7 +135,11 @@ const ICONS: Record<ToastItem['type'], string> = {
     >
       <div
         :class="[$style.body, toast.onClick && $style.clickable]"
+        :role="toast.onClick ? 'button' : undefined"
+        :tabindex="toast.onClick ? 0 : undefined"
         @click="onCardClick(toast)"
+        @keydown.enter.self="onCardClick(toast)"
+        @keydown.space.self.prevent="onCardClick(toast)"
       >
         <i :class="[ICONS[toast.type], $style.icon, $style[toast.type]]" />
         <span :class="$style.text">
