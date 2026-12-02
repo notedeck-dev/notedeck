@@ -169,7 +169,11 @@ usePortal(overlayRef)
 usePortal(dropdownRef)
 
 const isDeepLink = computed(() => query.value.startsWith('notedeck://'))
-const cliMatch = computed(() => parseCliInput(query.value))
+// 「>」はコマンドを探すモードの印 (command-palette が付けて開く)。照合には含めない
+const commandQuery = computed(() =>
+  query.value.startsWith('>') ? query.value.slice(1).trimStart() : query.value,
+)
+const cliMatch = computed(() => parseCliInput(commandQuery.value))
 const cliMeta = computed(() =>
   cliMatch.value ? getCliMeta(cliMatch.value.name) : undefined,
 )
@@ -215,8 +219,8 @@ const filteredGroups = computed<CommandGroup[]>(() => {
     .getEnabled()
     .filter((c) => c.visible !== false && isExposed(c.exposure))
 
-  const matched = query.value
-    ? enabled.filter((c) => fuzzyMatch(query.value, c.label))
+  const matched = commandQuery.value
+    ? enabled.filter((c) => fuzzyMatch(commandQuery.value, c.label))
     : enabled
 
   const map = new Map<string, Command[]>()
