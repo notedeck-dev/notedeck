@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   _clearCapabilitiesForTest,
   registerCapability,
@@ -19,6 +19,7 @@ import {
   usePermissionsConfig,
 } from '@/permissions/store'
 import { createBoundedCache } from '@/services/boundedCache'
+import { _resetConfirmForTest, useConfirm } from '@/stores/confirm'
 import { useStreamInspectorStore } from '@/stores/streamInspector'
 import { markStartup } from '@/utils/startupTrace'
 
@@ -55,6 +56,7 @@ beforeEach(() => {
 
 afterEach(() => {
   _clearCapabilitiesForTest()
+  _resetConfirmForTest()
 })
 
 describe('handleQuery: capabilities/list', () => {
@@ -141,6 +143,34 @@ describe('handleQuery: capabilities/execute', () => {
     })) as { ok: boolean; result?: unknown }
     expect(result.ok).toBe(true)
     expect(result.result).toEqual({ id: 'note1', text: 'hello' })
+  })
+
+  it('待つ側が居なくなったら、確認待ちのダイアログを閉じて実行しない (#1188)', async () => {
+    setPrincipalPreset('external', 'full')
+    let executed = false
+    registerCapability(
+      makeCapability({
+        id: 'notes.create',
+        permissions: ['notes.write'],
+        requiresConfirmation: true,
+        execute: () => {
+          executed = true
+          return 'posted'
+        },
+      }),
+    )
+    const { visible } = useConfirm()
+    const abandoned = new AbortController()
+    const pending = handleQuery(
+      'capabilities/execute',
+      { capabilityId: 'notes.create', params: {} },
+      abandoned.signal,
+    )
+    await vi.waitFor(() => expect(visible.value).toBe(true))
+    abandoned.abort()
+    expect(await pending).toMatchObject({ ok: false, code: 'user_cancelled' })
+    expect(visible.value).toBe(false)
+    expect(executed).toBe(false)
   })
 
   it('未登録 capability は unknown_capability を返す', async () => {

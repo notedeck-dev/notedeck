@@ -27,7 +27,7 @@ API キーは OS のキーチェーンに保管されます。設定ファイル
 
 ### 手元の CLI を AI にする
 
-API キーの代わりに、手元にインストール済みでログイン済みの AI の CLI（Claude Agent (Claude Code) / Codex / OpenCode / Hermes Agent / Grok Build）をそのまま AI として使えます。接続で「手元の CLI」を選ぶと、見つかった CLI が出ます。
+API キーの代わりに、手元にインストール済みでログイン済みの AI の CLI（Claude Agent (Claude Code) / Codex / OpenCode / Hermes Agent / Grok Build / DeepSeek Harness）をそのまま AI として使えます。接続で「手元の CLI」を選ぶと、見つかった CLI が出ます。
 
 - CLI からの許可要求は、チャットの確認ダイアログとして出ます。権限は「AI チャット」の行で決まります
 - 「あなたについて覚えていること」は既定で CLI にも渡します。渡したくなければ「メモリー」の「手元の CLI にも渡す」を切ります（CLI の提供元に送られ、CLI 自身の記憶に残ることがあります）

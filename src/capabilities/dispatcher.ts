@@ -88,7 +88,15 @@ export type DispatchResult =
  * skip / accept / reject / remember を制御する。
  */
 export interface DispatchOptions {
-  confirmFn?: (opts: ConfirmOptions) => Promise<ConfirmDecision>
+  confirmFn?: (
+    opts: ConfirmOptions,
+    signal?: AbortSignal,
+  ) => Promise<ConfirmDecision>
+  /**
+   * 結果を待つ側が居なくなった合図 (外部の呼び手の取り消し / 時間切れ、#1188)。
+   * 確認待ちならダイアログを閉じてキャンセル扱いにし、実行しない
+   */
+  signal?: AbortSignal
   /**
    * notecore が確認要求を出して許可を得た実行 (#1133)。ここでは確認を出さない
    * (要否の判定と要求は notecore、内容の組み立ては `previewConfirmation`)。
@@ -353,7 +361,7 @@ export async function dispatchCapability(
       : null
     let decision: Awaited<ReturnType<typeof confirmFn>>
     try {
-      decision = await confirmFn(confirmOpts)
+      decision = await confirmFn(confirmOpts, options?.signal)
     } finally {
       endWaiting?.()
     }

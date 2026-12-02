@@ -1,5 +1,5 @@
 ---
-sourceHash: 65158e79f029
+sourceHash: add967bc2df0
 ---
 
 # 与 AI 一起使用
@@ -31,7 +31,7 @@ API 密钥保存在操作系统的钥匙串中。它不会写入设置文件，�
 
 ### 把本地 CLI 用作 AI
 
-可以不用 API 密钥，而是把本机上已安装并已登录的 AI CLI（Claude Agent (Claude Code) / Codex / OpenCode / Hermes Agent / Grok Build）直接用作 AI。在连接中选择“本地 CLI”（手元の CLI），就会列出找到的 CLI。
+可以不用 API 密钥，而是把本机上已安装并已登录的 AI CLI（Claude Agent (Claude Code) / Codex / OpenCode / Hermes Agent / Grok Build / DeepSeek Harness）直接用作 AI。在连接中选择“本地 CLI”（手元の CLI），就会列出找到的 CLI。
 
 - 来自 CLI 的许可请求会作为聊天的确认对话框显示。权限由“AI 聊天”那一行决定
 - “关于你的记忆”默认也会传给 CLI。不想传的话，请关闭“记忆”（メモリー）中的“也传给本地 CLI”（会被发送到 CLI 的提供方，并可能留在 CLI 自身的记忆中）

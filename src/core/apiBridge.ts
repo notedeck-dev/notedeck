@@ -38,7 +38,11 @@ export interface QueryRequest {
   params: Record<string, unknown>
 }
 
-type QueryHandler = (params: Record<string, unknown>) => unknown
+type QueryHandler = (
+  params: Record<string, unknown>,
+  /** Rust 側で結果を待つ側が居なくなったら abort される (#1188) */
+  signal?: AbortSignal,
+) => unknown
 
 /**
  * Query Bridge トレース (#977 / #897 の IPC 可視化)。往復ごとに種別と
@@ -166,7 +170,7 @@ const handlers: Record<string, QueryHandler> = {
       requiresConfirmation: !!cap.requiresConfirmation,
     })),
 
-  'capabilities/execute': async (params) => {
+  'capabilities/execute': async (params, signal) => {
     const kind = params.principal ?? 'external'
     if (kind !== 'external' && kind !== 'ai.chat') {
       return {
@@ -199,8 +203,8 @@ const handlers: Record<string, QueryHandler> = {
       preConfirmed
         ? { preConfirmed: true }
         : kind === 'ai.chat'
-          ? { viaHarness: true }
-          : undefined,
+          ? { viaHarness: true, signal }
+          : { signal },
     )
   },
 
@@ -332,17 +336,20 @@ if (import.meta.env.DEV) {
 export async function handleQuery(
   type: string,
   params: Record<string, unknown>,
+  signal?: AbortSignal,
 ): Promise<unknown> {
   const handler = handlers[type]
   if (!handler) return { error: `Unknown query type: ${type}` }
   try {
-    return await handler(params)
+    return await handler(params, signal)
   } catch (e) {
     return { error: failureMessage(e) }
   }
 }
 
 let unlisten: (() => void) | null = null
+// 処理中の問い (id → 打ち切りの口)。Rust が「待つ側が居なくなった」と知らせてきたら abort する
+const inFlight = new Map<string, AbortController>()
 
 export async function initApiBridge() {
   if (unlisten) return
@@ -358,15 +365,29 @@ export async function initApiBridge() {
         params !== null && typeof params === 'object' && !Array.isArray(params)
           ? (params as Record<string, unknown>)
           : {}
-      const result = await handleQuery(type, record)
+      const abandoned = new AbortController()
+      inFlight.set(id, abandoned)
+      let result: unknown
+      try {
+        result = await handleQuery(type, record, abandoned.signal)
+      } finally {
+        inFlight.delete(id)
+      }
       recordQueryTrace(type, performance.now() - started, result)
 
       // 動的イベント名なので TauriEventPayloads の対象外 (型付け不可)
       await emit(`nd:query-response-${id}`, result)
     },
   )
+  // 全窓に届く。自分が処理中の id にだけ反応する
+  const unlistenCancelled = await events.queryCancelled.listen((e) => {
+    inFlight.get(e.payload.id)?.abort()
+  })
 
-  unlisten = unlistenFn
+  unlisten = () => {
+    unlistenFn()
+    unlistenCancelled()
+  }
 }
 
 export function destroyApiBridge() {

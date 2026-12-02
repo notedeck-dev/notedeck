@@ -1,5 +1,5 @@
 ---
-sourceHash: 65158e79f029
+sourceHash: add967bc2df0
 ---
 
 # AI와 함께 쓰기
@@ -31,7 +31,7 @@ API 키는 OS 키체인에 보관됩니다. 설정 파일에는 쓰이지 않으
 
 ### 손안의 CLI를 AI로 쓰기
 
-API 키 대신, 손안에 설치되어 있고 로그인까지 된 AI CLI (Claude Agent (Claude Code) / Codex / OpenCode / Hermes Agent / Grok Build)를 그대로 AI로 쓸 수 있습니다. 연결에서 "손안의 CLI" (手元の CLI)를 고르면 발견된 CLI가 나옵니다.
+API 키 대신, 손안에 설치되어 있고 로그인까지 된 AI CLI (Claude Agent (Claude Code) / Codex / OpenCode / Hermes Agent / Grok Build / DeepSeek Harness)를 그대로 AI로 쓸 수 있습니다. 연결에서 "손안의 CLI" (手元の CLI)를 고르면 발견된 CLI가 나옵니다.
 
 - CLI의 허가 요청은 채팅의 확인 대화 상자로 나옵니다. 권한은 "AI 채팅" (AI チャット) 행에서 정해집니다
 - "당신에 대해 기억하는 것"은 기본적으로 CLI에도 넘깁니다. 넘기고 싶지 않다면 "메모리" (メモリー)의 "손안의 CLI에도 넘기기" (手元の CLI にも渡す)를 끕니다 (CLI 제공자에게 전송되어 CLI 자신의 기억에 남을 수 있습니다)

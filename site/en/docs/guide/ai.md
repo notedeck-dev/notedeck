@@ -1,5 +1,5 @@
 ---
-sourceHash: 65158e79f029
+sourceHash: add967bc2df0
 ---
 
 # Using AI
@@ -31,7 +31,7 @@ If a connection's URL points at your own device, such as `http://127.0.0.1:11434
 
 ### Making a local CLI the AI
 
-Instead of an API key, you can use an AI CLI that is already installed and logged in on your machine (Claude Agent (Claude Code) / Codex / OpenCode / Hermes Agent / Grok Build) as the AI as it is. Choose "Local CLI" (手元の CLI) under Connections and the CLIs that were found are listed.
+Instead of an API key, you can use an AI CLI that is already installed and logged in on your machine (Claude Agent (Claude Code) / Codex / OpenCode / Hermes Agent / Grok Build / DeepSeek Harness) as the AI as it is. Choose "Local CLI" (手元の CLI) under Connections and the CLIs that were found are listed.
 
 - Permission requests from the CLI appear as the chat's confirmation dialog. Permissions are decided by the "AI chat" row
 - "What it remembers about you" is passed to the CLI as well by default. If you do not want that, turn off "Also pass it to the local CLI" under "Memory" (it is sent to the CLI's provider and may end up in the CLI's own memory)

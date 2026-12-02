@@ -114,6 +114,19 @@ const BUILTINS: &[Builtin] = &[
         blocked: None,
     },
     Builtin {
+        // DeepSeek Harness。MCP の tool を許可要求なしで呼び、tool の待ち時間 (60 秒) は
+        // 外から延ばせない。確認が間に合わなかった呼び出しは CLI が取り消しを送ってくるので、
+        // MCP サーバーがそこで確認を閉じる (`notecore::mcp::InFlight`)
+        id: "dsh",
+        name: "DeepSeek Harness",
+        command: "dsh",
+        args: &["--profile", "acp"],
+        requires: &[],
+        hint: "needs the `dsh` CLI (logged in, or DEEPSEEK_API_KEY set)",
+        homepage: "https://www.deepseek.com",
+        blocked: None,
+    },
+    Builtin {
         id: "grok-build",
         name: "Grok Build",
         command: "grok",
@@ -346,6 +359,9 @@ mod tests {
         assert!(all
             .iter()
             .any(|h| h.id == "grok-build" && h.homepage.is_some()));
+        let dsh = all.iter().find(|h| h.id == "dsh").unwrap();
+        assert_eq!(dsh.args, ["--profile", "acp"]);
+        assert!(!dsh.blocked && !dsh.custom);
         assert!(mine_has_no_homepage(&all));
         // 規約で使えないものは PATH にあっても選べない
         let gemini = all.iter().find(|h| h.id == "gemini").unwrap();

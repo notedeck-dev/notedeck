@@ -43,7 +43,7 @@ pub async fn query_frontend_with_timeout(
         use tauri_specta::Event;
         crate::commands::QueryRequest {
             to,
-            id,
+            id: id.clone(),
             query_type: query_type.to_string(),
             params,
         }
@@ -51,14 +51,43 @@ pub async fn query_frontend_with_timeout(
         .map_err(|e| e.to_string())?;
     }
 
+    // 答えを受け取らずに終わる (時間切れ、または待つ側の future が捨てられた = 呼び手の
+    // 取り消し) ときは、窓に知らせて once リスナーを外す。確認待ちのダイアログが残って
+    // 「失敗と返ったのに、後から承認すると反映される」になるのを防ぐ (#1188)
+    let mut abandoned = Abandoned {
+        app,
+        id,
+        listener,
+        answered: false,
+    };
     match tokio::time::timeout(timeout, rx).await {
-        Ok(Ok(v)) => Ok(v),
-        Ok(Err(_)) => Err("Channel closed".to_string()),
-        Err(_) => {
-            // 待ちきれなかった once リスナーは外す (溜めない)
-            app.unlisten(listener);
-            Err("Query timed out".to_string())
+        Ok(Ok(v)) => {
+            abandoned.answered = true;
+            Ok(v)
         }
+        Ok(Err(_)) => Err("Channel closed".to_string()),
+        Err(_) => Err("Query timed out".to_string()),
+    }
+}
+
+struct Abandoned<'a> {
+    app: &'a AppHandle,
+    id: String,
+    listener: tauri::EventId,
+    answered: bool,
+}
+
+impl Drop for Abandoned<'_> {
+    fn drop(&mut self) {
+        if self.answered {
+            return;
+        }
+        use tauri_specta::Event;
+        self.app.unlisten(self.listener);
+        let _ = crate::commands::QueryCancelled {
+            id: std::mem::take(&mut self.id),
+        }
+        .emit(self.app);
     }
 }
 
