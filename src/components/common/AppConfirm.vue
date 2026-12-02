@@ -443,6 +443,7 @@ useNativeDialog(dialogRef, visible, {
   border: 1px solid var(--nd-divider);
 
   :global(code) {
+    font-family: inherit;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
