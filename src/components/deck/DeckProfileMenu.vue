@@ -114,7 +114,7 @@ function openEditor(id: string) {
           role="button"
           tabindex="0"
           @click="apply(p.id)"
-          @keydown.enter="apply(p.id)"
+          @keydown.enter.self="apply(p.id)"
         >
           <span :class="$style.name">{{ p.name }}</span>
           <button
