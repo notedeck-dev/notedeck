@@ -181,7 +181,7 @@ defineExpose({ open, close, activateKeyboard })
   position: fixed;
   min-width: 200px;
   max-width: 300px;
-  padding: 6px 0;
+  padding: 8px 0;
   // ボタン直下に中央揃えで出るので上辺中央から開く (本家 MkModal と同じ)
   transform-origin: center top;
 
@@ -198,7 +198,7 @@ defineExpose({ open, close, activateKeyboard })
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--nd-radius-sheet) var(--nd-radius-sheet) 0 0;
-  padding: 8px 0 calc(8px + var(--nd-safe-area-bottom, env(safe-area-inset-bottom)));
+  padding: 12px 0 calc(12px + var(--nd-safe-area-bottom, env(safe-area-inset-bottom)));
 }
 
 </style>
