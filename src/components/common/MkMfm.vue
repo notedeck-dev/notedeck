@@ -641,7 +641,9 @@ function unixtimeValue(token: MfmFn): number | null {
 .mfmUrl {
   color: var(--nd-link);
   text-decoration: none;
-  word-break: break-all;
+  /* break-all だと行末に 1 文字だけ残して折れる (「h / ttps://…」)。収まらない
+     ときだけ途中で折る */
+  overflow-wrap: anywhere;
 
   &:hover {
     text-decoration: underline;
