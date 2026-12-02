@@ -4,11 +4,11 @@
       "modeOn": "Offline mode is on"
     },
     "loopback": {
-      "notEligible": "ウィジェット / Play / ページは手元のポート ({port}) に接続できません。接続できるのはプラグインだけです",
-      "selfPort": "ポート {port} は NoteDeck 自身のものか、繋いではいけないポートです。宣言や同意に関係なく接続できません",
-      "undeclared": "このプラグインはヘッダーの loopback にポート {port} を宣言していません",
-      "stale": "動作中のプラグインの本文が保存されているものと違います。プラグインを再起動してください (ポート {port})",
-      "notGranted": "ポート {port} への接続はまだ許可されていません。プラグイン詳細の設定から許可できます"
+      "notEligible": "Widgets / Play / pages can't connect to a local port ({port}). Only plugins can",
+      "selfPort": "Port {port} is NoteDeck's own, or a port that must not be connected to. It can't be connected to regardless of declarations or consent",
+      "undeclared": "This plugin doesn't declare port {port} in loopback in its header",
+      "stale": "The running plugin's code differs from the saved one. Restart the plugin (port {port})",
+      "notGranted": "Connecting to port {port} isn't allowed yet. You can allow it from the settings in plugin details"
     },
     "acp": {
       "permission": {

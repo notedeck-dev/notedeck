@@ -1218,6 +1218,10 @@ export interface Locale {
     readonly "openBackupFolder": string
     /** OS 起動時に自動起動 */
     readonly "launchAtStartup": string
+    /** 自動起動を切り替えられませんでした。{hint} */
+    readonly "autostartFailed": ParameterizedString<'hint'>
+    /** フォルダーを開けませんでした。{hint} */
+    readonly "openFolderFailed": ParameterizedString<'hint'>
     /** 表示 */
     readonly "view": string
     /** 拡大 */
@@ -4331,8 +4335,6 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "noMatches": string
     /** テーマがありません */
     readonly "noThemes": string
-    /** ストアからインストール... */
-    readonly "installFromStore": string
     /** テーマを削除 */
     readonly "deleteTitle": string
     /** 「{name}」はこのアカウントにのみ紐付いています。外すとテーマ自体が削除されます。削除しますか？ */

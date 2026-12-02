@@ -903,6 +903,8 @@ _titleBarMenu:
   openDownloadFolder: "Open downloads folder"
   openBackupFolder: "Open backup folder"
   launchAtStartup: "Launch at OS startup"
+  autostartFailed: "Couldn’t change launch at startup. {hint}"
+  openFolderFailed: "Couldn’t open the folder. {hint}"
   view: "View"
   zoomIn: "Zoom in"
   zoomOut: "Zoom out"
@@ -1544,6 +1546,16 @@ _playEditContent:
   summary: "Summary"
 
 _pluginsContent:
+  loopbackTitle: "Connections to local ports"
+  loopbackHint: "This plugin asks, through loopback in its header, to connect to a service running on this device. If you allow it, the plugin can send any request to that port (each request is still confirmed as before). The permission is voided when the code changes."
+  loopbackPort: "Connect to local port {port}"
+  loopbackGranted: "Allowed"
+  loopbackNotGranted: "Not allowed"
+  loopbackStale: "The code changed, so it needs to be allowed again"
+  loopbackAllow: "Allow"
+  loopbackRevoke: "Revoke"
+  loopbackRestart: "Restart the plugin"
+  loopbackRestartHint: "The running code differs from the saved one. Restarting runs the new code, and the permission is judged against it."
   enabled: "Enabled"
   installHint: "Paste AiScript plugin code to install"
   codeHint: "The plugin's AiScript source — changes apply after \"Save and restart\""
@@ -1899,6 +1911,11 @@ _performanceEditorContent:
   jsonParseError: "JSON parse error"
 
 _permissionsContent:
+  loopbackTitle: "Connections to local ports"
+  loopbackHint: "Connections to ports on this device, allowed per plugin. Revoke one to be asked again next time it is used. A permission whose code changed is asked again next time it is used."
+  loopbackActive: "Active"
+  loopbackStale: "The code changed, so it needs to be allowed again"
+  loopbackPort: "Port {port}"
   noExposedConnections: "No connections are exposed yet —"
   openConnections: "Open connections"
   confirmSkipTitle: "Actions that run without confirmation"
@@ -2635,7 +2652,6 @@ _deckThemeManagerColumn:
   noLibraryThemes: "No themes in the library to add."
   noMatches: "No matching themes"
   noThemes: "No themes"
-  installFromStore: "Install from the store..."
   deleteTitle: "Delete theme"
   deleteLastAccountConfirm: "\"{name}\" is linked only to this account. Removing it deletes the theme itself. Delete it?"
   deleted: "Theme deleted"
@@ -2679,6 +2695,9 @@ _navAccountMenu:
   controlPanel: "Control panel"
 
 _pluginCard:
+  loopbackDenied_plural:
+    one: "Denied a connection to a local port ({count} time): {reason}. Click to open plugin details"
+    other: "Denied a connection to a local port ({count} times): {reason}. Click to open plugin details"
   incompatible: "Incompatible"
   denied_plural:
     one: "Denied for lack of permission: {target} (requested: {keys} / {count} time). Click to open plugin permissions"
@@ -2996,6 +3015,14 @@ _labels:
   customGranted: "Custom — {granted} / {total} allowed"
 
 _pluginDenials:
+  loopbackDenied: "\"{name}\": denied a connection to a local port — {reason}"
+  _loopbackReason:
+    chain: "Calls from the AI or another plugin can't connect to local ports"
+    notEligible: "Widgets / Play / pages can't connect to local ports"
+    selfPort: "This is NoteDeck's own port, or a port that must not be connected to"
+    undeclared: "The port isn't declared in loopback in the header"
+    stale: "The running code is out of date. Restart the plugin"
+    notGranted: "Not allowed yet (you can allow it from the settings in plugin details)"
   separator: ", "
   defaultName: "Plugin"
   denied: "\"{name}\": permission \"{permissions}\" is not allowed"
@@ -3329,6 +3356,12 @@ _windowsCapability:
   cancel: "Cancel"
 
 _dispatcher:
+  loopbackConsentTitle: "\"{name}\" wants to connect to local port {port} (127.0.0.1)"
+  loopbackConsentOrigin: "Author: {author} / Source: {origin} / ID: {id}"
+  loopbackConsentLocal: "Local"
+  loopbackConsentUnknownAuthor: "Unknown"
+  loopbackConsentWarning: "If you allow this, the plugin can send any method / path / header / body to this port. This plugin can also communicate with the outside."
+  loopbackConsentOk: "Allow connection"
   columnAdded: "{actor} added the {label} column"
   columnOpenedInSidebar: "{actor} opened the {label} column in the sidebar"
   columnRemoved: "{actor} removed a column"
@@ -3410,6 +3443,9 @@ _deckCrossSourcesColumn:
   empty: "No notes"
   noSources: "Nothing to combine. Re-create the column"
   allExcluded: "Everything is excluded by the filter / query"
+  missingAccounts: "Items from accounts that aren't logged in are not shown: {accounts}"
+  unknownAccount: "Unknown account"
+  accountSeparator: ", "
 
 _accountScope:
   server: "This is a per-server view, so spanning accounts has no meaning"
@@ -3698,6 +3734,12 @@ _scheduleFormat:
 _native:
   offline:
     modeOn: "Offline mode is on"
+  loopback:
+    notEligible: "Widgets / Play / pages can't connect to a local port ({port}). Only plugins can"
+    selfPort: "Port {port} is NoteDeck's own, or a port that must not be connected to. It can't be connected to regardless of declarations or consent"
+    undeclared: "This plugin doesn't declare port {port} in loopback in its header"
+    stale: "The running plugin's code differs from the saved one. Restart the plugin (port {port})"
+    notGranted: "Connecting to port {port} isn't allowed yet. You can allow it from the settings in plugin details"
   acp:
     permission:
       title: "{harness} wants to run {tool}"
