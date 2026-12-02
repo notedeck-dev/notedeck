@@ -9,6 +9,7 @@ import type {
 } from '@/bindings'
 import CollapseBox from '@/components/common/CollapseBox.vue'
 import FormInput from '@/components/common/form/FormInput.vue'
+import EditorActionBar from '@/components/window/EditorActionBar.vue'
 import { useVault } from '@/composables/useVault'
 import { BUILTIN_TEMPLATES } from '@/data/connectionTemplates'
 import { i18n } from '@/i18n'
@@ -608,37 +609,29 @@ const testResultText = computed(() => {
       </CollapseBox>
     </div>
 
-    <div :class="$style.divider" />
-
-    <!-- アクション -->
-    <div :class="$style.actions">
-      <button
-        v-if="!isNew"
-        class="_button"
-        :class="$style.testBtn"
-        :disabled="testing"
-        @click="runTest"
-      >
-        <i class="ti ti-plug" />
-        {{ testing ? i18n.ts._connectionEditContent.testing : i18n.ts._connectionEditContent.test }}
-      </button>
-      <button
-        class="_button"
-        :class="$style.saveBtn"
-        :disabled="saving"
-        @click="save"
-      >
-        {{ saving ? i18n.ts._common.saving : i18n.ts._common.save }}
-      </button>
-      <button
-        v-if="!isNew"
-        class="_button"
-        :class="$style.deleteBtn"
-        @click="remove"
-      >
-        {{ i18n.ts._common.delete }}
-      </button>
-    </div>
+    <!-- アクション (主アクションの保存は右端、テストと削除は補助側) -->
+    <EditorActionBar
+      :class="$style.actionBar"
+      :actions="
+        isNew
+          ? []
+          : [
+              {
+                key: 'test',
+                label: testing ? i18n.ts._connectionEditContent.testing : i18n.ts._connectionEditContent.test,
+                icon: 'plug',
+                disabled: testing,
+              },
+              { key: 'delete', label: i18n.ts._common.delete, variant: 'danger' },
+            ]
+      "
+      :primary="{
+        key: 'save',
+        label: saving ? i18n.ts._common.saving : i18n.ts._common.save,
+        disabled: saving,
+      }"
+      @action="(key) => (key === 'test' ? runTest() : key === 'delete' ? remove() : save())"
+    />
 
     <p
       v-if="testResultText"
@@ -876,35 +869,9 @@ const testResultText = computed(() => {
   color: var(--nd-fgMuted);
 }
 
-.actions {
-  display: flex;
-  gap: 8px;
-}
-
-.testBtn {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 12px;
-  border-radius: var(--nd-radius-sm);
-  background: var(--nd-buttonBg);
-  color: var(--nd-fg);
-  font-size: var(--nd-font-md);
-  cursor: pointer;
-}
-
-.saveBtn {
-  @include btn-action;
-  flex: 1;
-}
-
-.deleteBtn {
-  padding: 8px 12px;
-  border-radius: var(--nd-radius-sm);
-  background: color-mix(in srgb, var(--nd-love) 12%, transparent);
-  color: var(--nd-love);
-  font-size: var(--nd-font-md);
-  cursor: pointer;
+.content .actionBar {
+  margin-top: 16px;
+  padding: 12px 0 0;
 }
 
 .divider {
