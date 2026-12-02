@@ -53,10 +53,11 @@ pub async fn search(core: &Core, params: &Value, ctx: &ExecContext) -> Result<Va
     let mut opts = SearchOptions::new(limit as i64);
     opts.until_id = until_id(params);
     let notes = if is_hanamisskey(core, &account_id).await {
-        timeline::api_search_notes_hanami(core, account_id, query, Some(opts)).await?
+        timeline::api_search_notes_hanami(core, account_id.clone(), query, Some(opts)).await?
     } else {
-        timeline::api_search_notes(core, account_id, query, Some(opts)).await?
+        timeline::api_search_notes(core, account_id.clone(), query, Some(opts)).await?
     };
+    ctx.see(|s| s.see_notes(&account_id, &notes));
     Ok(project::notes(&notes, limit as usize))
 }
 
@@ -159,7 +160,8 @@ pub async fn timeline_notes(core: &Core, params: &Value, ctx: &ExecContext) -> R
     let account_id = resolve_account_id(params, ctx)?;
     let limit = clamp_limit(params, DEFAULT_LIMIT, MAX_LIMIT);
     let opts = TimelineOptions::new(limit as i64, None, until_id(params));
-    let notes = timeline::api_get_timeline(core, account_id, kind, Some(opts)).await?;
+    let notes = timeline::api_get_timeline(core, account_id.clone(), kind, Some(opts)).await?;
+    ctx.see(|s| s.see_notes(&account_id, &notes));
     Ok(project::notes(&notes, limit as usize))
 }
 
@@ -169,7 +171,8 @@ pub async fn user_notes(core: &Core, params: &Value, ctx: &ExecContext) -> Resul
     let account_id = resolve_account_id(params, ctx)?;
     let limit = clamp_limit(params, DEFAULT_LIMIT, MAX_LIMIT);
     let opts = TimelineOptions::new(limit as i64, None, until_id(params));
-    let notes = user::api_get_user_notes(core, account_id, user_id, Some(opts)).await?;
+    let notes = user::api_get_user_notes(core, account_id.clone(), user_id, Some(opts)).await?;
+    ctx.see(|s| s.see_notes(&account_id, &notes));
     Ok(project::notes(&notes, limit as usize))
 }
 
@@ -177,7 +180,8 @@ pub async fn user_notes(core: &Core, params: &Value, ctx: &ExecContext) -> Resul
 pub async fn show(core: &Core, params: &Value, ctx: &ExecContext) -> Result<Value> {
     let note_id = require_str(params, "noteId", "notes.show")?.to_string();
     let account_id = resolve_account_id(params, ctx)?;
-    let note = timeline::api_get_note(core, account_id, note_id).await?;
+    let note = timeline::api_get_note(core, account_id.clone(), note_id).await?;
+    ctx.see(|s| s.see_notes(&account_id, std::slice::from_ref(&note)));
     Ok(project::note(&note))
 }
 
@@ -186,7 +190,9 @@ pub async fn children(core: &Core, params: &Value, ctx: &ExecContext) -> Result<
     let note_id = require_str(params, "noteId", "notes.children")?.to_string();
     let account_id = resolve_account_id(params, ctx)?;
     let limit = clamp_limit(params, DEFAULT_LIMIT, MAX_LIMIT);
-    let notes = timeline::api_get_note_children(core, account_id, note_id, Some(limit)).await?;
+    let notes =
+        timeline::api_get_note_children(core, account_id.clone(), note_id, Some(limit)).await?;
+    ctx.see(|s| s.see_notes(&account_id, &notes));
     Ok(project::notes(&notes, limit as usize))
 }
 

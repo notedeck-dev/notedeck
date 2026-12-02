@@ -298,6 +298,7 @@ const handlers: Record<string, QueryHandler> = {
       {
         principal: { kind },
         accountId: (params.accountId as string | null | undefined) ?? undefined,
+        turnSubject: params.subject,
       },
       {
         crossAccount: params.crossAccount === true,

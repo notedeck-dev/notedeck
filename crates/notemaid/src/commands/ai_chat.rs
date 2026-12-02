@@ -90,6 +90,7 @@ pub async fn capability_execute(
         token_id,
         token_name,
         body_hash,
+        subjects: None,
     };
     crate::exec::execute(core, &id, params, &ctx).await
 }
@@ -119,6 +120,7 @@ pub async fn capability_preview(
         token_id,
         token_name,
         body_hash,
+        subjects: None,
     };
     crate::exec::preview(core, &id, params, &ctx).await
 }

@@ -1,10 +1,8 @@
 import type { Capability } from '@/capabilities/types'
 import { i18n } from '@/i18n'
-import { variantKey } from '@/services/noteKey'
 import { useAccountsStore } from '@/stores/accounts'
-import { useNoteStore } from '@/stores/notes'
 import { resolveAccountId } from '../accountContext'
-import { confirmText, userLabel } from '../confirmDetail'
+import { confirmNote, confirmText, userLabel } from '../confirmDetail'
 import { implementCore } from '../declare'
 
 /** 確認に引用するノート本文の冒頭の長さ */
@@ -41,8 +39,8 @@ export const notesDeleteCapability = implementCore(
     const host = useAccountsStore().accountMap.get(accountId)?.host
     const note =
       typeof params?.noteId === 'string'
-        ? useNoteStore().noteMap.get(variantKey(accountId, params.noteId))
-        : undefined
+        ? confirmNote(accountId, params.noteId, ctx)
+        : null
     if (!host || !note) return null
     const quote = note.text ? confirmText(note.text, NOTE_EXCERPT_MAX) : ''
     return {

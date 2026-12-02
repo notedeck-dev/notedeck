@@ -5,7 +5,7 @@ import { useMutesStore } from '@/stores/mutes'
 import { AppError } from '@/utils/errors'
 import { formatMuteExpiry } from '@/utils/formatTime'
 import { getApiAdapter, resolveAccountId } from '../accountContext'
-import { knownUser, userLabel } from '../confirmDetail'
+import { confirmUser, userLabel } from '../confirmDetail'
 import { type ConfirmDetail, implement, implementCore } from '../declare'
 
 /**
@@ -234,7 +234,7 @@ function followDetail(
     const host = useAccountsStore().accountMap.get(accountId)?.host
     const user =
       typeof params?.userId === 'string'
-        ? knownUser(accountId, params.userId)
+        ? confirmUser(accountId, params.userId, ctx)
         : null
     if (!host || !user) return null
     return { message: message({ who: userLabel(user, host) }) }

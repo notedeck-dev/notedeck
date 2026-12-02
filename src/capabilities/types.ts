@@ -122,6 +122,11 @@ export interface CapabilityContext {
    * 同意の「動かしている本文 = ディスクの本文」の検査)
    */
   pluginBodyHash?: string
+  /**
+   * AI の turn の確認で、notemaid がその turn の読取結果から添えた対象
+   * (`ai/confirm-preview` の `subject`)。読むのは `confirmDetail.ts` だけ
+   */
+  turnSubject?: unknown
 }
 
 /** capability / Command が属する分類 (パレットのグループと AI 向けの一覧で共用) */
