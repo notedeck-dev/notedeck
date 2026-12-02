@@ -47,7 +47,7 @@ defineProps<{
   padding: 0;
   border: none;
   border-radius: var(--nd-radius-full);
-  background: var(--nd-buttonBg, rgba(255, 255, 255, 0.1));
+  background: var(--nd-switchBg, rgba(255, 255, 255, 0.15));
   cursor: pointer;
   flex-shrink: 0;
   transition: background var(--nd-duration-base);
