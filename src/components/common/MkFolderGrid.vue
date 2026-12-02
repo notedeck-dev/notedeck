@@ -84,6 +84,8 @@ function onContextMenu(folder: DriveFolder, e: MouseEvent) {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* セル幅の 7 割を基準に、狭いセル（ピッカー等）でもはみ出さない */
+  --folder-icon-size: clamp(2.5rem, 70cqw, 6rem);
   width: 100%;
   aspect-ratio: 1;
   border-radius: var(--nd-radius-md);
@@ -95,8 +97,7 @@ function onContextMenu(folder: DriveFolder, e: MouseEvent) {
 }
 
 .folderIcon {
-  /* セル幅の 7 割を基準に、狭いセル（ピッカー等）でもはみ出さない */
-  font-size: clamp(2.5rem, 70cqw, 6rem);
+  font-size: var(--folder-icon-size);
   color: var(--nd-accentText);
   opacity: 0.5;
 }
@@ -104,16 +105,21 @@ function onContextMenu(folder: DriveFolder, e: MouseEvent) {
 /* outline フォルダアイコンの本体（タブの下）中央に重ねる */
 .folderName {
   position: absolute;
-  left: 12%;
-  right: 12%;
-  top: 48%;
-  transform: translateY(-50%);
+  left: 50%;
+  top: 52%;
+  /* アイコン本体の内側の幅 (線の内側はアイコンの約 6 割)。セル幅で取ると、
+     アイコンが上限で止まる広いセルで名前だけが外へはみ出す */
+  width: calc(var(--folder-icon-size) * 0.58);
+  transform: translate(-50%, -50%);
   text-align: center;
   font-size: var(--nd-font-2xs);
+  line-height: 1.3;
   color: var(--nd-fg);
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* self-chain で WebView2 の _button 特異度衝突に備える。
