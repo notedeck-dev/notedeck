@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { CAPABILITY_DECLARATIONS } from '@/capabilities/declarations.generated'
 import type { ConfirmDecision, ConfirmOptions } from '@/stores/confirm'
 import {
   _resetConfirmRequestsForTest,
@@ -6,6 +7,7 @@ import {
   closeConfirmRequest,
   closeConfirmRequestsForTurn,
   presentConfirmRequest,
+  provenanceNotes,
 } from './aiConfirmRequests'
 import type { AiConfirmItem } from './useAiTurn'
 
@@ -141,6 +143,28 @@ describe('bundleConfirmOptions (#1133: 1 ラウンドの複数呼び出しを 1 
     expect(opts.trusted).toBe(true)
     expect(opts.attribution).toBe('AI')
     expect(opts.rememberLabel).toBe('今後これらの操作を確認しない')
+  })
+})
+
+describe('provenanceNotes: 読んだ経路は capability の表示名で出す', () => {
+  it('capability id は表示名に、context は固定の文言に、未知の経路はそのまま', () => {
+    expect(
+      provenanceNotes(
+        item({ taintSources: ['notes.searchArchive', 'context', 'x.unknown'] }),
+      ),
+    ).toEqual([
+      'このセッションで読んだ他人の内容: 手元の索引を検索 / 画面に見えていたノート / x.unknown',
+    ])
+  })
+
+  it('経路になりうる capability (untrusted) はすべて表示名で出る', () => {
+    const raw = Object.entries(CAPABILITY_DECLARATIONS)
+      .filter(([, d]) => d.untrusted)
+      .map(([id]) => id)
+      .filter((id) =>
+        provenanceNotes(item({ taintSources: [id] }))[0]?.includes(id),
+      )
+    expect(raw).toEqual([])
   })
 })
 
