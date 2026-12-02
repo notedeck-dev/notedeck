@@ -90,6 +90,7 @@ async function onRename() {
     await prompt({
       title: i18n.ts._postFormFilePreviews.renameFile,
       defaultValue: file.name,
+      okLabel: i18n.ts._common.rename,
     })
   )?.trim()
   if (!name || name === file.name) return
@@ -114,6 +115,7 @@ async function onEditCaption() {
     defaultValue: file.comment ?? '',
     multiline: true,
     allowEmpty: true,
+    okLabel: i18n.ts._common.save,
   })
   if (caption === null || caption === (file.comment ?? '')) return
   emit('updateMeta', file.id, { comment: caption || null })

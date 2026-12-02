@@ -150,7 +150,7 @@ describe('useDriveActions (#792)', () => {
     )
     await actions.deleteFolder('acc1', { id: 'fo1', name: 'x', parentId: null })
     expect(toastShowMock).toHaveBeenCalledWith(
-      'フォルダが空ではないため削除できません',
+      'フォルダーが空ではないため削除できません',
       'error',
     )
   })

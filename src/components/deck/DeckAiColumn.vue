@@ -301,6 +301,7 @@ async function onRenameSession(
     title: i18n.ts._deckAiColumn.renameTitle,
     defaultValue: cur.title,
     placeholder: i18n.ts._deckAiColumn.renamePlaceholder,
+    okLabel: i18n.ts._common.rename,
   })
   if (next == null) return
   sessionsStore.setTitle(sessionId, next.trim())

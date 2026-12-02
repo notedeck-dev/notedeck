@@ -299,7 +299,7 @@ const barStatus = computed<EditorActionStatus | null>(() => {
           <span>{{ i18n.ts._skillEditContent.triggersOnlyInTriggerMode }}</span>
         </div>
         <div v-if="!reserved" :class="$style.row">
-          <label :class="$style.label">Persona</label>
+          <label :class="$style.label">{{ i18n.ts._aiPersonalitySection.character }}</label>
           <label :class="$style.toggleRow">
             <input v-model="isPersona" type="checkbox" />
             <span>{{ i18n.ts._skillEditContent.personaToggle }}</span>

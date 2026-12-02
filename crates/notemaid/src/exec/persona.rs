@@ -228,14 +228,14 @@ mod tests {
         let pv = preview(&core, "ai.setPersona", &json!({"skillId": "p"}), &ctx)
             .unwrap()
             .unwrap();
-        assert_eq!(pv["message"], "Switches the AI persona to \"Persona P\". This applies to every chat / heartbeat / command / task session.");
+        assert_eq!(pv["message"], "Switches the AI character to “Persona P”. This applies to every chat / HEARTBEAT / command / task session.");
         let pv = preview(&core, "ai.setPersona", &json!({"skillId": "zz"}), &ctx)
             .unwrap()
             .unwrap();
         assert!(pv["message"]
             .as_str()
             .unwrap()
-            .contains("unknown skill id \"zz\""));
+            .contains("unknown skill (ID: zz)"));
         let pv = preview(&core, "ai.setPersona", &json!({}), &ctx)
             .unwrap()
             .unwrap();

@@ -116,9 +116,9 @@ export interface Locale {
   readonly "_windows": {
     /** ノート */
     readonly "noteDetail": string
-    /** ノートインスペクタ */
+    /** ノートインスペクター */
     readonly "noteInspector": string
-    /** 通知インスペクタ */
+    /** 通知インスペクター */
     readonly "notificationInspector": string
     /** プロフィール */
     readonly "userProfile": string
@@ -126,7 +126,7 @@ export interface Locale {
     readonly "federationInstance": string
     /** フォロー / フォロワー */
     readonly "followList": string
-    /** エージェント */
+    /** AI 設定 */
     readonly "aiSettings": string
     /** 権限 */
     readonly "permissions": string
@@ -308,7 +308,7 @@ export interface Locale {
     readonly "login": string
     /** メッセージ */
     readonly "chat": string
-    /** AI アシスタント */
+    /** AI チャット */
     readonly "ai": string
     /** フローティングウィンドウをすべて閉じる */
     readonly "closeAllFloatingWindows": string
@@ -338,6 +338,8 @@ export interface Locale {
     readonly "previous": string
     /** 次へ */
     readonly "next": string
+    /** OK */
+    readonly "ok": string
     /** 再試行 */
     readonly "retry": string
     /** (説明なし) */
@@ -376,7 +378,7 @@ export interface Locale {
     readonly "menu": string
     /** 読み込み済み */
     readonly "loaded": string
-    /** リセットしますか？ */
+    /** もう一度押して戻す */
     readonly "confirmReset": string
     /** 隠す */
     readonly "hide": string
@@ -388,7 +390,7 @@ export interface Locale {
     readonly "rename": string
     /** デフォルトに戻す */
     readonly "resetToDefault": string
-    /** すべてリセット */
+    /** すべてデフォルトに戻す */
     readonly "resetAll": string
     /** 編集 */
     readonly "edit": string
@@ -498,7 +500,7 @@ export interface Locale {
     readonly "mutedEmoji": ParameterizedString<'emoji'>
     /** {reaction} (ミュート中) */
     readonly "mutedReaction": ParameterizedString<'reaction'>
-    /** 新規フォルダ */
+    /** 新規フォルダー */
     readonly "newFolder": string
     /** 新しいノート */
     readonly "newNotes": string
@@ -612,7 +614,7 @@ export interface Locale {
   readonly "_driveItemMenu": {
     /** 開く */
     readonly "open": string
-    /** リネーム */
+    /** 名前を変更 */
     readonly "rename": string
     /** 移動 */
     readonly "move": string
@@ -648,7 +650,7 @@ export interface Locale {
     readonly "chars_plural": PluralString<'count'>
   }
   readonly "_mkAchievementsGrid": {
-    /** 開放する */
+    /** 解放する */
     readonly "unlock": string
   }
   readonly "_mkAd": {
@@ -882,7 +884,7 @@ export interface Locale {
     readonly "noAccountSelected": string
     /** ファイルを添付 */
     readonly "attachFile": string
-    /** 投票 */
+    /** アンケート */
     readonly "poll": string
     /** 下書き一覧 */
     readonly "drafts": string
@@ -1176,7 +1178,7 @@ export interface Locale {
     readonly "deleteRenote": string
     /** リノートを通報 */
     readonly "reportRenote": string
-    /** 削除に失敗しました ({code}) */
+    /** リノートの削除に失敗しました ({code}) */
     readonly "deleteFailed": ParameterizedString<'code'>
   }
   readonly "_reorderableList": {
@@ -1206,13 +1208,13 @@ export interface Locale {
   readonly "_titleBarMenu": {
     /** ファイル */
     readonly "file": string
-    /** 設定フォルダを開く */
+    /** 設定フォルダーを開く */
     readonly "openSettingsFolder": string
-    /** ログフォルダを開く */
+    /** ログフォルダーを開く */
     readonly "openLogFolder": string
-    /** ダウンロードフォルダを開く */
+    /** ダウンロードフォルダーを開く */
     readonly "openDownloadFolder": string
-    /** バックアップフォルダを開く */
+    /** バックアップフォルダーを開く */
     readonly "openBackupFolder": string
     /** OS 起動時に自動起動 */
     readonly "launchAtStartup": string
@@ -1610,9 +1612,9 @@ export interface Locale {
     readonly "model": string
     /** claude-sonnet-5, gpt-5.4-mini, moonshotai/kimi-k3 など */
     readonly "modelPlaceholder": string
-    /** 1 日の token 予算 */
+    /** 1 日のトークン予算 */
     readonly "dailyTokenBudget": string
-    /** tokens / 日 */
+    /** トークン / 日 */
     readonly "tokensPerDay": string
     /** この接続を使うすべての用途 (チャット / HEARTBEAT) の合計の上限。0 で無制限。 */
     readonly "dailyTokenBudgetHint": string
@@ -1642,11 +1644,11 @@ export interface Locale {
     readonly "currentColumnDescription": string
     /** 可視アイテム (上限 10 件) */
     readonly "visibleNotes": string
-    /** 画面に表示中のアイテム (ノート / 通知 / ドライブファイル等) を context に含める */
+    /** 画面に表示中のアイテム (ノート / 通知 / ドライブファイル等) を AI に渡す内容に含める */
     readonly "visibleNotesDescription": string
     /** AI 会話履歴 (上限 20 ターン) */
     readonly "recentConversation": string
-    /** 直近の会話を context に含める */
+    /** 直近の会話を AI に渡す内容に含める */
     readonly "recentConversationDescription": string
   }
   readonly "_aiGenerationSection": {
@@ -1682,7 +1684,7 @@ export interface Locale {
     readonly "enabledWithInterval": ParameterizedString<'minutes'>
     /** HEARTBEAT を有効化 */
     readonly "enable": string
-    /** tick 間隔 */
+    /** 巡回の間隔 */
     readonly "tickInterval": string
     /** 分 */
     readonly "minutes": string
@@ -1692,9 +1694,9 @@ export interface Locale {
     readonly "desktopNotificationDescription": string
     /** まず軽く確認 */
     readonly "cheapCheck": string
-    /** 変化なしなら AI を起動せず HEARTBEAT_OK 扱い (skill 側で cheapCheckCapabilities の宣言が必要) */
+    /** 変化がなければ AI を起動せずに見送ります (スキルの側で、確認に使う操作の宣言が必要です) */
     readonly "cheapCheckDescription": string
-    /** 最大連続 skip 時間 */
+    /** 見送りを続ける最大時間 */
     readonly "maxSkipHours": string
     /** 時間 */
     readonly "hours": string
@@ -1704,7 +1706,7 @@ export interface Locale {
     readonly "runsPerDay": string
     /** 上限到達時に自動停止 */
     readonly "disableOnDailyLimit": string
-    /** OFF = 警告のみで継続 / ON = HEARTBEAT を自動 disable */
+    /** OFF なら警告だけ出して続け、ON なら HEARTBEAT を自動で無効にします */
     readonly "disableOnDailyLimitDescription": string
     /** HEARTBEAT 中の権限 */
     readonly "permissions": string
@@ -1730,7 +1732,7 @@ export interface Locale {
     readonly "runtimeDisconnected": ParameterizedString<'reason'>
     /** 常駐タスクは停止中 */
     readonly "residentStopped": string
-    /** AI のプロセスの版がこのアプリと一致していません。更新してください。 */
+    /** AI のプロセスの版がこのアプリと一致していません。アップデートしてください。 */
     readonly "versionMismatch": string
     /** 巡回の手順 */
     readonly "steps": string
@@ -1766,19 +1768,19 @@ export interface Locale {
     readonly "outcomeWaiting": string
     /** 失敗しました: {error} */
     readonly "outcomeError": ParameterizedString<'error'>
-    /** 応答待ちの時間切れです。生成設定の「応答待ちの時間」を伸ばすと通ることがあります */
+    /** 応答待ちの時間切れです。AI 設定の「生成」にある「応答待ちのタイムアウト」を伸ばすと通ることがあります */
     readonly "outcomeTimeoutHint": string
-    /** 飛ばした */
+    /** 見送り */
     readonly "outcomeSkipped": string
-    /** 飛ばした (変化なし) */
+    /** 見送り (変化なし) */
     readonly "outcomeSkippedNoChange": string
-    /** 飛ばした (アカウント無し) */
+    /** 見送り (アカウント無し) */
     readonly "outcomeSkippedNoAccount": string
-    /** 飛ばした (手順無し) */
+    /** 見送り (手順無し) */
     readonly "outcomeSkippedNoSkills": string
-    /** 飛ばした (無効) */
+    /** 見送り (無効) */
     readonly "outcomeSkippedDisabled": string
-    /** 入力が切り詰められた可能性があります (入力 {input} token / 推定 {estimated})。巡回の手順や記憶を短くするか、モデルの context を増やしてください */
+    /** 入力が切り詰められた可能性があります (入力 {input} トークン / 推定 {estimated})。巡回の手順や記憶を短くするか、モデルのコンテキスト長を増やしてください */
     readonly "truncationNote": ParameterizedString<'estimated' | 'input'>
     /** 巡回に使う AI */
     readonly "provider": string
@@ -1796,11 +1798,11 @@ export interface Locale {
     readonly "probe": string
     /** 試しています... {seconds} 秒 */
     readonly "probing": ParameterizedString<'seconds'>
-    /** 巡回と同じ内容を 1 回送って、報告の tool を呼べるかを見ます。token 予算を消費します */
+    /** 巡回と同じ内容を 1 回送って、報告のツールを呼べるかを見ます。トークン予算を消費します */
     readonly "probeBudgetNote": string
     /** このモデルで巡回の報告ができます */
     readonly "probeOk": string
-    /** できません (モデルが tool に対応していないか、入力が長すぎて指示が切れています) */
+    /** できません (モデルがツールに対応していないか、入力が長すぎて指示が切れています) */
     readonly "probeNoTool": string
     /** 接続先の起動を待っています */
     readonly "probeUnreachable": string
@@ -1808,7 +1810,7 @@ export interface Locale {
     readonly "probeNoProvider": ParameterizedString<'reason'>
     /** 失敗しました: {error} */
     readonly "probeError": ParameterizedString<'error'>
-    /** 入力 {input} token / 推定 {estimated} */
+    /** 入力 {input} トークン / 推定 {estimated} */
     readonly "probeUsage": ParameterizedString<'estimated' | 'input'>
     /** 巡回の接続には、チャットと同じ人格 / あなたについて覚えていること / 巡回の手順と、巡回中に読んだ内容が送られます。続きの会話はチャットの接続です。 */
     readonly "disclosure": string
@@ -1816,7 +1818,7 @@ export interface Locale {
     readonly "disclosureLeavesDevice": string
     /** 巡回のモデル */
     readonly "modelForHeartbeat": string
-    /** 巡回の接続の 1 日の token 予算 */
+    /** 巡回の接続の 1 日のトークン予算 */
     readonly "budgetForHeartbeat": string
     /** 説明を見る */
     readonly "docsLink": string
@@ -1826,9 +1828,9 @@ export interface Locale {
     readonly "saveFailed": string
   }
   readonly "_aiPersonalitySection": {
-    /** ペルソナ */
+    /** 人格 */
     readonly "title": string
-    /** メモリー */
+    /** 記憶 */
     readonly "memorySectionTitle": string
     /** 人格 */
     readonly "soul": string
@@ -1900,7 +1902,7 @@ export interface Locale {
     readonly "empty": string
     /** ハイライト */
     readonly "tabHighlight": string
-    /** 全て */
+    /** すべて */
     readonly "tabAll": string
     /** ファイル付き */
     readonly "tabFiles": string
@@ -1934,7 +1936,7 @@ export interface Locale {
     readonly "composeToUser": string
     /** ユーザーのノートを検索 */
     readonly "searchUserNotes": string
-    /** ダイレクトメッセージ */
+    /** メッセージを送る */
     readonly "directMessage": string
     /** ユーザー名をコピー */
     readonly "copyUsername": string
@@ -1948,7 +1950,7 @@ export interface Locale {
     readonly "addToList": string
     /** アンテナに追加 */
     readonly "addToAntenna": string
-    /** TL に他の人への返信を含める */
+    /** タイムラインに他の人への返信を含める */
     readonly "withReplies": string
     /** 投稿を通知 */
     readonly "notifyPosts": string
@@ -2036,9 +2038,9 @@ export interface Locale {
     readonly "addedToList": string
     /** リストへの追加に失敗しました ({code}) */
     readonly "addToListFailed": ParameterizedString<'code'>
-    /** TL に返信を含めます */
+    /** タイムラインに返信を含めます */
     readonly "withRepliesOn": string
-    /** TL に返信を含めません */
+    /** タイムラインに返信を含めません */
     readonly "withRepliesOff": string
     /** 設定の更新に失敗しました ({code}) */
     readonly "updateSettingsFailed": ParameterizedString<'code'>
@@ -2068,22 +2070,6 @@ export interface Locale {
     readonly "unpin": string
     /** 最前面に固定 */
     readonly "pin": string
-    /** ノート Inspector */
-    readonly "noteInspector": string
-    /** 通知 Inspector */
-    readonly "notificationInspector": string
-    /** ログイン */
-    readonly "login": string
-    /** カスタム CSS */
-    readonly "cssEditor": string
-    /** 外観 */
-    readonly "appearanceEditor": string
-    /** タスク */
-    readonly "tasksEditor": string
-    /** ページ編集 */
-    readonly "pageEdit": string
-    /** Play 編集 */
-    readonly "playEdit": string
   }
   readonly "_aiSettingsContent": {
     /** SOUL.md を Markdown のまま編集できます。見出し (# と ##) の構造を保つと人格のフォームに戻せます。 */
@@ -2144,9 +2130,9 @@ export interface Locale {
     readonly "importSettingsTitle": string
     /** 現在の設定が上書きされます。アプリを再起動します。 */
     readonly "importSettingsMessage": string
-    /** DB インポート */
+    /** DB をリストア */
     readonly "importDbTitle": string
-    /** 現在の DB が上書きされます。アプリを再起動します。 */
+    /** 現在の DB が上書きされます。この操作は取り消せません。アプリを再起動します。 */
     readonly "importDbMessage": string
   }
   readonly "_clipDetailContent": {
@@ -2174,15 +2160,15 @@ export interface Locale {
     readonly "registered": string
     /** AI から利用可能 */
     readonly "aiActive": string
-    /** AI に開示中 (vault.use が無効か secret 未設定でまだ使えません) */
+    /** AI に開示中 (「外部サービス接続の利用」の権限が無効か、シークレットが未設定のため、まだ使えません) */
     readonly "aiPending": string
     /** プラグイン・ウィジェットから利用可能 */
     readonly "pluginActive": string
-    /** プラグインに開示中 (vault.use が無効か secret 未設定でまだ使えません) */
+    /** プラグインに開示中 (「外部サービス接続の利用」の権限が無効か、シークレットが未設定のため、まだ使えません) */
     readonly "pluginPending": string
     /** 外部アプリから利用可能 */
     readonly "externalActive": string
-    /** 外部アプリに開示中 (vault.use が無効か secret 未設定でまだ使えません) */
+    /** 外部アプリに開示中 (「外部サービス接続の利用」の権限が無効か、シークレットが未設定のため、まだ使えません) */
     readonly "externalPending": string
   }
   readonly "_driveFileDetailContent": {
@@ -2472,7 +2458,7 @@ export interface Locale {
   readonly "_snippetsEditorContent": {
     /** VSCode 互換のスニペット — prefix で補完に出ます */
     readonly "codeHint": string
-    /** 元に戻しますか？ */
+    /** もう一度押して戻す */
     readonly "confirmReset": string
     /** 編集中... */
     readonly "editing": string
@@ -2502,7 +2488,7 @@ export interface Locale {
     readonly "start": string
     /** 続きから */
     readonly "resume": string
-    /** もう一度押すと消えます */
+    /** もう一度押して消す */
     readonly "confirmReset": string
     /** 達成記録を消す */
     readonly "reset": string
@@ -2646,7 +2632,7 @@ export interface Locale {
     readonly "aiResident": string
     /** AI を別プロセスで起動できず、アプリの中で実行しています: {reason} */
     readonly "aiFallback": ParameterizedString<'reason'>
-    /** データフォルダの logs/notemaid.log を確認 */
+    /** データフォルダーの logs/notemaid.log を確認 */
     readonly "aiLogFix": string
     /** AI のプロセスに繋がっていません: {error} */
     readonly "aiDisconnected": ParameterizedString<'error'>
@@ -2840,7 +2826,7 @@ export interface Locale {
     readonly "sourcePlaceholder": string
     /** 高速クエリ (QIR {count} ノード) */
     readonly "fastQuery_plural": PluralString<'count'>
-    /** 直近の TL カラム {total} 件中 {match} 件通過 */
+    /** 直近のタイムラインカラム {total} 件中 {match} 件通過 */
     readonly "dryRun": ParameterizedString<'match' | 'total'>
     /** ・エラー {count} 件 (除外) */
     readonly "dryRunErrors_plural": PluralString<'count'>
@@ -2860,7 +2846,7 @@ export interface Locale {
   readonly "_connectionEditContent": {
     /** この端末の中で動くサービス */
     readonly "localTitle": string
-    /** URL が localhost / 127.0.0.1 / [::1] なので、ローカル接続として保存します。モデルの推論はこの端末の中で行われ、API キーは任意です。AI / プラグイン / 外部アプリへの開示はできません (vault.fetch の宛先にしない)。他の接続を AI が使えるかは変わりません */
+    /** URL が localhost / 127.0.0.1 / [::1] なので、ローカル接続として保存します。モデルの推論はこの端末の中で行われ、API キーは任意です。AI / プラグイン / 外部アプリへの開示はできません (接続を使った HTTP リクエストの宛先にはなりません)。他の接続を AI が使えるかは変わりません */
     readonly "localHint": string
     /** この端末の中のサービスはポートを明示してください (例: http://127.0.0.1:11434/v1) */
     readonly "localPortRequired": string
@@ -2906,7 +2892,7 @@ export interface Locale {
     readonly "exposeAi": string
     /** OFF だと AI (チャット / HEARTBEAT) には接続の存在自体が見えません */
     readonly "exposeAiHint": string
-    /** AI の vault.use が無効のため、この接続はまだ見えません — 権限ウィンドウを開いて許可してください */
+    /** AI の「外部サービス接続の利用」の権限が無効のため、この接続はまだ見えません — 権限ウィンドウを開いて許可してください */
     readonly "aiVaultUseDisabled": string
     /** 確認なしで使う (AI) */
     readonly "trustAi": string
@@ -2916,7 +2902,7 @@ export interface Locale {
     readonly "exposePlugin": string
     /** AiScript プラグイン / ウィジェットからこの接続を使えるようにします */
     readonly "exposePluginHint": string
-    /** プラグインの vault.use が無効のため、この接続はまだ見えません — 権限ウィンドウを開いて許可してください */
+    /** プラグインの「外部サービス接続の利用」の権限が無効のため、この接続はまだ見えません — 権限ウィンドウを開いて許可してください */
     readonly "pluginVaultUseDisabled": string
     /** 確認なしで使えるプラグイン・ウィジェット (確認ダイアログの「今後確認なし」で追加されます) */
     readonly "trustedPlugins": string
@@ -2926,7 +2912,7 @@ export interface Locale {
     readonly "exposeExternal": string
     /** HTTP API (永続トークン) 経由の外部アプリから使えるようにします */
     readonly "exposeExternalHint": string
-    /** 外部アプリの vault.use が無効のため、この接続はまだ見えません — 権限設定を開いて許可してください */
+    /** 外部アプリの「外部サービス接続の利用」の権限が無効のため、この接続はまだ見えません — 権限設定を開いて許可してください */
     readonly "externalVaultUseDisabled": string
     /** 確認なしで使う (外部アプリ) */
     readonly "trustExternal": string
@@ -2944,15 +2930,15 @@ export interface Locale {
     readonly "headerNameRequired": string
     /** クエリパラメーター名を入力してください */
     readonly "queryParamRequired": string
-    /** secret は 16 文字以上にしてください */
+    /** シークレットは 16 文字以上にしてください */
     readonly "secretTooShort": string
-    /** secret を入力してください */
+    /** シークレットを入力してください */
     readonly "secretRequired": string
     /** 先に接続を保存してからテストしてください */
     readonly "saveBeforeTest": string
     /** 接続を削除 */
     readonly "deleteTitle": string
-    /** 「{name}」を削除しますか？ secret も OS キーチェーンから完全に削除されます。 */
+    /** 「{name}」を削除しますか？シークレットも OS キーチェーンから完全に削除されます。 */
     readonly "deleteMessage": ParameterizedString<'name'>
     /** ✓ 接続成功 (HTTP {status}) */
     readonly "testSuccess": ParameterizedString<'status'>
@@ -3000,7 +2986,7 @@ export interface Locale {
     readonly "codeHint": string
     /** プリセットに同期 */
     readonly "syncToPresets": string
-    /** クリアしますか？ */
+    /** もう一度押してクリア */
     readonly "confirmClear": string
     /** すべてクリア */
     readonly "clearAll": string
@@ -3136,7 +3122,7 @@ export interface Locale {
     readonly "reservedAgents": string
     /** 巡回 */
     readonly "reservedHeartbeat": string
-    /** 予約スキルの名前・モード・ペルソナ・有効/無効・削除は変えられません。黙らせるには本文を空にします。 */
+    /** 予約スキルの名前・モード・キャラクター・有効/無効・削除は変えられません。黙らせるには本文を空にします。 */
     readonly "reservedLocked": string
   }
   readonly "_skillEditContent": {
@@ -3506,11 +3492,11 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "upload": string
     /** アップロードに失敗しました ({code}) */
     readonly "uploadFailed": ParameterizedString<'code'>
-    /** このフォルダは空です */
+    /** このフォルダーは空です */
     readonly "empty": string
-    /** このフォルダの選択を解除 */
+    /** このフォルダーの選択を解除 */
     readonly "deselectFolder": string
-    /** このフォルダを全選択 */
+    /** このフォルダーを全選択 */
     readonly "selectFolder": string
     /** {count} 件 */
     readonly "selectedCount_plural": PluralString<'count'>
@@ -3532,7 +3518,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "bulkDeleteTitle": string
     /** 選択中の {count} 件のファイルをドライブから削除しますか？添付したノートからも消えます。この操作は取り消せません。 */
     readonly "bulkDeleteConfirm_plural": PluralString<'count'>
-    /** 選択中の {count} 件のファイルをドライブから削除しますか？ (現在のフォルダ外で選択した {outside} 件を含む) 添付したノートからも消えます。この操作は取り消せません。 */
+    /** 選択中の {count} 件のファイルをドライブから削除しますか？ (現在のフォルダー外で選択した {outside} 件を含む) 添付したノートからも消えます。この操作は取り消せません。 */
     readonly "bulkDeleteConfirmWithOutside_plural": PluralString<'count' | 'outside'>
     /** {count} 件は情報を取得できず保存対象から外れました */
     readonly "exportMissing_plural": PluralString<'count'>
@@ -3544,7 +3530,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "exported_plural": PluralString<'count'>
     /** {count} 件を保存しました ({skipped} 件は保存済み) */
     readonly "exportedWithSkipped_plural": PluralString<'count' | 'skipped'>
-    /** フォルダを開く */
+    /** フォルダーを開く */
     readonly "openFolder": string
   }
   readonly "_deckNavbar": {
@@ -3582,7 +3568,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "pollingMessage": string
     /** リアルタイム更新に切り替えます。 */
     readonly "realtimeMessage": string
-    /** 権限がありません。write:account の権限を付与するために再ログインしてください。 */
+    /** 権限がありません。「アカウントの情報を変更する」権限を付与するために再ログインしてください。 */
     readonly "permissionDenied": string
     /** {account} のキャッシュを削除しますか？ */
     readonly "clearCacheConfirm": ParameterizedString<'account'>
@@ -3614,7 +3600,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "notificationRawJson": string
     /** すべて */
     readonly "filterAll": string
-    /** リプライ */
+    /** 返信 */
     readonly "filterReply": string
     /** 引用 */
     readonly "filterQuote": string
@@ -4157,9 +4143,9 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "accept": string
     /** 拒否 */
     readonly "reject": string
-    /** 受け取った申請 */
+    /** 受け取ったリクエスト */
     readonly "received": string
-    /** 送った申請 */
+    /** 送ったリクエスト */
     readonly "sent": string
     /** 送信中のフォローリクエストはありません */
     readonly "noSentRequests": string
@@ -4221,7 +4207,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "deleted": string
   }
   readonly "_deckMentionsColumn": {
-    /** ダイレクトメッセージはありません */
+    /** ダイレクトのノートはありません */
     readonly "directEmpty": string
     /** あなた宛て */
     readonly "toYou": string
@@ -4467,7 +4453,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "filter": string
     /** このクエリは無効です — 押すとクエリ管理カラムを開きます */
     readonly "disabledQueryHint": string
-    /** リプライ */
+    /** 返信 */
     readonly "withReplies": string
     /** ファイル付きのみ */
     readonly "withFiles": string
@@ -4897,7 +4883,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "postedAt0min0sec": string
     /** セルフ引用 */
     readonly "selfQuote": string
-    /** TL が速い */
+    /** タイムラインが速い */
     readonly "htl20npm": string
     /** インスタンスチャートを見る */
     readonly "viewInstanceChart": string
@@ -4984,7 +4970,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "tasksRun": string
       /** AI 呼び出し (プラグイン / 外部経路から) */
       readonly "aiInvoke": string
-      /** AI persona の切り替え */
+      /** AI のキャラクターの切り替え */
       readonly "aiPersonaWrite": string
       /** AI の記憶の更新 (あなたについて / 覚え書き) */
       readonly "aiMemoryWrite": string
@@ -5300,7 +5286,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "voteFailed": ParameterizedString<'code'>
     /** リノートに失敗しました ({code}) */
     readonly "renoteFailed": ParameterizedString<'code'>
-    /** 削除に失敗しました ({code}) */
+    /** ノートの削除に失敗しました ({code}) */
     readonly "deleteFailed": ParameterizedString<'code'>
     /** お気に入り解除 */
     readonly "unfavoriteTitle": string
@@ -5340,19 +5326,19 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "overflowSkipped": string
   }
   readonly "_useDriveActions": {
-    /** フォルダ作成の回数制限に達しました。しばらく待ってからやり直してください */
+    /** フォルダー作成の回数制限に達しました。しばらく待ってからやり直してください */
     readonly "rateLimitExceeded": string
-    /** フォルダが空ではないため削除できません */
+    /** フォルダーが空ではないため削除できません */
     readonly "folderNotEmpty": string
     /** 使用できないファイル名です */
     readonly "invalidFileName": string
-    /** フォルダ名 */
+    /** フォルダー名 */
     readonly "folderNamePlaceholder": string
-    /** フォルダ名を変更 */
+    /** フォルダー名を変更 */
     readonly "renameFolder": string
-    /** フォルダを削除 */
+    /** フォルダーを削除 */
     readonly "deleteFolderTitle": string
-    /** フォルダ「{name}」を削除しますか？ */
+    /** フォルダー「{name}」を削除しますか？ */
     readonly "confirmDeleteFolder": ParameterizedString<'name'>
     /** ファイル名を変更 */
     readonly "renameFile": string
@@ -5482,7 +5468,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "confirmUnfollow": ParameterizedString<'username'>
     /** 解除 */
     readonly "unfollowOk": string
-    /** 操作に失敗しました ({code}) */
+    /** フォローの操作に失敗しました ({code}) */
     readonly "failed": ParameterizedString<'code'>
   }
   readonly "_backupCapability": {
@@ -5522,7 +5508,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
   readonly "_navbarCapability": {
     /** ナビバー構成を上書き */
     readonly "setTitle": string
-    /** ナビバーを {count} 項目で全置換します。現在の構成は失われます (navbar.reset でデフォルトに戻せます)。 */
+    /** ナビバーを {count} 項目で置き換えます。現在の構成は失われます (あとからデフォルトに戻せます)。 */
     readonly "setMessage_plural": PluralString<'count'>
     /** 上書き */
     readonly "setOk": string
@@ -5550,29 +5536,29 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "updateMessageActive": ParameterizedString<'from' | 'name' | 'to'>
   }
   readonly "_userCapability": {
-    /** userId `{userId}` */
+    /** ユーザー (ID: {userId}) */
     readonly "whoById": ParameterizedString<'userId'>
-    /** ノート + 通知をミュート */
+    /** ノートと通知をミュート */
     readonly "muteTitle": string
-    /** {who} を ノート + 通知ミュートします (相手に通知は飛びません)。 */
+    /** {who} のノートと通知をミュートします (相手に通知は飛びません)。 */
     readonly "muteMessage": ParameterizedString<'who'>
-    /** {who} を {date} まで ノート + 通知ミュートします (相手に通知は飛びません)。 */
+    /** {who} のノートと通知を {date} までミュートします (相手に通知は飛びません)。 */
     readonly "muteMessageUntil": ParameterizedString<'date' | 'who'>
-    /** ノート + 通知を解除 */
+    /** ノートと通知のミュート解除 */
     readonly "unmuteTitle": string
-    /** {who} を ノート + 通知解除します (相手に通知は飛びません)。 */
+    /** {who} のノートと通知のミュートを解除します (相手に通知は飛びません)。 */
     readonly "unmuteMessage": ParameterizedString<'who'>
-    /** 解除 */
+    /** ミュート解除 */
     readonly "unmuteOk": string
-    /** リノートだけをリノートミュート */
+    /** リノートをミュート */
     readonly "renoteMuteTitle": string
-    /** {who} を リノートだけリノートミュートします (相手に通知は飛びません)。 */
+    /** {who} のリノートだけをミュートします (相手に通知は飛びません)。 */
     readonly "renoteMuteMessage": ParameterizedString<'who'>
     /** リノートミュート */
     readonly "renoteMuteOk": string
-    /** リノートだけをリノートミュート解除 */
+    /** リノートのミュート解除 */
     readonly "unrenoteMuteTitle": string
-    /** {who} を リノートだけリノートミュート解除します (相手に通知は飛びません)。 */
+    /** {who} のリノートのミュートを解除します (相手に通知は飛びません)。 */
     readonly "unrenoteMuteMessage": ParameterizedString<'who'>
     /** リノートミュート解除 */
     readonly "unrenoteMuteOk": string
@@ -5608,7 +5594,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
   readonly "_windowsCapability": {
     /** 全ウィンドウを閉じる */
     readonly "closeAllTitle": string
-    /** 現在開いているすべての DeckWindow を閉じます。 */
+    /** 現在開いているすべてのウィンドウを閉じます。 */
     readonly "closeAllMessage": string
     /** すべて閉じる */
     readonly "closeAllOk": string
@@ -5718,7 +5704,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "modeTurnedOn": ParameterizedString<'mode'>
     /** {mode}をオフにしました */
     readonly "modeTurnedOff": ParameterizedString<'mode'>
-    /** 権限がありません。write:account を付与するため再ログインしてください。 */
+    /** 権限がありません。「アカウントの情報を変更する」権限を付与するために再ログインしてください。 */
     readonly "permissionDenied": string
     /** アカウントを選択... */
     readonly "selectAccount": string
@@ -5892,7 +5878,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "aiSetupDescription": string
     /** AI プロバイダーを選択 */
     readonly "aiSelectProviderTitle": string
-    /** エージェント設定を開きました。登録した接続を AI プロバイダーとして選んでください。選ぶと自動で次へ進みます。 */
+    /** AI 設定を開きました。登録した接続を AI プロバイダーとして選んでください。選ぶと自動で次へ進みます。 */
     readonly "aiSelectProviderDescription": string
     /** AI カラムを開く */
     readonly "aiColumnTitle": string
@@ -5906,7 +5892,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
   readonly "_layoutMigration": {
     /** データの配置を変えるとき、旧配置と新配置の両方にあったもの ({count} 件) を {dir} に退避しました。中身を確かめてから消してください */
     readonly "shelved": ParameterizedString<'count' | 'dir'>
-    /** 設定フォルダ (notedeck/) がシンボリックリンクなので、新しい配置 (config / data / state) への移行を見送りました。同期先に向けたリンクを config/ と data/ に張り直してから再起動してください */
+    /** 設定フォルダー (notedeck/) がシンボリックリンクなので、新しい配置 (config / data / state) への移行を見送りました。同期先に向けたリンクを config/ と data/ に張り直してから再起動してください */
     readonly "symlinkedSettings": string
     /** データの配置を変えるため、常駐の AI を止めました。常駐を更新するまで巡回 (HEARTBEAT) は続きません */
     readonly "standaloneStopped": string
@@ -5918,9 +5904,9 @@ AI プロバイダーの API キーを登録すると使えるようになりま
   readonly "_main": {
     /** バックエンドの初期化に失敗しました: {error} */
     readonly "backendInitFailed": ParameterizedString<'error'>
-    /** Microsoft Store 版を開こうとしましたが、インストーラ版が動いているため、こちらが表示されています。2 つの版はデータが別です。Microsoft Store 版を使うには、このアプリを終了してから開き直してください。 */
+    /** Microsoft Store 版を開こうとしましたが、インストーラー版が動いているため、こちらが表示されています。2 つの版はデータが別です。Microsoft Store 版を使うには、このアプリを終了してから開き直してください。 */
     readonly "openedStoreWhileDirectRuns": string
-    /** インストーラ版を開こうとしましたが、Microsoft Store 版が動いているため、こちらが表示されています。2 つの版はデータが別です。インストーラ版を使うには、このアプリを終了してから開き直してください。 */
+    /** インストーラー版を開こうとしましたが、Microsoft Store 版が動いているため、こちらが表示されています。2 つの版はデータが別です。インストーラー版を使うには、このアプリを終了してから開き直してください。 */
     readonly "openedDirectWhileStoreRuns": string
     /** ポート {port} を別のアプリが使っているため、画像の中継と外部連携 (HTTP API) を使えません。画像は元のサーバーから直接読みます。そのアプリを止めてから NoteDeck を再起動してください */
     readonly "httpRelayUnavailable": ParameterizedString<'port'>
@@ -6141,7 +6127,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
   readonly "_postForm": {
     /** 添付 */
     readonly "attach": string
-    /** 投票 */
+    /** アンケート */
     readonly "poll": string
     /** 閲覧注意 */
     readonly "cw": string
@@ -6181,7 +6167,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "searchPriorityHint": string
     /** バランス */
     readonly "balanced": string
-    /** 実質永続 (アカウントあたり 1,000,000 件で hard cap) */
+    /** 実質永続 (アカウントあたり 1,000,000 件が上限) */
     readonly "balancedHint": string
     /** ストレージ優先 */
     readonly "storagePriority": string
@@ -6189,7 +6175,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "storagePriorityHint": string
     /** カスタム */
     readonly "custom": string
-    /** 上限と TTL を個別に指定する */
+    /** 上限と保持期間を個別に指定する */
     readonly "customHint": string
   }
   readonly "_customTimelines": {
@@ -6293,7 +6279,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "notesDelete": {
         /** ノートを削除 */
         readonly "title": string
-        /** noteId `{noteId}` を削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。 */
+        /** ノート (ID: {noteId}) を削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。 */
         readonly "message": ParameterizedString<'noteId'>
         /** 削除 */
         readonly "ok": string
@@ -6301,7 +6287,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "userFollow": {
         /** フォローを送る */
         readonly "title": string
-        /** userId `{userId}` にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。 */
+        /** ユーザー (ID: {userId}) にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。 */
         readonly "message": ParameterizedString<'userId'>
         /** フォロー */
         readonly "ok": string
@@ -6309,7 +6295,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "userUnfollow": {
         /** フォローを解除 */
         readonly "title": string
-        /** userId `{userId}` のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。 */
+        /** ユーザー (ID: {userId}) のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。 */
         readonly "message": ParameterizedString<'userId'>
         /** フォロー解除 */
         readonly "ok": string
@@ -6319,23 +6305,23 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "title": string
         /** ログイン中の全アカウントの通知をすべて既読にします。 */
         readonly "messageAll": string
-        /** アカウント `{accountId}` の通知をすべて既読にします。 */
+        /** アカウント (ID: {accountId}) の通知をすべて既読にします。 */
         readonly "messageAccount": ParameterizedString<'accountId'>
         /** 既読にする */
         readonly "ok": string
       }
       readonly "registrySet": {
-        /** registry に書き込み */
+        /** レジストリに書き込み */
         readonly "title": string
-        /** Misskey サーバー側の registry の `{path}` に値を書き込みます。**Misskey 公式 Web Client と共有される設定エリア**なので、公式 UI の挙動 (テーマ / 設定など) にも影響する可能性があります。 */
+        /** Misskey サーバー側のレジストリの {path} に値を書き込みます。Misskey 公式 Web クライアントと共有される設定の保存場所なので、公式 UI の挙動 (テーマ / 設定など) にも影響する可能性があります。 */
         readonly "message": ParameterizedString<'path'>
         /** 書き込み */
         readonly "ok": string
       }
       readonly "registryDelete": {
-        /** registry の値を削除 */
+        /** レジストリの値を削除 */
         readonly "title": string
-        /** Misskey サーバー側の registry の `{path}` を削除します。**Misskey 公式 Web Client と共有される設定エリア**なので、公式 UI でも該当する設定が初期化されます。 */
+        /** Misskey サーバー側のレジストリの {path} を削除します。Misskey 公式 Web クライアントと共有される設定の保存場所なので、公式 UI でも該当する設定が初期化されます。 */
         readonly "message": ParameterizedString<'path'>
         /** 削除 */
         readonly "ok": string
@@ -6344,13 +6330,13 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "create": {
           /** スキルを作成 */
           readonly "title": string
-          /** AI が生成したスキル「{name}」を新規保存します。mode=always: 保存後は常に system prompt に注入されます。 */
+          /** AI が生成したスキル「{name}」を新規保存します。モードは「常時」です。保存後は AI への指示に常に含まれます。 */
           readonly "messageAlways": ParameterizedString<'name'>
-          /** AI が生成したスキル「{name}」を新規保存します。mode=heartbeat: HEARTBEAT 有効中、tick ごとに自動実行されます。 */
+          /** AI が生成したスキル「{name}」を新規保存します。モードは「HEARTBEAT」です。HEARTBEAT が有効な間、巡回のたびに自動で実行されます。 */
           readonly "messageHeartbeat": ParameterizedString<'name'>
-          /** AI が生成したスキル「{name}」を新規保存します (mode=trigger: {triggers} で自動ロード)。 */
+          /** AI が生成したスキル「{name}」を新規保存します。モードは「自動」です。入力に {triggers} が含まれると使われます。 */
           readonly "messageTrigger": ParameterizedString<'name' | 'triggers'>
-          /** AI が生成したスキル「{name}」を新規保存します (mode=manual: 有効化するまで使われません)。 */
+          /** AI が生成したスキル「{name}」を新規保存します。モードは「手動」です。有効にするまで使われません。 */
           readonly "messageManual": ParameterizedString<'name'>
           /** 作成 */
           readonly "ok": string
@@ -6358,7 +6344,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "append": {
           /** スキル本文に追記 */
           readonly "title": string
-          /** {name} の本文に {count} 文字を追記します。frontmatter は触れません。 */
+          /** {name} の本文に {count} 文字を追記します。名前やモードなどの設定は変わりません。 */
           readonly "message_plural": PluralString<'count' | 'name'>
           /** 追記 */
           readonly "ok": string
@@ -6366,7 +6352,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "replaceSection": {
           /** スキルのセクションを置換 */
           readonly "title": string
-          /** {name} の `## {heading}` セクションを {count} 文字に置換します。該当する heading が無ければ末尾に新規追加します (idempotent)。 */
+          /** {name} の見出し「{heading}」の節を {count} 文字の内容に置き換えます。その見出しが無ければ末尾に追加します。 */
           readonly "message_plural": PluralString<'count' | 'heading' | 'name'>
           /** 置換 */
           readonly "ok": string
@@ -6374,7 +6360,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "revert": {
           /** スキルを過去の状態に戻す */
           readonly "title": string
-          /** {name} を編集履歴 #{index} ({at}) の本文に戻します。現在の body は上書きされます。 */
+          /** {name} を編集履歴 #{index} ({at}) の本文に戻します。現在の本文は上書きされます。 */
           readonly "message": ParameterizedString<'at' | 'index' | 'name'>
           /** この状態に戻す */
           readonly "ok": string
@@ -6384,13 +6370,13 @@ AI プロバイダーの API キーを登録すると使えるようになりま
           readonly "titleNew": string
           /** MisStore からスキルを更新 */
           readonly "titleUpdate": string
-          /** {name} (v{version} / by {author}) を MisStore から取得します (mode={mode})。 */
+          /** {name} (v{version} / by {author}) を MisStore から取得します (モード: {mode})。 */
           readonly "message": ParameterizedString<'author' | 'mode' | 'name' | 'version'>
-          /** {name} (v{version} / by {author}) を MisStore から取得します (mode=always: 常に system prompt に注入されます)。 */
+          /** {name} (v{version} / by {author}) を MisStore から取得します (モード: 常時。AI への指示に常に含まれます)。 */
           readonly "messageAlways": ParameterizedString<'author' | 'name' | 'version'>
-          /** {name} (v{version} / by {author}) を MisStore から取得します (mode={mode})。既存の「{current}」を更新します。 */
+          /** {name} (v{version} / by {author}) を MisStore から取得します (モード: {mode})。既存の「{current}」を更新します。 */
           readonly "messageUpdate": ParameterizedString<'author' | 'current' | 'mode' | 'name' | 'version'>
-          /** {name} (v{version} / by {author}) を MisStore から取得します (mode=always: 常に system prompt に注入されます)。既存の「{current}」を更新します。 */
+          /** {name} (v{version} / by {author}) を MisStore から取得します (モード: 常時。AI への指示に常に含まれます)。既存の「{current}」を更新します。 */
           readonly "messageUpdateAlways": ParameterizedString<'author' | 'current' | 'name' | 'version'>
           /** インストール */
           readonly "okNew": string
@@ -6400,7 +6386,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "uninstall": {
           /** スキルを削除 */
           readonly "title": string
-          /** {name} (v{version} / {mode} mode) を完全に削除します。frontmatter・本文・編集履歴ファイルは残りません。この操作は取り消せません。 */
+          /** {name} (v{version} / モード: {mode}) を完全に削除します。設定・本文・編集履歴は残りません。この操作は取り消せません。 */
           readonly "message": ParameterizedString<'mode' | 'name' | 'version'>
           /** 削除 */
           readonly "ok": string
@@ -6466,7 +6452,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "setEnabled": {
           /** プラグインを有効化 */
           readonly "title": string
-          /** {name} を有効化します。handler が起動し、以下の permissions の操作が走り得ます。 */
+          /** {name} を有効化します。プラグインが動き始め、以下の権限の操作が実行される可能性があります。 */
           readonly "message": ParameterizedString<'name'>
           /** 有効化 */
           readonly "ok": string
@@ -6492,7 +6478,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
           readonly "titleNew": string
           /** MisStore からプラグインを更新 */
           readonly "titleUpdate": string
-          /** {name} (v{version} / by {author}) を MisStore から取得します。インストール直後に自動で active=true で起動されます。 */
+          /** {name} (v{version} / by {author}) を MisStore から取得します。インストール後すぐに有効になり、動き始めます。 */
           readonly "message": ParameterizedString<'author' | 'name' | 'version'>
           /** {name} は既にインストール済みで内容も最新です。全体スコープへの参照だけ追加します。 */
           readonly "upToDate": ParameterizedString<'name'>
@@ -6557,7 +6543,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "set": {
           /** キーバインドを変更 */
           readonly "title": string
-          /** `{commandId}` の shortcut を {count} 個に変更します。keybinds.reset でデフォルトに戻せます。 */
+          /** コマンド {commandId} のショートカットを {count} 個に変更します。あとからデフォルトに戻せます。 */
           readonly "message_plural": PluralString<'commandId' | 'count'>
           /** 変更 */
           readonly "ok": string
@@ -6565,13 +6551,13 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "reset": {
           /** キーバインドをデフォルトに戻す */
           readonly "title": string
-          /** `{commandId}` のカスタム shortcut を破棄し、デフォルトに戻します。 */
+          /** コマンド {commandId} のカスタムショートカットを破棄し、デフォルトに戻します。 */
           readonly "message": ParameterizedString<'commandId'>
         }
         readonly "resetAll": {
           /** 全キーバインドをデフォルトに戻す */
           readonly "title": string
-          /** 全コマンドのカスタム shortcut を破棄し、すべてデフォルトに戻します。 */
+          /** すべてのコマンドのカスタムショートカットを破棄し、デフォルトに戻します。 */
           readonly "message": string
         }
       }
@@ -6587,9 +6573,9 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "set": {
           /** パフォーマンス値を変更 */
           readonly "title": string
-          /** {label} (`{key}`) を {value}{unit} に変更します。範囲外なら {min}..{max} に自動 clamp されます。 */
-          readonly "message": ParameterizedString<'key' | 'label' | 'max' | 'min' | 'unit' | 'value'>
-          /** `{key}` を {value} に変更します。 */
+          /** {label} を {value}{unit} に変更します。範囲外の値は {min}〜{max} に収まるよう調整されます。 */
+          readonly "message": ParameterizedString<'label' | 'max' | 'min' | 'unit' | 'value'>
+          /** 設定項目 {key} を {value} に変更します。 */
           readonly "messageUnknown": ParameterizedString<'key' | 'value'>
           /** 変更 */
           readonly "ok": string
@@ -6597,21 +6583,21 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "reset": {
           /** パフォーマンス値をデフォルトに戻す */
           readonly "title": string
-          /** {label} (`{key}`) をデフォルトに戻します。 */
-          readonly "message": ParameterizedString<'key' | 'label'>
-          /** `{key}` をデフォルトに戻します。 */
+          /** {label} をデフォルトに戻します。 */
+          readonly "message": ParameterizedString<'label'>
+          /** 設定項目 {key} をデフォルトに戻します。 */
           readonly "messageUnknown": ParameterizedString<'key'>
         }
         readonly "resetAll": {
           /** 全パフォーマンス値をデフォルトに戻す */
           readonly "title": string
-          /** 全 override を破棄し、すべてデフォルトに戻します (= 設定をクリーン状態に)。 */
+          /** 変更した値をすべて破棄し、デフォルトに戻します。 */
           readonly "message": string
         }
         readonly "applySlider": {
           /** パフォーマンスプリセットを適用 */
           readonly "title": string
-          /** スライダー位置 t={t} ({label}) のプリセットを全 key に適用します。 */
+          /** スライダー位置 {t} ({label}) のプリセットをすべての項目に適用します。 */
           readonly "message": ParameterizedString<'label' | 't'>
           /** 適用 */
           readonly "ok": string
@@ -6655,13 +6641,13 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       }
       readonly "persona": {
         readonly "set": {
-          /** AI persona を切り替え */
+          /** AI のキャラクターを切り替え */
           readonly "title": string
-          /** AI persona を「{name}」に切り替えます。chat / heartbeat / command / task すべての session に反映されます。 */
+          /** AI のキャラクターを「{name}」に切り替えます。チャット / HEARTBEAT / コマンド / タスクのすべてのセッションに反映されます。 */
           readonly "switchMessage": ParameterizedString<'name'>
-          /** 不明な skill id "{id}" を persona にしようとしています。 */
+          /** 不明なスキル (ID: {id}) をキャラクターにしようとしています。 */
           readonly "unknownMessage": ParameterizedString<'id'>
-          /** AI persona を解除します (= 通常の汎用 AI として動作)。 */
+          /** AI のキャラクターを解除します (通常の AI として動作します)。 */
           readonly "clearMessage": string
         }
       }
@@ -6669,7 +6655,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         readonly "write": {
           /** カスタム CSS を全置換 */
           readonly "title": string
-          /** custom.css の内容を {count} 文字に全置換します。現在の CSS は履歴に保存され、styles.revert で戻せます。 */
+          /** カスタム CSS (custom.css) の内容を {count} 文字の内容に置き換えます。現在の CSS は編集履歴に保存され、あとから戻せます。 */
           readonly "message_plural": PluralString<'count'>
           /** 上書き */
           readonly "ok": string
@@ -6735,7 +6721,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "sessionTitle": ParameterizedString<'time'>
       /** 「{label}」の実行を提案しました */
       readonly "intentProposed": ParameterizedString<'label'>
-      /** accountId が無いので下書きにできません */
+      /** アカウントが指定されていないので下書きにできません */
       readonly "draftNeedsAccount": string
       /** ⚠ HEARTBEAT に失敗しました (source={source}): {error} */
       readonly "failedMessage": ParameterizedString<'error' | 'source'>
@@ -6775,7 +6761,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "apiKeyMissing": ParameterizedString<'name'>
       /** リクエストが大きすぎます ({size} KB / 上限 {max} KB)。長文は分割するか、不要な履歴を削除してください。 */
       readonly "requestTooLarge": ParameterizedString<'max' | 'size'>
-      /** token 予算 (本日 {budget} tokens) を超えます: 使用済み {spent} + 見込み {estimate} */
+      /** トークン予算 (本日 {budget} トークン) を超えます: 使用済み {spent} + 見込み {estimate} */
       readonly "budgetExceeded": ParameterizedString<'budget' | 'estimate' | 'spent'>
       /** ターンを再開できません: {error} */
       readonly "resumeFailed": ParameterizedString<'error'>
@@ -6787,7 +6773,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "errorContentAfter": ParameterizedString<'error' | 'partial'>
       /** {partial}
 
-⚠️ tool 呼び出しが上限 ({max} 回) に達しました。 */
+⚠️ ツール呼び出しが上限 ({max} 回) に達しました。 */
       readonly "roundLimit": ParameterizedString<'max' | 'partial'>
       /** AI プロバイダーがリダイレクト (HTTP {status}) を返しました。{host} へは追従しません。接続の URL を最終的な宛先に直してください */
       readonly "redirectNotFollowed": ParameterizedString<'host' | 'status'>
@@ -6797,7 +6783,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "hostNotAllowed": ParameterizedString<'host'>
     }
     readonly "backup": {
-      /** このデータベースは、今のアプリより新しい版で作られているため取り込めません。アプリを更新してから取り込んでください */
+      /** このデータベースは、今のアプリより新しい版で作られているため取り込めません。アプリをアップデートしてから取り込んでください */
       readonly "dbNewer": string
       /** このデータベースは、今のアプリでは開けないため取り込めません */
       readonly "dbIncompatible": string
@@ -6845,7 +6831,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "achievementEarned": string
       /** ログイン検知 */
       readonly "login": string
-      /** 投票終了 */
+      /** アンケート終了 */
       readonly "pollEnded": string
       /** 通知 */
       readonly "generic": string

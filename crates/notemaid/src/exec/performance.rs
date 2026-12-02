@@ -259,7 +259,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             pv["message"],
-            "Changes Dictionary hosts (`emojiCacheHosts`) to 64hosts. Out-of-range values are clamped to 4..200."
+            "Changes Dictionary hosts to 64hosts. Out-of-range values are adjusted to fit 4–200."
         );
         assert_eq!(
             pv["i18n"]["message"]["params"]["unit"]["key"],
@@ -273,11 +273,11 @@ mod tests {
         .unwrap();
         assert!(pv["message"].as_str().unwrap().contains("to 1.5MB."));
         let pv = preview("performance.set", &json!({"key": "zzz"}), &ctx).unwrap();
-        assert_eq!(pv["message"], "Changes `zzz` to NaN.");
+        assert_eq!(pv["message"], "Changes the setting zzz to NaN.");
         let pv = preview("performance.applySlider", &json!({"t": 0.05}), &ctx).unwrap();
         assert_eq!(
             pv["message"],
-            "Applies the preset at slider position t=0.05 (power saving) to every key."
+            "Applies the preset at slider position 0.05 (power saving) to every setting."
         );
     }
 }

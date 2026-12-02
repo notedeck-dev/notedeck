@@ -168,6 +168,7 @@ async function pickApp(app: PushDistributor) {
     const ok = await confirm({
       title: i18n.ts._pushRegister.switchTitle,
       message: i18n.ts._pushRegister.switchMessage,
+      okLabel: i18n.ts._common.switch,
     })
     if (!ok) return
   }

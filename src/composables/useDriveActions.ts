@@ -49,6 +49,7 @@ export function useDriveActions() {
       await prompt({
         title: i18n.ts._common.newFolder,
         placeholder: i18n.ts._useDriveActions.folderNamePlaceholder,
+        okLabel: i18n.ts._common.create,
       })
     )?.trim()
     if (!name) return null
@@ -77,6 +78,7 @@ export function useDriveActions() {
       await prompt({
         title: i18n.ts._useDriveActions.renameFolder,
         defaultValue: folder.name,
+        okLabel: i18n.ts._common.rename,
       })
     )?.trim()
     if (!name || name === folder.name) return
@@ -119,6 +121,7 @@ export function useDriveActions() {
       await prompt({
         title: i18n.ts._useDriveActions.renameFile,
         defaultValue: file.name,
+        okLabel: i18n.ts._common.rename,
       })
     )?.trim()
     if (!name || name === file.name) return

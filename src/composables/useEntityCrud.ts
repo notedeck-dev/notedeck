@@ -77,6 +77,7 @@ export function useEntityCrud(type: EntityType, getColumn: () => DeckColumn) {
     const newName = await prompt({
       title: i18n.tsx._useEntityCrud.renameTitle({ label: config.label }),
       defaultValue: col.name ?? '',
+      okLabel: i18n.ts._common.rename,
     })
     if (!newName) return
     try {

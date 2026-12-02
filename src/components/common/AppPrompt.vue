@@ -77,7 +77,7 @@ function submit() {
             :disabled="!options.allowEmpty && !inputValue.trim()"
             :title="!options.allowEmpty && !inputValue.trim() ? i18n.ts._common.inputRequiredHint : undefined"
           >
-            {{ options.okLabel || 'OK' }}
+            {{ options.okLabel || i18n.ts._common.ok }}
           </button>
         </div>
       </form>

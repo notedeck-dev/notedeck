@@ -88,7 +88,7 @@ const importDb = () =>
     confirmOpts: {
       title: i18n.ts._backupContent.importDbTitle,
       message: i18n.ts._backupContent.importDbMessage,
-      okLabel: i18n.ts._common.import,
+      okLabel: i18n.ts._backupContent.restore,
       type: 'danger',
     },
     relaunch: true,
