@@ -1,27 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 通知の small icon (ロゴの型抜き)。Android は small icon のアルファだけを使い単色で
      塗るので、背景つきの ic_launcher を渡すと白い丸になる。絵柄は icons/icon.svg の
-     ロゴと同じ座標 (rect は角丸の path に直した)。ロゴの外接矩形 (26..500 × 64..432) を
-     476 四方の中央に置き、余白を 24dp 中の 1dp 未満にしている -->
+     ロゴと同じパス。ロゴの外接矩形 (48..464 × 84..428) を 476 四方の中央に置き、
+     余白を 24dp 中の 1.5dp ほどにしている -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="476"
     android:viewportHeight="476">
   <group
-      android:translateX="-25"
-      android:translateY="-10">
-    <!-- m -->
+      android:translateX="-18"
+      android:translateY="-18">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M74,176 H314 A48,48 0 0 1 362,224 V408 A24,24 0 0 1 338,432 H298 A24,24 0 0 1 274,408 V262 A18,18 0 0 0 238,262 V408 A24,24 0 0 1 214,432 H174 A24,24 0 0 1 150,408 V262 A18,18 0 0 0 114,262 V408 A24,24 0 0 1 90,432 H50 A24,24 0 0 1 26,408 V224 A48,48 0 0 1 74,176 Z" />
-    <!-- i の柱 -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M422,176 H462 A24,24 0 0 1 486,200 V408 A24,24 0 0 1 462,432 H422 A24,24 0 0 1 398,408 V200 A24,24 0 0 1 422,176 Z" />
-    <!-- i の点 (葉) -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M424,154 C416,106 444,72 500,64 C502,120 474,152 424,154 Z" />
+        android:pathData="M104,84 H408 A56,56 0 0 1 464,140 V400 A28,28 0 0 1 436,428 H388 A28,28 0 0 1 360,400 V190 A26,26 0 0 0 308,190 V400 A28,28 0 0 1 280,428 H232 A28,28 0 0 1 204,400 V190 A26,26 0 0 0 152,190 V400 A28,28 0 0 1 124,428 H76 A28,28 0 0 1 48,400 V140 A56,56 0 0 1 104,84 Z" />
   </group>
 </vector>
