@@ -28,6 +28,21 @@ describe('localizeNative', () => {
     })
   })
 
+  it('param が手がかりなら、入れ子の文も表示言語で描く (HEARTBEAT の失敗の通知)', () => {
+    const out = localizeNative({
+      text: 'HEARTBEAT failed: The response timed out',
+      i18n: {
+        text: {
+          key: '_native.heartbeat.failed',
+          params: {
+            error: { key: '_native.heartbeat.timedOut', params: {} },
+          },
+        },
+      },
+    })
+    expect(out.text).toBe('HEARTBEAT に失敗しました: 応答待ちの時間切れです')
+  })
+
   it('permissions の param は Misskey の権限キーを表示名にする (未知のキーはそのまま)', () => {
     const out = localizeNative({
       message: 'x',

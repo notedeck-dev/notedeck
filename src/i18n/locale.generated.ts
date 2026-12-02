@@ -1806,8 +1806,10 @@ export interface Locale {
     readonly "outcomeWaiting": string
     /** 失敗しました: {error} */
     readonly "outcomeError": ParameterizedString<'error'>
-    /** 応答待ちの時間切れです。AI 設定の「生成」にある「応答待ちのタイムアウト」を伸ばすと通ることがあります */
+    /** AI 設定の「生成」にある「応答待ちのタイムアウト」を伸ばすと通ることがあります */
     readonly "outcomeTimeoutHint": string
+    /** AI のプロセスに繋がっていません */
+    readonly "notConnected": string
     /** 見送り */
     readonly "outcomeSkipped": string
     /** 見送り (変化なし) */
@@ -6977,6 +6979,10 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "offlineNoRun": string
       /** HEARTBEAT の接続先の名前解決が内部アドレスを返したので送れません。接続の URL を確認してください: {detail} */
       readonly "waitingBlocked": ParameterizedString<'detail'>
+      /** 応答待ちの時間切れです */
+      readonly "timedOut": string
+      /** HEARTBEAT はすでに巡回中です */
+      readonly "alreadyRunning": string
     }
     readonly "ai": {
       /** API キーが無効です (HTTP {status}){detail} */

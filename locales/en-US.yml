@@ -1218,7 +1218,8 @@ _aiHeartbeatSection:
   outcomeQueued: "operations awaiting confirmation"
   outcomeWaiting: "waiting"
   outcomeError: "failed: {error}"
-  outcomeTimeoutHint: "The response timed out. Raising “Response timeout” under “Generation” in AI settings often helps"
+  outcomeTimeoutHint: "Raising “Response timeout” under “Generation” in AI settings often helps"
+  notConnected: "Not connected to the AI process"
   outcomeSkipped: "skipped"
   outcomeSkippedNoChange: "skipped (no change)"
   outcomeSkippedNoAccount: "skipped (no account)"
@@ -4113,6 +4114,8 @@ _native:
     waitingOffline: "HEARTBEAT is paused while offline mode is on (rounds resume once you turn it off)"
     offlineNoRun: "HEARTBEAT can't run while offline mode is on"
     waitingBlocked: "The HEARTBEAT connection resolved to an internal address, so nothing was sent. Check the connection URL: {detail}"
+    timedOut: "The response timed out"
+    alreadyRunning: "HEARTBEAT is already running"
   ai:
     httpUnauthorized: "Invalid API key (HTTP {status}){detail}"
     httpForbidden: "Problem with the API key’s permissions or billing (HTTP {status}){detail} — check the balance and the API key’s permissions in the provider’s console"

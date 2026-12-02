@@ -74,7 +74,11 @@ function errorText(e: unknown): string {
     typeof e === 'object' &&
     e !== null &&
     (e as { i18n?: unknown }).i18n != null
-  return localized ? err.message : err.hint
+  if (localized) return err.message
+  // 理由はすぐ上の状態行に出ている。コードではなく一文で言う
+  if (err.code === 'NO_CONNECTION')
+    return i18n.ts._aiHeartbeatSection.notConnected
+  return err.hint
 }
 
 // --- 状態行と「今すぐ巡回する」(#1321) ---
