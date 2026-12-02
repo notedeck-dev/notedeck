@@ -871,6 +871,8 @@ function handleReset() {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(24px, 2px);
 }
 
 .resetHidden {
@@ -894,6 +896,8 @@ function handleReset() {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(24px, 2px);
 }
 
 // ── Code tab ──

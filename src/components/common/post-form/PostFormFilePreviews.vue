@@ -359,5 +359,7 @@ async function onDelete() {
   &:hover {
     background: color-mix(in srgb, var(--nd-fg) 5%, transparent);
   }
+
+  @include touch-target(24px, 1px);
 }
 </style>

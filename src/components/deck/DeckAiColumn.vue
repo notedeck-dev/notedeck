@@ -1590,6 +1590,8 @@ function onKeydown(e: KeyboardEvent) {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(24px, 1px);
 }
 
 // 危険操作（削除）— hover で赤くする。`--nd-love` / `--nd-love-hover` は
@@ -1735,6 +1737,8 @@ function onKeydown(e: KeyboardEvent) {
     background: var(--nd-buttonHoverBg);
     opacity: 1 !important;
   }
+
+  @include touch-target(22px, 2px);
 }
 
 // --- Tool call / result event (中央寄せの控えめバブル) ---

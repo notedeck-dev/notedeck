@@ -1267,6 +1267,8 @@ onUnmounted(() => {
     opacity: 1;
     color: var(--nd-love);
   }
+
+  @include touch-target(20px);
 }
 
 .dropdownEmpty {
@@ -1410,6 +1412,8 @@ onUnmounted(() => {
     opacity: 1;
     color: var(--nd-love);
   }
+
+  @include touch-target(22px, 2px);
 }
 
 .codePanel {

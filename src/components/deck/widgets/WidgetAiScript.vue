@@ -366,6 +366,8 @@ onMounted(() => {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .widgetApp {
   display: flex;
   flex-direction: column;
@@ -425,6 +427,8 @@ onMounted(() => {
     color: var(--nd-love);
     background: var(--nd-love-subtle);
   }
+
+  @include touch-target(24px, 2px);
 }
 
 .dragHandle {
@@ -491,6 +495,8 @@ onMounted(() => {
       cursor: not-allowed;
     }
   }
+
+  @include touch-target(24px, 2px);
 }
 
 .appError {

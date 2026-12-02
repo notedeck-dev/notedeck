@@ -506,6 +506,8 @@ defineExpose({ closePicker, showTab })
     opacity: 0.85;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px, 2px);
 }
 
 .filterBtnActive {
@@ -618,6 +620,8 @@ defineExpose({ closePicker, showTab })
     opacity: 1;
     background: color-mix(in srgb, var(--nd-love) 15%, transparent);
   }
+
+  @include touch-target(18px);
 }
 
 // --- 空 ---

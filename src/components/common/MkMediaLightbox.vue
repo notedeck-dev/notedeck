@@ -436,6 +436,8 @@ async function openInBrowser() {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .lightboxContent {
   display: flex;
   align-items: center;
@@ -542,6 +544,8 @@ async function openInBrowser() {
   &:hover {
     background: rgba(255, 255, 255, 0.7);
   }
+
+  @include touch-target(8px, 4px);
 }
 
 .lightboxDotActive {

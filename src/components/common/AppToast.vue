@@ -281,6 +281,8 @@ const ICONS: Record<ToastItem['type'], string> = {
     opacity: 1;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px);
 }
 
 .actions {

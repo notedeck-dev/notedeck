@@ -584,6 +584,8 @@ function handleReset() {
     opacity: 1;
     color: var(--nd-accentText);
   }
+
+  @include touch-target(20px, 2px);
 }
 
 .slider {

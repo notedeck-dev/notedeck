@@ -198,6 +198,8 @@ function removeRow(index: number) {
     background: var(--nd-buttonHoverBg);
     opacity: 1;
   }
+
+  @include touch-target(24px, 2px);
 }
 
 .addBtn {

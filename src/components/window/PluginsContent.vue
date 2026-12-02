@@ -768,6 +768,8 @@ async function importPlugin() {
     opacity: 1 !important;
     background: var(--nd-buttonHoverBg);
   }
+
+  @include touch-target(22px, 3px);
 }
 
 .renameRow {
@@ -940,6 +942,8 @@ async function importPlugin() {
     background: var(--nd-buttonHoverBg);
     color: var(--nd-accentText);
   }
+
+  @include touch-target(20px, 2px);
 }
 
 .configDesc {

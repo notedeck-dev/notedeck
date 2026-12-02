@@ -1083,6 +1083,8 @@ function handleReset() {
     opacity: var(--nd-disabled-opacity-dim);
     cursor: not-allowed;
   }
+
+  @include touch-target(24px, 1px);
 }
 
 .dangerBtn:hover:not(:disabled) {

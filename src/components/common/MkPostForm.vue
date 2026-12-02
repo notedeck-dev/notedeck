@@ -2133,6 +2133,8 @@ function onPaste(e: ClipboardEvent) {
     opacity: 1;
     background: color-mix(in srgb, var(--nd-fg) 5%, transparent);
   }
+
+  @include touch-target(18px);
 }
 
 
