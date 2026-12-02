@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { computed, defineAsyncComponent, ref, useCssModule } from 'vue'
 import AccountAvatar from '@/components/common/AccountAvatar.vue'
+import { useBackButton } from '@/composables/useBackButton'
 import { useNativeDialog } from '@/composables/useNativeDialog'
 import { useNativePopover } from '@/composables/useNativePopover'
 import { useVaporTransition } from '@/composables/useVaporTransition'
@@ -82,6 +83,12 @@ useNativeDialog(
     onCancel: () => close(),
     leaveDuration: 200,
   },
+)
+
+// Android back button / gesture で閉じる。シートは useNativeDialog が登録する
+useBackButton(
+  computed(() => show.value && !isCompact.value),
+  () => close(),
 )
 
 const contentClass = computed(() => [

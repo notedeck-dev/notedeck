@@ -15,6 +15,7 @@ import {
   translateNote,
 } from '@/composables/noteTranslation'
 import { useAccountMode } from '@/composables/useAccountMode'
+import { useBackButton } from '@/composables/useBackButton'
 import {
   type QuoteAsTarget,
   useCrossAccountNoteActions,
@@ -933,6 +934,13 @@ async function openCrossAccountQuote(accountId: string) {
 
 const crossQuotePortalRef = useTemplateRef<HTMLElement>('crossQuotePortalRef')
 usePortal(crossQuotePortalRef)
+// Android back button / gesture で閉じる (MkPostForm は自分では登録しない)
+useBackButton(
+  computed(() => crossQuoteTarget.value != null),
+  () => {
+    crossQuoteTarget.value = null
+  },
+)
 
 function handlePickerReaction(reaction: string) {
   const crossTarget = pickerAccount.value
@@ -1001,7 +1009,10 @@ function handlePickerReaction(reaction: string) {
       />
       <span
         :class="$style.renoteUser"
+        role="link"
+        tabindex="0"
         @click.stop="navigateToUser(note.user.id, $event)"
+        @keydown.enter.self="navigateToUser(note.user.id, $event)"
         @mouseenter="onRenoteUserMouseEnter"
         @mouseleave="onRenoteUserMouseLeave"
       >
@@ -1025,7 +1036,10 @@ function handlePickerReaction(reaction: string) {
     <div
       v-if="effectiveNote.reply && !embedded"
       :class="$style.replyTo"
+      role="link"
+      tabindex="0"
       @click.stop="!hasSelectionIn($event) && navToNote(note._accountId, effectiveNote.reply!.id)"
+      @keydown.enter.self.stop="navToNote(note._accountId, effectiveNote.reply!.id)"
     >
       <img
         v-if="effectiveNote.reply!.user.avatarUrl"
