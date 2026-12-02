@@ -3150,12 +3150,6 @@ export interface Locale {
     readonly "version": string
     /** モード */
     readonly "mode": string
-    /** 常時 */
-    readonly "modeAlways": string
-    /** 手動 */
-    readonly "modeManual": string
-    /** 自動 */
-    readonly "modeTrigger": string
     /** HEARTBEAT (定期実行) */
     readonly "modeHeartbeat": string
     /** HEARTBEAT 有効時、巡回のたびにこのスキルの本文を AI に読ませます。 */
@@ -3816,12 +3810,6 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "deleteConfirm": ParameterizedString<'name'>
     /** スキルを削除しました */
     readonly "deleted": string
-    /** 常時 */
-    readonly "modeAlways": string
-    /** 手動 */
-    readonly "modeManual": string
-    /** 自動 */
-    readonly "modeTrigger": string
     /** 新規スキル */
     readonly "newSkillName": string
     /** 指示文をここに記述します。 */
