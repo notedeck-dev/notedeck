@@ -77,6 +77,12 @@ export interface LaunchOptions {
   env?: Record<string, string>
   /** 起動前に notecli.db へアカウントを seed する (モックサーバー接続用) */
   seedAccount?: SeedAccount
+  /** 複数アカウントを seed する (撮影用。seedAccount と併用可) */
+  seedAccounts?: SeedAccount[]
+  /** external principal の権限。既定は deck.write だけを足した custom */
+  externalPermissions?: { preset: string; custom?: Record<string, boolean> }
+  /** settings.json5 に足す値 (テーマなど) */
+  settings?: Record<string, unknown>
   /** 起動前に発行済みの外部トークンを仕込む */
   seedApiTokens?: SeedApiToken[]
 }
@@ -276,7 +282,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<E2eApp> {
   )
   await writeFile(
     path.join(profileDir, 'config', 'settings.json5'),
-    `${JSON.stringify({ 'tutorial.completed': true }, null, 2)}\n`,
+    `${JSON.stringify({ 'tutorial.completed': true, ...options.settings }, null, 2)}\n`,
   )
   // ハーネスは「ユーザーが権限を与えた外部アプリ」として HTTP API を叩く。
   // external の既定はデッキ構成の変更 (deck.write) を含まないので (#1098)、
@@ -289,7 +295,10 @@ export async function launchApp(options: LaunchOptions = {}): Promise<E2eApp> {
       {
         schemaVersion: 1,
         principals: {
-          external: { preset: 'custom', custom: { 'deck.write': true } },
+          external: options.externalPermissions ?? {
+            preset: 'custom',
+            custom: { 'deck.write': true },
+          },
         },
         confirmSkips: {},
       },
@@ -297,8 +306,11 @@ export async function launchApp(options: LaunchOptions = {}): Promise<E2eApp> {
       2,
     )}\n`,
   )
-  if (options.seedAccount) {
-    seedAccountDb(profileDir, options.seedAccount)
+  for (const account of [
+    ...(options.seedAccount ? [options.seedAccount] : []),
+    ...(options.seedAccounts ?? []),
+  ]) {
+    seedAccountDb(profileDir, account)
   }
   if (options.seedApiTokens) {
     await seedApiTokens(profileDir, options.seedApiTokens)
