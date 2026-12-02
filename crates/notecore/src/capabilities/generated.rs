@@ -110,7 +110,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "ai.listPersonas",
-        label: "persona 用 skill 一覧",
+        label: "キャラクター用のスキル一覧",
         category: Category::General,
         icon: "ti-user-circle",
         permissions: &["skills.read"],
@@ -233,7 +233,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "ai.setPersona",
-        label: "AI persona を切替",
+        label: "AI のキャラクターを切り替え",
         category: Category::General,
         icon: "ti-user-circle",
         permissions: &["ai.persona.write"],
@@ -2967,7 +2967,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "meta.activeSkills",
-        label: "active な skill 一覧",
+        label: "有効なスキル一覧",
         category: Category::General,
         icon: "ti-book-2",
         permissions: &[],
@@ -3067,7 +3067,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "meta.persona",
-        label: "現在の AI persona",
+        label: "現在の AI のキャラクター",
         category: Category::General,
         icon: "ti-user-circle",
         permissions: &[],
@@ -6752,7 +6752,7 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
     },
     CapabilityDecl {
         id: "vault.fetch",
-        label: "Vault 接続で HTTP リクエスト",
+        label: "外部サービス接続で HTTP リクエスト",
         category: Category::General,
         icon: "ti-plug-connected",
         permissions: &["vault.use"],

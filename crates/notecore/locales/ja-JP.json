@@ -436,13 +436,13 @@
     },
     "ai": {
       "chat": "AI に問い合わせる",
-      "listPersonas": "persona 用 skill 一覧",
+      "listPersonas": "キャラクター用のスキル一覧",
       "sessions": {
         "list": "AI セッション一覧",
         "read": "AI セッションを読む",
         "search": "AI セッション本文を検索"
       },
-      "setPersona": "AI persona を切替"
+      "setPersona": "AI のキャラクターを切り替え"
     },
     "memory": {
       "update": "記憶を更新"
@@ -553,11 +553,11 @@
       "update": "メモを更新"
     },
     "meta": {
-      "activeSkills": "active な skill 一覧",
+      "activeSkills": "有効なスキル一覧",
       "config": "現在の AI 設定スナップショット",
       "heartbeat": "HEARTBEAT 設定スナップショット",
       "permissions": "現在の permission を取得",
-      "persona": "現在の AI persona"
+      "persona": "現在の AI のキャラクター"
     },
     "metrics": {
       "read": "実行時メトリクスを取得"
@@ -690,7 +690,7 @@
       "unrenoteMute": "リノートミュートを解除"
     },
     "vault": {
-      "fetch": "Vault 接続で HTTP リクエスト"
+      "fetch": "外部サービス接続で HTTP リクエスト"
     },
     "widgets": {
       "create": "ウィジェットを作成",

@@ -6955,7 +6955,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "ai": {
       /** AI に問い合わせる */
       readonly "chat": string
-      /** persona 用 skill 一覧 */
+      /** キャラクター用のスキル一覧 */
       readonly "listPersonas": string
       readonly "sessions": {
         /** AI セッション一覧 */
@@ -6965,7 +6965,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
         /** AI セッション本文を検索 */
         readonly "search": string
       }
-      /** AI persona を切替 */
+      /** AI のキャラクターを切り替え */
       readonly "setPersona": string
     }
     readonly "memory": {
@@ -7135,7 +7135,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "update": string
     }
     readonly "meta": {
-      /** active な skill 一覧 */
+      /** 有効なスキル一覧 */
       readonly "activeSkills": string
       /** 現在の AI 設定スナップショット */
       readonly "config": string
@@ -7143,7 +7143,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "heartbeat": string
       /** 現在の permission を取得 */
       readonly "permissions": string
-      /** 現在の AI persona */
+      /** 現在の AI のキャラクター */
       readonly "persona": string
     }
     readonly "metrics": {
@@ -7367,7 +7367,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
       readonly "unrenoteMute": string
     }
     readonly "vault": {
-      /** Vault 接続で HTTP リクエスト */
+      /** 外部サービス接続で HTTP リクエスト */
       readonly "fetch": string
     }
     readonly "widgets": {

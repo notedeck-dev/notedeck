@@ -447,13 +447,13 @@
     },
     "ai": {
       "chat": "Ask AI",
-      "listPersonas": "List persona skills",
+      "listPersonas": "List character skills",
       "sessions": {
         "list": "List AI sessions",
         "read": "Read AI session",
         "search": "Search AI session contents"
       },
-      "setPersona": "Switch AI persona"
+      "setPersona": "Switch AI character"
     },
     "memory": {
       "update": "Update memory"
@@ -568,7 +568,7 @@
       "config": "Current AI settings snapshot",
       "heartbeat": "HEARTBEAT settings snapshot",
       "permissions": "Get current permissions",
-      "persona": "Current AI persona"
+      "persona": "Current AI character"
     },
     "metrics": {
       "read": "Get runtime metrics"
@@ -701,7 +701,7 @@
       "unrenoteMute": "Unmute renotes"
     },
     "vault": {
-      "fetch": "HTTP request via Vault connection"
+      "fetch": "HTTP request via external service connection"
     },
     "widgets": {
       "create": "Create widget",
