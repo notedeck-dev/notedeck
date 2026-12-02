@@ -22,76 +22,76 @@
       },
       "notesDelete": {
         "title": "ノートを削除",
-        "message": "noteId `{noteId}` を削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。",
+        "message": "ノート (ID: {noteId}) を削除します。この操作は取り消せません (リノート・引用・お気に入り・クリップなども同時に消えます)。",
         "ok": "削除"
       },
       "userFollow": {
         "title": "フォローを送る",
-        "message": "userId `{userId}` にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。",
+        "message": "ユーザー (ID: {userId}) にフォローリクエストを送ります (相手に「フォローされた」通知が飛びます)。鍵アカウントなら承認待ちになります。",
         "ok": "フォロー"
       },
       "userUnfollow": {
         "title": "フォローを解除",
-        "message": "userId `{userId}` のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。",
+        "message": "ユーザー (ID: {userId}) のフォローを解除します (相手に「フォロワー減少」の通知は飛びません)。",
         "ok": "フォロー解除"
       },
       "markRead": {
         "title": "通知をすべて既読にする",
         "messageAll": "ログイン中の全アカウントの通知をすべて既読にします。",
-        "messageAccount": "アカウント `{accountId}` の通知をすべて既読にします。",
+        "messageAccount": "アカウント (ID: {accountId}) の通知をすべて既読にします。",
         "ok": "既読にする"
       },
       "registrySet": {
-        "title": "registry に書き込み",
-        "message": "Misskey サーバー側の registry の `{path}` に値を書き込みます。**Misskey 公式 Web Client と共有される設定エリア**なので、公式 UI の挙動 (テーマ / 設定など) にも影響する可能性があります。",
+        "title": "レジストリに書き込み",
+        "message": "Misskey サーバー側のレジストリの {path} に値を書き込みます。Misskey 公式 Web クライアントと共有される設定の保存場所なので、公式 UI の挙動 (テーマ / 設定など) にも影響する可能性があります。",
         "ok": "書き込み"
       },
       "registryDelete": {
-        "title": "registry の値を削除",
-        "message": "Misskey サーバー側の registry の `{path}` を削除します。**Misskey 公式 Web Client と共有される設定エリア**なので、公式 UI でも該当する設定が初期化されます。",
+        "title": "レジストリの値を削除",
+        "message": "Misskey サーバー側のレジストリの {path} を削除します。Misskey 公式 Web クライアントと共有される設定の保存場所なので、公式 UI でも該当する設定が初期化されます。",
         "ok": "削除"
       },
       "skills": {
         "create": {
           "title": "スキルを作成",
-          "messageAlways": "AI が生成したスキル「{name}」を新規保存します。mode=always: 保存後は常に system prompt に注入されます。",
-          "messageHeartbeat": "AI が生成したスキル「{name}」を新規保存します。mode=heartbeat: HEARTBEAT 有効中、tick ごとに自動実行されます。",
-          "messageTrigger": "AI が生成したスキル「{name}」を新規保存します (mode=trigger: {triggers} で自動ロード)。",
-          "messageManual": "AI が生成したスキル「{name}」を新規保存します (mode=manual: 有効化するまで使われません)。",
+          "messageAlways": "AI が生成したスキル「{name}」を新規保存します。モードは「常時」です。保存後は AI への指示に常に含まれます。",
+          "messageHeartbeat": "AI が生成したスキル「{name}」を新規保存します。モードは「HEARTBEAT」です。HEARTBEAT が有効な間、巡回のたびに自動で実行されます。",
+          "messageTrigger": "AI が生成したスキル「{name}」を新規保存します。モードは「自動」です。入力に {triggers} が含まれると使われます。",
+          "messageManual": "AI が生成したスキル「{name}」を新規保存します。モードは「手動」です。有効にするまで使われません。",
           "ok": "作成"
         },
         "append": {
           "title": "スキル本文に追記",
           "message_plural": {
-            "other": "{name} の本文に {count} 文字を追記します。frontmatter は触れません。"
+            "other": "{name} の本文に {count} 文字を追記します。名前やモードなどの設定は変わりません。"
           },
           "ok": "追記"
         },
         "replaceSection": {
           "title": "スキルのセクションを置換",
           "message_plural": {
-            "other": "{name} の `## {heading}` セクションを {count} 文字に置換します。該当する heading が無ければ末尾に新規追加します (idempotent)。"
+            "other": "{name} の見出し「{heading}」の節を {count} 文字の内容に置き換えます。その見出しが無ければ末尾に追加します。"
           },
           "ok": "置換"
         },
         "revert": {
           "title": "スキルを過去の状態に戻す",
-          "message": "{name} を編集履歴 #{index} ({at}) の本文に戻します。現在の body は上書きされます。",
+          "message": "{name} を編集履歴 #{index} ({at}) の本文に戻します。現在の本文は上書きされます。",
           "ok": "この状態に戻す"
         },
         "install": {
           "titleNew": "MisStore からスキルを入れる",
           "titleUpdate": "MisStore からスキルを更新",
-          "message": "{name} (v{version} / by {author}) を MisStore から取得します (mode={mode})。",
-          "messageAlways": "{name} (v{version} / by {author}) を MisStore から取得します (mode=always: 常に system prompt に注入されます)。",
-          "messageUpdate": "{name} (v{version} / by {author}) を MisStore から取得します (mode={mode})。既存の「{current}」を更新します。",
-          "messageUpdateAlways": "{name} (v{version} / by {author}) を MisStore から取得します (mode=always: 常に system prompt に注入されます)。既存の「{current}」を更新します。",
+          "message": "{name} (v{version} / by {author}) を MisStore から取得します (モード: {mode})。",
+          "messageAlways": "{name} (v{version} / by {author}) を MisStore から取得します (モード: 常時。AI への指示に常に含まれます)。",
+          "messageUpdate": "{name} (v{version} / by {author}) を MisStore から取得します (モード: {mode})。既存の「{current}」を更新します。",
+          "messageUpdateAlways": "{name} (v{version} / by {author}) を MisStore から取得します (モード: 常時。AI への指示に常に含まれます)。既存の「{current}」を更新します。",
           "okNew": "インストール",
           "okUpdate": "更新"
         },
         "uninstall": {
           "title": "スキルを削除",
-          "message": "{name} (v{version} / {mode} mode) を完全に削除します。frontmatter・本文・編集履歴ファイルは残りません。この操作は取り消せません。",
+          "message": "{name} (v{version} / モード: {mode}) を完全に削除します。設定・本文・編集履歴は残りません。この操作は取り消せません。",
           "ok": "削除"
         }
       },
@@ -138,7 +138,7 @@
       "plugins": {
         "setEnabled": {
           "title": "プラグインを有効化",
-          "message": "{name} を有効化します。handler が起動し、以下の permissions の操作が走り得ます。",
+          "message": "{name} を有効化します。プラグインが動き始め、以下の権限の操作が実行される可能性があります。",
           "ok": "有効化"
         },
         "delete": {
@@ -154,7 +154,7 @@
         "install": {
           "titleNew": "MisStore からプラグインを入れる",
           "titleUpdate": "MisStore からプラグインを更新",
-          "message": "{name} (v{version} / by {author}) を MisStore から取得します。インストール直後に自動で active=true で起動されます。",
+          "message": "{name} (v{version} / by {author}) を MisStore から取得します。インストール後すぐに有効になり、動き始めます。",
           "upToDate": "{name} は既にインストール済みで内容も最新です。全体スコープへの参照だけ追加します。",
           "okNew": "インストール",
           "okUpdate": "更新"
@@ -194,17 +194,17 @@
         "set": {
           "title": "キーバインドを変更",
           "message_plural": {
-            "other": "`{commandId}` の shortcut を {count} 個に変更します。keybinds.reset でデフォルトに戻せます。"
+            "other": "コマンド {commandId} のショートカットを {count} 個に変更します。あとからデフォルトに戻せます。"
           },
           "ok": "変更"
         },
         "reset": {
           "title": "キーバインドをデフォルトに戻す",
-          "message": "`{commandId}` のカスタム shortcut を破棄し、デフォルトに戻します。"
+          "message": "コマンド {commandId} のカスタムショートカットを破棄し、デフォルトに戻します。"
         },
         "resetAll": {
           "title": "全キーバインドをデフォルトに戻す",
-          "message": "全コマンドのカスタム shortcut を破棄し、すべてデフォルトに戻します。"
+          "message": "すべてのコマンドのカスタムショートカットを破棄し、デフォルトに戻します。"
         }
       },
       "navbar": {
@@ -218,22 +218,22 @@
       "performance": {
         "set": {
           "title": "パフォーマンス値を変更",
-          "message": "{label} (`{key}`) を {value}{unit} に変更します。範囲外なら {min}..{max} に自動 clamp されます。",
-          "messageUnknown": "`{key}` を {value} に変更します。",
+          "message": "{label} を {value}{unit} に変更します。範囲外の値は {min}〜{max} に収まるよう調整されます。",
+          "messageUnknown": "設定項目 {key} を {value} に変更します。",
           "ok": "変更"
         },
         "reset": {
           "title": "パフォーマンス値をデフォルトに戻す",
-          "message": "{label} (`{key}`) をデフォルトに戻します。",
-          "messageUnknown": "`{key}` をデフォルトに戻します。"
+          "message": "{label} をデフォルトに戻します。",
+          "messageUnknown": "設定項目 {key} をデフォルトに戻します。"
         },
         "resetAll": {
           "title": "全パフォーマンス値をデフォルトに戻す",
-          "message": "全 override を破棄し、すべてデフォルトに戻します (= 設定をクリーン状態に)。"
+          "message": "変更した値をすべて破棄し、デフォルトに戻します。"
         },
         "applySlider": {
           "title": "パフォーマンスプリセットを適用",
-          "message": "スライダー位置 t={t} ({label}) のプリセットを全 key に適用します。",
+          "message": "スライダー位置 {t} ({label}) のプリセットをすべての項目に適用します。",
           "ok": "適用",
           "presetPowerSaving": "省電力寄り",
           "presetRich": "リッチ寄り",
@@ -262,17 +262,17 @@
       },
       "persona": {
         "set": {
-          "title": "AI persona を切り替え",
-          "switchMessage": "AI persona を「{name}」に切り替えます。chat / heartbeat / command / task すべての session に反映されます。",
-          "unknownMessage": "不明な skill id \"{id}\" を persona にしようとしています。",
-          "clearMessage": "AI persona を解除します (= 通常の汎用 AI として動作)。"
+          "title": "AI のキャラクターを切り替え",
+          "switchMessage": "AI のキャラクターを「{name}」に切り替えます。チャット / HEARTBEAT / コマンド / タスクのすべてのセッションに反映されます。",
+          "unknownMessage": "不明なスキル (ID: {id}) をキャラクターにしようとしています。",
+          "clearMessage": "AI のキャラクターを解除します (通常の AI として動作します)。"
         }
       },
       "styles": {
         "write": {
           "title": "カスタム CSS を全置換",
           "message_plural": {
-            "other": "custom.css の内容を {count} 文字に全置換します。現在の CSS は履歴に保存され、styles.revert で戻せます。"
+            "other": "カスタム CSS (custom.css) の内容を {count} 文字の内容に置き換えます。現在の CSS は編集履歴に保存され、あとから戻せます。"
           },
           "ok": "上書き"
         },
@@ -317,7 +317,7 @@
       "stoppedFailures": "HEARTBEAT を停止しました ({count} 回連続で失敗しました)",
       "sessionTitle": "{time} の HEARTBEAT",
       "intentProposed": "「{label}」の実行を提案しました",
-      "draftNeedsAccount": "accountId が無いので下書きにできません",
+      "draftNeedsAccount": "アカウントが指定されていないので下書きにできません",
       "failedMessage": "⚠ HEARTBEAT に失敗しました (source={source}): {error}",
       "waitingNotConfigured": "HEARTBEAT の接続が設定されていません",
       "waitingNoModel": "HEARTBEAT の接続のモデルが設定されていません",
@@ -338,17 +338,17 @@
       "notAiProvider": "選択された接続は AI プロバイダーではありません",
       "apiKeyMissing": "接続「{name}」の API キーが設定されていません",
       "requestTooLarge": "リクエストが大きすぎます ({size} KB / 上限 {max} KB)。長文は分割するか、不要な履歴を削除してください。",
-      "budgetExceeded": "token 予算 (本日 {budget} tokens) を超えます: 使用済み {spent} + 見込み {estimate}",
+      "budgetExceeded": "トークン予算 (本日 {budget} トークン) を超えます: 使用済み {spent} + 見込み {estimate}",
       "resumeFailed": "ターンを再開できません: {error}",
       "errorContent": "⚠️ {error}",
       "errorContentAfter": "{partial}\n\n⚠️ {error}",
-      "roundLimit": "{partial}\n\n⚠️ tool 呼び出しが上限 ({max} 回) に達しました。",
+      "roundLimit": "{partial}\n\n⚠️ ツール呼び出しが上限 ({max} 回) に達しました。",
       "redirectNotFollowed": "AI プロバイダーがリダイレクト (HTTP {status}) を返しました。{host} へは追従しません。接続の URL を最終的な宛先に直してください",
       "endpointDenied": "AI 接続の URL ({host}) へは送れません: {reason}。内部アドレスやブラウザーが繋がないポートは AI プロバイダーの宛先に使えません",
       "hostNotAllowed": "AI 接続の URL の host ({host}) が、この接続の許可ホストに入っていません。接続の設定で許可ホストに加えてください"
     },
     "backup": {
-      "dbNewer": "このデータベースは、今のアプリより新しい版で作られているため取り込めません。アプリを更新してから取り込んでください",
+      "dbNewer": "このデータベースは、今のアプリより新しい版で作られているため取り込めません。アプリをアップデートしてから取り込んでください",
       "dbIncompatible": "このデータベースは、今のアプリでは開けないため取り込めません",
       "skippedSame": "スキップ (既存と内容が同じ): {items}",
       "restoredRenamed": "別名で復元 (既存と衝突): {items} → {renamed}",
@@ -373,7 +373,7 @@
       "yourFollowRequestAccepted": "フォローリクエストが承認されました",
       "achievementEarned": "実績獲得",
       "login": "ログイン検知",
-      "pollEnded": "投票終了",
+      "pollEnded": "アンケート終了",
       "generic": "通知",
       "test": "テスト通知",
       "groupTitle_plural": {
@@ -761,7 +761,7 @@
     "postedAtLateNight": "深夜の投稿",
     "postedAt0min0sec": "ジャスト 0 分 0 秒",
     "selfQuote": "セルフ引用",
-    "htl20npm": "TL が速い",
+    "htl20npm": "タイムラインが速い",
     "viewInstanceChart": "インスタンスチャートを見る",
     "outputHelloWorldOnScratchpad": "Hello, World!",
     "open3windows": "3 つのウィンドウ",

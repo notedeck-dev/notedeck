@@ -84,7 +84,7 @@ function buttonByText(text: string): HTMLButtonElement | undefined {
 
 function createCellButton(): HTMLButtonElement | undefined {
   return Array.from(container?.querySelectorAll('button') ?? []).find(
-    (b) => b.getAttribute('aria-label') === '新規フォルダ',
+    (b) => b.getAttribute('aria-label') === '新規フォルダー',
   )
 }
 

@@ -187,8 +187,8 @@ mod tests {
         assert!(d["message"]
             .as_str()
             .unwrap()
-            .starts_with("Deletes noteId `n1`"));
-        assert!(ja(&d, "message").starts_with("noteId `n1` を削除します"));
+            .starts_with("Deletes the note (ID: n1)"));
+        assert!(ja(&d, "message").starts_with("ノート (ID: n1) を削除します"));
         let m = custom("notifications.markRead", &json!({})).unwrap();
         assert_eq!(
             ja(&m, "message"),

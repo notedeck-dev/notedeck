@@ -100,17 +100,17 @@ afterEach(() => {
 describe('DriveItemMenu (#792)', () => {
   it('grid+file: 開く / リネーム / 移動 / 削除', () => {
     mountMenu({ kind: 'file', item: file, context: 'grid' })
-    expect(itemLabels()).toEqual(['開く', 'リネーム', '移動', '削除'])
+    expect(itemLabels()).toEqual(['開く', '名前を変更', '移動', '削除'])
   })
 
   it('grid+folder: 開く / リネーム / 削除（移動なし）', () => {
     mountMenu({ kind: 'folder', item: folder, context: 'grid' })
-    expect(itemLabels()).toEqual(['開く', 'リネーム', '削除'])
+    expect(itemLabels()).toEqual(['開く', '名前を変更', '削除'])
   })
 
   it('detail+file: リネーム / 移動 / 削除（開くなし）', () => {
     mountMenu({ kind: 'file', item: file, context: 'detail' })
-    expect(itemLabels()).toEqual(['リネーム', '移動', '削除'])
+    expect(itemLabels()).toEqual(['名前を変更', '移動', '削除'])
   })
 
   it('削除項目は danger スタイル', () => {
@@ -129,12 +129,12 @@ describe('DriveItemMenu (#792)', () => {
 
   it('リネームは kind に応じて useDriveActions を呼ぶ', () => {
     mountMenu({ kind: 'folder', item: folder, context: 'grid' })
-    clickItem('リネーム')
+    clickItem('名前を変更')
     expect(renameFolderMock).toHaveBeenCalledWith('acc1', folder)
     app?.unmount()
     container?.remove()
     mountMenu({ kind: 'file', item: file, context: 'grid' })
-    clickItem('リネーム')
+    clickItem('名前を変更')
     expect(renameFileMock).toHaveBeenCalledWith('acc1', file)
   })
 

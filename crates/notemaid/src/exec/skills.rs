@@ -699,7 +699,7 @@ mod tests {
         assert_eq!(pv["diff"]["new"], "# 見出し\n\n既存の本文\n追記した行");
         assert_eq!(
             pv["message"],
-            "Appends 5 characters to the body of A. The frontmatter is left untouched."
+            "Appends 5 characters to the body of A. Settings such as its name and mode are left untouched."
         );
         assert_eq!(
             pv["i18n"]["message"]["key"],

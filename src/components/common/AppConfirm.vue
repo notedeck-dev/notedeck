@@ -202,7 +202,7 @@ useNativeDialog(dialogRef, visible, {
               :class="options.type === 'danger' ? $style.btnDanger : $style.btnOk"
               @click="accept"
             >
-              {{ options.okLabel || 'OK' }}
+              {{ options.okLabel || i18n.ts._common.ok }}
             </button>
           </template>
         </div>
