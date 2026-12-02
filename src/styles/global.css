@@ -710,6 +710,15 @@ dialog._nativeDialog[open] {
   cursor: not-allowed;
 }
 
+/* 無効なときのカーソルの規約は 2 つ: ボタンは not-allowed、メニューの項目
+   (._popupItem と各部品のメニュー項目) は default。素の <button> が部品側の
+   cursor: pointer を無効のときも引きずらないよう、既定を not-allowed にする。
+   メニュー項目は `.x:disabled { cursor: default }` (クラス + 擬似クラス) で
+   これに勝つ */
+button:disabled {
+  cursor: not-allowed;
+}
+
 /* フォーカスリングは transition を持たない。キーボード操作でフォーカスが
    移った瞬間に見えている必要があるため (フェードインするリングは
    移動中インジケータが無い状態を作る) */
