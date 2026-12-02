@@ -116,10 +116,7 @@ async function onClick() {
   } catch (e) {
     const err = AppError.from(e)
     console.error('[follow:toggle]', err.code, err.message)
-    toast.show(
-      i18n.tsx._mkFollowButton.failed({ code: err.displayCode }),
-      'error',
-    )
+    toast.show(i18n.tsx._mkFollowButton.failed({ hint: err.hint }), 'error')
   } finally {
     loading.value = false
   }

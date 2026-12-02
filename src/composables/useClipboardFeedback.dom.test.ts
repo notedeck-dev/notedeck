@@ -2,7 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n'
 import { useToast } from '@/stores/toast'
-import { copyWithToast, writeClipboardText } from './useClipboardFeedback'
+import {
+  copyWithToast,
+  useClipboardFeedback,
+  writeClipboardText,
+} from './useClipboardFeedback'
 
 function stubClipboard(writeText: (text: string) => Promise<void>) {
   Object.defineProperty(navigator, 'clipboard', {
@@ -39,15 +43,29 @@ describe('copyWithToast', () => {
     stubClipboard(vi.fn().mockRejectedValue(new Error('denied')))
     document.execCommand = vi.fn().mockReturnValue(false)
     expect(await copyWithToast('abc')).toBe(false)
-    expect(show).toHaveBeenCalledWith(
-      i18n.ts._useClipboardFeedback.copyFailed,
-      'error',
-    )
+    expect(show).toHaveBeenCalledWith(i18n.ts._common.copyFailed, 'error')
   })
 
   it('clipboard API が拒まれても execCommand で写せれば成功', async () => {
     stubClipboard(vi.fn().mockRejectedValue(new Error('denied')))
     document.execCommand = vi.fn().mockReturnValue(true)
     expect(await writeClipboardText('abc')).toBe(true)
+  })
+
+  it('copyToClipboard: 書けたときだけ copied を立てる', async () => {
+    stubClipboard(vi.fn().mockResolvedValue(undefined))
+    const { copied, copyToClipboard } = useClipboardFeedback()
+    expect(await copyToClipboard('abc')).toBe(true)
+    expect(copied.value).toBe(true)
+    expect(show).not.toHaveBeenCalled()
+  })
+
+  it('copyToClipboard: 書けなかったら copied を立てずエラーを出す', async () => {
+    stubClipboard(vi.fn().mockRejectedValue(new Error('denied')))
+    document.execCommand = vi.fn().mockReturnValue(false)
+    const { copied, copyToClipboard } = useClipboardFeedback()
+    expect(await copyToClipboard('abc')).toBe(false)
+    expect(copied.value).toBe(false)
+    expect(show).toHaveBeenCalledWith(i18n.ts._common.copyFailed, 'error')
   })
 })

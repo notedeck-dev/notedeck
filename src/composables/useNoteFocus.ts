@@ -1,13 +1,13 @@
 import type { ShallowRef } from 'vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import type { NormalizedNote } from '@/adapters/types'
+import { copyWithToast } from '@/composables/useClipboardFeedback'
 import { i18n } from '@/i18n'
 import { type VariantKey, variantKeyOf } from '@/services/noteKey'
 import { getNoteShareUrl } from '@/services/noteUrl'
 import { useConfirm } from '@/stores/confirm'
 import { useDeckStore } from '@/stores/deck'
 import { usePinnedReactionsStore } from '@/stores/pinnedReactions'
-import { useToast } from '@/stores/toast'
 
 export type NoteAction =
   | 'next'
@@ -186,16 +186,14 @@ export function useNoteFocus(
         const note = getFocusedNote()
         if (note) {
           const url = getNoteShareUrl(note)
-          navigator.clipboard.writeText(url).catch(() => undefined)
-          useToast().show(i18n.ts._useNoteFocus.linkCopied, 'info')
+          void copyWithToast(url, i18n.ts._useNoteFocus.linkCopied)
         }
         break
       }
       case 'copy-content': {
         const note = getFocusedNote()
         if (note?.text) {
-          navigator.clipboard.writeText(note.text).catch(() => undefined)
-          useToast().show(i18n.ts._useNoteFocus.contentCopied, 'info')
+          void copyWithToast(note.text, i18n.ts._useNoteFocus.contentCopied)
         }
         break
       }

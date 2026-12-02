@@ -390,8 +390,6 @@ export interface Locale {
     readonly "rename": string
     /** デフォルトに戻す */
     readonly "resetToDefault": string
-    /** すべてデフォルトに戻す */
-    readonly "resetAll": string
     /** 編集 */
     readonly "edit": string
     /** 追加 */
@@ -534,8 +532,8 @@ export interface Locale {
     readonly "reply": string
     /** 通報 */
     readonly "report": string
-    /** 通報に失敗しました ({code}) */
-    readonly "reportFailed": ParameterizedString<'code'>
+    /** 通報に失敗しました。{hint} */
+    readonly "reportFailed": ParameterizedString<'hint'>
     /** 通報理由を入力... */
     readonly "reportReasonPlaceholder": string
     /** @{username} を通報 */
@@ -632,8 +630,8 @@ export interface Locale {
   readonly "_galleryDetailContent": {
     /** いいね */
     readonly "like": string
-    /** いいねに失敗しました ({code}) */
-    readonly "likeFailed": ParameterizedString<'code'>
+    /** いいねに失敗しました。{hint} */
+    readonly "likeFailed": ParameterizedString<'hint'>
   }
   readonly "_galleryItemMenu": {
     /** 開く */
@@ -966,6 +964,8 @@ export interface Locale {
   readonly "_mkReactionUsersPopup": {
     /** この絵文字をミュート */
     readonly "muteEmoji": string
+    /** ユーザーを取得できませんでした。{hint} */
+    readonly "fetchFailed": ParameterizedString<'hint'>
   }
   readonly "_mkUserListItem": {
     /** フォロー中 */
@@ -1028,22 +1028,22 @@ export interface Locale {
     readonly "confirmRemoveFromClip": ParameterizedString<'clip'>
     /** クリップから解除しました */
     readonly "removedFromClip": string
-    /** クリップの解除に失敗しました ({code}) */
-    readonly "removeFromClipFailed": ParameterizedString<'code'>
-    /** クリップへの追加に失敗しました ({code}) */
-    readonly "addToClipFailed": ParameterizedString<'code'>
+    /** クリップの解除に失敗しました。{hint} */
+    readonly "removeFromClipFailed": ParameterizedString<'hint'>
+    /** クリップへの追加に失敗しました。{hint} */
+    readonly "addToClipFailed": ParameterizedString<'hint'>
     /** 新しいクリップを作成 */
     readonly "createClip": string
     /** クリップ名を入力... */
     readonly "clipNamePlaceholder": string
-    /** クリップの作成に失敗しました ({code}) */
-    readonly "createClipFailed": ParameterizedString<'code'>
+    /** クリップの作成に失敗しました。{hint} */
+    readonly "createClipFailed": ParameterizedString<'hint'>
     /** アカウントを選択... */
     readonly "selectAccountPlaceholder": string
     /** クリップを選択... */
     readonly "selectClipPlaceholder": string
-    /** クリップの取得に失敗しました ({code}) */
-    readonly "fetchClipsFailed": ParameterizedString<'code'>
+    /** クリップの取得に失敗しました。{hint} */
+    readonly "fetchClipsFailed": ParameterizedString<'hint'>
   }
   readonly "_noteReactionPickerPopup": {
     /** {account} として */
@@ -1178,8 +1178,8 @@ export interface Locale {
     readonly "deleteRenote": string
     /** リノートを通報 */
     readonly "reportRenote": string
-    /** リノートの削除に失敗しました ({code}) */
-    readonly "deleteFailed": ParameterizedString<'code'>
+    /** リノートの削除に失敗しました。{hint} */
+    readonly "deleteFailed": ParameterizedString<'hint'>
   }
   readonly "_reorderableList": {
     /** 項目なし */
@@ -1928,8 +1928,8 @@ export interface Locale {
     readonly "memoPlaceholder": string
     /** フォロー */
     readonly "following": string
-    /** メモの保存に失敗しました ({code}) */
-    readonly "memoSaveFailed": ParameterizedString<'code'>
+    /** メモの保存に失敗しました。{hint} */
+    readonly "memoSaveFailed": ParameterizedString<'hint'>
   }
   readonly "_userProfileMenu": {
     /** ユーザー指定ノートを作成 */
@@ -1988,8 +1988,8 @@ export interface Locale {
     readonly "noUserAntennas": string
     /** ミュートしました */
     readonly "muted": string
-    /** ミュートに失敗しました ({code}) */
-    readonly "muteFailed": ParameterizedString<'code'>
+    /** ミュートに失敗しました。{hint} */
+    readonly "muteFailed": ParameterizedString<'hint'>
     /** ミュートを解除しました */
     readonly "unmuted": string
     /** ミュート解除 ({date}まで) */
@@ -1998,32 +1998,30 @@ export interface Locale {
     readonly "unmuteExpiryUnknown": string
     /** すでにミュート中です */
     readonly "alreadyMuted": string
-    /** ミュート解除に失敗しました ({code}) */
-    readonly "unmuteFailed": ParameterizedString<'code'>
+    /** ミュート解除に失敗しました。{hint} */
+    readonly "unmuteFailed": ParameterizedString<'hint'>
     /** ブロックしました */
     readonly "blocked": string
-    /** ブロックに失敗しました ({code}) */
-    readonly "blockFailed": ParameterizedString<'code'>
+    /** ブロックに失敗しました。{hint} */
+    readonly "blockFailed": ParameterizedString<'hint'>
     /** ブロックを解除しました */
     readonly "unblocked": string
-    /** ブロック解除に失敗しました ({code}) */
-    readonly "unblockFailed": ParameterizedString<'code'>
+    /** ブロック解除に失敗しました。{hint} */
+    readonly "unblockFailed": ParameterizedString<'hint'>
     /** リノートをミュートしました */
     readonly "renotesMuted": string
-    /** リノートミュートに失敗しました ({code}) */
-    readonly "renoteMuteFailed": ParameterizedString<'code'>
+    /** リノートミュートに失敗しました。{hint} */
+    readonly "renoteMuteFailed": ParameterizedString<'hint'>
     /** リノートのミュートを解除しました */
     readonly "renotesUnmuted": string
-    /** リノートミュート解除に失敗しました ({code}) */
-    readonly "renoteUnmuteFailed": ParameterizedString<'code'>
+    /** リノートミュート解除に失敗しました。{hint} */
+    readonly "renoteUnmuteFailed": ParameterizedString<'hint'>
     /** フォロワーを解除しました */
     readonly "followerInvalidated": string
-    /** フォロワー解除に失敗しました ({code}) */
-    readonly "invalidateFollowerFailed": ParameterizedString<'code'>
-    /** 通報に失敗しました ({code}) */
-    readonly "reportFailed": ParameterizedString<'code'>
-    /** コピーに失敗しました */
-    readonly "copyFailed": string
+    /** フォロワー解除に失敗しました。{hint} */
+    readonly "invalidateFollowerFailed": ParameterizedString<'hint'>
+    /** 通報に失敗しました。{hint} */
+    readonly "reportFailed": ParameterizedString<'hint'>
     /** ユーザー名をコピーしました */
     readonly "usernameCopied": string
     /** プロフィール URL をコピーしました */
@@ -2032,30 +2030,30 @@ export interface Locale {
     readonly "rssUrlCopied": string
     /** 埋め込みコードをコピーしました */
     readonly "embedCodeCopied": string
-    /** リストの取得に失敗しました ({code}) */
-    readonly "fetchListsFailed": ParameterizedString<'code'>
+    /** リストの取得に失敗しました。{hint} */
+    readonly "fetchListsFailed": ParameterizedString<'hint'>
     /** リストに追加しました */
     readonly "addedToList": string
-    /** リストへの追加に失敗しました ({code}) */
-    readonly "addToListFailed": ParameterizedString<'code'>
+    /** リストへの追加に失敗しました。{hint} */
+    readonly "addToListFailed": ParameterizedString<'hint'>
     /** タイムラインに返信を含めます */
     readonly "withRepliesOn": string
     /** タイムラインに返信を含めません */
     readonly "withRepliesOff": string
-    /** 設定の更新に失敗しました ({code}) */
-    readonly "updateSettingsFailed": ParameterizedString<'code'>
+    /** 設定の更新に失敗しました。{hint} */
+    readonly "updateSettingsFailed": ParameterizedString<'hint'>
     /** 投稿を通知します */
     readonly "notifyOn": string
     /** 投稿を通知しません */
     readonly "notifyOff": string
-    /** アンテナの取得に失敗しました ({code}) */
-    readonly "fetchAntennasFailed": ParameterizedString<'code'>
+    /** アンテナの取得に失敗しました。{hint} */
+    readonly "fetchAntennasFailed": ParameterizedString<'hint'>
     /** すでに追加されています */
     readonly "alreadyAdded": string
     /** {name} に追加しました */
     readonly "addedToAntenna": ParameterizedString<'name'>
-    /** アンテナへの追加に失敗しました ({code}) */
-    readonly "addToAntennaFailed": ParameterizedString<'code'>
+    /** アンテナへの追加に失敗しました。{hint} */
+    readonly "addToAntennaFailed": ParameterizedString<'hint'>
     /** {acct} の検索 */
     readonly "searchColumnName": ParameterizedString<'acct'>
   }
@@ -2138,12 +2136,12 @@ export interface Locale {
   readonly "_clipDetailContent": {
     /** クリップにノートがありません */
     readonly "empty": string
-    /** リアクションに失敗しました ({code}) */
-    readonly "reactionFailed": ParameterizedString<'code'>
-    /** 投票に失敗しました ({code}) */
-    readonly "voteFailed": ParameterizedString<'code'>
-    /** お気に入り操作に失敗しました ({code}) */
-    readonly "favoriteFailed": ParameterizedString<'code'>
+    /** リアクションに失敗しました。{hint} */
+    readonly "reactionFailed": ParameterizedString<'hint'>
+    /** 投票に失敗しました。{hint} */
+    readonly "voteFailed": ParameterizedString<'hint'>
+    /** お気に入り操作に失敗しました。{hint} */
+    readonly "favoriteFailed": ParameterizedString<'hint'>
     /** お気に入り */
     readonly "favorite": string
   }
@@ -2274,8 +2272,8 @@ export interface Locale {
     readonly "members_plural": PluralString<'count'>
     /** メンバーがいません */
     readonly "noMembers": string
-    /** お気に入り操作に失敗しました ({code}) */
-    readonly "favoriteFailed": ParameterizedString<'code'>
+    /** お気に入り操作に失敗しました。{hint} */
+    readonly "favoriteFailed": ParameterizedString<'hint'>
     /** お気に入り */
     readonly "favorite": string
   }
@@ -2342,8 +2340,8 @@ export interface Locale {
   readonly "_pageDetailContent": {
     /** いいね */
     readonly "like": string
-    /** いいねに失敗しました ({code}) */
-    readonly "likeFailed": ParameterizedString<'code'>
+    /** いいねに失敗しました。{hint} */
+    readonly "likeFailed": ParameterizedString<'hint'>
   }
   readonly "_pageEditContent": {
     /** タイトル */
@@ -2378,8 +2376,8 @@ export interface Locale {
     readonly "showSource": string
     /** いいね */
     readonly "like": string
-    /** いいねに失敗しました ({code}) */
-    readonly "likeFailed": ParameterizedString<'code'>
+    /** いいねに失敗しました。{hint} */
+    readonly "likeFailed": ParameterizedString<'hint'>
   }
   readonly "_playEditContent": {
     /** タイトル */
@@ -2538,8 +2536,8 @@ export interface Locale {
     readonly "tabAchievements": string
     /** プロフィールを編集 */
     readonly "editProfile": string
-    /** ピン留めの変更に失敗しました ({code}) */
-    readonly "pinFailed": ParameterizedString<'code'>
+    /** ピン留めの変更に失敗しました。{hint} */
+    readonly "pinFailed": ParameterizedString<'hint'>
   }
   readonly "_widgetEditContent": {
     /** 自動実行: 有効 (クリックで切り替え) */
@@ -3490,8 +3488,6 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "select": string
     /** アップロード */
     readonly "upload": string
-    /** アップロードに失敗しました ({code}) */
-    readonly "uploadFailed": ParameterizedString<'code'>
     /** このフォルダーは空です */
     readonly "empty": string
     /** このフォルダーの選択を解除 */
@@ -3584,8 +3580,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "accept": string
     /** 拒否 */
     readonly "reject": string
-    /** 操作に失敗しました ({code}) */
-    readonly "followRequestFailed": ParameterizedString<'code'>
+    /** 操作に失敗しました。{hint} */
+    readonly "followRequestFailed": ParameterizedString<'hint'>
     /** 心当たりがない場合は{link}を通じてアクセストークンを削除してください。 */
     readonly "createTokenWarning": ParameterizedString<'link'>
     /** アクセストークンの管理 */
@@ -3888,10 +3884,10 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "createNew": ParameterizedString<'label'>
     /** {label}が見つかりません */
     readonly "notFound": ParameterizedString<'label'>
-    /** {label}を取得できませんでした ({code}) */
-    readonly "fetchFailed": ParameterizedString<'code' | 'label'>
-    /** {label}の作成に失敗しました ({code}) */
-    readonly "createFailed": ParameterizedString<'code' | 'label'>
+    /** {label}を取得できませんでした。{hint} */
+    readonly "fetchFailed": ParameterizedString<'hint' | 'label'>
+    /** {label}の作成に失敗しました。{hint} */
+    readonly "createFailed": ParameterizedString<'hint' | 'label'>
     /** アカウントなし */
     readonly "noAccount": string
     /** ゲストアカウントではこのカラムを使えません */
@@ -4000,8 +3996,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "empty": string
     /** 既読にする */
     readonly "markAsRead": string
-    /** 既読にできませんでした ({code}) */
-    readonly "markAsReadFailed": ParameterizedString<'code'>
+    /** 既読にできませんでした。{hint} */
+    readonly "markAsReadFailed": ParameterizedString<'hint'>
   }
   readonly "_deckApiConsoleColumn": {
     /** パラメーター (JSON) */
@@ -4062,8 +4058,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "messagePlaceholder": string
     /** 未読 */
     readonly "unread": string
-    /** 操作に失敗しました ({code}) */
-    readonly "failed": ParameterizedString<'code'>
+    /** 操作に失敗しました。{hint} */
+    readonly "failed": ParameterizedString<'hint'>
   }
   readonly "_deckColumnsArea": {
     /** カラムがありません */
@@ -4151,8 +4147,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "noSentRequests": string
     /** フォローリクエストはありません */
     readonly "noRequests": string
-    /** 操作に失敗しました ({code}) */
-    readonly "failed": ParameterizedString<'code'>
+    /** 操作に失敗しました。{hint} */
+    readonly "failed": ParameterizedString<'hint'>
   }
   readonly "_deckGalleryColumn": {
     /** ギャラリーの投稿がありません */
@@ -5211,12 +5207,10 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "incompatibleTitle": string
   }
   readonly "_columnEmptyState": {
-    /** サーバーに接続できません。ネットワークを確認してください。 */
-    readonly "networkError": string
     /** サーバーのレート制限中です。しばらく待ってから再試行します */
     readonly "rateLimited": string
-    /** 読み込みに失敗しました ({code}) */
-    readonly "loadFailed": ParameterizedString<'code'>
+    /** 読み込みに失敗しました。{hint} */
+    readonly "loadFailed": ParameterizedString<'hint'>
     /** 情報 */
     readonly "defaultSubject": string
   }
@@ -5278,24 +5272,24 @@ AI プロバイダーの API キーを登録すると使えるようになりま
   readonly "_useColumnSetup": {
     /** このアカウントでは操作できません (未ログイン) */
     readonly "notLoggedIn": string
-    /** サーバーに接続できません ({code}) */
-    readonly "connectFailed": ParameterizedString<'code'>
-    /** リアクションに失敗しました ({code}) */
-    readonly "reactionFailed": ParameterizedString<'code'>
-    /** 投票に失敗しました ({code}) */
-    readonly "voteFailed": ParameterizedString<'code'>
-    /** リノートに失敗しました ({code}) */
-    readonly "renoteFailed": ParameterizedString<'code'>
-    /** ノートの削除に失敗しました ({code}) */
-    readonly "deleteFailed": ParameterizedString<'code'>
+    /** サーバーの情報を取得できませんでした。{hint} */
+    readonly "connectFailed": ParameterizedString<'hint'>
+    /** リアクションに失敗しました。{hint} */
+    readonly "reactionFailed": ParameterizedString<'hint'>
+    /** 投票に失敗しました。{hint} */
+    readonly "voteFailed": ParameterizedString<'hint'>
+    /** リノートに失敗しました。{hint} */
+    readonly "renoteFailed": ParameterizedString<'hint'>
+    /** ノートの削除に失敗しました。{hint} */
+    readonly "deleteFailed": ParameterizedString<'hint'>
     /** お気に入り解除 */
     readonly "unfavoriteTitle": string
     /** このノートは既にお気に入りに追加されています。お気に入りを解除しますか？ */
     readonly "confirmUnfavorite": string
-    /** お気に入り解除に失敗しました ({code}) */
-    readonly "unfavoriteFailed": ParameterizedString<'code'>
-    /** お気に入りへの追加に失敗しました ({code}) */
-    readonly "favoriteFailed": ParameterizedString<'code'>
+    /** お気に入り解除に失敗しました。{hint} */
+    readonly "unfavoriteFailed": ParameterizedString<'hint'>
+    /** お気に入りへの追加に失敗しました。{hint} */
+    readonly "favoriteFailed": ParameterizedString<'hint'>
   }
   readonly "_useCrossAccountNoteActions": {
     /** このアカウントでは操作できません (未ログイン) */
@@ -5312,14 +5306,14 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "confirmUnreact": ParameterizedString<'account'>
     /** {account} のリアクションを解除しました */
     readonly "unreacted": ParameterizedString<'account'>
-    /** リアクションの解除に失敗しました ({code}) */
-    readonly "unreactFailed": ParameterizedString<'code'>
-    /** リアクションに失敗しました ({code}) */
-    readonly "reactionFailed": ParameterizedString<'code'>
+    /** リアクションの解除に失敗しました。{hint} */
+    readonly "unreactFailed": ParameterizedString<'hint'>
+    /** リアクションに失敗しました。{hint} */
+    readonly "reactionFailed": ParameterizedString<'hint'>
     /** {account} でリノートしました */
     readonly "renoted": ParameterizedString<'account'>
-    /** リノートに失敗しました ({code}) */
-    readonly "renoteFailed": ParameterizedString<'code'>
+    /** リノートに失敗しました。{hint} */
+    readonly "renoteFailed": ParameterizedString<'hint'>
   }
   readonly "_useCrossAccountNotes": {
     /** 新着が多すぎるため一部をスキップしました */
@@ -5332,6 +5326,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "folderNotEmpty": string
     /** 使用できないファイル名です */
     readonly "invalidFileName": string
+    /** ドライブの操作に失敗しました。{hint} */
+    readonly "failed": ParameterizedString<'hint'>
     /** フォルダー名 */
     readonly "folderNamePlaceholder": string
     /** フォルダー名を変更 */
@@ -5368,14 +5364,14 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "renameTitle": ParameterizedString<'label'>
     /** {label}名を変更しました */
     readonly "renamed": ParameterizedString<'label'>
-    /** {label}名の変更に失敗しました ({code}) */
-    readonly "renameFailed": ParameterizedString<'code' | 'label'>
+    /** {label}名の変更に失敗しました。{hint} */
+    readonly "renameFailed": ParameterizedString<'hint' | 'label'>
     /** この{label}をサーバーから削除しますか？この操作は取り消せません。 */
     readonly "confirmDelete": ParameterizedString<'label'>
     /** {label}を削除しました */
     readonly "deleted": ParameterizedString<'label'>
-    /** {label}の削除に失敗しました ({code}) */
-    readonly "deleteFailed": ParameterizedString<'code' | 'label'>
+    /** {label}の削除に失敗しました。{hint} */
+    readonly "deleteFailed": ParameterizedString<'hint' | 'label'>
   }
   readonly "_useLoginPrompt": {
     /** 再ログインすると操作できます */
@@ -5410,10 +5406,6 @@ AI プロバイダーの API キーを登録すると使えるようになりま
   readonly "_useNoteColumn": {
     /** 新着が多すぎるため一部をスキップしました */
     readonly "overflowSkipped": string
-  }
-  readonly "_useClipboardFeedback": {
-    /** コピーできませんでした */
-    readonly "copyFailed": string
   }
   readonly "_useNoteFocus": {
     /** このノートを削除しますか？ */
@@ -5468,8 +5460,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "confirmUnfollow": ParameterizedString<'username'>
     /** 解除 */
     readonly "unfollowOk": string
-    /** フォローの操作に失敗しました ({code}) */
-    readonly "failed": ParameterizedString<'code'>
+    /** フォローの操作に失敗しました。{hint} */
+    readonly "failed": ParameterizedString<'hint'>
   }
   readonly "_backupCapability": {
     /** ローカル DB と設定のスナップショット */
@@ -6104,6 +6096,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "pluginMetaParseFailed": string
     /** テーマのインストールに失敗しました */
     readonly "themeInstallFailed": string
+    /** 配布元から取得できませんでした。{hint} */
+    readonly "sourceFetchFailed": ParameterizedString<'hint'>
     /** 「{name}」をストアの内容で更新します。
 ストア更新日: {date} / v{version} */
     readonly "updateConfirm": ParameterizedString<'date' | 'name' | 'version'>
@@ -6205,6 +6199,14 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "offlineMode": string
     /** ログインが必要です。アカウントメニューから再ログインしてください。 */
     readonly "authRequired": string
+    /** サーバーに接続できません。ネットワークを確認してください。 */
+    readonly "network": string
+    /** 操作の回数制限に達しました。しばらく待ってからやり直してください。 */
+    readonly "rateLimited": string
+    /** オフラインモード中です。解除すると操作できます。 */
+    readonly "offlineModeHint": string
+    /** エラーコード: {code} */
+    readonly "unknownCode": ParameterizedString<'code'>
   }
   readonly "_restrictedAccess": {
     /** このサーバーは{subject}を公開していません */

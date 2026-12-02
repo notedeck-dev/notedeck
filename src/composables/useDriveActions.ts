@@ -10,7 +10,7 @@ import { commands, unwrap } from '@/utils/tauriInvoke'
 /** move-bulk の maxItems（上流 2026.6.0 で確認済み） */
 const MOVE_BULK_CHUNK_SIZE = 100
 
-/** 既知の Misskey エラーコードの意訳（それ以外は AppError.message をそのまま出す） */
+/** 既知の Misskey エラーコードの意訳（それ以外は共通の案内 `AppError.hint` に落とす） */
 const ERROR_TRANSLATIONS: Record<string, string> = {
   get RATE_LIMIT_EXCEEDED() {
     return i18n.ts._useDriveActions.rateLimitExceeded
@@ -23,9 +23,12 @@ const ERROR_TRANSLATIONS: Record<string, string> = {
   },
 }
 
-function errorMessage(e: unknown): string {
+export function driveErrorMessage(e: unknown): string {
   const appErr = AppError.from(e)
-  return ERROR_TRANSLATIONS[appErr.displayCode] ?? appErr.message
+  return (
+    ERROR_TRANSLATIONS[appErr.displayCode] ??
+    i18n.tsx._useDriveActions.failed({ hint: appErr.hint })
+  )
 }
 
 /**
@@ -64,7 +67,7 @@ export function useDriveActions() {
         parentId: created.parentId ?? null,
       }
     } catch (e) {
-      toast.show(errorMessage(e), 'error')
+      toast.show(driveErrorMessage(e), 'error')
       return null
     }
   }
@@ -86,7 +89,7 @@ export function useDriveActions() {
       unwrap(await commands.apiUpdateDriveFolder(accountId, folder.id, name))
       uiStore.emitDriveFilesChanged(accountId)
     } catch (e) {
-      toast.show(errorMessage(e), 'error')
+      toast.show(driveErrorMessage(e), 'error')
     }
   }
 
@@ -108,7 +111,7 @@ export function useDriveActions() {
       unwrap(await commands.apiDeleteDriveFolder(accountId, folder.id))
       uiStore.emitDriveFilesChanged(accountId)
     } catch (e) {
-      toast.show(errorMessage(e), 'error')
+      toast.show(driveErrorMessage(e), 'error')
     }
   }
 
@@ -131,7 +134,7 @@ export function useDriveActions() {
       )
       uiStore.emitDriveFilesChanged(accountId)
     } catch (e) {
-      toast.show(errorMessage(e), 'error')
+      toast.show(driveErrorMessage(e), 'error')
     }
   }
 
@@ -153,7 +156,7 @@ export function useDriveActions() {
       }
       return true
     } catch (e) {
-      toast.show(errorMessage(e), 'error')
+      toast.show(driveErrorMessage(e), 'error')
       return false
     } finally {
       uiStore.emitDriveFilesChanged(accountId)
@@ -178,7 +181,7 @@ export function useDriveActions() {
       uiStore.emitDriveFilesChanged(accountId)
       return true
     } catch (e) {
-      toast.show(errorMessage(e), 'error')
+      toast.show(driveErrorMessage(e), 'error')
       return false
     }
   }

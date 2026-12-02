@@ -97,7 +97,7 @@ export function useEntityCrud(type: EntityType, getColumn: () => DeckColumn) {
       toast.show(
         i18n.tsx._useEntityCrud.renameFailed({
           label: config.label,
-          code: err.displayCode,
+          hint: err.hint,
         }),
         'error',
       )
@@ -139,7 +139,7 @@ export function useEntityCrud(type: EntityType, getColumn: () => DeckColumn) {
       toast.show(
         i18n.tsx._useEntityCrud.deleteFailed({
           label: config.label,
-          code: err.displayCode,
+          hint: err.hint,
         }),
         'error',
       )

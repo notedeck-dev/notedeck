@@ -300,7 +300,7 @@ async function copyImage() {
     if (await writeClipboardText(url)) {
       toast.show(i18n.ts._mkMediaLightbox.copyImageFallback, 'warning')
     } else {
-      toast.show(i18n.ts._useClipboardFeedback.copyFailed, 'error')
+      toast.show(i18n.ts._common.copyFailed, 'error')
     }
   }
   menuRef.value?.close()

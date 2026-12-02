@@ -211,7 +211,6 @@ _common:
   saved: "保存しました"
   rename: "名前を変更"
   resetToDefault: "デフォルトに戻す"
-  resetAll: "すべてデフォルトに戻す"
   edit: "編集"
   add: "追加"
   send: "送信"
@@ -283,7 +282,7 @@ _common:
   renotes: "リノート"
   reply: "返信"
   report: "通報"
-  reportFailed: "通報に失敗しました ({code})"
+  reportFailed: "通報に失敗しました。{hint}"
   reportReasonPlaceholder: "通報理由を入力..."
   reportUser: "@{username} を通報"
   reported: "通報しました"
@@ -339,7 +338,7 @@ _formNumber:
 
 _galleryDetailContent:
   like: "いいね"
-  likeFailed: "いいねに失敗しました ({code})"
+  likeFailed: "いいねに失敗しました。{hint}"
 
 _galleryItemMenu:
   open: "開く"
@@ -535,6 +534,7 @@ _mkReactionPicker:
 
 _mkReactionUsersPopup:
   muteEmoji: "この絵文字をミュート"
+  fetchFailed: "ユーザーを取得できませんでした。{hint}"
 
 _mkUserListItem:
   following: "フォロー中"
@@ -569,14 +569,14 @@ _noteMoreMenu:
   removeFromClipTitle: "クリップ解除"
   confirmRemoveFromClip: "このノートは既に「{clip}」にクリップされています。クリップを解除しますか？"
   removedFromClip: "クリップから解除しました"
-  removeFromClipFailed: "クリップの解除に失敗しました ({code})"
-  addToClipFailed: "クリップへの追加に失敗しました ({code})"
+  removeFromClipFailed: "クリップの解除に失敗しました。{hint}"
+  addToClipFailed: "クリップへの追加に失敗しました。{hint}"
   createClip: "新しいクリップを作成"
   clipNamePlaceholder: "クリップ名を入力..."
-  createClipFailed: "クリップの作成に失敗しました ({code})"
+  createClipFailed: "クリップの作成に失敗しました。{hint}"
   selectAccountPlaceholder: "アカウントを選択..."
   selectClipPlaceholder: "クリップを選択..."
-  fetchClipsFailed: "クリップの取得に失敗しました ({code})"
+  fetchClipsFailed: "クリップの取得に失敗しました。{hint}"
 
 _noteReactionPickerPopup:
   actingAs: "{account} として"
@@ -652,7 +652,7 @@ _renoteMoreMenu:
   copyLink: "リノートのリンクをコピー"
   deleteRenote: "リノート削除"
   reportRenote: "リノートを通報"
-  deleteFailed: "リノートの削除に失敗しました ({code})"
+  deleteFailed: "リノートの削除に失敗しました。{hint}"
 
 _reorderableList:
   empty: "項目なし"
@@ -1056,7 +1056,7 @@ _userProfileHero:
   memoHeading: "メモ (自分のみ)"
   memoPlaceholder: "このユーザーへのメモを追加..."
   following: "フォロー"
-  memoSaveFailed: "メモの保存に失敗しました ({code})"
+  memoSaveFailed: "メモの保存に失敗しました。{hint}"
 
 _userProfileMenu:
   composeToUser: "ユーザー指定ノートを作成"
@@ -1087,40 +1087,39 @@ _userProfileMenu:
   noLists: "リストがありません"
   noUserAntennas: "ユーザーソースのアンテナがありません"
   muted: "ミュートしました"
-  muteFailed: "ミュートに失敗しました ({code})"
+  muteFailed: "ミュートに失敗しました。{hint}"
   unmuted: "ミュートを解除しました"
   unmuteUntil: "ミュート解除 ({date}まで)"
   unmuteExpiryUnknown: "ミュート解除 (期限は不明)"
   alreadyMuted: "すでにミュート中です"
-  unmuteFailed: "ミュート解除に失敗しました ({code})"
+  unmuteFailed: "ミュート解除に失敗しました。{hint}"
   blocked: "ブロックしました"
-  blockFailed: "ブロックに失敗しました ({code})"
+  blockFailed: "ブロックに失敗しました。{hint}"
   unblocked: "ブロックを解除しました"
-  unblockFailed: "ブロック解除に失敗しました ({code})"
+  unblockFailed: "ブロック解除に失敗しました。{hint}"
   renotesMuted: "リノートをミュートしました"
-  renoteMuteFailed: "リノートミュートに失敗しました ({code})"
+  renoteMuteFailed: "リノートミュートに失敗しました。{hint}"
   renotesUnmuted: "リノートのミュートを解除しました"
-  renoteUnmuteFailed: "リノートミュート解除に失敗しました ({code})"
+  renoteUnmuteFailed: "リノートミュート解除に失敗しました。{hint}"
   followerInvalidated: "フォロワーを解除しました"
-  invalidateFollowerFailed: "フォロワー解除に失敗しました ({code})"
-  reportFailed: "通報に失敗しました ({code})"
-  copyFailed: "コピーに失敗しました"
+  invalidateFollowerFailed: "フォロワー解除に失敗しました。{hint}"
+  reportFailed: "通報に失敗しました。{hint}"
   usernameCopied: "ユーザー名をコピーしました"
   profileUrlCopied: "プロフィール URL をコピーしました"
   rssUrlCopied: "RSS の URL をコピーしました"
   embedCodeCopied: "埋め込みコードをコピーしました"
-  fetchListsFailed: "リストの取得に失敗しました ({code})"
+  fetchListsFailed: "リストの取得に失敗しました。{hint}"
   addedToList: "リストに追加しました"
-  addToListFailed: "リストへの追加に失敗しました ({code})"
+  addToListFailed: "リストへの追加に失敗しました。{hint}"
   withRepliesOn: "タイムラインに返信を含めます"
   withRepliesOff: "タイムラインに返信を含めません"
-  updateSettingsFailed: "設定の更新に失敗しました ({code})"
+  updateSettingsFailed: "設定の更新に失敗しました。{hint}"
   notifyOn: "投稿を通知します"
   notifyOff: "投稿を通知しません"
-  fetchAntennasFailed: "アンテナの取得に失敗しました ({code})"
+  fetchAntennasFailed: "アンテナの取得に失敗しました。{hint}"
   alreadyAdded: "すでに追加されています"
   addedToAntenna: "{name} に追加しました"
-  addToAntennaFailed: "アンテナへの追加に失敗しました ({code})"
+  addToAntennaFailed: "アンテナへの追加に失敗しました。{hint}"
   searchColumnName: "{acct} の検索"
 
 _notFoundPage:
@@ -1169,9 +1168,9 @@ _backupContent:
 
 _clipDetailContent:
   empty: "クリップにノートがありません"
-  reactionFailed: "リアクションに失敗しました ({code})"
-  voteFailed: "投票に失敗しました ({code})"
-  favoriteFailed: "お気に入り操作に失敗しました ({code})"
+  reactionFailed: "リアクションに失敗しました。{hint}"
+  voteFailed: "投票に失敗しました。{hint}"
+  favoriteFailed: "お気に入り操作に失敗しました。{hint}"
   favorite: "お気に入り"
 
 _connectionsContent:
@@ -1246,7 +1245,7 @@ _listDetailContent:
   members_plural:
     other: "{count} メンバー"
   noMembers: "メンバーがいません"
-  favoriteFailed: "お気に入り操作に失敗しました ({code})"
+  favoriteFailed: "お気に入り操作に失敗しました。{hint}"
   favorite: "お気に入り"
 
 _memoEditorContent:
@@ -1286,7 +1285,7 @@ _notificationInspectorContent:
 
 _pageDetailContent:
   like: "いいね"
-  likeFailed: "いいねに失敗しました ({code})"
+  likeFailed: "いいねに失敗しました。{hint}"
 
 _pageEditContent:
   title: "タイトル"
@@ -1308,7 +1307,7 @@ _petSection:
 _playDetailContent:
   showSource: "ソースを表示"
   like: "いいね"
-  likeFailed: "いいねに失敗しました ({code})"
+  likeFailed: "いいねに失敗しました。{hint}"
 
 _playEditContent:
   title: "タイトル"
@@ -1399,7 +1398,7 @@ _userProfileContent:
   tabClips: "クリップ"
   tabAchievements: "実績"
   editProfile: "プロフィールを編集"
-  pinFailed: "ピン留めの変更に失敗しました ({code})"
+  pinFailed: "ピン留めの変更に失敗しました。{hint}"
 
 _widgetEditContent:
   autoRunOnTitle: "自動実行: 有効 (クリックで切り替え)"
@@ -1901,7 +1900,6 @@ _deckDriveColumn:
   root: "ルート"
   select: "選択"
   upload: "アップロード"
-  uploadFailed: "アップロードに失敗しました ({code})"
   empty: "このフォルダーは空です"
   deselectFolder: "このフォルダーの選択を解除"
   selectFolder: "このフォルダーを全選択"
@@ -1957,7 +1955,7 @@ _deckNotificationColumn:
   rejected: "拒否済み"
   accept: "承認"
   reject: "拒否"
-  followRequestFailed: "操作に失敗しました ({code})"
+  followRequestFailed: "操作に失敗しました。{hint}"
   createTokenWarning: "心当たりがない場合は{link}を通じてアクセストークンを削除してください。"
   manageAccessTokens: "アクセストークンの管理"
   openUserProfile: "ユーザープロフィール"
@@ -2125,8 +2123,8 @@ _addColumnDialog:
   create: "作成"
   createNew: "新しい{label}を作成"
   notFound: "{label}が見つかりません"
-  fetchFailed: "{label}を取得できませんでした ({code})"
-  createFailed: "{label}の作成に失敗しました ({code})"
+  fetchFailed: "{label}を取得できませんでした。{hint}"
+  createFailed: "{label}の作成に失敗しました。{hint}"
   noAccount: "アカウントなし"
   guestUnavailable: "ゲストアカウントではこのカラムを使えません"
   loginRequired: "ログインすると利用できます"
@@ -2193,7 +2191,7 @@ _deckAiScriptColumn:
 _deckAnnouncementsColumn:
   empty: "お知らせはありません"
   markAsRead: "既読にする"
-  markAsReadFailed: "既読にできませんでした ({code})"
+  markAsReadFailed: "既読にできませんでした。{hint}"
 
 
 
@@ -2231,7 +2229,7 @@ _deckChatColumn:
   noMatchingMessages: "一致するメッセージがありません"
   messagePlaceholder: "メッセージ..."
   unread: "未読"
-  failed: "操作に失敗しました ({code})"
+  failed: "操作に失敗しました。{hint}"
 
 _deckColumnsArea:
   noColumns: "カラムがありません"
@@ -2281,7 +2279,7 @@ _deckFollowRequestsColumn:
   sent: "送ったリクエスト"
   noSentRequests: "送信中のフォローリクエストはありません"
   noRequests: "フォローリクエストはありません"
-  failed: "操作に失敗しました ({code})"
+  failed: "操作に失敗しました。{hint}"
 
 _deckGalleryColumn:
   empty: "ギャラリーの投稿がありません"
@@ -2854,9 +2852,8 @@ _deepLinkInstall:
   incompatibleTitle: "このプラグインはインストールできません"
 
 _columnEmptyState:
-  networkError: "サーバーに接続できません。ネットワークを確認してください。"
   rateLimited: "サーバーのレート制限中です。しばらく待ってから再試行します"
-  loadFailed: "読み込みに失敗しました ({code})"
+  loadFailed: "読み込みに失敗しました。{hint}"
   defaultSubject: "情報"
 
 _readMarkerDivider:
@@ -2895,15 +2892,15 @@ _useColumnQuery:
 
 _useColumnSetup:
   notLoggedIn: "このアカウントでは操作できません (未ログイン)"
-  connectFailed: "サーバーに接続できません ({code})"
-  reactionFailed: "リアクションに失敗しました ({code})"
-  voteFailed: "投票に失敗しました ({code})"
-  renoteFailed: "リノートに失敗しました ({code})"
-  deleteFailed: "ノートの削除に失敗しました ({code})"
+  connectFailed: "サーバーの情報を取得できませんでした。{hint}"
+  reactionFailed: "リアクションに失敗しました。{hint}"
+  voteFailed: "投票に失敗しました。{hint}"
+  renoteFailed: "リノートに失敗しました。{hint}"
+  deleteFailed: "ノートの削除に失敗しました。{hint}"
   unfavoriteTitle: "お気に入り解除"
   confirmUnfavorite: "このノートは既にお気に入りに追加されています。お気に入りを解除しますか？"
-  unfavoriteFailed: "お気に入り解除に失敗しました ({code})"
-  favoriteFailed: "お気に入りへの追加に失敗しました ({code})"
+  unfavoriteFailed: "お気に入り解除に失敗しました。{hint}"
+  favoriteFailed: "お気に入りへの追加に失敗しました。{hint}"
 
 _useCrossAccountNoteActions:
   notLoggedIn: "このアカウントでは操作できません (未ログイン)"
@@ -2913,10 +2910,10 @@ _useCrossAccountNoteActions:
   unreactTitle: "リアクション解除"
   confirmUnreact: "{account} は既にこのノートにリアクションしています。リアクションを解除しますか？"
   unreacted: "{account} のリアクションを解除しました"
-  unreactFailed: "リアクションの解除に失敗しました ({code})"
-  reactionFailed: "リアクションに失敗しました ({code})"
+  unreactFailed: "リアクションの解除に失敗しました。{hint}"
+  reactionFailed: "リアクションに失敗しました。{hint}"
   renoted: "{account} でリノートしました"
-  renoteFailed: "リノートに失敗しました ({code})"
+  renoteFailed: "リノートに失敗しました。{hint}"
 
 _useCrossAccountNotes:
   overflowSkipped: "新着が多すぎるため一部をスキップしました"
@@ -2925,6 +2922,7 @@ _useDriveActions:
   rateLimitExceeded: "フォルダー作成の回数制限に達しました。しばらく待ってからやり直してください"
   folderNotEmpty: "フォルダーが空ではないため削除できません"
   invalidFileName: "使用できないファイル名です"
+  failed: "ドライブの操作に失敗しました。{hint}"
   folderNamePlaceholder: "フォルダー名"
   renameFolder: "フォルダー名を変更"
   deleteFolderTitle: "フォルダーを削除"
@@ -2945,10 +2943,10 @@ _useEntityCrud:
   antenna: "アンテナ"
   renameTitle: "{label}名を変更"
   renamed: "{label}名を変更しました"
-  renameFailed: "{label}名の変更に失敗しました ({code})"
+  renameFailed: "{label}名の変更に失敗しました。{hint}"
   confirmDelete: "この{label}をサーバーから削除しますか？この操作は取り消せません。"
   deleted: "{label}を削除しました"
-  deleteFailed: "{label}の削除に失敗しました ({code})"
+  deleteFailed: "{label}の削除に失敗しました。{hint}"
 
 _useLoginPrompt:
   reloginToContinue: "再ログインすると操作できます"
@@ -2974,8 +2972,6 @@ _useMfmInsert:
 _useNoteColumn:
   overflowSkipped: "新着が多すぎるため一部をスキップしました"
 
-_useClipboardFeedback:
-  copyFailed: "コピーできませんでした"
 
 _useNoteFocus:
   confirmDelete: "このノートを削除しますか？"
@@ -3009,7 +3005,7 @@ _mkFollowButton:
   follow: "フォロー"
   confirmUnfollow: "@{username} のフォローを解除しますか？"
   unfollowOk: "解除"
-  failed: "フォローの操作に失敗しました ({code})"
+  failed: "フォローの操作に失敗しました。{hint}"
 
 _backupCapability:
   targetsBoth: "ローカル DB と設定のスナップショット"
@@ -3371,6 +3367,7 @@ _misstore:
   hashMismatch: "ハッシュが一致しません。ソースが改ざんされている可能性があります"
   pluginMetaParseFailed: "プラグインのメタデータを読み取れませんでした"
   themeInstallFailed: "テーマのインストールに失敗しました"
+  sourceFetchFailed: "配布元から取得できませんでした。{hint}"
   updateConfirm: "「{name}」をストアの内容で更新します。\nストア更新日: {date} / v{version}"
   newPermissions: "新しい権限: {permissions}"
   updateWidget: "ウィジェットを更新"
@@ -3430,6 +3427,10 @@ _useVault:
 _errors:
   offlineMode: "オフラインモード中です"
   authRequired: "ログインが必要です。アカウントメニューから再ログインしてください。"
+  network: "サーバーに接続できません。ネットワークを確認してください。"
+  rateLimited: "操作の回数制限に達しました。しばらく待ってからやり直してください。"
+  offlineModeHint: "オフラインモード中です。解除すると操作できます。"
+  unknownCode: "エラーコード: {code}"
 
 _restrictedAccess:
   notPublic: "このサーバーは{subject}を公開していません"

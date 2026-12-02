@@ -156,7 +156,7 @@ export function useColumnSetup(
       const err = AppError.from(e)
       console.error('[column-setup] adapter init failed', err.code, err.message)
       toast.show(
-        i18n.tsx._useColumnSetup.connectFailed({ code: err.displayCode }),
+        i18n.tsx._useColumnSetup.connectFailed({ hint: err.hint }),
         'error',
       )
       return null
@@ -294,7 +294,7 @@ export function useColumnSetup(
       const err = AppError.from(e)
       console.error('[reaction]', err.code, err.message)
       toast.show(
-        i18n.tsx._useColumnSetup.reactionFailed({ code: err.displayCode }),
+        i18n.tsx._useColumnSetup.reactionFailed({ hint: err.hint }),
         'error',
       )
     }
@@ -310,7 +310,7 @@ export function useColumnSetup(
       const err = AppError.from(e)
       console.error('[vote]', err.code, err.message)
       toast.show(
-        i18n.tsx._useColumnSetup.voteFailed({ code: err.displayCode }),
+        i18n.tsx._useColumnSetup.voteFailed({ hint: err.hint }),
         'error',
       )
     }
@@ -335,7 +335,7 @@ export function useColumnSetup(
       const err = AppError.from(e)
       console.error('[renote]', err.code, err.message)
       toast.show(
-        i18n.tsx._useColumnSetup.renoteFailed({ code: err.displayCode }),
+        i18n.tsx._useColumnSetup.renoteFailed({ hint: err.hint }),
         'error',
       )
     }
@@ -371,7 +371,7 @@ export function useColumnSetup(
       const err = AppError.from(e)
       console.error('[delete]', err.code, err.message)
       toast.show(
-        i18n.tsx._useColumnSetup.deleteFailed({ code: err.displayCode }),
+        i18n.tsx._useColumnSetup.deleteFailed({ hint: err.hint }),
         'error',
       )
       return false
@@ -417,7 +417,7 @@ export function useColumnSetup(
       const err = AppError.from(e)
       console.error('[deleteAndEdit]', err.code, err.message)
       toast.show(
-        i18n.tsx._useColumnSetup.deleteFailed({ code: err.displayCode }),
+        i18n.tsx._useColumnSetup.deleteFailed({ hint: err.hint }),
         'error',
       )
       return false
@@ -457,7 +457,7 @@ export function useColumnSetup(
             console.error('[bookmark:unfavorite]', err2.code, err2.message)
             toast.show(
               i18n.tsx._useColumnSetup.unfavoriteFailed({
-                code: err2.displayCode,
+                hint: err2.hint,
               }),
               'error',
             )
@@ -470,7 +470,7 @@ export function useColumnSetup(
       } else {
         console.error('[bookmark]', err.code, err.message)
         toast.show(
-          i18n.tsx._useColumnSetup.favoriteFailed({ code: err.displayCode }),
+          i18n.tsx._useColumnSetup.favoriteFailed({ hint: err.hint }),
           'error',
         )
       }

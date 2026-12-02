@@ -1463,7 +1463,7 @@ async function handleFollowRequest(
     } else {
       toast.show(
         i18n.tsx._deckNotificationColumn.followRequestFailed({
-          code: appErr.displayCode,
+          hint: appErr.hint,
         }),
         'error',
       )

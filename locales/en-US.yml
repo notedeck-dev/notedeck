@@ -435,7 +435,6 @@ _common:
   saved: "Saved"
   rename: "Rename"
   resetToDefault: "Reset to default"
-  resetAll: "Reset all to default"
   edit: "Edit"
   add: "Add"
   send: "Send"
@@ -508,7 +507,7 @@ _common:
   renotes: "Renotes"
   reply: "Reply"
   report: "Report"
-  reportFailed: "Failed to report ({code})"
+  reportFailed: "Failed to report. {hint}"
   reportReasonPlaceholder: "Enter a reason for the report..."
   reportUser: "Report @{username}"
   reported: "Reported"
@@ -762,6 +761,7 @@ _mkReactionPicker:
 
 _mkReactionUsersPopup:
   muteEmoji: "Mute this emoji"
+  fetchFailed: "Couldn’t load the users. {hint}"
 
 _mkUserListItem:
   following: "Following"
@@ -796,14 +796,14 @@ _noteMoreMenu:
   removeFromClipTitle: "Remove from clip"
   confirmRemoveFromClip: "This note is already in \"{clip}\". Remove it from the clip?"
   removedFromClip: "Removed from clip"
-  removeFromClipFailed: "Failed to remove from clip ({code})"
-  addToClipFailed: "Failed to add to clip ({code})"
+  removeFromClipFailed: "Failed to remove from clip. {hint}"
+  addToClipFailed: "Failed to add to clip. {hint}"
   createClip: "Create new clip"
   clipNamePlaceholder: "Enter a clip name..."
-  createClipFailed: "Failed to create clip ({code})"
+  createClipFailed: "Failed to create clip. {hint}"
   selectAccountPlaceholder: "Select an account…"
   selectClipPlaceholder: "Select a clip..."
-  fetchClipsFailed: "Failed to load clips ({code})"
+  fetchClipsFailed: "Failed to load clips. {hint}"
 
 _noteReactionPickerPopup:
   actingAs: "As {account}"
@@ -879,7 +879,7 @@ _renoteMoreMenu:
   copyLink: "Copy renote link"
   deleteRenote: "Delete renote"
   reportRenote: "Report renote"
-  deleteFailed: "Failed to delete the renote ({code})"
+  deleteFailed: "Failed to delete the renote. {hint}"
 
 _reorderableList:
   empty: "No items"
@@ -1288,7 +1288,7 @@ _userProfileHero:
   memoHeading: "Memo (only visible to you)"
   memoPlaceholder: "Add a memo about this user..."
   following: "Following"
-  memoSaveFailed: "Failed to save the memo ({code})"
+  memoSaveFailed: "Failed to save the memo. {hint}"
 
 _userProfileMenu:
   composeToUser: "Write a note to this user"
@@ -1319,40 +1319,39 @@ _userProfileMenu:
   noLists: "No lists"
   noUserAntennas: "No antennas with a user source"
   muted: "Muted"
-  muteFailed: "Couldn’t mute ({code})"
+  muteFailed: "Couldn’t mute. {hint}"
   unmuted: "Unmuted"
   unmuteUntil: "Unmute (until {date})"
   unmuteExpiryUnknown: "Unmute (expiry unknown)"
   alreadyMuted: "Already muted"
-  unmuteFailed: "Couldn’t unmute ({code})"
+  unmuteFailed: "Couldn’t unmute. {hint}"
   blocked: "Blocked"
-  blockFailed: "Couldn’t block ({code})"
+  blockFailed: "Couldn’t block. {hint}"
   unblocked: "Unblocked"
-  unblockFailed: "Couldn’t unblock ({code})"
+  unblockFailed: "Couldn’t unblock. {hint}"
   renotesMuted: "Renotes muted"
-  renoteMuteFailed: "Couldn’t mute renotes ({code})"
+  renoteMuteFailed: "Couldn’t mute renotes. {hint}"
   renotesUnmuted: "Renotes unmuted"
-  renoteUnmuteFailed: "Couldn’t unmute renotes ({code})"
+  renoteUnmuteFailed: "Couldn’t unmute renotes. {hint}"
   followerInvalidated: "Follower removed"
-  invalidateFollowerFailed: "Couldn’t remove follower ({code})"
-  reportFailed: "Couldn’t report ({code})"
-  copyFailed: "Couldn’t copy"
+  invalidateFollowerFailed: "Couldn’t remove follower. {hint}"
+  reportFailed: "Couldn’t report. {hint}"
   usernameCopied: "Username copied"
   profileUrlCopied: "User profile URL copied"
   rssUrlCopied: "RSS URL copied"
   embedCodeCopied: "Embed code copied"
-  fetchListsFailed: "Couldn’t fetch lists ({code})"
+  fetchListsFailed: "Couldn’t fetch lists. {hint}"
   addedToList: "Added to list"
-  addToListFailed: "Couldn’t add to list ({code})"
+  addToListFailed: "Couldn’t add to list. {hint}"
   withRepliesOn: "Replies will be included in the timeline"
   withRepliesOff: "Replies won’t be included in the timeline"
-  updateSettingsFailed: "Couldn’t update settings ({code})"
+  updateSettingsFailed: "Couldn’t update settings. {hint}"
   notifyOn: "You’ll be notified of new notes"
   notifyOff: "You won’t be notified of new notes"
-  fetchAntennasFailed: "Couldn’t fetch antennas ({code})"
+  fetchAntennasFailed: "Couldn’t fetch antennas. {hint}"
   alreadyAdded: "Already added"
   addedToAntenna: "Added to {name}"
-  addToAntennaFailed: "Couldn’t add to antenna ({code})"
+  addToAntennaFailed: "Couldn’t add to antenna. {hint}"
   searchColumnName: "Search {acct}"
 
 _notFoundPage:
@@ -1403,9 +1402,9 @@ _backupContent:
 _clipDetailContent:
   favorite: "Favorite"
   empty: "This clip has no notes"
-  reactionFailed: "Couldn’t react ({code})"
-  voteFailed: "Couldn’t vote ({code})"
-  favoriteFailed: "Couldn’t update favorites ({code})"
+  reactionFailed: "Couldn’t react. {hint}"
+  voteFailed: "Couldn’t vote. {hint}"
+  favoriteFailed: "Couldn’t update favorites. {hint}"
 
 _connectionsContent:
   localBadge: "Runs on this device (local connection)"
@@ -1481,7 +1480,7 @@ _listDetailContent:
     one: "{count} member"
     other: "{count} members"
   noMembers: "No members"
-  favoriteFailed: "Couldn’t update favorites ({code})"
+  favoriteFailed: "Couldn’t update favorites. {hint}"
 
 _memoEditorContent:
   notFound: "This memo was not found"
@@ -1536,7 +1535,7 @@ _petSection:
   browse: "Browse petdex.dev"
 
 _playDetailContent:
-  likeFailed: "Failed to like ({code})"
+  likeFailed: "Failed to like. {hint}"
   like: "Like"
   showSource: "Show source"
 
@@ -1606,7 +1605,7 @@ _userActivityPvChart:
   unavailable: "Couldn’t load PV data"
 
 _userProfileContent:
-  pinFailed: "Failed to change the pin ({code})"
+  pinFailed: "Failed to change the pin. {hint}"
   remoteCaution: "This is a remote user, so the information may be incomplete."
   showOnRemote: "View on remote"
   pinned: "Pinned"
@@ -2126,7 +2125,6 @@ _deckColumn:
 
 _deckDriveColumn:
   empty: "This folder is empty"
-  uploadFailed: "Upload failed ({code})"
   root: "Root"
   select: "Select"
   upload: "Upload"
@@ -2186,7 +2184,7 @@ _deckNavbar:
   clearCacheConfirm: "Clear the cache for {account}?"
 
 _deckNotificationColumn:
-  followRequestFailed: "Operation failed ({code})"
+  followRequestFailed: "Operation failed. {hint}"
   empty: "No notifications"
   accepted: "Accepted"
   rejected: "Rejected"
@@ -2360,8 +2358,8 @@ _queryCard:
   readOnlyHint: "Cannot be changed because the source file is missing"
 
 _addColumnDialog:
-  createFailed: "Failed to create {label} ({code})"
-  fetchFailed: "Could not fetch {label} ({code})"
+  createFailed: "Failed to create {label}. {hint}"
+  fetchFailed: "Could not fetch {label}. {hint}"
   selectItem: "Select {label}"
   selectAccount: "Select account"
   itemNamePlaceholder: "Enter {label} name..."
@@ -2433,7 +2431,7 @@ _deckAiScriptColumn:
   noUiComponents: "No UI components"
 
 _deckAnnouncementsColumn:
-  markAsReadFailed: "Could not mark as read ({code})"
+  markAsReadFailed: "Could not mark as read. {hint}"
   empty: "No announcements"
   markAsRead: "Mark as read"
 
@@ -2462,7 +2460,7 @@ _deckChartsColumn:
   chartsDisabled: "This server has disabled the charts API"
 
 _deckChatColumn:
-  failed: "Operation failed ({code})"
+  failed: "Operation failed. {hint}"
   room: "Room"
   closeSearch: "Close search"
   searchMessages: "Search messages"
@@ -2514,7 +2512,7 @@ _deckFederationColumn:
   sortNewest: "Newest"
 
 _deckFollowRequestsColumn:
-  failed: "Operation failed ({code})"
+  failed: "Operation failed. {hint}"
   accepted: "Accepted"
   rejected: "Rejected"
   canceled: "Canceled"
@@ -3091,9 +3089,8 @@ _deepLinkInstall:
   incompatibleTitle: "This plugin cannot be installed"
 
 _columnEmptyState:
-  networkError: "Can't connect to the server. Check your network connection."
   rateLimited: "Rate limited by the server. Will retry after a short wait."
-  loadFailed: "Failed to load ({code})"
+  loadFailed: "Failed to load. {hint}"
   defaultSubject: "information"
 
 _readMarkerDivider:
@@ -3133,15 +3130,15 @@ _useColumnQuery:
 
 _useColumnSetup:
   notLoggedIn: "This account can't do that (not logged in)"
-  connectFailed: "Can't connect to the server ({code})"
-  reactionFailed: "Failed to react ({code})"
-  voteFailed: "Failed to vote ({code})"
-  renoteFailed: "Failed to renote ({code})"
-  deleteFailed: "Failed to delete the note ({code})"
+  connectFailed: "Couldn't load the server info. {hint}"
+  reactionFailed: "Failed to react. {hint}"
+  voteFailed: "Failed to vote. {hint}"
+  renoteFailed: "Failed to renote. {hint}"
+  deleteFailed: "Failed to delete the note. {hint}"
   unfavoriteTitle: "Remove from favorites"
   confirmUnfavorite: "This note is already in your favorites. Remove it from favorites?"
-  unfavoriteFailed: "Failed to remove from favorites ({code})"
-  favoriteFailed: "Failed to add to favorites ({code})"
+  unfavoriteFailed: "Failed to remove from favorites. {hint}"
+  favoriteFailed: "Failed to add to favorites. {hint}"
 
 _useCrossAccountNoteActions:
   notLoggedIn: "This account can't do that (not logged in)"
@@ -3151,10 +3148,10 @@ _useCrossAccountNoteActions:
   unreactTitle: "Remove reaction"
   confirmUnreact: "{account} has already reacted to this note. Remove the reaction?"
   unreacted: "Removed the reaction of {account}"
-  unreactFailed: "Failed to remove the reaction ({code})"
-  reactionFailed: "Failed to react ({code})"
+  unreactFailed: "Failed to remove the reaction. {hint}"
+  reactionFailed: "Failed to react. {hint}"
   renoted: "Renoted as {account}"
-  renoteFailed: "Failed to renote ({code})"
+  renoteFailed: "Failed to renote. {hint}"
 
 _useCrossAccountNotes:
   overflowSkipped: "Some new notes were skipped because there were too many"
@@ -3163,6 +3160,7 @@ _useDriveActions:
   rateLimitExceeded: "You've hit the folder creation limit. Please wait a while and try again"
   folderNotEmpty: "The folder can't be deleted because it isn't empty"
   invalidFileName: "This file name can't be used"
+  failed: "The Drive action failed. {hint}"
   folderNamePlaceholder: "Folder name"
   renameFolder: "Rename folder"
   deleteFolderTitle: "Delete folder"
@@ -3183,10 +3181,10 @@ _useEntityCrud:
   antenna: "antenna"
   renameTitle: "Rename {label}"
   renamed: "Renamed the {label}"
-  renameFailed: "Failed to rename the {label} ({code})"
+  renameFailed: "Failed to rename the {label}. {hint}"
   confirmDelete: "Delete this {label} from the server? This can't be undone."
   deleted: "Deleted the {label}"
-  deleteFailed: "Failed to delete the {label} ({code})"
+  deleteFailed: "Failed to delete the {label}. {hint}"
 
 _useLoginPrompt:
   reloginToContinue: "Log in again to continue"
@@ -3247,7 +3245,7 @@ _mkFollowButton:
   follow: "Follow"
   confirmUnfollow: "Unfollow @{username}?"
   unfollowOk: "Unfollow"
-  failed: "The follow action failed ({code})"
+  failed: "The follow action failed. {hint}"
 
 _backupCapability:
   targetsBoth: "a snapshot of the local DB and settings"
@@ -3610,6 +3608,7 @@ _misstore:
   hashMismatch: "Hash mismatch. The source may have been tampered with"
   pluginMetaParseFailed: "Couldn't read the plugin metadata"
   themeInstallFailed: "Failed to install the theme"
+  sourceFetchFailed: "Couldn’t download from the source. {hint}"
   updateConfirm: "Update \"{name}\" with the store version.\nStore updated: {date} / v{version}"
   newPermissions: "New permissions: {permissions}"
   updateWidget: "Update widget"
@@ -3669,6 +3668,10 @@ _useVault:
 _errors:
   offlineMode: "Offline mode is on"
   authRequired: "You need to log in. Log in again from the account menu."
+  network: "Can't connect to the server. Check your network connection."
+  rateLimited: "Too many requests. Wait a moment and try again."
+  offlineModeHint: "Offline mode is on. Turn it off to do this."
+  unknownCode: "Error code: {code}"
 
 _restrictedAccess:
   notPublic: "This server does not make {subject} public"
@@ -4045,10 +4048,8 @@ _defaultSnippets:
   eachLoop: "Iterate over an array with each"
   apiCall: "Call the Misskey API"
 _galleryDetailContent:
-  likeFailed: "Failed to like ({code})"
+  likeFailed: "Failed to like. {hint}"
   like: "Like"
 _pageDetailContent:
-  likeFailed: "Failed to like ({code})"
+  likeFailed: "Failed to like. {hint}"
   like: "Like"
-_useClipboardFeedback:
-  copyFailed: "Could not copy"

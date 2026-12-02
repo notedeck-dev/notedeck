@@ -9,6 +9,7 @@ import { useNavigation } from '@/composables/useNavigation'
 import { useVaporTransition } from '@/composables/useVaporTransition'
 import { i18n } from '@/i18n'
 import { normalizeEmojiMuteKey } from '@/services/emojiMute'
+import { AppError } from '@/utils/errors'
 import { proxyEmojiUrl } from '@/utils/mediaProxy'
 import { extractColumnThemeVars } from '@/utils/themeVars'
 import LoadingSpinner from './LoadingSpinner.vue'
@@ -64,6 +65,7 @@ function toggleMute() {
 
 const reactions = ref<NoteReaction[]>([])
 const isLoading = ref(true)
+const error = ref<AppError | null>(null)
 
 // User hover popup
 const showUserPopup = ref(false)
@@ -77,6 +79,7 @@ const userPopupTr = useVaporTransition(showUserPopup, { leaveDuration: 150 })
 async function fetchReactions() {
   isLoading.value = true
   reactions.value = []
+  error.value = null
   try {
     const adapter = await forView(props.accountId)
     if (!adapter) return
@@ -85,8 +88,8 @@ async function fetchReactions() {
       props.reaction,
       PREVIEW_LIMIT,
     )
-  } catch {
-    // Non-critical tooltip
+  } catch (e) {
+    error.value = AppError.from(e)
   } finally {
     isLoading.value = false
   }
@@ -202,6 +205,7 @@ onUnmounted(() => {
 
       <!-- Right: user list (original style) -->
       <div :class="$style.users">
+        <div v-if="error" :class="$style.fetchError">{{ i18n.tsx._mkReactionUsersPopup.fetchFailed({ hint: error.hint }) }}</div>
         <button
           v-for="r in reactions"
           :key="r.id"
@@ -398,6 +402,11 @@ onUnmounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.fetchError {
+  padding: 4px 12px 4px 0;
+  opacity: 0.6;
 }
 
 .more {

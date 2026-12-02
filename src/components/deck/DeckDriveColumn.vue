@@ -11,7 +11,10 @@ import MkFileGrid from '@/components/common/MkFileGrid.vue'
 import MkFolderGrid from '@/components/common/MkFolderGrid.vue'
 import { useColumnPullScroller } from '@/composables/useColumnPullScroller'
 import { useColumnSetup } from '@/composables/useColumnSetup'
-import { useDriveActions } from '@/composables/useDriveActions'
+import {
+  driveErrorMessage,
+  useDriveActions,
+} from '@/composables/useDriveActions'
 import { useDriveFolder } from '@/composables/useDriveFolder'
 import { useFileExport } from '@/composables/useFileExport'
 import { i18n } from '@/i18n'
@@ -21,7 +24,6 @@ import { type DeckColumn as DeckColumnType, useDeckStore } from '@/stores/deck'
 import { useToast } from '@/stores/toast'
 import { useUiStore } from '@/stores/ui'
 import { useWindowsStore } from '@/stores/windows'
-import { AppError } from '@/utils/errors'
 import { proxyThumbUrl } from '@/utils/mediaProxy'
 import DeckColumn from './DeckColumn.vue'
 
@@ -177,7 +179,7 @@ async function batchDelete() {
     deselectAll()
     selectMode.value = false
   } catch (e) {
-    batchDeleteError.value = AppError.from(e).message
+    batchDeleteError.value = driveErrorMessage(e)
   } finally {
     batchDeleting.value = false
     // 部分成功分を他ビュー（ピッカー等）にも反映する
@@ -353,12 +355,7 @@ async function onFileSelected(e: Event) {
     }
     fetchDrive()
   } catch (e) {
-    toast.show(
-      i18n.tsx._deckDriveColumn.uploadFailed({
-        code: AppError.from(e).displayCode,
-      }),
-      'error',
-    )
+    toast.show(driveErrorMessage(e), 'error')
   } finally {
     uploading.value = false
     input.value = ''

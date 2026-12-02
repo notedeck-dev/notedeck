@@ -93,7 +93,7 @@ async function markAsRead(announcement: Announcement) {
   } catch (e) {
     useToast().show(
       i18n.tsx._deckAnnouncementsColumn.markAsReadFailed({
-        code: AppError.from(e).displayCode,
+        hint: AppError.from(e).hint,
       }),
       'error',
     )

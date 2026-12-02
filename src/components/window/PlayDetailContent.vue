@@ -202,7 +202,7 @@ async function toggleLike() {
   } catch (e) {
     toast.show(
       i18n.tsx._playDetailContent.likeFailed({
-        code: AppError.from(e).displayCode,
+        hint: AppError.from(e).hint,
       }),
       'error',
     )

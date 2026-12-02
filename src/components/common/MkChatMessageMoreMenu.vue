@@ -77,10 +77,7 @@ async function submitReport() {
   } catch (e) {
     const err = AppError.from(e)
     console.error('[chat:report]', err.code, err.message)
-    toast.show(
-      i18n.tsx._common.reportFailed({ code: err.displayCode }),
-      'error',
-    )
+    toast.show(i18n.tsx._common.reportFailed({ hint: err.hint }), 'error')
   }
 }
 

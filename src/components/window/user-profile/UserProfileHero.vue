@@ -105,7 +105,7 @@ async function saveMemo() {
     const err = AppError.from(e)
     console.error('[user:memo]', err.code, err.message)
     toast.show(
-      i18n.tsx._userProfileHero.memoSaveFailed({ code: err.displayCode }),
+      i18n.tsx._userProfileHero.memoSaveFailed({ hint: err.hint }),
       'error',
     )
     memoDraft.value = props.user.memo ?? '' // 失敗時は元に戻す
