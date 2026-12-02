@@ -8,6 +8,7 @@
 
 import type { CapabilityId } from '@/capabilities/declarations.generated'
 import { capabilityLabel } from '@/capabilities/declare'
+import { misskeyPermissionLabel } from '@/permissions/misskeyPermissionLabel'
 import { formatAbsoluteTime } from '@/utils/formatTime'
 import { i18n } from '.'
 
@@ -46,6 +47,12 @@ export function localizeNative<T extends object>(value: T): T {
     // 外にある)。ほかの画面と同じ表記にする
     if (typeof params.at === 'string')
       params.at = formatAbsoluteTime(params.at) || params.at
+    // Misskey の権限キーは Rust が `, ` で繋いで渡す (キー自体は `, ` を含まない)
+    if (typeof params.permissions === 'string')
+      params.permissions = params.permissions
+        .split(', ')
+        .map(misskeyPermissionLabel)
+        .join(', ')
     const text = i18n.byKey(hint.key, params)
     if (text !== undefined) out[field] = text
   }

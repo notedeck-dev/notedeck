@@ -28,6 +28,26 @@ describe('localizeNative', () => {
     })
   })
 
+  it('permissions の param は Misskey の権限キーを表示名にする (未知のキーはそのまま)', () => {
+    const out = localizeNative({
+      message: 'x',
+      i18n: {
+        message: {
+          key: '_native.preview.misstore.updateConfirmWithPermissions',
+          params: {
+            name: 'P',
+            date: '2026/1/2',
+            version: '1',
+            permissions: 'write:notes, x:unknown',
+          },
+        },
+      },
+    })
+    expect(out.message).toContain(
+      '新しい権限: ノートを作成・削除する, x:unknown',
+    )
+  })
+
   it('capability の param があれば、表示名を表示言語の辞書で引き直す', () => {
     const out = localizeNative({
       title: 'Run Get current time?',

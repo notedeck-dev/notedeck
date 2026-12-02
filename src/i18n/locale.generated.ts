@@ -6116,6 +6116,98 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     /** テーマを更新 */
     readonly "updateTheme": string
   }
+  readonly "_misskeyPermissions": {
+    /** アカウントの情報を見る */
+    readonly "read:account": string
+    /** アカウントの情報を変更する */
+    readonly "write:account": string
+    /** ブロックを見る */
+    readonly "read:blocks": string
+    /** ブロックを操作する */
+    readonly "write:blocks": string
+    /** ドライブを見る */
+    readonly "read:drive": string
+    /** ドライブを操作する */
+    readonly "write:drive": string
+    /** お気に入りを見る */
+    readonly "read:favorites": string
+    /** お気に入りを操作する */
+    readonly "write:favorites": string
+    /** フォローの情報を見る */
+    readonly "read:following": string
+    /** フォロー・フォロー解除する */
+    readonly "write:following": string
+    /** メッセージを見る */
+    readonly "read:messaging": string
+    /** メッセージを操作する */
+    readonly "write:messaging": string
+    /** ミュートを見る */
+    readonly "read:mutes": string
+    /** ミュートを操作する */
+    readonly "write:mutes": string
+    /** ノートを見る */
+    readonly "read:notes": string
+    /** ノートを作成・削除する */
+    readonly "write:notes": string
+    /** 通知を見る */
+    readonly "read:notifications": string
+    /** 通知を操作する */
+    readonly "write:notifications": string
+    /** リアクションを見る */
+    readonly "read:reactions": string
+    /** リアクションを操作する */
+    readonly "write:reactions": string
+    /** 投票する */
+    readonly "write:votes": string
+    /** ページを見る */
+    readonly "read:pages": string
+    /** ページを操作する */
+    readonly "write:pages": string
+    /** ページのいいねを見る */
+    readonly "read:page-likes": string
+    /** ページのいいねを操作する */
+    readonly "write:page-likes": string
+    /** ユーザーグループを見る */
+    readonly "read:user-groups": string
+    /** ユーザーグループを操作する */
+    readonly "write:user-groups": string
+    /** チャンネルを見る */
+    readonly "read:channels": string
+    /** チャンネルを操作する */
+    readonly "write:channels": string
+    /** ギャラリーを見る */
+    readonly "read:gallery": string
+    /** ギャラリーを操作する */
+    readonly "write:gallery": string
+    /** ギャラリーのいいねを見る */
+    readonly "read:gallery-likes": string
+    /** ギャラリーのいいねを操作する */
+    readonly "write:gallery-likes": string
+    /** Play を見る */
+    readonly "read:flash": string
+    /** Play を操作する */
+    readonly "write:flash": string
+    /** Play のいいねを見る */
+    readonly "read:flash-likes": string
+    /** Play のいいねを操作する */
+    readonly "write:flash-likes": string
+    /** 招待コードを取得する */
+    readonly "read:invite-codes": string
+    /** 招待コードを作成する */
+    readonly "write:invite-codes": string
+    /** クリップのいいねを見る */
+    readonly "read:clip-favorite": string
+    /** クリップのいいねを操作する */
+    readonly "write:clip-favorite": string
+    /** 連合に関する情報を取得する */
+    readonly "read:federation": string
+    /** 違反を報告する */
+    readonly "write:report-abuse": string
+    /** メッセージを見る */
+    readonly "read:chat": string
+    /** メッセージを操作する */
+    readonly "write:chat": string
+  }
   readonly "_pet": {
     /** slug か petdex.dev のペット URL を入れてください */
     readonly "invalidInput": string
