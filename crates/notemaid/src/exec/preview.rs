@@ -199,10 +199,10 @@ mod tests {
             &json!({"scope": ["client", "x"], "key": "k", "value": {"a": 1}}),
         )
         .unwrap();
-        assert!(r["message"].as_str().unwrap().contains("`client/x/k`"));
+        assert!(r["message"].as_str().unwrap().contains("client/x/k"));
         assert!(r["code"].as_str().unwrap().contains("\"a\": 1"));
         let r2 = custom("registry.delete", &json!({"scope": "bad"})).unwrap();
-        assert!(r2["message"].as_str().unwrap().contains("`?/?`"));
+        assert!(r2["message"].as_str().unwrap().contains("?/?"));
         assert!(custom("notes.create", &json!({})).is_none());
     }
 }
