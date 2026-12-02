@@ -8,6 +8,7 @@
 
 import type { CapabilityId } from '@/capabilities/declarations.generated'
 import { capabilityLabel } from '@/capabilities/declare'
+import { formatAbsoluteTime } from '@/utils/formatTime'
 import { i18n } from '.'
 
 interface Hint {
@@ -41,6 +42,10 @@ export function localizeNative<T extends object>(value: T): T {
     // capability の表示名は Rust だと英語しか引けないので、ここで引き直す
     if (typeof params.capability === 'string')
       params.label = capabilityLabel(params.capability as CapabilityId)
+    // 日時 (`at`) は Rust から ISO で来る (端末のタイムゾーンと表示言語は Rust の
+    // 外にある)。ほかの画面と同じ表記にする
+    if (typeof params.at === 'string')
+      params.at = formatAbsoluteTime(params.at) || params.at
     const text = i18n.byKey(hint.key, params)
     if (text !== undefined) out[field] = text
   }

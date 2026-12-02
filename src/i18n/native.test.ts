@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { formatAbsoluteTime } from '@/utils/formatTime'
 import { loadLocale } from '.'
 import { localizeNative, nativeField } from './native'
 
@@ -38,6 +39,32 @@ describe('localizeNative', () => {
       },
     })
     expect(out.title).toBe('現在時刻を取得 を実行しますか？')
+  })
+
+  it('at の param (ISO の日時) は、ほかの画面と同じ日時表記にする', () => {
+    const at = '2026-10-01T03:04:05.000Z'
+    const out = localizeNative({
+      message: 'canonical',
+      i18n: {
+        message: {
+          key: '_native.preview.memos.revert.message',
+          params: { key: 'k', index: 1, at },
+        },
+      },
+    })
+    expect(out.message).toContain(`(${formatAbsoluteTime(at)})`)
+    expect(out.message).not.toContain(at)
+    // 日時として読めない値はそのまま
+    const odd = localizeNative({
+      message: 'canonical',
+      i18n: {
+        message: {
+          key: '_native.preview.memos.revert.message',
+          params: { key: 'k', index: 1, at: '?' },
+        },
+      },
+    })
+    expect(odd.message).toContain('(?)')
   })
 
   it('辞書に無いキーは英語の正本文のまま出す', () => {
