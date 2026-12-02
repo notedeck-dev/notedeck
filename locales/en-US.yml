@@ -1177,6 +1177,12 @@ _aiHeartbeatSection:
   keepRunningDescription: "Runs the AI as a login task of your OS so the rounds don't stop when you quit the app. Reports that arrive while it's closed show up in app notifications the next time you open the app. No restart needed."
   keepRunningSwitching: "Switching..."
   keepRunningUnavailable: "Cannot run as a login task here: {reason}"
+  _keepRunningUnavailable:
+    storeVersion: "The Microsoft Store version can't keep the AI running after the app exits yet. The version from the official site can."
+    noSidecar: "This build doesn't include the part that runs the AI outside the app, so it can't run as a login task. Use an official release."
+    temporaryPath: "An AppImage runs from a different location every launch, so it can't run as a login task. An installed version, such as the deb, can."
+    nixStore: "An app installed with Nix moves on every update, so it can't be registered from here. Use the flake's home-manager module instead."
+    unsupported: "This OS can't keep the AI running after the app exits."
   runtimeEmbedded: "The AI is running inside the app"
   runtimeChild: "The AI is running as a child process of the app"
   runtimeResident: "The AI is running as a login task"

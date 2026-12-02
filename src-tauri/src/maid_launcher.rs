@@ -16,6 +16,8 @@ use std::time::Duration;
 use notecore::client_config::Backend;
 use notemaid::transport::{self, Endpoint};
 
+use crate::commands::ResidentUnavailable;
+
 pub struct Launched {
     pub endpoint: Endpoint,
     pub child: Option<Child>,
@@ -226,7 +228,9 @@ pub fn stop() {
 pub struct ResidentStatus {
     /// トグルが使えるか (sidecar があり、そのパスがログイン後も同じか)
     pub available: bool,
-    /// 使えないときの理由 (英語のまま。開発者向け)
+    /// 使えないときの理由の種別。画面はこれで辞書を引く
+    pub unavailable: Option<ResidentUnavailable>,
+    /// 使えないときの理由 (英語のまま。開発者向け。画面に出すのは種別が `other` のときだけ)
     pub reason: Option<String>,
     pub sidecar: Option<String>,
     pub installed: bool,
@@ -236,23 +240,36 @@ pub struct ResidentStatus {
 
 /// 常駐の ExecStart に書いてよいパスか。AppImage のマウント先や Nix store はログインごと /
 /// 更新ごとに変わるので拒む (standalone のバイナリを入れてもらう)
-fn stable_sidecar() -> Result<PathBuf, String> {
-    if !crate::packaged::current().manages_itself() {
-        return Err(
+fn stable_sidecar() -> Result<PathBuf, (ResidentUnavailable, String)> {
+    check_stable(crate::packaged::current().manages_itself(), sidecar_path())
+}
+
+fn check_stable(
+    manages_itself: bool,
+    sidecar: Option<PathBuf>,
+) -> Result<PathBuf, (ResidentUnavailable, String)> {
+    if !manages_itself {
+        return Err((
+            ResidentUnavailable::StoreVersion,
             "the Microsoft Store version cannot keep the AI running after the app closes yet"
                 .into(),
-        );
+        ));
     }
-    let p = sidecar_path().ok_or("no notemaid sidecar next to the app")?;
+    let p = sidecar.ok_or((
+        ResidentUnavailable::NoSidecar,
+        "no notemaid sidecar next to the app".to_string(),
+    ))?;
     let text = p.display().to_string();
     if text.contains("/.mount_") || text.starts_with("/tmp/") {
-        return Err(format!(
-            "{text} is a temporary mount (AppImage); install the standalone notemaid"
+        return Err((
+            ResidentUnavailable::TemporaryPath,
+            format!("{text} is a temporary mount (AppImage); install the standalone notemaid"),
         ));
     }
     if text.starts_with("/nix/store/") {
-        return Err(format!(
-            "{text} is in the Nix store; use the flake's home-manager module"
+        return Err((
+            ResidentUnavailable::NixStore,
+            format!("{text} is in the Nix store; use the flake's home-manager module"),
         ));
     }
     Ok(p)
@@ -318,9 +335,10 @@ fn service(bin: &Path, args: &[&str]) -> Result<String, String> {
 pub fn resident_status() -> ResidentStatus {
     let bin = match stable_sidecar() {
         Ok(b) => b,
-        Err(reason) => {
+        Err((kind, reason)) => {
             return ResidentStatus {
                 available: false,
+                unavailable: Some(kind),
                 reason: Some(reason),
                 sidecar: sidecar_path().map(|p| p.display().to_string()),
                 ..Default::default()
@@ -342,6 +360,7 @@ pub fn resident_status() -> ResidentStatus {
         }
         Err(e) => {
             st.available = false;
+            st.unavailable = Some(ResidentUnavailable::Other);
             st.reason = Some(e);
         }
     }
@@ -351,7 +370,7 @@ pub fn resident_status() -> ResidentStatus {
 /// 「アプリを閉じても AI を動かす」の実体。on: 子プロセスを止め、ログイン時タスクを登録して
 /// 起動し、中継を常駐の場所に付け替える。off: タスクを外し、子プロセスを起動し直して付け替える
 pub async fn set_resident(app_dir: &Path, enabled: bool) -> Result<(), String> {
-    let bin = stable_sidecar()?;
+    let bin = stable_sidecar().map_err(|(_, e)| e)?;
     let relay =
         crate::client_layer::relay().ok_or("the AI is running in-process; nothing to switch")?;
     if enabled {
@@ -457,7 +476,7 @@ pub fn diagnostics() -> LauncherDiagnostics {
 /// 常駐の版がこのアプリと違うとき (アプリ更新の直後) に、常駐を今のバイナリで起動し直す。
 /// 常駐の ExecStart は同梱の sidecar を指しているので、再起動で新しい版になる
 pub fn restart_resident() -> Result<(), String> {
-    let bin = stable_sidecar()?;
+    let bin = stable_sidecar().map_err(|(_, e)| e)?;
     service(&bin, &["restart"]).map(|_| ())
 }
 
@@ -465,6 +484,47 @@ pub fn restart_resident() -> Result<(), String> {
 mod tests {
     use super::*;
     use crate::packaged::Packaging;
+
+    #[test]
+    fn the_reason_a_resident_is_unavailable_is_classified() {
+        let kind = |manages_itself, sidecar: Option<&str>| {
+            check_stable(manages_itself, sidecar.map(PathBuf::from)).map_err(|(kind, _)| kind)
+        };
+        // Store 版かどうかが先 (sidecar の有無に関わらず常駐させない)
+        assert_eq!(
+            kind(false, Some("/usr/bin/notemaid")),
+            Err(ResidentUnavailable::StoreVersion)
+        );
+        assert_eq!(kind(true, None), Err(ResidentUnavailable::NoSidecar));
+        assert_eq!(
+            kind(true, Some("/tmp/.mount_NoteDeAbCd/usr/bin/notemaid")),
+            Err(ResidentUnavailable::TemporaryPath)
+        );
+        assert_eq!(
+            kind(true, Some("/home/u/.mount_x/usr/bin/notemaid")),
+            Err(ResidentUnavailable::TemporaryPath)
+        );
+        assert_eq!(
+            kind(true, Some("/nix/store/abc-notedeck/bin/notemaid")),
+            Err(ResidentUnavailable::NixStore)
+        );
+        assert_eq!(
+            kind(true, Some("/usr/bin/notemaid")),
+            Ok(PathBuf::from("/usr/bin/notemaid"))
+        );
+    }
+
+    #[test]
+    fn the_unavailable_kind_reaches_the_frontend_in_camel_case() {
+        let st = ResidentStatus {
+            unavailable: Some(ResidentUnavailable::TemporaryPath),
+            ..Default::default()
+        };
+        assert_eq!(
+            serde_json::to_value(&st).unwrap()["unavailable"],
+            "temporaryPath"
+        );
+    }
 
     #[test]
     fn store_version_never_uses_a_resident_even_if_the_config_says_so() {
