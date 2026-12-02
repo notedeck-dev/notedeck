@@ -16,7 +16,7 @@ import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import { useColumnSetup } from '@/composables/useColumnSetup'
 import { useVerticalResize } from '@/composables/useVerticalResize'
 import { i18n } from '@/i18n'
-import { getAccountAvatarUrl, useAccountsStore } from '@/stores/accounts'
+import { useAccountsStore } from '@/stores/accounts'
 import { type DeckColumn as DeckColumnType, useDeckStore } from '@/stores/deck'
 import {
   ALL_KINDS,
@@ -36,25 +36,15 @@ const props = defineProps<{
   column: DeckColumnType
 }>()
 
-const {
-  account,
-  columnThemeVars,
-  serverInfoImageUrl,
-  serverIconUrl: serverIcon,
-} = useColumnSetup(() => props.column)
+const { columnThemeVars, serverInfoImageUrl } = useColumnSetup(
+  () => props.column,
+)
 const deckStore = useDeckStore()
 const inspectorStore = useStreamInspectorStore()
 const accountsStore = useAccountsStore()
 const jsonLang = json()
 
 const isScopedToAccount = computed(() => props.column.accountId != null)
-const serverIconUrl = computed(() => {
-  const acc = account.value
-  if (!acc) return undefined
-  return (
-    serverIcon.value ?? proxyThumbUrl(`https://${acc.host}/favicon.ico`, 28)
-  )
-})
 
 // --- Per-column UI state ---
 const paused = ref(false)
@@ -319,10 +309,6 @@ function onDetailWheel(e: WheelEvent) {
       >
         <i class="ti ti-trash" />
       </button>
-      <div v-if="isScopedToAccount && account" :class="$style.headerAccount">
-        <img :src="proxyThumbUrl(getAccountAvatarUrl(account), 56)" :class="$style.headerAvatar" />
-        <img :class="$style.headerFavicon" :src="serverIconUrl" :title="account.host" />
-      </div>
     </template>
 
     <div ref="wrapperRef" :class="$style.wrapper">

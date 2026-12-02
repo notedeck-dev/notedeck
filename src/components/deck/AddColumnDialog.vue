@@ -42,6 +42,7 @@ import type { ColumnType, DeckColumn } from '@/stores/deck'
 import { useDeckStore } from '@/stores/deck'
 import { useToast } from '@/stores/toast'
 import { useIsCompactLayout } from '@/stores/ui'
+import { AppError } from '@/utils/errors'
 import { logWarn } from '@/utils/logger'
 import { proxyThumbUrl } from '@/utils/mediaProxy'
 import { motionDuration } from '@/utils/motion'
@@ -216,6 +217,7 @@ function addColumnForAccount(accountId: string | null) {
 const selectAccountId = ref<string | null>(null)
 const selectItems = ref<SelectableItem[]>([])
 const selectLoading = ref(false)
+const selectError = ref<AppError | null>(null)
 const selectConfig = ref<ActiveSelectable | null>(null)
 
 // Unified search input for searchable configs (user, channel, etc.)
@@ -267,11 +269,13 @@ watch(searchQuery, (val) => {
 async function searchSelectItems(config: ActiveSelectable, query: string) {
   if (!config.spec.search || !selectAccountId.value) return
   selectLoading.value = true
+  selectError.value = null
   try {
     selectItems.value = await config.spec.search(selectAccountId.value, query)
   } catch (e) {
     logWarn(`deck-search-${config.type}`, e)
     selectItems.value = []
+    selectError.value = AppError.from(e)
   } finally {
     selectLoading.value = false
   }
@@ -279,14 +283,25 @@ async function searchSelectItems(config: ActiveSelectable, query: string) {
 
 async function fetchInitialItems(config: ActiveSelectable, accountId: string) {
   selectLoading.value = true
+  selectError.value = null
   try {
     selectItems.value = await config.spec.fetch(accountId)
   } catch (e) {
     logWarn(`deck-fetch-${config.type}`, e)
     selectItems.value = []
+    selectError.value = AppError.from(e)
   } finally {
     selectLoading.value = false
   }
+}
+
+function retrySelectItems() {
+  const config = selectConfig.value
+  const accountId = selectAccountId.value
+  if (!config || !accountId) return
+  const q = searchQuery.value.trim()
+  if (q && config.spec.search) void searchSelectItems(config, q)
+  else void fetchInitialItems(config, accountId)
 }
 
 async function fetchSelectItems(config: ActiveSelectable, accountId: string) {
@@ -294,6 +309,7 @@ async function fetchSelectItems(config: ActiveSelectable, accountId: string) {
   selectAccountId.value = accountId
   searchQuery.value = ''
   userSearchQuery.value = ''
+  selectError.value = null
   if (config.type === 'user') {
     // User: search-only, no initial list
     selectItems.value = []
@@ -301,11 +317,13 @@ async function fetchSelectItems(config: ActiveSelectable, accountId: string) {
     return
   }
   selectLoading.value = true
+  selectError.value = null
   try {
     selectItems.value = await config.spec.fetch(accountId)
   } catch (e) {
     logWarn(`deck-fetch-${config.type}`, e)
     selectItems.value = []
+    selectError.value = AppError.from(e)
   } finally {
     selectLoading.value = false
   }
@@ -322,6 +340,7 @@ const sourceAccounts = computed(() =>
 const expandedSourceAccount = ref<string | null>(null)
 const sourceItems = reactive<Record<string, SelectableItem[]>>({})
 const sourceLoading = reactive<Record<string, boolean>>({})
+const sourceErrors = reactive<Record<string, AppError | undefined>>({})
 const sourceQuery = ref('')
 const selectedSources = ref<ColumnSource[]>([])
 let sourceSearchDebounce: ReturnType<typeof setTimeout> | undefined
@@ -331,6 +350,7 @@ function startSourcesPick(config: ActiveSelectable) {
   selectedSources.value = []
   sourceQuery.value = ''
   for (const k of Object.keys(sourceItems)) delete sourceItems[k]
+  for (const k of Object.keys(sourceErrors)) delete sourceErrors[k]
   expandedSourceAccount.value = null
   const first = sourceAccounts.value[0]
   if (first) void toggleSourceAccount(first.id)
@@ -350,13 +370,16 @@ async function toggleSourceAccount(accountId: string) {
   }
   expandedSourceAccount.value = accountId
   sourceQuery.value = ''
-  if (!sourceItems[accountId]) await loadSourceItems(accountId, '')
+  if (!sourceItems[accountId] || sourceErrors[accountId]) {
+    await loadSourceItems(accountId, '')
+  }
 }
 
 async function loadSourceItems(accountId: string, query: string) {
   const config = sourcesConfig.value
   if (!config) return
   sourceLoading[accountId] = true
+  sourceErrors[accountId] = undefined
   try {
     const q = query.trim()
     if (q && config.spec.search) {
@@ -370,6 +393,7 @@ async function loadSourceItems(accountId: string, query: string) {
   } catch (e) {
     logWarn(`deck-sources-${config.type}`, e)
     sourceItems[accountId] = []
+    sourceErrors[accountId] = AppError.from(e)
   } finally {
     sourceLoading[accountId] = false
   }
@@ -456,12 +480,20 @@ async function createNewItem() {
       [config.spec.idKey]: created.id,
       active: true,
     } as Omit<DeckColumn, 'id'>)
-  } catch (e) {
-    logWarn(`deck-create-${config.type}`, e)
-  } finally {
-    createLoading.value = false
     showCreateForm.value = false
     createName.value = ''
+  } catch (e) {
+    logWarn(`deck-create-${config.type}`, e)
+    // 失敗時はフォームと入力を残す (もう一度送れるように)
+    useToast().show(
+      i18n.tsx._addColumnDialog.createFailed({
+        label: config.label,
+        code: AppError.from(e).displayCode,
+      }),
+      'error',
+    )
+  } finally {
+    createLoading.value = false
   }
 }
 
@@ -514,7 +546,7 @@ function close() {
         <button v-else-if="sourcesConfig" :aria-label="i18n.ts._common.back" class="_button" :class="$style.addBackBtn" @click="resetSourcesPick()">
           <i class="ti ti-arrow-left" />
         </button>
-        <button v-else-if="selectConfig" :aria-label="i18n.ts._common.back" class="_button" :class="$style.addBackBtn" @click="selectConfig = null; selectItems = []; selectAccountId = null; searchQuery = ''">
+        <button v-else-if="selectConfig" :aria-label="i18n.ts._common.back" class="_button" :class="$style.addBackBtn" @click="selectConfig = null; selectItems = []; selectAccountId = null; searchQuery = ''; selectError = null">
           <i class="ti ti-arrow-left" />
         </button>
         <span :class="$style.addPopupTitle">
@@ -579,6 +611,13 @@ function close() {
               />
             </div>
             <div v-if="sourceLoading[account.id]" :class="$style.addPopupLoading"><LoadingSpinner /></div>
+            <div v-else-if="sourceErrors[account.id]" :class="[$style.addPopupEmpty, $style.addPopupError]">
+              <div>{{ i18n.tsx._addColumnDialog.fetchFailed({ label: sourcesConfig.label, code: sourceErrors[account.id]!.displayCode }) }}</div>
+              <button class="_button" :class="$style.retryBtn" @click="loadSourceItems(account.id, sourceQuery)">
+                <i class="ti ti-refresh" />
+                {{ i18n.ts._common.retry }}
+              </button>
+            </div>
             <div
               v-else-if="(sourceItems[account.id] ?? []).length === 0 && (!sourcesConfig.spec.search || sourceQuery.trim())"
               :class="$style.addPopupEmpty"
@@ -663,6 +702,13 @@ function close() {
         </button>
 
         <div v-if="!selectConfig.spec.search && selectLoading" :class="$style.addPopupLoading"><LoadingSpinner /></div>
+        <div v-else-if="!selectLoading && selectError" :class="[$style.addPopupEmpty, $style.addPopupError]">
+          <div>{{ i18n.tsx._addColumnDialog.fetchFailed({ label: selectConfig.label, code: selectError.displayCode }) }}</div>
+          <button class="_button" :class="$style.retryBtn" @click="retrySelectItems">
+            <i class="ti ti-refresh" />
+            {{ i18n.ts._common.retry }}
+          </button>
+        </div>
         <div v-else-if="!selectLoading && selectItems.length === 0 && (!selectConfig.spec.search || searchQuery.trim())" :class="$style.addPopupEmpty">{{ i18n.tsx._addColumnDialog.notFound({ label: selectConfig.label }) }}</div>
         <button
           v-for="item in selectItems"
@@ -823,6 +869,27 @@ function close() {
   }
 }
 
+.addPopupError {
+  color: var(--nd-love);
+  opacity: 1;
+}
+
+.retryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 14px;
+  border-radius: var(--nd-radius-full);
+  background: var(--nd-buttonBg);
+  color: var(--nd-fg);
+  font-size: var(--nd-font-md);
+
+  &:hover {
+    background: var(--nd-buttonHoverBg);
+  }
+}
+
 .addPopupLoading {
   display: flex;
   align-items: center;
@@ -936,7 +1003,7 @@ function close() {
 .sourcesHint {
   padding: 8px 24px;
   font-size: var(--nd-font-sm);
-  color: var(--nd-fgTransparentWeak);
+  color: var(--nd-fgMuted);
 }
 
 .sourceItem {

@@ -69,4 +69,18 @@ describe('DeckAdsColumn (共通基盤)', () => {
 
     expect(wrapper.find('[data-empty-state]').exists()).toBe(true)
   })
+
+  it('取得に失敗したら「広告はありません」ではなくエラー表示', async () => {
+    setupStores([makeAccount({ id: 'acc-3' })])
+    bindings.responses.apiGetMetaDetail = new Error('boom')
+    const wrapper = await mountColumn(
+      DeckAdsColumn,
+      makeColumn({ type: 'ads', accountId: 'acc-3' }),
+      stubs,
+    )
+
+    const empty = wrapper.get('[data-empty-state]')
+    expect(empty.attributes('data-is-error')).toBe('1')
+    expect(empty.text()).toContain('boom')
+  })
 })

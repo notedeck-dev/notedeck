@@ -6,6 +6,8 @@ import {
   ref,
   useTemplateRef,
 } from 'vue'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { i18n } from '@/i18n'
 
 const MkPostForm = defineAsyncComponent(
@@ -34,7 +36,9 @@ const props = defineProps<{
 const {
   account,
   columnThemeVars,
+  serverErrorImageUrl,
   error,
+  isLoading,
   withLoading,
   scroller,
   scrollToTop,
@@ -166,9 +170,16 @@ onMounted(() => {
     <template #header-meta>
     </template>
 
-    <div v-if="error" :class="[$style.columnEmpty, $style.columnError]">
-      {{ error.message }}
-    </div>
+    <ColumnEmptyState
+      v-if="error"
+      :error="error"
+      :account-id="column.accountId"
+      is-error
+      :image-url="serverErrorImageUrl"
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="fetchMeta"
+    />
 
     <div v-else-if="meta" ref="scroller" :class="$style.aboutBody">
       <!-- Hero -->
@@ -267,6 +278,8 @@ onMounted(() => {
         </div>
       </div>
     </div>
+
+    <div v-else-if="isLoading" :class="$style.columnLoading"><LoadingSpinner /></div>
 
     <div v-else :class="$style.columnEmpty">
       {{ i18n.ts._deckAboutMisskeyColumn.fetchFailed }}

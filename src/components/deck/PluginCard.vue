@@ -135,7 +135,7 @@ const updateTitle = computed(() => {
         <span :class="$style.version">v{{ version }}</span>
       </div>
       <div :class="$style.row2">
-        {{ description || 'No description' }}
+        {{ description || i18n.ts._common.noDescription }}
       </div>
       <div :class="$style.row3">
         <span v-if="author" :class="$style.author">{{ author }}</span>
@@ -462,8 +462,10 @@ const updateTitle = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
+  // 押せる範囲だけ 28px に広げ、行の高さ (22px) は変えない
+  margin: -3px 0;
   flex-shrink: 0;
   border-radius: var(--nd-radius-xs);
   color: var(--nd-fg);

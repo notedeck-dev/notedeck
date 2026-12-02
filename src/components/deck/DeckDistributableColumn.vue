@@ -1,5 +1,7 @@
 <script setup lang="ts" generic="Item extends DistributableMeta<unknown, unknown>, E extends StoreEntryBase">
 import { computed, ref } from 'vue'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import SafeModeNotice from '@/components/common/SafeModeNotice.vue'
 import { useColumnSetup } from '@/composables/useColumnSetup'
 import { useTabSlide } from '@/composables/useTabSlide'
@@ -229,7 +231,7 @@ async function run(
 }
 
 function showTab(tab: ViewTab) {
-  viewTab.value = tab
+  switchTab(tab)
 }
 
 defineExpose({ closePicker, showTab })
@@ -335,9 +337,15 @@ defineExpose({ closePicker, showTab })
                 <span>{{ texts.noMatches }}</span>
               </div>
               <slot v-else name="installed-empty" :query="textQuery">
-                <div :class="$style.empty">
-                  <i :class="[`ti ti-${icon}`, $style.emptyIcon]" />
-                  <span>{{ texts.empty }}</span>
+                <!-- 包むのは ColumnEmptyState の flex: 1 を効かせないため (下にピッカーが続く) -->
+                <div :class="$style.emptyState">
+                  <ColumnEmptyState
+                    :message="texts.empty"
+                    :image-url="serverInfoImageUrl"
+                    :cta-label="i18n.ts._common.browseStore"
+                    cta-icon="ti-building-store"
+                    @cta="switchTab('store')"
+                  />
                 </div>
               </slot>
             </template>
@@ -381,18 +389,16 @@ defineExpose({ closePicker, showTab })
           </button>
         </div>
 
-        <div v-if="store.loading" :class="$style.storeLoading">
-          <i class="ti ti-loader-2 nd-spin" />
-          {{ i18n.ts._common.loading }}
-        </div>
+        <div v-if="store.loading" :class="$style.storeLoading"><LoadingSpinner /></div>
 
-        <div v-else-if="store.error" :class="$style.empty">
-          <i class="ti ti-cloud-off" :class="$style.emptyIcon" />
-          <span>{{ i18n.ts._common.storeUnavailable }}</span>
-          <button class="_button" :class="$style.emptyLink" @click="store.refresh()">
-            {{ i18n.ts._common.retry }}
-          </button>
-        </div>
+        <ColumnEmptyState
+          v-else-if="store.error"
+          :message="i18n.ts._common.storeUnavailable"
+          is-error
+          :cta-label="i18n.ts._common.retry"
+          cta-icon="ti-refresh"
+          @cta="store.refresh()"
+        />
 
         <div v-else :class="$style.list">
           <div :class="storeGrid ? $style.grid : undefined">
@@ -581,11 +587,8 @@ defineExpose({ closePicker, showTab })
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 40px 20px;
-  color: var(--nd-fg);
-  opacity: 0.5;
-  font-size: 13px;
+  flex: 1;
+  min-height: 0;
 }
 
 .storeError {
@@ -620,6 +623,12 @@ defineExpose({ closePicker, showTab })
 }
 
 // --- 空 ---
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
 .empty {
   display: flex;
   flex-direction: column;
@@ -638,16 +647,4 @@ defineExpose({ closePicker, showTab })
   opacity: 0.3;
 }
 
-.emptyLink {
-  color: var(--nd-accentText);
-  font-size: 12px;
-  margin-top: 4px;
-  opacity: 0.8;
-  transition: opacity var(--nd-duration-fast);
-
-  &:hover {
-    opacity: 1;
-    text-decoration: underline;
-  }
-}
 </style>

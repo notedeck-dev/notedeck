@@ -55,6 +55,7 @@ async function apply(id: string) {
     emit('close')
   } catch (e) {
     console.warn('[profile] switch failed:', e)
+    useToast().show(i18n.ts._deckProfileMenu.switchFailed, 'error')
   } finally {
     switching = false
   }

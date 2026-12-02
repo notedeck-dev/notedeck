@@ -340,6 +340,8 @@ export interface Locale {
     readonly "next": string
     /** 再試行 */
     readonly "retry": string
+    /** (説明なし) */
+    readonly "noDescription": string
     /** キャンセル */
     readonly "cancel": string
     /** 作成 */
@@ -3494,6 +3496,10 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "select": string
     /** アップロード */
     readonly "upload": string
+    /** アップロードに失敗しました ({code}) */
+    readonly "uploadFailed": ParameterizedString<'code'>
+    /** このフォルダは空です */
+    readonly "empty": string
     /** このフォルダの選択を解除 */
     readonly "deselectFolder": string
     /** このフォルダを全選択 */
@@ -3584,6 +3590,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "accept": string
     /** 拒否 */
     readonly "reject": string
+    /** 操作に失敗しました ({code}) */
+    readonly "followRequestFailed": ParameterizedString<'code'>
     /** 心当たりがない場合は{link}を通じてアクセストークンを削除してください。 */
     readonly "createTokenWarning": ParameterizedString<'link'>
     /** アクセストークンの管理 */
@@ -3886,6 +3894,10 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "createNew": ParameterizedString<'label'>
     /** {label}が見つかりません */
     readonly "notFound": ParameterizedString<'label'>
+    /** {label}を取得できませんでした ({code}) */
+    readonly "fetchFailed": ParameterizedString<'code' | 'label'>
+    /** {label}の作成に失敗しました ({code}) */
+    readonly "createFailed": ParameterizedString<'code' | 'label'>
     /** アカウントなし */
     readonly "noAccount": string
     /** ゲストアカウントではこのカラムを使えません */
@@ -3994,6 +4006,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "empty": string
     /** 既読にする */
     readonly "markAsRead": string
+    /** 既読にできませんでした ({code}) */
+    readonly "markAsReadFailed": ParameterizedString<'code'>
   }
   readonly "_deckApiConsoleColumn": {
     /** パラメーター (JSON) */
@@ -4054,6 +4068,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "messagePlaceholder": string
     /** 未読 */
     readonly "unread": string
+    /** 操作に失敗しました ({code}) */
+    readonly "failed": ParameterizedString<'code'>
   }
   readonly "_deckColumnsArea": {
     /** カラムがありません */
@@ -4141,6 +4157,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "noSentRequests": string
     /** フォローリクエストはありません */
     readonly "noRequests": string
+    /** 操作に失敗しました ({code}) */
+    readonly "failed": ParameterizedString<'code'>
   }
   readonly "_deckGalleryColumn": {
     /** ギャラリーの投稿がありません */
@@ -4279,6 +4297,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "deleteConfirm": string
     /** プロファイルを削除しました */
     readonly "deleted": string
+    /** プロファイルを切り替えられませんでした */
+    readonly "switchFailed": string
   }
   readonly "_deckSearchColumn": {
     /** ノートを検索 (Enter で検索) */

@@ -580,9 +580,9 @@ describe('DeckQueryManagerColumn', () => {
       wrapper.findAll('button').some((b) => b.text().includes('クエリを作成')),
     ).toBe(false)
     const card = cardByName(wrapper, 'Plain')
-    expect(card.findAll('button').some((b) => b.text().includes('編集'))).toBe(
-      false,
-    )
+    expect(
+      card.findAll('button').some((b) => b.attributes('title') === '編集'),
+    ).toBe(false)
     // 名前はボタンではなく素のテキストになり、押してもエディタは開かない
     expect(card.find('button.name').exists()).toBe(false)
     await card.trigger('click')
@@ -595,7 +595,9 @@ describe('DeckQueryManagerColumn', () => {
     const wrapper = open(makeColumn(null))
     await flushPromises()
 
-    await buttonByText(cardByName(wrapper, 'Editable'), '編集').trigger('click')
+    await buttonByTitle(cardByName(wrapper, 'Editable'), '編集').trigger(
+      'click',
+    )
     expect(openSpy).toHaveBeenCalledWith('column-query-editor', {
       queryId: q.id,
     })

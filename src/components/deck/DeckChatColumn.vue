@@ -1214,12 +1214,16 @@ onBeforeUnmount(() => {
     @header-click="scrollToTop(true)"
   >
     <template #header-icon>
-      <i
+      <button
         v-if="viewMode === 'conversation'"
-        :class="[$style.tlHeaderIcon, $style.clickable]"
-        class="ti ti-arrow-left"
+        type="button"
+        :class="$style.headerActionBtn"
+        :title="i18n.ts._common.back"
+        :aria-label="i18n.ts._common.back"
         @click.stop="goBack"
-      />
+      >
+        <i class="ti ti-arrow-left" />
+      </button>
       <i v-else class="ti ti-messages" :class="$style.tlHeaderIcon" />
     </template>
 
@@ -1251,14 +1255,18 @@ onBeforeUnmount(() => {
 
     <ColumnEmptyState
       v-if="error && viewMode === 'history'"
-      :message="error.message"
+      :error="error"
+      :account-id="column.accountId"
       :image-url="serverErrorImageUrl"
       is-error
+      :cta-label="i18n.ts._common.retry"
+      cta-icon="ti-refresh"
+      @cta="connect"
     />
 
     <!-- History View: Cross-account -->
     <!-- 履歴 ⇄ 会話の切替は差し替わった側をフェードで出す (AI カラムと同じ) -->
-    <div v-if="isCrossAccount && viewMode === 'history'" :class="[$style.chatBody, 'nd-fade-appear']">
+    <div v-else-if="isCrossAccount && viewMode === 'history'" :class="[$style.chatBody, 'nd-fade-appear']">
       <ColumnEmptyState
         v-if="historyEntries.length === 0 && !isLoading"
         :message="i18n.ts._deckChatColumn.noConversations"
@@ -1369,6 +1377,9 @@ onBeforeUnmount(() => {
             </div>
             <div :class="$style.historyPreview">{{ entry.message.text || i18n.ts._deckChatColumn.fileOnly }}</div>
           </div>
+          <div :class="$style.historyMeta">
+            <AppTime :class="$style.historyTime" :at="entry.message.createdAt" />
+          </div>
         </button>
       </div>
     </div>
@@ -1431,7 +1442,7 @@ onBeforeUnmount(() => {
         </template>
       </NoteScroller>
 
-      <div v-if="error" :class="$style.chatError">{{ error.message }}</div>
+      <div v-if="error" :class="$style.chatError">{{ i18n.tsx._deckChatColumn.failed({ code: error.displayCode }) }}</div>
 
       <!-- Reaction picker popup -->
       <div
@@ -1524,15 +1535,6 @@ onBeforeUnmount(() => {
 @use './column-common.module.scss';
 @use '@/styles/popup';
 
-.clickable {
-  cursor: pointer;
-  opacity: 0.8;
-
-  &:hover {
-    opacity: 1;
-  }
-}
-
 .chatBody {
   composes: tlBody from './column-common.module.scss';
 }
@@ -1552,18 +1554,21 @@ onBeforeUnmount(() => {
   height: 28px;
   border: none;
   background: none;
-  color: var(--nd-fg);
-  opacity: 0.6;
+  color: inherit;
+  opacity: 0.5;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  flex-shrink: 0;
+  padding: 0;
+  line-height: 1;
+  border-radius: var(--nd-radius-sm);
   font-size: 1em;
 
   &:hover {
-    opacity: 1;
-    background: var(--nd-panelHighlight);
+    opacity: 0.8;
+    background: var(--nd-buttonHoverBg);
   }
 
   &.active {
@@ -1884,6 +1889,10 @@ onBeforeUnmount(() => {
   max-height: 160px;
   outline: none;
   field-sizing: content;
+
+  &:focus {
+    box-shadow: 0 0 0 2px var(--nd-accent);
+  }
 
   &::placeholder {
     opacity: 0.4;
