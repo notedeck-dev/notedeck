@@ -2,7 +2,6 @@
 //! notemaid が持つが、「今すぐ 1 回」「この接続を試す」「最後の巡回」は本体をそのまま呼ぶ。
 //! 常駐構成では notemaid が回す (中継で届く)
 
-use notecli::error::NoteDeckError;
 use notecore::context::Core;
 use notecore::error::Result;
 
@@ -18,8 +17,13 @@ pub async fn heartbeat_trigger_now(core: &Core) -> Result<()> {
             serde_json::json!({}),
         ));
     }
-    let guard = crate::heartbeat::try_begin()
-        .ok_or_else(|| NoteDeckError::InvalidInput("HEARTBEAT is already running".into()))?;
+    let guard = crate::heartbeat::try_begin().ok_or_else(|| {
+        notecore::i18n::error(
+            "INVALID_INPUT",
+            "_native.heartbeat.alreadyRunning",
+            serde_json::json!({}),
+        )
+    })?;
     let core = core.shared()?;
     tokio::spawn(async move { crate::heartbeat::run_manual(&core, guard).await });
     Ok(())

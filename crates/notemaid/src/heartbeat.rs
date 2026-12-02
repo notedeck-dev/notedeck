@@ -1057,16 +1057,26 @@ async fn run_body(
             );
             // 理由を永続化し、同じ signature は初回だけ通知する
             let first_seen = record_failure(&mut state, source, &message, now);
-            with_failure_hint(&mut state, hint);
             if first_seen {
                 let short: String = message.chars().take(120).collect();
                 toast(
                     core,
                     "warning",
-                    i18n::text("_native.heartbeat.failed", json!({ "error": short })),
+                    i18n::text(
+                        "_native.heartbeat.failed",
+                        json!({ "error": error_param(&short, hint.as_ref()) }),
+                    ),
                 );
             }
-            append_error(core, &cfg, source, &message, now).await;
+            append_error(
+                core,
+                &cfg,
+                source,
+                error_param(&message, hint.as_ref()),
+                now,
+            )
+            .await;
+            with_failure_hint(&mut state, hint);
             if n >= MAX_CONSECUTIVE_FAILURES {
                 state.consecutive_failures = 0;
                 save_state(&app_dir, &state);
@@ -1209,6 +1219,23 @@ enum TickFailure {
     },
 }
 
+/// 通知と報告先の文の `{error}` に入れる値。失敗が手がかりを持っていれば入れ子の手がかり
+/// (デバイスが表示言語で描く)、無ければ文そのもの
+fn error_param(message: &str, hint: Option<&Value>) -> Value {
+    hint.map(|h| crate::redact::value(h.clone()))
+        .unwrap_or_else(|| json!(message))
+}
+
+/// 時間切れの失敗 (巡回全体の待ちが尽きた)
+fn timed_out() -> TickFailure {
+    let t = i18n::text("_native.heartbeat.timedOut", json!({}));
+    TickFailure::Failed {
+        message: t.text,
+        kind: Some("timeout".into()),
+        i18n: Some(t.i18n),
+    }
+}
+
 /// 推論の入口 (`resolve_connection`) の Err のうち「provider 無し」に落とすもの。文字列では
 /// なく手がかりのキーで見分ける
 const NO_PROVIDER_KEYS: &[&str] = &[
@@ -1257,7 +1284,11 @@ fn classify_turn_error(e: &AiTurnEvent) -> TickFailure {
         kind => TickFailure::Failed {
             message,
             kind: kind.map(str::to_string),
-            i18n: e.error_i18n.clone(),
+            // 送信側の時間切れは reqwest の英語の文なので、定型の文に描き直させる
+            i18n: e.error_i18n.clone().or_else(|| {
+                (kind == Some("timeout"))
+                    .then(|| i18n::text("_native.heartbeat.timedOut", json!({})).i18n)
+            }),
         },
     }
 }
@@ -1421,11 +1452,7 @@ async fn run_turn_collect(
     {
         abort.0.take();
         ai_turn::cancel_turn(&turn_id);
-        return Err(TickFailure::Failed {
-            message: "heartbeat turn timed out".into(),
-            kind: Some("timeout".into()),
-            i18n: None,
-        });
+        return Err(timed_out());
     }
     abort.0.take();
     let events = sink.events.lock().map(|v| v.clone()).unwrap_or_default();
@@ -1577,8 +1604,10 @@ impl HeartbeatProbeResult {
 /// 最後の巡回も書かない。予算は消費する。実行中の印は timer の tick と共有する
 pub async fn probe(core: &Core) -> Result<HeartbeatProbeResult> {
     let Some(_guard) = try_begin() else {
-        return Err(NoteDeckError::InvalidInput(
-            "HEARTBEAT is already running".into(),
+        return Err(i18n::error(
+            "INVALID_INPUT",
+            "_native.heartbeat.alreadyRunning",
+            json!({}),
         ));
     };
     let app_dir = core.app_dir()?.to_path_buf();
@@ -1941,7 +1970,7 @@ fn delivered_events(
     out
 }
 
-async fn append_error(core: &Core, cfg: &AiConfigLite, source: &str, err: &str, now: u64) {
+async fn append_error(core: &Core, cfg: &AiConfigLite, source: &str, err: Value, now: u64) {
     if cfg.heartbeat.target == "none" {
         return;
     }
@@ -2413,6 +2442,50 @@ mod tests {
         )
         .unwrap();
         assert!(old.i18n.is_none());
+    }
+
+    #[test]
+    fn a_timeout_and_the_failure_notice_carry_hints_to_redraw() {
+        // 応答待ちの時間切れ (送信側) も、巡回全体の時間切れも、同じ手がかりを持つ
+        let TickFailure::Failed { i18n: hint, .. } =
+            classify_turn_error(&turn_error(Some("timeout")))
+        else {
+            panic!("expected a counted failure");
+        };
+        assert_eq!(hint.unwrap()["key"], "_native.heartbeat.timedOut");
+        let TickFailure::Failed {
+            i18n: hint, kind, ..
+        } = timed_out()
+        else {
+            panic!("expected a counted failure");
+        };
+        assert_eq!(hint.unwrap()["key"], "_native.heartbeat.timedOut");
+        assert_eq!(kind.as_deref(), Some("timeout"));
+        // ターンが付けた手がかりがあればそちら
+        let mut e = turn_error(Some("timeout"));
+        e.error_i18n = Some(json!({ "key": "_native.offline.modeOn", "params": {} }));
+        let TickFailure::Failed { i18n: hint, .. } = classify_turn_error(&e) else {
+            panic!("expected a counted failure");
+        };
+        assert_eq!(hint.unwrap()["key"], "_native.offline.modeOn");
+
+        // 通知と報告先の文は、`{error}` に手がかりを入れ子で運ぶ (デバイスが先に描く)
+        let hint = json!({ "key": "_native.heartbeat.timedOut", "params": {} });
+        let t = i18n::text(
+            "_native.heartbeat.failed",
+            json!({ "error": error_param("raw", Some(&hint)) }),
+        );
+        assert_eq!(
+            t.i18n["params"]["error"]["key"],
+            "_native.heartbeat.timedOut"
+        );
+        assert!(!t.text.contains("raw"));
+        assert_eq!(
+            i18n::render("ja-JP", "_native.heartbeat.failed", &t.i18n["params"]),
+            "HEARTBEAT に失敗しました: 応答待ちの時間切れです"
+        );
+        // 手がかりが無ければ文そのもの
+        assert_eq!(error_param("HTTP 503", None), json!("HTTP 503"));
     }
 
     #[test]

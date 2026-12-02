@@ -263,6 +263,20 @@ describe('AiHeartbeatSection — 巡回に使う AI (#1321)', () => {
       }),
     )
 
+    // AI のプロセスに繋がっていないときは、コードではなく理由を出す
+    triggerNow.mockRejectedValueOnce({
+      code: 'NO_CONNECTION',
+      message: 'notemaid is not connected',
+    })
+    await runNow()
+    await flushPromises()
+    expect(w.text()).not.toContain('NO_CONNECTION')
+    expect(w.text()).toContain(
+      i18n.tsx._aiHeartbeatSection.runNowFailed({
+        reason: i18n.ts._aiHeartbeatSection.notConnected,
+      }),
+    )
+
     // Rust が手がかりを付けた失敗は、表示言語で描き直した文を出す
     triggerNow.mockRejectedValueOnce({
       code: 'OFFLINE_MODE',

@@ -986,7 +986,8 @@ _aiHeartbeatSection:
   outcomeQueued: "確認待ちの操作あり"
   outcomeWaiting: "待機中"
   outcomeError: "失敗しました: {error}"
-  outcomeTimeoutHint: "応答待ちの時間切れです。AI 設定の「生成」にある「応答待ちのタイムアウト」を伸ばすと通ることがあります"
+  outcomeTimeoutHint: "AI 設定の「生成」にある「応答待ちのタイムアウト」を伸ばすと通ることがあります"
+  notConnected: "AI のプロセスに繋がっていません"
   outcomeSkipped: "見送り"
   outcomeSkippedNoChange: "見送り (変化なし)"
   outcomeSkippedNoAccount: "見送り (アカウント無し)"
@@ -3829,6 +3830,8 @@ _native:
     waitingOffline: "オフラインモード中なので HEARTBEAT は巡回していません (解除すると次の巡回から再開します)"
     offlineNoRun: "オフラインモード中は巡回できません"
     waitingBlocked: "HEARTBEAT の接続先の名前解決が内部アドレスを返したので送れません。接続の URL を確認してください: {detail}"
+    timedOut: "応答待ちの時間切れです"
+    alreadyRunning: "HEARTBEAT はすでに巡回中です"
   ai:
     httpUnauthorized: "API キーが無効です (HTTP {status}){detail}"
     httpForbidden: "API キーの権限または課金状態に問題があります (HTTP {status}){detail} — プロバイダーのコンソールで残高と API キーの権限を確認してください"
