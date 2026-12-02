@@ -1207,8 +1207,6 @@ onUnmounted(() => {
 .searchScroller {
   flex: 1;
   overflow-x: clip;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .searchPreviewHint {

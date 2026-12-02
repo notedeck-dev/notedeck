@@ -37,7 +37,7 @@ const emit = defineEmits<{
   max-width: 520px;
   max-height: min(75vh, 640px);
   margin: 0 16px 16px;
-  background: var(--nd-panelBg, var(--nd-popup));
+  background: var(--nd-popup);
   border-radius: var(--nd-radius);
   overflow: hidden;
   box-shadow: var(--nd-shadow-l);

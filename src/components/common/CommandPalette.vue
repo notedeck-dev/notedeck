@@ -692,7 +692,7 @@ function primaryShortcut(cmd: Command): string | null {
   border: 1px solid color-mix(in srgb, var(--nd-fg) 6%, transparent);
   border-top: none;
   border-radius: 0 0 var(--nd-radius-sm) var(--nd-radius-sm);
-  box-shadow: 0 8px 36px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--nd-shadow-l);
   font-family: var(--nd-font-mono);
   // 閉じるのは VS Code と同じく即時。開くときだけ入力欄から垂れ下がるように出す
   animation: paletteIn var(--nd-duration-base) var(--nd-ease-decel);
@@ -709,7 +709,6 @@ function primaryShortcut(cmd: Command): string | null {
   max-height: calc(20 * 22px);
   overflow-y: auto;
   padding: 4px 0;
-  scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--nd-fg) 15%, transparent) transparent;
 
   &::-webkit-scrollbar {

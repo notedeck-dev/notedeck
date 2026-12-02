@@ -1,6 +1,20 @@
 // Shared button mixins for dialogs and editor windows.
 // Usage: @use '@/styles/buttons' as *;
 
+// フォーカスリングの定義はこの 2 つだけ。値は global.css の
+// `._button:focus-visible` (正本) と同じにする。-inset は一覧の行やメディアの面の
+// ように、外側のリングが親の overflow で切れる部品用
+@mixin nd-focus-ring {
+  outline: 2px solid var(--nd-focusRing);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px var(--nd-focus);
+}
+
+@mixin nd-focus-ring-inset {
+  outline: 2px solid var(--nd-focusRing);
+  outline-offset: -2px;
+}
+
 // hover を持つ部品の手触りを揃える。背景・色・不透明度は
 // --nd-duration-base で遷移し、._button の押下の縮み (transform) も残す。
 // フォーカスリングは遷移させない (global.css の ._button と同じ理由で、
@@ -13,8 +27,7 @@
     transform var(--nd-duration-fast) var(--nd-ease-spring);
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: 1px;
+    @include nd-focus-ring;
   }
 }
 
@@ -34,6 +47,15 @@
   &:active:not(:disabled) {
     transform: scale(var(--nd-active-scale));
   }
+
+  &:focus-visible {
+    @include nd-focus-ring;
+  }
+
+  &:disabled {
+    opacity: var(--nd-disabled-opacity);
+    cursor: not-allowed;
+  }
 }
 
 @mixin btn-secondary {
@@ -46,14 +68,34 @@
   }
 }
 
-@mixin btn-primary {
-  @include btn-base;
+// 主ボタン (アクセント色の塗り) の色と状態の定義はここ 1 つ。形 (余白・角丸・
+// 寸法) が btn-base と違う部品 (丸い送信ボタン・カードの小さなピル等) は、
+// 形だけ自分で書いてこれを include する
+@mixin btn-primary-fill {
   background: var(--nd-accent);
   color: var(--nd-fgOnAccent);
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--nd-accentDarken);
   }
+
+  &:active:not(:disabled) {
+    transform: scale(var(--nd-active-scale));
+  }
+
+  &:focus-visible {
+    @include nd-focus-ring;
+  }
+
+  &:disabled {
+    opacity: var(--nd-disabled-opacity);
+    cursor: not-allowed;
+  }
+}
+
+@mixin btn-primary {
+  @include btn-base;
+  @include btn-primary-fill;
 }
 
 @mixin btn-danger {

@@ -209,20 +209,14 @@ function openPage() {
 }
 
 .applyBtn {
+  @include btn-primary-fill;
   flex: none;
   padding: 6px 12px;
   border: none;
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   font: inherit;
   font-size: var(--nd-font-md);
   cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
 }
 
 .spin {

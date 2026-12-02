@@ -141,28 +141,19 @@ function onKeydown(e: KeyboardEvent) {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
 @use './column-common.module.scss';
 
 .headerRunBtn {
+  @include btn-primary-fill;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 28px;
   height: 28px;
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   font-size: var(--nd-font-md);
   transition: background var(--nd-duration-base), opacity var(--nd-duration-base);
-
-  &:hover:not(:disabled) {
-    background: var(--nd-accentDarken);
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
 
   &.loading i {
     animation: nd-spin 0.8s linear infinite;

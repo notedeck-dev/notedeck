@@ -497,7 +497,7 @@ function isFull(f: WorkspaceFile | undefined): boolean {
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: var(--nd-disabled-opacity-dim);
     cursor: default;
   }
 }
@@ -520,7 +520,7 @@ function isFull(f: WorkspaceFile | undefined): boolean {
   }
 
   &:disabled {
-    opacity: 0.35;
+    opacity: var(--nd-disabled-opacity-dim);
     cursor: default;
   }
 }

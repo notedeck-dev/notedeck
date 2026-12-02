@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import { useColumnSetup } from '@/composables/useColumnSetup'
 import { i18n } from '@/i18n'
 import { accountScopeKey, useAccountsStore } from '@/stores/accounts'
@@ -427,7 +428,7 @@ function storeEntryToTheme(entry: StoreThemeEntry): MisskeyTheme {
     store-grid
     @create="openNewTheme"
   >
-    <template #installed="{ query }">
+    <template #installed="{ query, serverInfoImageUrl }">
       <ColumnSection
         v-for="section in filteredSections(query)"
         :key="section.key"
@@ -455,18 +456,21 @@ function storeEntryToTheme(entry: StoreThemeEntry): MisskeyTheme {
         </div>
       </ColumnSection>
 
-      <div v-if="filteredSections(query).length === 0" :class="$style.empty">
-        <template v-if="query">
+      <template v-if="filteredSections(query).length === 0">
+        <div v-if="query" :class="$style.empty">
           {{ i18n.ts._deckThemeManagerColumn.noMatches }}
-        </template>
-        <template v-else>
-          <i class="ti ti-palette" :class="$style.emptyIcon" />
-          <span>{{ i18n.ts._deckThemeManagerColumn.noThemes }}</span>
-          <button class="_button" :class="$style.emptyLink" @click="shell?.showTab('store')">
-            {{ i18n.ts._deckThemeManagerColumn.installFromStore }}
-          </button>
-        </template>
-      </div>
+        </div>
+        <!-- 包むのは ColumnEmptyState の flex: 1 を効かせないため -->
+        <div v-else :class="$style.emptyState">
+          <ColumnEmptyState
+            :message="i18n.ts._deckThemeManagerColumn.noThemes"
+            :image-url="serverInfoImageUrl"
+            :cta-label="i18n.ts._deckThemeManagerColumn.installFromStore"
+            cta-icon="ti-building-store"
+            @cta="shell?.showTab('store')"
+          />
+        </div>
+      </template>
     </template>
 
     <template #card="{ item: theme }">
@@ -517,21 +521,9 @@ function storeEntryToTheme(entry: StoreThemeEntry): MisskeyTheme {
   text-align: center;
 }
 
-.emptyIcon {
-  font-size: 36px;
-  opacity: 0.3;
-}
-
-.emptyLink {
-  color: var(--nd-accentText);
-  font-size: 12px;
-  margin-top: 4px;
-  opacity: 0.8;
-  transition: opacity var(--nd-duration-fast);
-
-  &:hover {
-    opacity: 1;
-    text-decoration: underline;
-  }
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
 }
 </style>

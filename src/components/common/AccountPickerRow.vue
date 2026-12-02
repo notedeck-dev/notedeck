@@ -68,7 +68,7 @@ defineProps<{
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: not-allowed;
   }
 }

@@ -966,7 +966,16 @@ function onKeydown(e: KeyboardEvent) {
     @header-click="scrollToTop"
   >
     <template #header-icon>
-      <i class="ti ti-brain" />
+      <button
+        v-if="viewMode === 'chat'"
+        class="_button"
+        :class="$style.headerAction"
+        :title="i18n.ts._deckAiColumn.backToSessions"
+        @click="backToSessions"
+      >
+        <i class="ti ti-arrow-left" />
+      </button>
+      <i v-else class="ti ti-brain" />
     </template>
 
     <template v-if="viewMode === 'chat'" #header-meta>
@@ -983,14 +992,6 @@ function onKeydown(e: KeyboardEvent) {
         />
         <i v-else class="ti ti-user-circle" />
       </div>
-      <button
-        class="_button"
-        :class="$style.headerAction"
-        :title="i18n.ts._deckAiColumn.backToSessions"
-        @click="backToSessions"
-      >
-        <i class="ti ti-arrow-left" />
-      </button>
     </template>
 
     <template v-if="viewMode === 'sessions'" #header-extra>
@@ -1445,8 +1446,6 @@ function onKeydown(e: KeyboardEvent) {
   min-height: 0;
   overflow-y: auto;
   padding: 4px 0;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .group {
@@ -1614,8 +1613,6 @@ function onKeydown(e: KeyboardEvent) {
   min-height: 0;
   overflow-y: auto;
   padding: 8px 0;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 // MkChatMessage.vue (DM チャット) のバブルレイアウトに揃える。
@@ -1900,7 +1897,6 @@ function onKeydown(e: KeyboardEvent) {
   white-space: pre-wrap;
   word-break: break-all;
   overflow-x: auto;
-  scrollbar-width: thin;
 
   // shiki が <pre class="shiki"><code>...</code></pre> を埋め込むので、
   // 内側 pre の browser default margin / padding を打ち消して toolEventBody の
@@ -2119,33 +2115,23 @@ function onKeydown(e: KeyboardEvent) {
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: not-allowed;
   }
 }
 
 .chatSend {
+  @include btn-primary-fill;
   width: 36px;
   height: 36px;
   border-radius: 50%;
   border: none;
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   font-size: 1em;
-  transition: filter var(--nd-duration-base);
-
-  &:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  &:not(:disabled):hover {
-    filter: brightness(1.1);
-  }
+  transition: background var(--nd-duration-base);
 }
 </style>

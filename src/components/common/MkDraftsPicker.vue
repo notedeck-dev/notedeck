@@ -512,7 +512,7 @@ async function onDeleteAll() {
   max-width: 520px;
   max-height: min(75vh, 640px);
   margin: 0 16px 16px;
-  background: var(--nd-panelBg, var(--nd-popup));
+  background: var(--nd-popup);
   border-radius: var(--nd-radius);
   overflow: hidden;
   box-shadow: var(--nd-shadow-l);
@@ -649,8 +649,8 @@ async function onDeleteAll() {
 }
 
 .scheduledBadgePast {
-  background: color-mix(in srgb, var(--nd-danger, #e64c4c) 18%, transparent);
-  color: var(--nd-danger, #e64c4c);
+  background: color-mix(in srgb, var(--nd-error) 18%, transparent);
+  color: var(--nd-error);
 }
 
 .dpEmpty {

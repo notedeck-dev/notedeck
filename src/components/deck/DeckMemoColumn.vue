@@ -348,8 +348,6 @@ function closeMenu() {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
 

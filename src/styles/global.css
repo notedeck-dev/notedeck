@@ -265,6 +265,10 @@
   --nd-active-scale: 0.97;
   --nd-active-scale-sm: 0.93; /* Small inline buttons (note footer etc.) */
   --nd-active-scale-heavy: 0.94; /* Destructive / heavy actions (delete, report) */
+  /* 無効な操作部品の薄さ。-dim は平常時から半透明のアイコンボタン用
+     (平常時と同じ 0.5 では無効と見分けられない) */
+  --nd-disabled-opacity: 0.5;
+  --nd-disabled-opacity-dim: 0.3;
   /* Header vibrancy */
   --nd-header-opacity: 0.75;
   --nd-hairline: rgba(255, 255, 255, 0.08);
@@ -328,7 +332,16 @@ html {
   touch-action: manipulation;
   user-select: none;
 
+  /* スクロールバーの色。継承するので html に 1 回書けば全要素に効く */
   scrollbar-color: var(--nd-scrollbarHandle) transparent;
+}
+
+/* スクロールバーの幅は継承しないので全要素に置く。詳細度 0 なので、隠したい部品の
+   `scrollbar-width: none` はそのまま勝つ。部品側で thin / 色を重ねて書かない
+   (lint で検査)。scrollbar-color / scrollbar-width を解釈するエンジンは下の
+   ::-webkit-scrollbar を無視する (Chromium 121 以降)。解釈しない古い WebKit では
+   ::-webkit-scrollbar の 6px が使われる */
+:where(*) {
   scrollbar-width: thin;
 }
 
@@ -493,7 +506,7 @@ summary,
 }
 
 ._popupItem:disabled {
-  opacity: 0.5;
+  opacity: var(--nd-disabled-opacity);
   cursor: default;
 }
 
@@ -617,7 +630,7 @@ dialog._nativeDialog {
 }
 
 dialog._nativeDialog::backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--nd-modalBg);
 }
 
 /* Center dialog content via flexbox on the dialog element itself */
@@ -637,7 +650,7 @@ dialog._nativeDialog[open] {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--nd-modalBg);
 }
 
 ._dialog {
@@ -685,13 +698,17 @@ dialog._nativeDialog[open] {
 }
 
 ._button:disabled {
-  opacity: 0.5;
+  opacity: var(--nd-disabled-opacity);
   cursor: not-allowed;
 }
 
 /* フォーカスリングは transition を持たない。キーボード操作でフォーカスが
    移った瞬間に見えている必要があるため (フェードインするリングは
    移動中インジケータが無い状態を作る) */
+/* 素の <button> (._button を付けていないもの) も同じリングにする。:where で
+   詳細度 0 にしてあるので、部品が自前で書いた outline / box-shadow が常に勝つ。
+   入力欄には置かない (欄ごとに枠の作りが違うので、各部品が自分で焦点を見せる) */
+:where(button):focus-visible,
 ._button:focus-visible {
   outline: 2px solid var(--nd-focusRing);
   outline-offset: 1px;
@@ -729,12 +746,12 @@ dialog._nativeDialog[open] {
 
 ._buttonPrimary:focus-visible {
   outline: 2px solid var(--nd-focusRing);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px var(--nd-focus);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px var(--nd-focus);
 }
 
 ._buttonPrimary:disabled {
-  opacity: 0.5;
+  opacity: var(--nd-disabled-opacity);
   cursor: not-allowed;
 }
 

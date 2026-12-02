@@ -31,7 +31,7 @@
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: not-allowed;
   }
 }
@@ -45,4 +45,21 @@
   font-size: var(--nd-font-xs);
   line-height: 1.4;
   color: var(--nd-error);
+}
+
+// 欄の直下に開く候補のパネル (プリセット / プロファイルの選択など)。面の見た目
+// (角丸・影・背景・枠・重なり) はここ 1 つ。角丸は「メニューは md」(global.css)
+@mixin dropdown-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: var(--nd-z-menu);
+  max-height: 240px;
+  overflow-y: auto;
+  margin-top: 2px;
+  border: 1px solid var(--nd-divider);
+  border-radius: var(--nd-radius-md);
+  background: var(--nd-panel);
+  box-shadow: var(--nd-shadow-m);
 }

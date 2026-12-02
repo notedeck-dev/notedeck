@@ -181,6 +181,7 @@ onMounted(() => {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
 @use './column-common.module.scss';
 .announcementsBody {
   composes: tlBody from './column-common.module.scss';
@@ -250,6 +251,7 @@ onMounted(() => {
 }
 
 .announcementReadBtn {
+  @include btn-primary-fill;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -257,13 +259,7 @@ onMounted(() => {
   font-size: var(--nd-font-md);
   font-weight: var(--nd-weight-bold);
   border-radius: var(--nd-radius-full);
-  background: var(--nd-accent);
-  color: #fff;
   cursor: pointer;
-  transition: filter var(--nd-duration-base);
-
-  &:hover {
-    filter: brightness(1.1);
-  }
+  transition: background var(--nd-duration-base);
 }
 </style>

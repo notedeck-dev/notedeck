@@ -506,6 +506,11 @@ onMounted(() => {
   border: 1px solid var(--nd-divider);
   border-radius: var(--nd-radius);
   background: var(--nd-buttonBg);
+
+  // 入力欄は枠なしなので、焦点は囲みの枠で見せる
+  &:focus-within {
+    border-color: var(--nd-accent);
+  }
 }
 
 .memoHeading {

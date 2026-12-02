@@ -793,6 +793,7 @@ function close() {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
 @use '@/styles/navMenu';
 @use '@/styles/spotlight' as *;
 @use '@/styles/inputs' as *;
@@ -812,7 +813,7 @@ function close() {
 
 .addPopup {
   background: var(--nd-navBg);
-  border-radius: var(--nd-radius-sheet);
+  border-radius: var(--nd-radius);
   box-shadow: var(--nd-shadow-l);
   width: calc(100% - 32px);
   max-width: 480px;
@@ -1110,20 +1111,10 @@ function close() {
 }
 
 .createSubmitBtn {
+  @include btn-primary-fill;
   padding: 4px 12px;
   border-radius: var(--nd-radius-sm);
   font-size: var(--nd-font-md);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
-
-  &:hover {
-    opacity: 0.9;
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
 }
 
 @keyframes addPopupIn {

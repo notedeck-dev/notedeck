@@ -208,6 +208,8 @@ function closePopup() {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 /* self-chain で WebView2 の _button 特異度衝突に備える（将来 _button を併用する
    呼び出し元が出ても崩れないように）。 */
 .item.item {
@@ -228,8 +230,7 @@ function closePopup() {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: -2px;
+    @include nd-focus-ring-inset;
   }
 }
 

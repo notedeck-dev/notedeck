@@ -147,8 +147,6 @@ function isFilterActive(key: keyof TimelineFilter): boolean {
   /* 行が多い (検索の行 + クエリの一覧) と画面の下にはみ出して届かないので、
      ボタンの下から画面の端までに収めて中をスクロールさせる (#1178) */
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
 }
 
 .filterPopupWide {

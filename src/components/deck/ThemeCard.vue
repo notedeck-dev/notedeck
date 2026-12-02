@@ -186,6 +186,8 @@ function handleClick() {
 </template>
 
 <style module lang="scss">
+@use '@/styles/buttons' as *;
+
 .item {
   display: flex;
   flex-direction: column;
@@ -208,8 +210,7 @@ function handleClick() {
 
   // overflow: hidden があるので外側リングは欠ける。内側に引く
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: -2px;
+    @include nd-focus-ring-inset;
   }
 }
 

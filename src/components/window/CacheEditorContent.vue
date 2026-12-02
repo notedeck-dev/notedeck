@@ -473,7 +473,7 @@ onMounted(refreshStats)
 
 .presetActive {
   background: var(--nd-accent, var(--nd-link));
-  color: var(--nd-onAccent, white);
+  color: var(--nd-fgOnAccent);
   font-weight: var(--nd-weight-bold);
 }
 

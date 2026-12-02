@@ -40,54 +40,30 @@ function onRowClick() {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/settingsFields' as *;
+
 // スイッチを右端に置く設定の行 (左 icon / 中 label stack / 右 switch)。行のどこを押しても切り替わる
 .switchRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 4px;
-  cursor: pointer;
-  border-radius: var(--nd-radius-sm);
-  transition: background var(--nd-duration-fast);
-
-  &:not(.switchRowDisabled):hover {
-    background: var(--nd-buttonHoverBg);
-  }
+  @include switch-row;
 }
 
 .switchRowDisabled {
-  opacity: 0.5;
-  cursor: default;
+  @include switch-row-disabled;
 }
 
 .switchRowIcon {
-  font-size: 16px;
-  color: var(--nd-fg);
-  flex-shrink: 0;
+  @include switch-row-icon;
 }
 
 .switchRowLabel {
-  flex: 1;
-  font-size: 13px;
-  color: var(--nd-fg);
+  @include switch-row-label;
 }
 
 .switchRowLabelStack {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-
-  .switchRowLabel {
-    flex: none;
-  }
+  @include switch-row-label-stack;
 }
 
 .switchRowSubLabel {
-  font-size: 11px;
-  color: var(--nd-fg);
-  opacity: 0.6;
-  line-height: 1.3;
+  @include switch-row-sub-label;
 }
 </style>

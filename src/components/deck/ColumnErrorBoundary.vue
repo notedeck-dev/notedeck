@@ -63,6 +63,7 @@ function retry() {
 }
 
 .retryBtn {
+  @include btn-primary-fill;
   @include nd-interactive;
   display: flex;
   align-items: center;
@@ -71,12 +72,6 @@ function retry() {
   border-radius: var(--nd-radius-full);
   font-size: var(--nd-font-md);
   font-weight: var(--nd-weight-bold);
-  color: var(--nd-fgOnAccent);
-  background: var(--nd-accent);
-
-  &:hover {
-    background: var(--nd-accentDarken);
-  }
 }
 
 .content {

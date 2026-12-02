@@ -319,7 +319,7 @@ function closeLightbox() {
   margin-top: 8px;
   border-radius: var(--nd-radius-md);
   overflow: hidden;
-  border: 0.5px solid var(--nd-border, rgba(128, 128, 128, 0.2));
+  border: 0.5px solid rgba(128, 128, 128, 0.2);
 }
 
 .bannerSensitive {
@@ -363,7 +363,7 @@ function closeLightbox() {
   }
 
   &:hover {
-    background: var(--nd-bg-hover, rgba(128, 128, 128, 0.1));
+    background: rgba(128, 128, 128, 0.1);
   }
 }
 

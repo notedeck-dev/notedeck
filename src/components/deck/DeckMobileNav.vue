@@ -161,7 +161,7 @@ const {
 
   &:active {
     opacity: 0.7;
-    transform: scale(0.9);
+    transform: scale(var(--nd-active-scale-sm));
     transition: opacity var(--nd-duration-fast), color var(--nd-duration-slow), transform var(--nd-duration-fast);
   }
 }

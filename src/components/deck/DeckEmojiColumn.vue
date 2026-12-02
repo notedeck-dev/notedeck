@@ -315,6 +315,7 @@ function getRowItems(index: number): ServerEmoji[] {
 
 <style lang="scss" module>
 @use './column-common.module.scss';
+@use '@/styles/buttons' as *;
 
 .headerCount {
   font-size: var(--nd-font-xs);
@@ -447,6 +448,10 @@ function getRowItems(index: number): ServerEmoji[] {
 
   &.copied {
     background: var(--nd-accentedBg);
+  }
+
+  &:focus-visible {
+    @include nd-focus-ring-inset;
   }
 }
 

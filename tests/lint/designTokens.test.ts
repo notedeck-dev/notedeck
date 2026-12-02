@@ -35,7 +35,6 @@ const ALLOWED: Record<string, string> = {
     '外部素材由来の日夜トグルのイラスト寸法',
   'src/components/deck/DeckAiColumn.vue: border-radius':
     'AI チャットの吹き出し (MkChatMessage と同じ形)',
-  'src/components/deck/DeckQueryManagerColumn.vue: font-size': DISPLAY,
   'src/components/window/user-profile/UserProfileHero.vue: border-radius':
     'プロフィールのバナー上のアバター枠',
   'src/components/window/user-profile/UserProfileHero.vue: font-size': DISPLAY,

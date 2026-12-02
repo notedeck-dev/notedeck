@@ -3,6 +3,7 @@ import { markdown } from '@codemirror/lang-markdown'
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import EditorTabs from '@/components/common/EditorTabs.vue'
 import FormSelect from '@/components/common/form/FormSelect.vue'
+import FormSwitchRow from '@/components/common/form/FormSwitchRow.vue'
 import type {
   EditorAction,
   EditorActionStatus,
@@ -300,10 +301,11 @@ const barStatus = computed<EditorActionStatus | null>(() => {
         </div>
         <div v-if="!reserved" :class="$style.row">
           <label :class="$style.label">{{ i18n.ts._aiPersonalitySection.character }}</label>
-          <label :class="$style.toggleRow">
-            <input v-model="isPersona" type="checkbox" />
-            <span>{{ i18n.ts._skillEditContent.personaToggle }}</span>
-          </label>
+          <FormSwitchRow
+            :label="i18n.ts._skillEditContent.personaToggle"
+            :on="isPersona"
+            @toggle="isPersona = !isPersona"
+          />
         </div>
         <div v-if="isPersona" :class="$style.modeHint">
           <i class="ti ti-user-circle" />
@@ -437,20 +439,6 @@ const barStatus = computed<EditorActionStatus | null>(() => {
   span {
     color: var(--nd-fg);
     opacity: 0.75;
-  }
-}
-
-.toggleRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--nd-fg);
-  cursor: pointer;
-  user-select: none;
-
-  input {
-    margin: 0;
   }
 }
 

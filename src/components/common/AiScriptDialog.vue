@@ -100,10 +100,10 @@ useNativeDialog(dialogRef, visible, {
   min-width: 320px;
   max-width: 480px;
   padding: 32px;
-  border-radius: var(--nd-radius-sheet);
+  border-radius: var(--nd-radius);
   background: var(--nd-panel);
   color: var(--nd-fg);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--nd-shadow-l);
 
   &.warning .aisDialogTitle {
     color: var(--nd-warn);

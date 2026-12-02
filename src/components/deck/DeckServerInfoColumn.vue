@@ -433,7 +433,7 @@ onMounted(() => {
   text-align: center;
   border-radius: var(--nd-radius-lg);
   overflow: clip;
-  background-color: var(--nd-panelBg, var(--nd-bg));
+  background-color: var(--nd-bg);
   background-size: cover;
   background-position: center center;
   margin: 12px;

@@ -875,13 +875,8 @@ async function importPlugin() {
 }
 
 .loopbackBtnPrimary {
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
+  @include btn-primary-fill;
   border-color: transparent;
-
-  &:hover {
-    background: var(--nd-accentDarken);
-  }
 }
 
 // --- Config tab ---
@@ -891,8 +886,6 @@ async function importPlugin() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
   padding: 8px 10px;
   gap: 8px;
 }
@@ -1023,8 +1016,6 @@ async function importPlugin() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .logsList {

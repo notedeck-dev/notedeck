@@ -383,13 +383,13 @@ fetchDrive()
        elementFromPoint 経由で読むために公開する (#796)。空文字 = ルート -->
   <DeckColumn :column-id="column.id" :title="column.name ?? i18n.ts._columns.drive" :theme-vars="columnThemeVars" :pull-refresh="fetchDrive" :data-drive-folder-id="currentFolderId ?? ''" @header-click="scrollToTop" @refresh="fetchDrive()">
     <template #header-icon>
-      <i class="ti ti-cloud" :class="$style.tlHeaderIcon" />
-    </template>
-
-    <template #header-meta>
       <button v-if="canGoUp" class="_button" :class="$style.headerRefresh" :title="i18n.ts._common.back" @click.stop="goUp">
         <i class="ti ti-arrow-left" />
       </button>
+      <i v-else class="ti ti-cloud" :class="$style.tlHeaderIcon" />
+    </template>
+
+    <template #header-meta>
       <button v-if="folderStack.length > 1" class="_button" :class="$style.headerRefresh" :title="i18n.ts._deckDriveColumn.root" @click.stop="goRoot">
         <i class="ti ti-home" />
       </button>
@@ -655,7 +655,7 @@ button.headerBtnActive {
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: var(--nd-disabled-opacity);
     cursor: default;
   }
 }

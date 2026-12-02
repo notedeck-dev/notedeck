@@ -168,6 +168,8 @@ function openDocs(path: string): void {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .root {
   display: flex;
   flex-direction: column;
@@ -324,17 +326,12 @@ function openDocs(path: string): void {
 }
 
 .primaryBtn {
+  @include btn-primary-fill;
   padding: 6px 16px;
   font-size: var(--nd-font-body);
   font-weight: var(--nd-weight-bold);
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   cursor: pointer;
-  transition: filter var(--nd-duration-base) var(--nd-ease-decel);
-
-  &:hover {
-    filter: brightness(1.08);
-  }
+  transition: background var(--nd-duration-base) var(--nd-ease-decel);
 }
 </style>

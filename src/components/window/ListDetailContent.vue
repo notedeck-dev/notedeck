@@ -296,7 +296,7 @@ onMounted(loadList)
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: default;
   }
 }

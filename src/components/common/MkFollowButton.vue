@@ -163,7 +163,7 @@ async function onClick() {
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
   }
 
   /* フォロー済み・許可待ちは塗りを外して未フォロー (accent 塗り) と区別。

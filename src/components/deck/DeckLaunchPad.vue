@@ -169,7 +169,7 @@ dialog.overlay::backdrop {
   max-height: calc(100vh - 32px);
   padding: 8px;
   color: var(--nd-fg);
-  border-radius: var(--nd-radius-sheet);
+  border-radius: var(--nd-radius);
   overflow: auto;
   overscroll-behavior: contain;
   box-sizing: border-box;

@@ -598,8 +598,6 @@ const { isSyncing } = useExternalEditSync<string>({
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .section {

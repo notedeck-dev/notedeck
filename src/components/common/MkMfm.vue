@@ -597,6 +597,8 @@ function unixtimeValue(token: MfmFn): number | null {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .mfm {
   white-space: pre-wrap;
   word-break: break-word;
@@ -731,7 +733,7 @@ function unixtimeValue(token: MfmFn): number | null {
   margin: 8px 0;
   padding: 4px 0 4px 16px;
   border-left: 3px solid var(--nd-divider);
-  color: var(--nd-fg-muted, var(--nd-fg));
+  color: var(--nd-fg);
   opacity: 0.85;
 }
 
@@ -769,24 +771,19 @@ function unixtimeValue(token: MfmFn): number | null {
   padding: 6px 10px;
   border: 1px solid var(--nd-divider);
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-bg-secondary, rgba(0, 0, 0, 0.05));
+  background: rgba(0, 0, 0, 0.05);
   color: var(--nd-fg);
   font-size: var(--nd-font-body);
 }
 
 .mfmSearchButton {
+  @include btn-primary-fill;
   padding: 6px 16px;
   border: none;
   border-radius: var(--nd-radius-sm);
-  background: var(--nd-accent);
-  color: #fff;
   cursor: pointer;
   font-size: var(--nd-font-body);
   white-space: nowrap;
-
-  &:hover {
-    opacity: 0.85;
-  }
 }
 
 /* Math */
@@ -797,7 +794,7 @@ function unixtimeValue(token: MfmFn): number | null {
 .mfmMathBlock {
   display: block;
   overflow-wrap: anywhere;
-  background: var(--nd-bg-secondary, rgba(0, 0, 0, 0.05));
+  background: rgba(0, 0, 0, 0.05);
   padding: 0 1em;
   margin: 0.5em 0;
   overflow: auto;

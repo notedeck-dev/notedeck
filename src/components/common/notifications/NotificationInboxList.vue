@@ -260,6 +260,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
+
 .root {
   display: contents;
 }
@@ -298,7 +300,7 @@ onBeforeUnmount(() => {
   }
 
   &:disabled {
-    opacity: 0.25;
+    opacity: var(--nd-disabled-opacity-dim);
     cursor: default;
   }
 }
@@ -337,8 +339,7 @@ onBeforeUnmount(() => {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--nd-focusRing);
-    outline-offset: -2px;
+    @include nd-focus-ring-inset;
   }
 
   &:hover .remove,

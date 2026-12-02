@@ -480,7 +480,7 @@ watch(
     background var(--nd-duration-base);
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: default;
   }
 }

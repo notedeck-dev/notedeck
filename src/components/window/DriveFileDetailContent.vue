@@ -315,8 +315,6 @@ fetchFile()
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .loading {

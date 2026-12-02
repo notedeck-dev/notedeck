@@ -1532,6 +1532,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss" module>
+@use '@/styles/buttons' as *;
 @use './column-common.module.scss';
 @use '@/styles/popup';
 
@@ -1607,8 +1608,6 @@ onBeforeUnmount(() => {
   --chat-history-avatar: 50px;
   flex: 1;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .historyItem {
@@ -1740,8 +1739,6 @@ onBeforeUnmount(() => {
 .messagesContainer {
   flex: 1;
   overflow-x: clip;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .chatMsgGap {
@@ -1900,29 +1897,18 @@ onBeforeUnmount(() => {
 }
 
 .chatSend {
+  @include btn-primary-fill;
   width: 40px;
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: var(--nd-accent);
-  color: var(--nd-fgOnAccent);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   font-size: var(--nd-font-lg);
-
-  &:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-
-  transition: filter var(--nd-duration-base);
-
-  &:not(:disabled):hover {
-    filter: brightness(1.1);
-  }
+  transition: background var(--nd-duration-base);
 }
 
 .chatEmojiPopup {

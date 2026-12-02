@@ -200,8 +200,6 @@ fetchDrive()
   flex: 1;
   min-height: 120px;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
   padding: 0 8px;
   --mk-file-grid-columns: repeat(3, 1fr);
 }

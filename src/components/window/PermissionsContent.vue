@@ -871,8 +871,6 @@ function handleReset() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .codePanel {
@@ -883,8 +881,6 @@ function handleReset() {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  scrollbar-color: var(--nd-scrollbarHandle) transparent;
-  scrollbar-width: thin;
 }
 
 .codeHint {
@@ -1104,7 +1100,7 @@ function handleReset() {
   font-size: var(--nd-font-sm);
 
   &:hover:not(:disabled) { background: var(--nd-buttonHoverBg); }
-  &:disabled { opacity: 0.5; }
+  &:disabled { opacity: var(--nd-disabled-opacity); }
 }
 
 .tokenCreated {
