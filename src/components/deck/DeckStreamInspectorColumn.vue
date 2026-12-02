@@ -634,6 +634,9 @@ function onDetailWheel(e: WheelEvent) {
 .rowKind {
   color: var(--nd-accentText);
   flex-shrink: 0;
+  // 種別の語の長さ (note〜mention) で後ろの列がずれないよう、最長の語の幅を取る
+  // (等幅なので ch がそのまま字数)
+  min-width: 7ch;
 }
 
 .rowBadges {
@@ -641,6 +644,8 @@ function onDetailWheel(e: WheelEvent) {
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
+  // アバター + サーバーアイコンの 1 組ぶん (14px x 2 + gap)。片方が欠けても概要の列を保つ
+  min-width: 30px;
 }
 
 .badge {
