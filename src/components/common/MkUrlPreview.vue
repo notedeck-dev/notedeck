@@ -11,6 +11,7 @@ import {
 } from 'vue'
 import { useNoteAccountId } from '@/composables/useNoteContext'
 import { useOgpPreview } from '@/composables/useOgpPreview'
+import { i18n } from '@/i18n'
 import { parseNoteUrl } from '@/services/noteUrl'
 import { isSafeUrl } from '@/services/safeUrl'
 import { usePerformanceStore } from '@/stores/performance'
@@ -223,7 +224,12 @@ function hostname(url: string): string {
         <div
           v-if="data.player && isPlayerAllowed && !data.sensitive"
           :class="$style.playIndicator"
+          role="button"
+          tabindex="0"
+          :aria-label="i18n.ts._mkMediaPlayer.play"
           @click.stop="playerExpanded = true"
+          @keydown.enter.stop="playerExpanded = true"
+          @keydown.space.prevent.stop="playerExpanded = true"
         >
           <svg viewBox="0 0 24 24" width="32" height="32">
             <path fill="currentColor" d="M8 5v14l11-7z" />

@@ -1697,7 +1697,8 @@ function onKeydown(e: KeyboardEvent) {
   align-items: flex-start;
   gap: 4px;
 
-  &:hover .copyBtn {
+  &:hover .copyBtn,
+  &:focus-within .copyBtn {
     opacity: 0.5;
   }
 }

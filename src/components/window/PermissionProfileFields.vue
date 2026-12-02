@@ -16,6 +16,7 @@ import {
   type PresetKey,
   setPermissionPreset,
 } from '@/permissions/schema'
+import { useToast } from '@/stores/toast'
 
 /**
  * 権限プロファイル 1 つ分の編集面 (preset ピッカー + カテゴリ見出し付きトグル)。
@@ -73,6 +74,12 @@ const disabledRuleByKey = computed(() => {
 })
 
 const HIGH_RISK_SET = new Set<PermissionKey>(HIGH_RISK_PERMISSION_KEYS)
+
+// 警告アイコンの意味は title にしか無い。タッチ環境は tooltip が出ないので押すと toast で出す
+const toast = useToast()
+function showHighRisk() {
+  toast.show(i18n.ts._permissionProfileEditor.highRisk, 'info')
+}
 
 function isRowDisabled(key: PermissionKey): boolean {
   return preset.value !== 'custom' || disabledRuleByKey.value.has(key)
@@ -138,6 +145,12 @@ function toggle(key: PermissionKey) {
             class="ti ti-alert-triangle"
             :class="$style.warningIcon"
             :title="i18n.ts._permissionProfileEditor.highRisk"
+            role="button"
+            tabindex="0"
+            :aria-label="i18n.ts._permissionProfileEditor.highRisk"
+            @click.stop="showHighRisk"
+            @keydown.enter.stop="showHighRisk"
+            @keydown.space.prevent.stop="showHighRisk"
           />
           <FormSwitch
             :model-value="resolved[key]"

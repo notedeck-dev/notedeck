@@ -3,7 +3,6 @@ import type { NormalizedNote } from '@/adapters/types'
 import {
   buildReactionsData,
   canRenoteNote,
-  clampMenuPosition,
   deriveActiveModeFlags,
   deriveChannelInfo,
   extractNoteUrls,
@@ -214,47 +213,5 @@ describe('buildReactionsData', () => {
     expect(data.sorted).toEqual([])
     expect(data.urls).toEqual({})
     expect(reactionUrl).not.toHaveBeenCalled()
-  })
-})
-
-describe('clampMenuPosition', () => {
-  const viewport = { width: 1000, height: 800 }
-  const size = { width: 200, height: 80 }
-
-  it('収まる場合はアンカー直下 (left, bottom+4)', () => {
-    const pos = clampMenuPosition(
-      { left: 100, top: 300, bottom: 320 },
-      size,
-      viewport,
-    )
-    expect(pos).toEqual({ x: 100, y: 324 })
-  })
-
-  it('右端からはみ出す場合は右余白 8px で clamp する', () => {
-    const pos = clampMenuPosition(
-      { left: 900, top: 300, bottom: 320 },
-      size,
-      viewport,
-    )
-    expect(pos.x).toBe(1000 - 200 - 8)
-  })
-
-  it('下端からはみ出す場合はアンカー上側へ反転する', () => {
-    const pos = clampMenuPosition(
-      { left: 100, top: 760, bottom: 780 },
-      size,
-      viewport,
-    )
-    expect(pos.y).toBe(760 - 80 - 4)
-  })
-
-  it('左上には最低 8px の余白を確保する', () => {
-    const pos = clampMenuPosition(
-      { left: -50, top: 0, bottom: 4 },
-      size,
-      viewport,
-    )
-    expect(pos.x).toBe(8)
-    expect(pos.y).toBe(8)
   })
 })

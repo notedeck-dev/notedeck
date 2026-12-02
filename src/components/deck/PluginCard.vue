@@ -4,6 +4,7 @@ import { i18n } from '@/i18n'
 import { loopbackReasonLabel } from '@/permissions/pluginDenials'
 import type { LoopbackDenialReason } from '@/services/loopbackPorts'
 import { readOnlyHint } from '@/services/sidecarFileCollection'
+import { useToast } from '@/stores/toast'
 import { formatDate } from '@/utils/format'
 import { isProxiable, proxyCssUrl } from '@/utils/mediaProxy'
 
@@ -88,6 +89,30 @@ const updateTitle = computed(() => {
       })
     : i18n.tsx._common.storeUpdated({ date })
 })
+
+const deniedTitle = computed(() => {
+  const d = props.deniedBadge
+  if (!d) return ''
+  return d.reason
+    ? i18n.tsx._pluginCard.loopbackDenied_plural({
+        reason: loopbackReasonLabel(d.reason),
+        count: d.count,
+      })
+    : i18n.tsx._pluginCard.denied_plural({
+        target: d.lastTarget,
+        keys: d.lastKeys.join(', '),
+        count: d.count,
+      })
+})
+// アイコンだけのバッジで、理由は title にしか無い。タッチ環境は tooltip が出ないので
+// 押したときに同じ文を toast でも出す
+const toast = useToast()
+function onDeniedClick() {
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    toast.show(deniedTitle.value, 'info')
+  }
+  emit('denied-click')
+}
 </script>
 
 <template>
@@ -124,10 +149,8 @@ const updateTitle = computed(() => {
           v-if="deniedBadge"
           class="_button"
           :class="$style.deniedBadge"
-          :title="deniedBadge.reason
-            ? i18n.tsx._pluginCard.loopbackDenied_plural({ reason: loopbackReasonLabel(deniedBadge.reason), count: deniedBadge.count })
-            : i18n.tsx._pluginCard.denied_plural({ target: deniedBadge.lastTarget, keys: deniedBadge.lastKeys.join(', '), count: deniedBadge.count })"
-          @click.stop="emit('denied-click')"
+          :title="deniedTitle"
+          @click.stop="onDeniedClick"
         >
           <i class="ti ti-shield-x" />
         </button>

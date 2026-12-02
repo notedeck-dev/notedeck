@@ -5,6 +5,7 @@ import {
   queryBadgeIcon,
   queryBadgeTitle,
 } from '@/services/columnQuery/badge'
+import { useToast } from '@/stores/toast'
 
 /**
  * カラムヘッダのクエリバッジ (#783): 実行形態 (⚡ / 🐢 / ⚠) と停止 (セーフモード /
@@ -23,6 +24,16 @@ const icon = computed(() => queryBadgeIcon(props.state.status))
 const stopped = computed(
   () => props.state.status === 'safeMode' || props.state.status === 'disabled',
 )
+
+// アイコンだけのバッジで、意味は title にしか無い。タッチ環境は tooltip が出ないので
+// 押したときに同じ文を toast でも出す
+const toast = useToast()
+function onClick() {
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    toast.show(title.value, 'info')
+  }
+  emit('open')
+}
 </script>
 
 <template>
@@ -36,7 +47,7 @@ const stopped = computed(
       stopped && $style.queryBadgeStopped,
     ]"
     :title="title"
-    @click.stop="emit('open')"
+    @click.stop="onClick"
   >
     <i :class="icon" />
     <span v-if="errorCount > 0">{{ errorCount }}</span>

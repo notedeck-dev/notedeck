@@ -361,7 +361,11 @@ function onDetailWheel(e: WheelEvent) {
           v-for="entry in displayBuffer"
           :key="entry.id"
           :class="[$style.row, selectedId === entry.id && $style.rowSelected]"
+          role="button"
+          tabindex="0"
           @click="selectRow(entry.id)"
+          @keydown.enter="selectRow(entry.id)"
+          @keydown.space.prevent="selectRow(entry.id)"
         >
           <span :class="$style.rowTime">{{ formatTime(entry.ts) }}</span>
           <span :class="$style.rowKind">{{ kindLabel(entry.kind) }}</span>

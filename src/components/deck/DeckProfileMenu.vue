@@ -111,6 +111,7 @@ function openEditor(id: string) {
           v-for="p in profiles"
           :key="p.id"
           :class="[$style.item, { [$style.active]: p.id === deckStore.windowProfileId }]"
+          role="button"
           tabindex="0"
           @click="apply(p.id)"
           @keydown.enter="apply(p.id)"
@@ -141,7 +142,7 @@ function openEditor(id: string) {
 
       <div :class="$style.divider" />
 
-      <div :class="[$style.item, $style.newItem]" tabindex="0" @click="createProfile" @keydown.enter="createProfile">
+      <div :class="[$style.item, $style.newItem]" role="button" tabindex="0" @click="createProfile" @keydown.enter="createProfile">
         <i class="ti ti-plus" />
         <span>{{ i18n.ts._deckProfileMenu.newProfile }}</span>
       </div>

@@ -4,6 +4,7 @@
 // ボトムシート。開閉状態は stores/toast の inboxOpen が持つ。
 // フォーカスの出入りと Esc は中身 (NotificationInboxList) が受け持つ
 import { computed, onScopeDispose, ref, watch } from 'vue'
+import { useBackButton } from '@/composables/useBackButton'
 import { useNativeDialog } from '@/composables/useNativeDialog'
 import { useNativePopover } from '@/composables/useNativePopover'
 import { useVaporTransition } from '@/composables/useVaporTransition'
@@ -64,6 +65,12 @@ useNativeDialog(
   dialogRef,
   computed(() => visible.value && isCompact.value),
   { onCancel: close, leaveDuration: 200 },
+)
+
+// Android back button / gesture で閉じる。シートは useNativeDialog が登録する
+useBackButton(
+  computed(() => inboxOpen.value && !isCompact.value),
+  close,
 )
 </script>
 

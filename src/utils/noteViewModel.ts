@@ -157,24 +157,3 @@ export function buildReactionsData(
   }
   return { sorted, urls }
 }
-
-/**
- * アンカー要素直下にポップアップメニューを出すときの位置決め。
- * 右端は 8px 余白で clamp、下端からはみ出す場合はアンカー上側へ反転、
- * 左上は最低 8px を確保する。
- */
-export function clampMenuPosition(
-  anchor: { left: number; top: number; bottom: number },
-  menu: { width: number; height: number },
-  viewport: { width: number; height: number },
-): { x: number; y: number } {
-  let x = anchor.left
-  let y = anchor.bottom + 4
-  if (x + menu.width > viewport.width) x = viewport.width - menu.width - 8
-  if (y + menu.height > viewport.height) {
-    y = Math.max(8, anchor.top - menu.height - 4)
-  }
-  x = Math.max(8, x)
-  y = Math.max(8, y)
-  return { x, y }
-}

@@ -268,7 +268,11 @@ defineExpose({
         v-if="(isOffline || offlineModeStore.isOfflineMode) && !isLoggedOut"
         :class="$style.offlineBanner"
         :title="offlineDetail"
+        role="button"
+        tabindex="0"
         @click="showOfflineDetail"
+        @keydown.enter="showOfflineDetail"
+        @keydown.space.prevent="showOfflineDetail"
       >
         <i class="ti ti-cloud-off" />{{ i18n.ts._common.offline }}
       </div>
@@ -277,6 +281,11 @@ defineExpose({
         v-else-if="isRateLimited && !isLoggedOut"
         :class="$style.offlineBanner"
         :title="i18n.ts._common.rateLimitedDetail"
+        role="button"
+        tabindex="0"
+        @click="toast.show(i18n.ts._common.rateLimitedDetail, 'info')"
+        @keydown.enter="toast.show(i18n.ts._common.rateLimitedDetail, 'info')"
+        @keydown.space.prevent="toast.show(i18n.ts._common.rateLimitedDetail, 'info')"
       >
         <i class="ti ti-hourglass" />{{ i18n.ts._common.rateLimited }}
       </div>

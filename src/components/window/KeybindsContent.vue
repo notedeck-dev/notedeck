@@ -301,8 +301,17 @@ function startRecording(commandId: string, index: number) {
 }
 
 function onKeyDown(e: KeyboardEvent, commandId: string, index: number) {
-  if (recordingCommandId.value !== commandId || recordingIndex.value !== index)
+  if (
+    recordingCommandId.value !== commandId ||
+    recordingIndex.value !== index
+  ) {
+    // 記録中でないバッジは Enter / Space で記録を始める (中のボタンからの泡立ちは除く)
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+      e.preventDefault()
+      startRecording(commandId, index)
+    }
     return
+  }
   e.preventDefault()
   e.stopPropagation()
 
@@ -520,6 +529,7 @@ function handleReset() {
               <template v-for="(shortcut, idx) in keybindsStore.getShortcuts(cmdId)" :key="idx">
                 <div
                   :class="[$style.shortcutBadge, { [$style.recording]: recordingCommandId === cmdId && recordingIndex === idx }]"
+                  role="button"
                   tabindex="0"
                   @click="startRecording(cmdId, idx)"
                   @keydown="onKeyDown($event, cmdId, idx)"

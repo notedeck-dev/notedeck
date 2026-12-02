@@ -111,7 +111,7 @@ fetchDrive()
   <div :class="$style.drivePicker" :style="themeVars" @click.stop>
     <!-- Header -->
     <div :class="$style.dpHeader">
-      <button v-if="folderStack.length > 0" class="_button" :class="$style.dpHeaderBtn" @click="goUp">
+      <button v-if="folderStack.length > 0" class="_button" :class="$style.dpHeaderBtn" :aria-label="i18n.ts._common.back" @click="goUp">
         <i class="ti ti-arrow-left" />
       </button>
       <span :class="$style.dpTitle">
