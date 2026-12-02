@@ -78,7 +78,7 @@ const headerModeLabel = computed(
       always: i18n.ts._skillEditContent.modeAlways,
       manual: i18n.ts._skillEditContent.modeManual,
       trigger: i18n.ts._skillEditContent.modeTrigger,
-      heartbeat: 'HEARTBEAT',
+      heartbeat: i18n.ts._native.preview.skills.modes.heartbeat,
     })[mode.value] ?? mode.value,
 )
 
