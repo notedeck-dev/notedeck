@@ -24,11 +24,14 @@
        pinned by the bottom corners) is scaled to the safe zone:
        33 / 258.5 = 0.1277 -->
   <g transform="translate(54,54) scale(0.1277) translate(-256,-256)">
-    <!-- m: 3 トーンの面を斜めの折り目で切り、シルエットで抜く -->
+    <!-- m: 3 トーンの面をシルエットで抜く。カラムの継ぎ目は、明るい側の面が葉の形で
+         隣へ張り出し、その縁に一段明るい葉を重ねる -->
     <g clip-path="url(#mark)">
       <rect x="40" y="78" width="432" height="356" fill="url(#col3)"/>
-      <path d="M40,78 H374 L334,164 V434 H40 Z" fill="url(#col2)"/>
-      <path d="M40,78 H218 L178,164 V434 H40 Z" fill="url(#col1)"/>
+      <path d="M40,78 H418 C418,128 382,160 332,168 V434 H40 Z" fill="url(#col2)"/>
+      <path d="M332,168 C382,160 418,128 418,78 H392 C356,96 336,128 332,168 Z" fill="#b0e012"/>
+      <path d="M40,78 H262 C262,128 226,160 176,168 V434 H40 Z" fill="url(#col1)"/>
+      <path d="M176,168 C226,160 262,128 262,78 H236 C200,96 180,128 176,168 Z" fill="#e2fd7a"/>
     </g>
   </g>
 </svg>
