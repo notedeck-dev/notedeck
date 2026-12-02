@@ -42,6 +42,7 @@ import {
   resolvePermissions,
 } from '@/permissions/schema'
 import {
+  confirmSkipKeyParts,
   defaultPermissionsFile,
   normalizePermissionsFile,
   removeConfirmSkip,
@@ -508,6 +509,8 @@ interface ConfirmSkipEntry {
   scope: string
   capabilityId: string
   label: string
+  /** 引数ごとに記憶する操作の、引数の部分 (`target=user`) */
+  params: string | null
   /** plugin 行のみ: どの個体 (プラグイン / ウィジェット) の記憶か */
   owner: string | null
 }
@@ -521,15 +524,19 @@ function confirmSkipEntriesFor(id: ProfiledPrincipalId): ConfirmSkipEntry[] {
         ? Object.keys(skips).filter((s) => s.startsWith('plugin:'))
         : []
   return scopes.flatMap((scope) =>
-    (skips[scope] ?? []).map((capabilityId) => ({
-      scope,
-      capabilityId,
-      label: getCapability(capabilityId)?.label ?? capabilityId,
-      owner:
-        id === 'plugin'
-          ? pluginOwnerLabel(scope.slice('plugin:'.length))
-          : null,
-    })),
+    (skips[scope] ?? []).map((capabilityId) => {
+      const parts = confirmSkipKeyParts(capabilityId)
+      return {
+        scope,
+        capabilityId,
+        label: getCapability(parts.capabilityId)?.label ?? parts.capabilityId,
+        params: parts.params,
+        owner:
+          id === 'plugin'
+            ? pluginOwnerLabel(scope.slice('plugin:'.length))
+            : null,
+      }
+    }),
   )
 }
 
@@ -649,6 +656,7 @@ function handleReset() {
               >
                 <i class="ti ti-shield-check" :class="$style.tokenIcon" />
                 <span :class="$style.tokenName">{{ entry.label }}</span>
+                <span v-if="entry.params" :class="$style.skipOwner">{{ entry.params }}</span>
                 <span v-if="entry.owner" :class="$style.skipOwner">{{ entry.owner }}</span>
                 <button
                   class="_button"

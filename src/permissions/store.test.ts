@@ -9,6 +9,8 @@ import {
 import {
   _resetPermissionsForTest,
   addConfirmSkip,
+  confirmSkipKey,
+  confirmSkipKeyParts,
   confirmSkipScope,
   isConfirmSkipped,
   migrateLegacyPermissions,
@@ -239,6 +241,26 @@ describe('confirmSkips —「今後確認しない」の記憶 (#714)', () => {
     removeConfirmSkip('ai.chat', 'clips.create')
     expect(isConfirmSkipped('ai.chat', 'clips.create')).toBe(false)
     _resetPermissionsForTest()
+  })
+
+  it('confirmSkipKeyParts: 表示用に capability と引数の部分へ分ける', () => {
+    expect(confirmSkipKeyParts('clips.create')).toEqual({
+      capabilityId: 'clips.create',
+      params: null,
+    })
+    expect(confirmSkipKeyParts('memory.update?target=user')).toEqual({
+      capabilityId: 'memory.update',
+      params: 'target=user',
+    })
+    // 値に ? が入っていても、分けるのは最初の ? だけ
+    expect(confirmSkipKeyParts('a.b?x=1?2&y=3')).toEqual({
+      capabilityId: 'a.b',
+      params: 'x=1?2&y=3',
+    })
+    // confirmSkipKey が作ったキーをそのまま分けられる
+    expect(
+      confirmSkipKeyParts(confirmSkipKey('memory.update', { target: 'user' })),
+    ).toEqual({ capabilityId: 'memory.update', params: 'target=user' })
   })
 })
 
