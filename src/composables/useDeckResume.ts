@@ -31,6 +31,8 @@ export function useDeckResume() {
   let stopSleepDetector: (() => void) | null = null
 
   function emit() {
+    // 交差判定の張り直しは回線と無関係なので、オフラインモード中も出す (#407)
+    uiStore.emitWindowResume()
     if (!offlineMode.isOfflineMode) uiStore.emitDeckResume()
   }
 

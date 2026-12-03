@@ -74,7 +74,7 @@ export function provideColumnMountRegistry(
   // 直後の re-observe 初期エントリに再評価させる (依然不可視なら
   // setIntersecting(false) が新しい timer を張り直す)。
   watch(
-    () => uiStore.deckResumeSignal,
+    () => uiStore.windowResumeSignal,
     () => {
       for (const timer of unloadTimers.values()) clearTimeout(timer)
       unloadTimers.clear()
@@ -208,8 +208,11 @@ export function useColumnMount(
   const rootRef = inject(COLUMNS_ROOT_KEY, null)
   const observer = useIntersectionObserver(
     cellRef,
-    ([entry]) => {
+    (entries) => {
       if (document.hidden) return
+      // 配送が遅れる間に交差状態が揺れると、エントリは古い順にまとめて届く。
+      // 先頭を採ると古い状態で固まる (#407)
+      const entry = entries.at(-1)
       if (!entry) return
       registry.setIntersecting(colId, entry.isIntersecting)
     },
@@ -231,7 +234,7 @@ export function useColumnMount(
   // Suspended に落ちたまま新着を捨て続ける (#506)。
   const uiStore = useUiStore()
   watch(
-    () => uiStore.deckResumeSignal,
+    () => uiStore.windowResumeSignal,
     () => {
       observer.pause()
       observer.resume()

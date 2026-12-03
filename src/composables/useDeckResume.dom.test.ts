@@ -114,6 +114,19 @@ describe('useDeckResume: 復帰シグナル発生源の一元管理 (#791)', () 
     expect(uiStore.deckResumeSignal).toBe(0)
   })
 
+  it('オフラインモード中も窓の復帰 (windowResumeSignal) は発火する (#407)', () => {
+    mountHost()
+    const uiStore = useUiStore()
+    void useOfflineModeStore().enable()
+
+    // 交差判定の張り直しは回線と無関係。止めると隠れている間に捨てた
+    // 交差イベントが復元されず、見えているカラムが外れたままになる
+    setHidden(false)
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(uiStore.windowResumeSignal).toBe(1)
+    expect(uiStore.deckResumeSignal).toBe(0)
+  })
+
   it('unmount 後はどの経路でも発火しない', () => {
     const app = mountHost()
     const uiStore = useUiStore()
