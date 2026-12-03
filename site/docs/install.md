@@ -4,7 +4,7 @@
 
 | OS | 形式 |
 |---|---|
-| Windows | `.exe`（インストーラ）/ portable の `.zip` |
+| Windows | `.exe`（インストーラ）/ portable の `.zip` / [Microsoft Store](#microsoft-store-版-windows) |
 | macOS | `.dmg`（Universal — Intel / Apple Silicon 共通）/ `.app` の `.zip` |
 | Linux | `.deb` / `.AppImage` / `.tar.gz`（アプリ本体 + notemaid + systemd の user unit） |
 | Android | `.apk`（CPU ごとに `arm64` / `armv7` / `x86_64` の 3 種。実機のほとんどは `arm64`） |
@@ -35,16 +35,28 @@ nix profile install 'github:notedeck-dev/notedeck#notecli'
 
 Nix で notemaid を常駐させるには、flake の home-manager モジュール（`services.notemaid.enable`）を使います。アプリ内の常駐トグルは Nix store 上のバイナリを登録できません。
 
+## Microsoft Store 版 (Windows)
+
+Windows は [Microsoft Store](https://apps.microsoft.com/detail/9NMFMMFNF7RT) からも入れられます。Store が署名して配るので、「発行元不明」の警告は出ません。更新も Store が行います。
+
+中身はインストーラ版と同じアプリですが、次の点が違います。
+
+- **常駐と自動起動はまだありません。** 「アプリを終了しても続ける」（[notemaid の常駐](/docs/notemaid#常駐にする)）と、ログイン時の自動起動は使えません
+- **データはインストーラ版と別です。** Store 版はパッケージ専用の場所に保存し、アンインストールすると消えます（OS の資格情報マネージャーに入れたトークンは残ります）。詳しくは[プライバシーポリシー](https://github.com/notedeck-dev/notedeck/blob/main/PRIVACY.md)にあります
+- **インストーラ版との併用はできません。** 両方入れても同時には動かず、先に動いているほうが前に出ます
+
+インストーラ版（winget を含む）を使っている方は、乗り換える必要はありません。乗り換える場合は、インストーラ版で「アプリを終了しても続ける」をオフにし、設定のバックアップを取ってからアンインストールして、Store 版を入れてバックアップを読み込みます。戻るのはデッキのプロファイル、テーマやプラグインなどの設定、メモ、AI のセッションです。Misskey のログインと、AI の API キーなどのシークレットは入れ直しになります。
+
 ## 初回起動時の警告
 
-Windows / macOS 版はまだコード署名なしで配布しているため、初回起動時に「発行元不明」の警告が出ます。
+Windows / macOS 版のインストーラはまだコード署名なしで配布しているため、初回起動時に「発行元不明」の警告が出ます（Windows の [Microsoft Store 版](#microsoft-store-版-windows)では出ません）。
 
 - **Windows**: SmartScreen の画面で「詳細情報」→「実行」
 - **macOS**: システム設定 →「プライバシーとセキュリティ」で、ブロックされたアプリを「このまま開く」（古い macOS では Finder でアプリを右クリック →「開く」でも通ります）
 
 署名がないのはコストと審査の問題で、悪意のあるコードが入っているわけではありません。配布物は GitHub Actions が公開リポジトリのソースからビルドしており、`.exe` / `.dmg` / `.deb` / `.AppImage` / `.tar.gz` は `SHA256SUMS.txt` でハッシュを検証できます（standalone の notemaid / notecli は `SHA256SUMS.txt` に含まれません）。
 
-警告を出さずに届けるには、Windows はコード署名か Microsoft Store 経由の配布、macOS は Apple Developer Program での公証（notarization）が必要です。Windows は OSS 向け無料コード署名（[SignPath Foundation](https://signpath.org/)）に 2026 年 11 月に申請しましたが、プロジェクトの認知度がまだ足りないとして見送りになりました。審査で見られるのは [GitHub の Star](https://github.com/notedeck-dev/notedeck) や fork、外部での紹介や言及で、認知が広がれば再申請できます。協力できる方は[ダウンロードページ下部の案内](/#store-distribution)を見てください。署名の方針は [Code signing policy](/docs/code-signing-policy) にまとめています。
+警告を出さずに届けるには、Windows はコード署名か Microsoft Store 経由の配布、macOS は Apple Developer Program での公証（notarization）が必要です。Windows は Microsoft Store 版を公開しています。インストーラのほうは、OSS 向け無料コード署名（[SignPath Foundation](https://signpath.org/)）に 2026 年 11 月に申請しましたが、プロジェクトの認知度がまだ足りないとして見送りになりました。審査で見られるのは [GitHub の Star](https://github.com/notedeck-dev/notedeck) や fork、外部での紹介や言及で、認知が広がれば再申請できます。協力できる方は[ダウンロードページ下部の案内](/#store-distribution)を見てください。署名の方針は [Code signing policy](/docs/code-signing-policy) にまとめています。
 
 ## モバイル
 
@@ -60,7 +72,7 @@ Google Play / App Store での配布はまだ行っていません。ストア�
 
 インストーラ（`.exe` / `.dmg` / `.AppImage`）で入れたデスクトップ版は、起動時に新しいバージョンを確認して取得します。取得が終わると「更新の準備ができました」と出るので、再起動すると切り替わります。
 
-パッケージマネージャーで入れた場合は、そちらの更新手順に従ってください（`winget upgrade`、`yay -Syu` など）。`.deb` / `.tar.gz` も同様に、新しい Release を手で入れ直します。
+Microsoft Store 版は Store が更新します。パッケージマネージャーで入れた場合は、そちらの更新手順に従ってください（`winget upgrade`、`yay -Syu` など）。`.deb` / `.tar.gz` も同様に、新しい Release を手で入れ直します。
 
 Android 版は自動更新機能を持ちません。[Obtainium](#モバイル) を使うと GitHub Releases の新しい APK を通知・インストールできます。
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 7fb0ea52ad43
+sourceHash: 8c870f5dc630
 ---
 
 # AI 별도 프로세스 (notemaid)
@@ -22,6 +22,8 @@ NoteDeck의 AI (에이전트 루프와 HEARTBEAT)는 앱과는 별도의 프로�
 앱을 완전히 닫아도 HEARTBEAT를 돌리고 싶을 때만 설정합니다. 설정 메뉴의 **에이전트** (エージェント) → HEARTBEAT에 있는 "앱을 종료해도 계속" (アプリを終了しても続ける)을 켜면 (트레이 메뉴의 "앱을 종료해도 AI를 동작시키기" (アプリを終了しても AI を動かす)도 같은 토글입니다), OS의 로그인 시 작업 (Linux는 systemd user unit, macOS는 LaunchAgent, Windows는 사용자별 Run 키 (로그인 시 자동 실행))으로 등록되고 그 자리에서 전환됩니다 (재시작 불필요). 다시 끄면 등록을 해제하고 자식 프로세스로 돌아갑니다.
 
 상주로 얻는 것은 순회가 멈추지 않는다는 점입니다. 보고는 HEARTBEAT 세션에 남으며, 앱이 닫혀 있는 동안 도착한 보고는 다음에 앱을 열 때 앱 알림에 "닫혀 있던 동안의 보고" 1건으로 모아서 표시됩니다 (확인을 기다리는 작업이 있으면 함께). 앱이 닫혀 있는 동안 OS 알림은 표시되지 않습니다.
+
+Windows의 [Microsoft Store 버전](/ko/docs/install#microsoft-store-버전-windows)에는 상주가 아직 없습니다.
 
 AppImage는 실행할 때마다 마운트 위치가 바뀌므로 토글을 쓸 수 없습니다. Releases의 standalone 바이너리 (`notemaid-<버전>-linux-amd64` 등. 앱과 같은 버전을 골라 `notemaid`로 이름을 바꾸고 실행 권한을 부여)를 PATH가 잡힌 곳에 두고 직접 등록합니다. Nix로 설치한 notemaid도 마찬가지로, `--exec-path`로 위치를 넘기거나 flake의 home-manager 모듈을 씁니다.
 

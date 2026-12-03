@@ -1,5 +1,5 @@
 ---
-sourceHash: 7fb0ea52ad43
+sourceHash: 8c870f5dc630
 ---
 
 # AI 的独立进程 (notemaid)
@@ -22,6 +22,8 @@ NoteDeck 的 AI（智能体循环和 HEARTBEAT）运行在独立于应用的进�
 只有在完全关闭应用后仍希望 HEARTBEAT 继续运行时才需要设置。打开设置菜单的**智能体**（エージェント）→ HEARTBEAT，开启“退出应用后继续运行”（アプリを終了しても続ける）（托盘菜单中的“退出应用后仍运行 AI”也是同一个开关），就会注册为操作系统的登录时任务（Linux 为 systemd 的 user unit，macOS 为 LaunchAgent，Windows 为每个用户的 Run 键（登录时自动启动）），并当场切换（无需重启）。关闭后会取消注册，恢复为子进程。
 
 常驻带来的好处是巡视不会中断。报告保存在 HEARTBEAT 的会话中，应用关闭期间收到的报告会在下次打开应用时，以“关闭期间的报告”汇总为一条显示在应用通知中（如有等待确认的操作也会一并显示）。应用关闭期间不会显示操作系统的通知。
+
+Windows 的 [Microsoft Store 版](/zh/docs/install#microsoft-store-版-windows)暂时没有常驻功能。
 
 AppImage 每次启动时的挂载位置都会变化，因此无法使用这个开关。请把 Releases 中的 standalone 二进制文件（如 `notemaid-<版本>-linux-amd64`。选择与应用相同的版本，重命名为 `notemaid` 并赋予执行权限）放到 PATH 中的位置，然后手动注册。用 Nix 安装的 notemaid 也一样，用 `--exec-path` 传入位置，或使用 flake 的 home-manager 模块。
 

@@ -275,7 +275,7 @@ const ja = {
     desc: 'お使いの環境に合わせてインストール',
     comingSoon: 'Coming soon',
     unsigned:
-      'Windows / macOS 版はまだコード署名なしで配布しているため、初回起動時に「発行元不明」の警告が出ます。',
+      'Windows / macOS 版のインストーラはまだコード署名なしで配布しているため、初回起動時に「発行元不明」の警告が出ます。Windows は Microsoft Store から入れると警告は出ません。',
     unsignedLink: '警告をなくすために、協力をお願いしています',
     packageManagers: 'パッケージマネージャー',
     copied: 'copied!',

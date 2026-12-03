@@ -1,11 +1,13 @@
 # Microsoft Store 版 (MSIX) を包んで確かめる (#849)。
 #
-# リリースの workflow とは別にしてある: Store への提出は節目の版だけ手で行い、MSIX の失敗で
-# ほかの OS のリリースを止めないため。公開済みの版のインストーラから exe を取り出して包む
-# (Store 用にビルドし直すものは無い)。タグを切る前に確かめたいときは from_source で、
-# 選んだブランチのソースからビルドする。
+# 公開済みの版のインストーラから exe を取り出して包む (Store 用にビルドし直すものは無い)。
+# リリースの workflow が、GitHub Release を公開した後にこれを呼んで Store へ提出する
+# (submit)。ビルドとは別のジョブなので、MSIX の失敗はほかの OS のリリースを止めない。
+# タグを切る前に確かめたいときは手動実行の from_source で、選んだブランチのソースから
+# ビルドする。
 #
-# 成果物は未署名の MSIX。Partner Center に手でアップロードする (Store が署名し直す)。
+# 成果物は未署名の MSIX (Store が署名し直す)。提出は Microsoft Store Developer CLI で行い、
+# 審査を通ると公開される。審査の完了は待たない。
 name: Microsoft Store package (MSIX)
 
 on:
@@ -19,14 +21,35 @@ on:
         description: 'このブランチのソースからビルドして包む (タグを切る前の確認用)'
         type: boolean
         default: false
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.tag }}
-  cancel-in-progress: true
+      submit:
+        description: '確かめた後に Microsoft Store へ提出する (公開済みの版だけ)'
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      submit:
+        type: boolean
+        default: false
+    secrets:
+      MSSTORE_TENANT_ID:
+        required: false
+      MSSTORE_SELLER_ID:
+        required: false
+      MSSTORE_CLIENT_ID:
+        required: false
+      MSSTORE_CLIENT_SECRET:
+        required: false
 
 jobs:
   msix:
     runs-on: windows-latest
+    # 呼ばれたときの github.workflow は呼び出し元の名前なので、固定の接頭辞で分ける
+    concurrency:
+      group: msix-${{ github.ref }}-${{ inputs.tag }}
+      cancel-in-progress: true
     permissions:
       contents: read
     env:
@@ -108,3 +131,29 @@ jobs:
           name: msstore-msix
           path: NoteDeck-*-msstore.msix
           if-no-files-found: error
+
+      # ---- 提出する。ソースから包んだものは出さない (公開済みの版と同じ exe だけ)
+      - name: Setup Microsoft Store Developer CLI
+        if: ${{ inputs.submit && !inputs.from_source }}
+        uses: microsoft/microsoft-store-apppublisher@v1.4
+
+      # 既に下書きの提出があれば、CLI が捨てて公開中の内容から作り直す (掲載文は前回のまま)。
+      # 前の版がまだ審査中だと失敗する。そのときは審査が終わってから手動実行で出し直す
+      - name: Submit to Microsoft Store
+        if: ${{ inputs.submit && !inputs.from_source }}
+        shell: pwsh
+        env:
+          # Partner Center の製品 ID (ストアの URL に出る公開値)
+          PRODUCT_ID: 9NMFMMFNF7RT
+          TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+          CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+        run: |
+          foreach ($name in 'TENANT_ID', 'SELLER_ID', 'CLIENT_ID', 'CLIENT_SECRET') {
+            if (-not (Get-Item "env:$name" -ErrorAction SilentlyContinue).Value) { throw "secret MSSTORE_$name is not set" }
+          }
+          msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+          if ($LASTEXITCODE) { throw 'msstore reconfigure failed' }
+          msstore publish (Resolve-Path "NoteDeck-$env:VERSION-msstore.msix").Path -id $env:PRODUCT_ID
+          if ($LASTEXITCODE) { throw 'msstore publish failed' }
