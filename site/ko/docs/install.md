@@ -1,5 +1,5 @@
 ---
-sourceHash: f71dba7c1687
+sourceHash: 5f1b53df7e7a
 ---
 
 # 설치
@@ -81,6 +81,8 @@ Microsoft Store 버전은 Store가 업데이트합니다. 패키지 관리자로
 Android 버전에는 자동 업데이트 기능이 없습니다. [Obtainium](#모바일)을 쓰면 GitHub Releases에 올라온 새 APK를 알림받고 설치할 수 있습니다.
 
 ## 제거한 후에도 데이터는 남습니다
+
+[Microsoft Store 버전](#microsoft-store-버전-windows)은 예외로, 제거하면 데이터도 함께 지워집니다. 남기고 싶은 것이 있으면 먼저 백업해 두세요. 아래는 Store 버전이 아닌 경우의 이야기입니다.
 
 앱을 삭제해도 설정 파일과 노트 캐시는 OS의 애플리케이션 데이터 영역에 남습니다. 완전히 지우려면 [설정 폴더](/ko/docs/config/files#설정은-어디에-있나)와 그 상위의 앱 데이터 폴더 (노트 캐시 `notecli.db`와 로그가 있습니다)를 삭제하세요. OS 키체인에 넣은 토큰은 별도로 남습니다.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: f71dba7c1687
+sourceHash: 5f1b53df7e7a
 ---
 
 # Installation
@@ -81,6 +81,8 @@ The Microsoft Store build is updated by the Store. If you installed with a packa
 The Android build has no auto-update. [Obtainium](#mobile) can notify you about new APKs on GitHub Releases and install them.
 
 ## Your data stays after uninstalling
+
+The [Microsoft Store build](#microsoft-store-build-windows) is the exception: uninstalling it removes its data too. Take a backup first if there is anything you want to keep. The rest of this section is about the other builds.
 
 Removing the app leaves the settings files and the note cache in your OS's application data area. To erase everything, delete the [settings folder](/en/docs/config/files#where-settings-live) and its parent, the app data folder (which holds the note cache `notecli.db` and the logs). Tokens stored in the OS keychain remain separately.
 

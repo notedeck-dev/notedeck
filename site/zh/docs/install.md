@@ -1,5 +1,5 @@
 ---
-sourceHash: f71dba7c1687
+sourceHash: 5f1b53df7e7a
 ---
 
 # 安装
@@ -81,6 +81,8 @@ Microsoft Store 版由 Store 更新。如果是通过包管理器安装的，请
 Android 版没有自动更新功能。使用 [Obtainium](#移动端) 可以接收 GitHub Releases 上新 APK 的通知并安装。
 
 ## 卸载后数据仍会保留
+
+[Microsoft Store 版](#microsoft-store-版-windows)是例外：卸载时数据也会一并删除。如果有想保留的内容，请先备份。以下说明针对 Store 版以外的版本。
 
 即使删除了应用，设置文件和帖子缓存仍会保留在操作系统的应用数据目录中。如果想彻底清除，请删除[设置文件夹](/zh/docs/config/files#设置在哪里)及其上一级的应用数据文件夹（里面有帖子缓存 `notecli.db` 和日志）。存入操作系统钥匙串的令牌会另外保留。
 

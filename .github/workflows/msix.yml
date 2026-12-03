@@ -46,10 +46,11 @@ on:
 jobs:
   msix:
     runs-on: windows-latest
-    # 呼ばれたときの github.workflow は呼び出し元の名前なので、固定の接頭辞で分ける
+    # 提出は製品に 1 つずつ: CLI は下書きの提出を捨てて作り直すので、並ぶと相手の下書きを
+    # 消し合う。途中で止めもしない。確かめるだけの実行は、同じ対象の古いほうを止める
     concurrency:
-      group: msix-${{ github.ref }}-${{ inputs.tag }}
-      cancel-in-progress: true
+      group: msix-${{ inputs.submit && 'submit' || format('{0}-{1}', github.ref, inputs.tag) }}
+      cancel-in-progress: ${{ !inputs.submit }}
     permissions:
       contents: read
     env:
