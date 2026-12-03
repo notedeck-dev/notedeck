@@ -1,5 +1,5 @@
 ---
-sourceHash: 7fb0ea52ad43
+sourceHash: 8c870f5dc630
 ---
 
 # The AI process (notemaid)
@@ -22,6 +22,8 @@ At startup the app first checks whether a resident notemaid is there, connects i
 Only needed if you want HEARTBEAT to keep running after you quit the app completely. Turn on "Keep running after the app exits" (アプリを終了しても続ける) under **Agent** → HEARTBEAT in the settings menu ("Keep AI running after the app exits" in the tray menu is the same toggle): it registers a login task with your OS (a systemd user unit on Linux, a LaunchAgent on macOS, the per-user Run registry key (auto-start at login) on Windows) and switches over on the spot, no restart needed. Turning it off removes the task and goes back to the child process.
 
 What resident mode gives you is that the rounds never stop. Reports live in the HEARTBEAT session: those that arrive while the app is closed show up the next time you open the app, as a single "reports while the app was closed" entry in app notifications (together with any actions waiting for your confirmation). No OS notifications are shown while the app is closed.
+
+The [Microsoft Store build](/en/docs/install#microsoft-store-build-windows) on Windows does not have resident mode yet.
 
 The AppImage mounts at a different path every launch, so the toggle is not available there. Put the standalone binary from Releases (such as `notemaid-<version>-linux-amd64`; pick the same version as the app, rename it to `notemaid` and make it executable) somewhere on your PATH and register it by hand. The same goes for a notemaid installed with Nix: pass its location with `--exec-path`, or use the flake's home-manager module.
 

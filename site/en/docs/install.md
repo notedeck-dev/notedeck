@@ -1,5 +1,5 @@
 ---
-sourceHash: 2dc36b90043a
+sourceHash: f71dba7c1687
 ---
 
 # Installation
@@ -8,7 +8,7 @@ Installers for each OS are published on [GitHub Releases](https://github.com/not
 
 | OS | Format |
 |---|---|
-| Windows | `.exe` (installer) / portable `.zip` |
+| Windows | `.exe` (installer) / portable `.zip` / [Microsoft Store](#microsoft-store-build-windows) |
 | macOS | `.dmg` (Universal — Intel and Apple Silicon) / `.zip` of the `.app` |
 | Linux | `.deb` / `.AppImage` / `.tar.gz` (the app + notemaid + a systemd user unit) |
 | Android | `.apk` (three builds by CPU: `arm64` / `armv7` / `x86_64`. Almost every real device is `arm64`) |
@@ -39,16 +39,28 @@ nix profile install 'github:notedeck-dev/notedeck#notecli'
 
 To keep notemaid resident with Nix, use the flake's home-manager module (`services.notemaid.enable`). The resident toggle inside the app cannot register a binary that lives in the Nix store.
 
+## Microsoft Store build (Windows)
+
+On Windows you can also install NoteDeck from the [Microsoft Store](https://apps.microsoft.com/detail/9NMFMMFNF7RT). The Store signs and delivers it, so there is no "unknown publisher" warning, and the Store handles updates.
+
+It is the same app as the installer build, with these differences:
+
+- **No resident mode or launch at login yet.** "Keep running after the app exits" (the [resident notemaid](/en/docs/notemaid#making-it-resident)) and launching at login are not available
+- **Its data is separate from the installer build.** The Store build keeps its data in a location that belongs to the package, and uninstalling removes it (tokens stored in the OS Credential Manager remain). Details are in the [privacy policy](https://github.com/notedeck-dev/notedeck/blob/main/PRIVACY.en.md)
+- **It cannot be used side by side with the installer build.** With both installed, only one runs at a time, and the one already running comes to the front
+
+If you use the installer build (including winget), there is no need to switch. If you do switch: turn off "Keep running after the app exits" in the installer build, take a settings backup, uninstall it, install the Store build and load the backup. What comes back is deck profiles, settings such as themes and plugins, memos and AI sessions. Misskey logins and secrets such as AI API keys have to be entered again.
+
 ## Warning on first launch
 
-The Windows and macOS builds are not code-signed yet, so you will see an "unknown publisher" warning on first launch.
+The Windows and macOS installers are not code-signed yet, so you will see an "unknown publisher" warning on first launch (the [Microsoft Store build](#microsoft-store-build-windows) on Windows does not show it).
 
 - **Windows**: on the SmartScreen dialog, click "More info" → "Run anyway"
 - **macOS**: in System Settings → "Privacy & Security", choose "Open Anyway" for the blocked app (on older macOS, right-clicking the app in Finder → "Open" also works)
 
 The missing signature is a matter of cost and review, not malicious code. Releases are built by GitHub Actions from the source in the public repository, and you can verify the hashes of the `.exe` / `.dmg` / `.deb` / `.AppImage` / `.tar.gz` with `SHA256SUMS.txt` (the standalone notemaid / notecli binaries are not listed in `SHA256SUMS.txt`).
 
-Delivering the app without the warning requires code signing or distribution through the Microsoft Store on Windows, and notarization through the Apple Developer Program on macOS. For Windows, we applied for free open-source code signing from [SignPath Foundation](https://signpath.org/) in November 2026 and were turned down because the project is not yet visible enough. What the review looks at is [stars on GitHub](https://github.com/notedeck-dev/notedeck), forks, and independent mentions elsewhere, and we can reapply once the project is better known. If you can help, see [the section at the bottom of the download page](/en/#store-distribution). How signing is handled is described in the [Code signing policy](/en/docs/code-signing-policy).
+Delivering the app without the warning requires code signing or distribution through the Microsoft Store on Windows, and notarization through the Apple Developer Program on macOS. On Windows, the Microsoft Store build is available. For the installer, we applied for free open-source code signing from [SignPath Foundation](https://signpath.org/) in November 2026 and were turned down because the project is not yet visible enough. What the review looks at is [stars on GitHub](https://github.com/notedeck-dev/notedeck), forks, and independent mentions elsewhere, and we can reapply once the project is better known. If you can help, see [the section at the bottom of the download page](/en/#store-distribution). How signing is handled is described in the [Code signing policy](/en/docs/code-signing-policy).
 
 ## Mobile
 
@@ -64,7 +76,7 @@ NoteDeck is not on Google Play or the App Store yet. Store distribution needs de
 
 Desktop builds installed with an installer (`.exe` / `.dmg` / `.AppImage`) check for a new version on launch and download it. When the download finishes you see "Update ready to install" (更新の準備ができました), and a restart switches over.
 
-If you installed with a package manager, follow its update procedure instead (`winget upgrade`, `yay -Syu` and so on). The `.deb` / `.tar.gz` likewise need the new Release installed by hand.
+The Microsoft Store build is updated by the Store. If you installed with a package manager, follow its update procedure instead (`winget upgrade`, `yay -Syu` and so on). The `.deb` / `.tar.gz` likewise need the new Release installed by hand.
 
 The Android build has no auto-update. [Obtainium](#mobile) can notify you about new APKs on GitHub Releases and install them.
 

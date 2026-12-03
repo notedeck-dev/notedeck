@@ -1,5 +1,5 @@
 ---
-sourceHash: 1bc828dac332
+sourceHash: 8c61fb8fd09e
 ---
 
 # Code signing policy
@@ -7,7 +7,7 @@ sourceHash: 1bc828dac332
 This page describes how the Windows builds of NoteDeck are code-signed.
 
 ::: warning Current status
-The Windows builds are distributed unsigned (see [Warning on first launch](/en/docs/install#warning-on-first-launch)). We applied to SignPath Foundation for free open-source code signing in November 2026 and were turned down because the project is not yet visible enough. As another way to deliver the app without the warning, we are considering distribution through the Microsoft Store. What follows is the policy we will keep to when signing is introduced.
+The Windows installers are distributed unsigned (see [Warning on first launch](/en/docs/install#warning-on-first-launch)). We applied to SignPath Foundation for free open-source code signing in November 2026 and were turned down because the project is not yet visible enough. As another way to deliver the app without the warning, the [Microsoft Store build](/en/docs/install#microsoft-store-build-windows) is available (the Store signs it). What follows is the policy we will keep to when signing is introduced.
 :::
 
 ## What is signed

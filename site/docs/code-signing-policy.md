@@ -3,7 +3,7 @@
 Windows 版のコード署名についての方針です。この内容は [English](/en/docs/code-signing-policy) でも読めます。
 
 ::: warning 現在の状態
-Windows 版は未署名のまま配布しています（[初回起動時の警告](/docs/install#初回起動時の警告)）。OSS 向け無料コード署名（SignPath Foundation）には 2026 年 11 月に申請しましたが、プロジェクトの認知度がまだ足りないとして見送りになりました。警告なしで届ける別の経路として、Microsoft Store での配布を検討しています。以下は、署名を入れるときに守る方針です。
+Windows 版のインストーラは未署名のまま配布しています（[初回起動時の警告](/docs/install#初回起動時の警告)）。OSS 向け無料コード署名（SignPath Foundation）には 2026 年 11 月に申請しましたが、プロジェクトの認知度がまだ足りないとして見送りになりました。警告なしで届ける別の経路として、[Microsoft Store 版](/docs/install#microsoft-store-版-windows)を公開しています（Store が署名します）。以下は、署名を入れるときに守る方針です。
 :::
 
 ## 署名するもの
