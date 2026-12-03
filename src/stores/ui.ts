@@ -101,6 +101,15 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   /**
+   * 窓が戻るたびに増える (発生源は useDeckResume)。deckResumeSignal と違い
+   * オフラインモード中も出る。回線と無関係な復元 (交差判定の張り直し) 用 (#407)
+   */
+  const windowResumeSignal = ref(0)
+  function emitWindowResume() {
+    windowResumeSignal.value++
+  }
+
+  /**
    * ウィンドウが猶予を超えて隠れている (#986)。発生源は `useAppBackground`。
    * 何を落とすかは `useSystemStateStore().adaptation` が決める
    */
@@ -142,6 +151,8 @@ export const useUiStore = defineStore('ui', () => {
     toggleSidebar,
     deckResumeSignal,
     emitDeckResume,
+    windowResumeSignal,
+    emitWindowResume,
     isBackground,
     deckMounted,
     firstContentPainted,

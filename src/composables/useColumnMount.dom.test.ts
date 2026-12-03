@@ -117,6 +117,25 @@ describe('useColumnMount: 復帰時の visibility リフレッシュ (#506)', ()
     expect(live.isVisible.value).toBe(true)
   })
 
+  it('1 回の配送に複数エントリが積まれたら最新を採る (#407)', async () => {
+    vi.useFakeTimers()
+    try {
+      const { live, registry } = mountHarness()
+      await nextTick()
+      const io = MockIntersectionObserver.instances.at(-1)
+
+      // 配送が遅れる間に 不可視 → 可視 と揺れると、エントリは古い順に
+      // まとめて届く。先頭 (古い方) を採ると不可視のまま固まり、以後 IO は
+      // 交差状態が変わるまで発火しないので、見えているカラムが外れたままになる
+      io?.callback([{ isIntersecting: false }, { isIntersecting: true }])
+      expect(live.isVisible.value).toBe(true)
+      vi.advanceTimersByTime(60_000)
+      expect(registry.isMounted('col-1')).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('document.hidden 中の IO エントリは無視される', async () => {
     const { live } = mountHarness()
     await nextTick()
@@ -143,7 +162,7 @@ describe('useColumnMount: 復帰時の visibility リフレッシュ (#506)', ()
 
     // フォアグラウンド復帰
     setDocumentHidden(false)
-    useUiStore().emitDeckResume()
+    useUiStore().emitWindowResume()
     await nextTick()
 
     // observer が再作成され、対象セルを observe し直している
@@ -188,7 +207,7 @@ describe('useColumnMount: 復帰時の visibility リフレッシュ (#506)', ()
 
       // フォアグラウンド復帰。凍結明けの timer が IO 初期エントリより先に
       // 発火しても unmount しないよう、resume で timer は破棄される
-      useUiStore().emitDeckResume()
+      useUiStore().emitWindowResume()
       await nextTick()
       vi.advanceTimersByTime(60_000)
       expect(registry.isMounted('col-1')).toBe(true)
