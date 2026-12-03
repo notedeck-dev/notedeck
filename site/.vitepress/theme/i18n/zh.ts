@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: 1424a3da86f5
+// sourceHash: 4c6e0dffaf6c
 
 import type { Messages } from './ja'
 
@@ -271,7 +271,7 @@ const zh: Messages = {
     desc: '根据你的平台进行安装',
     comingSoon: 'Coming soon',
     unsigned:
-      'Windows / macOS 版目前尚未进行代码签名，首次启动时会出现“未知发布者”的警告。',
+      'Windows / macOS 版的安装程序目前尚未进行代码签名，首次启动时会出现“未知发布者”的警告。Windows 从 Microsoft Store 安装则不会出现警告。',
     unsignedLink: '为了消除警告，我们正在寻求帮助',
     packageManagers: '包管理器',
     copied: 'copied!',

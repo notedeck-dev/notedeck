@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: 1424a3da86f5
+// sourceHash: 4c6e0dffaf6c
 
 import type { Messages } from './ja'
 
@@ -275,7 +275,7 @@ const ko: Messages = {
     desc: '사용하는 환경에 맞춰 설치하세요',
     comingSoon: 'Coming soon',
     unsigned:
-      'Windows / macOS 버전은 아직 코드 서명 없이 배포하고 있어, 처음 실행할 때 "알 수 없는 게시자" 경고가 표시됩니다.',
+      'Windows / macOS 버전의 설치 프로그램은 아직 코드 서명 없이 배포하고 있어, 처음 실행할 때 "알 수 없는 게시자" 경고가 표시됩니다. Windows는 Microsoft Store에서 설치하면 경고가 나오지 않습니다.',
     unsignedLink: '경고를 없애기 위해 협력을 부탁드립니다',
     packageManagers: '패키지 관리자',
     copied: 'copied!',

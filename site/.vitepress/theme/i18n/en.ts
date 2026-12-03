@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: 1424a3da86f5
+// sourceHash: 4c6e0dffaf6c
 
 import type { Messages } from './ja'
 
@@ -275,7 +275,7 @@ const en: Messages = {
     desc: 'Install it for your platform',
     comingSoon: 'Coming soon',
     unsigned:
-      'The Windows and macOS builds are not code-signed yet, so you will see an “unknown publisher” warning on first launch.',
+      'The Windows and macOS installers are not code-signed yet, so you will see an “unknown publisher” warning on first launch. On Windows, installing from the Microsoft Store avoids the warning.',
     unsignedLink: 'Help us get rid of the warning',
     packageManagers: 'Package managers',
     copied: 'copied!',

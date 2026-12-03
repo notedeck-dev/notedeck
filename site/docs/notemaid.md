@@ -19,6 +19,8 @@ NoteDeck の AI (エージェントループと HEARTBEAT) は、アプリとは
 
 常駐で得られるのは、巡回が止まらないことです。報告の置き場所は HEARTBEAT のセッションで、閉じている間に届いた報告は、次にアプリを開いたときにアプリの通知へ「閉じている間の報告」として 1 件にまとめて出ます (確認待ちの操作があれば一緒に)。閉じている間に OS の通知は出ません。
 
+Windows の [Microsoft Store 版](/docs/install#microsoft-store-版-windows)には、常駐はまだありません。
+
 AppImage は起動のたびにマウント先が変わるので、トグルは使えません。Releases の standalone バイナリ (`notemaid-<版>-linux-amd64` など。アプリと同じ版を選び、`notemaid` に改名して実行権限を付ける) を PATH の通った場所に置き、手で登録します。Nix で入れた notemaid も同じで、`--exec-path` で場所を渡すか、flake の home-manager モジュールを使います。
 
 ```bash
