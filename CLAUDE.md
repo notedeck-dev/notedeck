@@ -115,7 +115,7 @@ git push origin vX.Y.Z
 ```
 
 タグ push で `.github/workflows/release.yml` が起動：
-- check → build（macOS/Linux/Windows）→ publish（GitHub Release draft）→ AUR & winget 更新
+- check → build（macOS/Linux/Windows）→ publish（GitHub Release draft）→ AUR & winget 更新、Microsoft Store へ提出（審査を通ると公開）
 
 ### 4. GitHub Release 確認
 

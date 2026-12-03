@@ -644,6 +644,22 @@ jobs:
           PR_URL: ${{ steps.winget.outputs.pr-url }}
           GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
 
+  # Microsoft Store (#849)。公開した Release のインストーラから exe を取り出して MSIX に包み、
+  # 確かめてから提出する。審査を通ると Store に出る
+  msstore:
+    needs: publish
+    permissions:
+      contents: read
+    uses: ./.github/workflows/msix.yml
+    with:
+      tag: ${{ github.ref_name }}
+      submit: true
+    secrets:
+      MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+      MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+      MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+      MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+
   announce:
     needs: publish
     runs-on: ubuntu-latest

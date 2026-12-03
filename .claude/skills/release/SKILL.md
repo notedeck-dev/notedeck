@@ -37,7 +37,7 @@ allowed-tools: Bash(git *), Bash(gh *), Bash(bash scripts/*), Bash(pnpm *), Read
 
 ## 3. タグ作成・push（CI トリガー）
 
-タグ push は `release.yml`（マルチ OS ビルド → Release draft → AUR/winget 更新）を起動する不可逆操作。**実行前にユーザーへ確認する**。
+タグ push は `release.yml`（マルチ OS ビルド → Release draft → AUR/winget 更新 / Microsoft Store へ提出）を起動する不可逆操作。**実行前にユーザーへ確認する**。
 
 ```bash
 git checkout main && git pull

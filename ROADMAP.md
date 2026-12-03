@@ -12,7 +12,7 @@
 |---|---|---|
 | macOS | β → **v2.0.0 で正式版** | DMG (GitHub Releases)。公証の採否は #1176 |
 | Linux | β → **v2.0.0 で正式版** | AppImage / AUR / NixOS |
-| Windows | β → **v2.0.0 で正式版** | NSIS / winget。警告なしで届ける経路は Microsoft Store (#849)。直接配布の署名は #882 |
+| Windows | β → **v2.0.0 で正式版** | NSIS / winget / Microsoft Store (警告なしで届く経路、#849)。直接配布の署名は #882 |
 | Android | β → **v2.0.0 で正式版** | APK (GitHub Releases) に加えて Google Play (#868) |
 | iOS | 未配布 (v2.1+) | App Store (#869)。TestFlight で実機確認 (#865)。2.0.0 の条件にしない |
 
@@ -38,7 +38,7 @@ Android を条件から外していた #1176 の当初方針は 2026-10-24 の�
 待ち時間が外部で決まっているもの (遅れると 2 月に間に合わない):
 
 - **Google Play**: 新しい個人アカウントは本番公開の前にクローズドテストの期間を消化する必要がある。ベータテスト応募 (#907) の参加者に声をかける
-- **Microsoft Store**: 開発者登録と、提出ごとの審査。Tauri は Store 用の形式 (MSIX) を出力しないので、包む工程を自前で足す (#849)
+- **Microsoft Store** (公開済み): 2026-12 に公開した。Tauri は Store 用の形式 (MSIX) を出力しないので、包む工程を自前で持ち、リリースのたびに自動で提出する。提出ごとに審査がある (#849)
 - **SignPath Foundation** (不承認): 2026-11-20 に申請し、同日に不承認になった。理由は認知度 (GitHub の Star / fork / contributor、外部の記事や言及、継続的な関与) で、配布実績やリリース回数は材料にならなかった。認知が広がれば再申請できる。それまで直接配布 (NSIS / winget) は未署名のまま (#882)
 - **Apple Developer Program**: 登録と本人確認に日数がかかる。iOS を条件から外したので必須ではなく、要るのは macOS の公証をする場合だけ (採否は #1176 で決める)
 ---
