@@ -69,9 +69,4 @@ onMounted(async () => {
       </div>
     </div>
   </section>
-
-  <!-- Hub .introductionTip -->
-  <section class="intro-tip w-secondary">
-    <p><b class="chip">TIP:</b><span>{{ t.intro.tip }}</span></p>
-  </section>
 </template>

@@ -1,5 +1,5 @@
 ---
-sourceHash: 7a98c84bc547
+sourceHash: 34685812469c
 ---
 
 # 制作扩展
@@ -37,3 +37,7 @@ NoteDeck 不只能使用已有的功能，还可以自己添加功能。可以�
 ## 发布
 
 制作的内容可以在 [MisStore](https://store.notedeck.io) 上发布。提交步骤和收录标准请参阅 MisStore 的文档（[提交方法](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [格式参考](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md)）。主题并不是 NoteDeck 特有的格式，因此也可以原样分享给普通的 Misskey 使用。
+
+## 参与应用本体的开发
+
+如果想改动的不是扩展，而是 NoteDeck 本体（Vue 3 + TypeScript / Rust），请从仓库的 [CONTRIBUTING](https://github.com/notedeck-dev/notedeck/blob/main/CONTRIBUTING.md) 开始。整体结构见 [ARCHITECTURE](https://github.com/notedeck-dev/notedeck/blob/main/ARCHITECTURE.md)，日常开发指南见 [DEVELOPMENT](https://github.com/notedeck-dev/notedeck/blob/main/DEVELOPMENT.md)（均为日语）。

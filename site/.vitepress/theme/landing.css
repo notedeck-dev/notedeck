@@ -5,7 +5,7 @@
  *   keyfeatures の acrylic 3 枚がヒーロー下端にオーバーラップ ← .section_keyFeatures
  *   stats pill バー ← .section_stats
  *   dots 背景の帯に「はじめる」 ← #getStarted / GDots / .section_getStarted
- *   面カード + パララックス画像 + スライダー + TIP ← .section_introduction / .introductionTip
+ *   面カード + パララックス画像 + スライダー ← .section_introduction
  *   面カードの本文 ← .section_decentralized_content
  *   緑縁取りの 4 枚 ← .section_useCases
  *   dots 背景 + 面カード (本文 + サブ箱) ← .section_free
@@ -121,13 +121,6 @@
   font-weight: 700;
   font-size: var(--text-xs);
   line-height: 1.5;
-}
-
-/* ===== Hub シグネチャ: 色付き面 (donation / useCases) ===== */
-.tint-card {
-  background: var(--tint);
-  color: var(--tint-ink);
-  border-radius: var(--radius);
 }
 
 /* ===== Hub シグネチャ: dots 背景 (GDots) ===== */
@@ -421,7 +414,7 @@
   margin: 10px 0;
 }
 .keyfeature p { font-size: var(--text-sm); }
-.keyfeature .lead { font-weight: 700; margin-bottom: var(--space-2xs); }
+
 
 /* ===== Stats — Hub .section_stats (acrylic pill にチップ + 数字) ===== */
 .stats {
@@ -582,18 +575,7 @@
 .intro-slide img { display: block; height: 100%; width: auto; }
 @media (max-width: 800px) { .intro-gallery { padding: var(--space-md); } }
 
-/* Hub .introductionTip */
-.intro-tip {
-  padding: var(--space-lg) var(--space-2lg);
-  text-align: center;
-  font-size: var(--text-sm);
-  color: var(--text-sub);
-}
-.intro-tip .chip { margin-right: var(--space-md); }
-
 /* ===== Section 共通 — Hub features 系 ===== */
-.hub-section { position: relative; padding-block: var(--space-2xl); }
-
 .section-title {
   font-size: var(--text-2xl);
   font-weight: 700;
@@ -616,88 +598,6 @@
   content: ""; position: absolute; left: 0; top: 0.66em;
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--accent);
-}
-
-/* ===== Guest — Hub .section_decentralized_content 風の面カード ===== */
-.guest-card {
-  background: var(--panel);
-  border-radius: var(--radius);
-  padding: 46px 58px;
-}
-@media (max-width: 800px) { .guest-card { padding: var(--space-2lg) var(--space-lg); } }
-
-.guest-card .section-title { margin-bottom: var(--space-md); }
-.guest-card .guest-lead { color: var(--text-sub); font-size: var(--text-sm); margin-bottom: var(--space-lg); }
-
-.guest-cols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-lg);
-}
-@media (max-width: 640px) { .guest-cols { grid-template-columns: minmax(0, 1fr); } }
-
-.guest-col-title { margin-bottom: var(--space-sm); }
-
-.guest-list { list-style: none; display: grid; gap: var(--space-xs); }
-.guest-list li {
-  position: relative; padding-left: 1.5em;
-  font-size: var(--text-sm); color: var(--text-sub);
-  line-height: var(--lh-body);
-}
-/* 状態を色だけで運ばない — マーカーの形を変える */
-.guest-list li::before {
-  content: ""; position: absolute; left: 0.15em; top: 0.62em;
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--accent);
-}
-.guest-list-no li { color: var(--text-muted); }
-.guest-list-no li::before {
-  top: 0.86em; width: 8px; height: 2px; border-radius: 0;
-  background: var(--text-muted);
-}
-
-.guest-foot {
-  margin-top: var(--space-lg);
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--border);
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-/* ===== Servers — Hub .section_decentralized ===== */
-.servers { margin-top: var(--space-2lg); margin-bottom: 50px; }
-.servers-content {
-  position: relative;
-  background: var(--panel);
-  border-radius: var(--radius);
-  padding: 46px 58px;
-}
-@media (max-width: 800px) { .servers-content { padding: var(--space-2lg) var(--space-lg); } }
-.servers-title {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  line-height: var(--lh-tight);
-  margin-bottom: var(--space-lg);
-  min-width: 0; overflow-wrap: anywhere;
-}
-.servers-title .u-line { padding-bottom: 2px; }
-.servers-desc { font-size: var(--text-sm); color: var(--text-sub); }
-.servers-fork {
-  margin-top: var(--space-lg);
-  padding: var(--space-lg) var(--space-2lg);
-  text-align: center;
-}
-.servers-fork h3 {
-  font-size: var(--text-lg); font-weight: 700;
-  margin-bottom: var(--space-xs);
-  min-width: 0; overflow-wrap: anywhere;
-}
-.servers-fork p { font-size: var(--text-sm); max-width: 60ch; margin-inline: auto; }
-/* 依頼 / 対応状況の 2 ボタン。カードが中央寄せなので箱も中央に */
-.servers-actions {
-  display: flex; flex-wrap: wrap; justify-content: center;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
 }
 
 /* ===== Use cases — Hub .section_useCases ===== */
@@ -865,68 +765,6 @@
 .feature-card p { padding: 0 6px; line-height: var(--lh-body); }
 .feature-card .card-list { padding: 0 6px; margin-top: var(--space-md); }
 
-/* ===== Architecture — 縦 1 列 =====
-   手元の端末 (Tauri) → notecore → notecli。Tauri と notecore の間は 2 経路で、
-   左の縦線が「素通り (既定)」、右が notemaid (任意、点線) を経由する「中継」 */
-.arch-grid { display: flex; flex-direction: column; }
-.arch-box {
-  border: 1px solid var(--border); border-radius: var(--radius);
-  padding: var(--space-md) var(--space-lg);
-}
-.arch-box > .arch-desc { margin-bottom: var(--space-sm); }
-.arch-box-remote {
-  border-style: dashed;
-  /* 脇の大文字 (DEVELOPERS) の上に載るので、acrylic で文字を読めるようにする */
-  background: var(--acrylic);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
-}
-.arch-box-remote > .arch-desc { margin-bottom: 0; }
-.arch-highlight { box-shadow: inset 0 0 0 2px var(--accent); }
-.arch-fork {
-  display: grid; grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--space-md); padding: 0 var(--space-lg);
-}
-.arch-bypass {
-  display: flex; flex-direction: column; align-items: center;
-  padding: var(--space-2xs) 0; color: var(--text-muted);
-  font-size: var(--text-2xs); font-weight: 700; white-space: nowrap;
-}
-.arch-bypass-line { flex: 1; border-left: 2px solid var(--border); margin: var(--space-3xs) 0; }
-.arch-via { display: flex; flex-direction: column; }
-.arch-layer {
-  padding: var(--space-md) var(--space-lg);
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-}
-.arch-label {
-  font-size: var(--text-2xs); font-weight: 700; color: var(--accent-text);
-  text-transform: uppercase; letter-spacing: 0.1em; line-height: 1.4;
-  margin-bottom: var(--space-3xs);
-}
-.arch-title { min-width: 0; overflow-wrap: anywhere; font-size: var(--text-lg); font-weight: 700; line-height: var(--lh-tight); margin-bottom: var(--space-2xs); }
-.arch-desc { color: var(--text-muted); font-size: var(--text-sm); }
-.arch-tags { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-top: var(--space-sm); }
-.arch-tags span {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs); font-weight: 700; color: var(--text-sub);
-  background: var(--surface); border: 1px solid var(--border);
-  padding: 0.2em 0.65em; border-radius: var(--radius-2xs);
-}
-.arch-tags a {
-  font-size: var(--text-xs); font-weight: 700; color: var(--accent-text);
-  background: var(--surface); border: 1px solid var(--border);
-  padding: 0.3em 0.9em; border-radius: var(--radius-pill); white-space: nowrap;
-  transition: border-color var(--duration-base) var(--ease-out);
-}
-.arch-tags a:hover { border-color: var(--accent); text-decoration: none; }
-.arch-doc-links { margin-top: var(--space-lg); justify-content: center; }
-.arch-arrow {
-  display: flex; align-items: center; justify-content: center; gap: var(--space-2xs);
-  padding: var(--space-2xs) 0; color: var(--text-muted);
-  font-size: var(--text-2xs); font-weight: 700;
-}
-
 /* ===== Download — dots 背景 (Hub GDots) ===== */
 .section-head {
   text-align: center;
@@ -980,6 +818,14 @@
   color: var(--text-muted); font-size: var(--text-xs);
   max-width: 68ch; margin-inline: auto;
 }
+/* 注意書きの下に、リンク 2 本を間隔を空けて並べる。リンクだと分かるよう矢印を付ける */
+.unsigned-links {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: var(--space-2xs) var(--space-lg);
+  margin-top: var(--space-xs);
+}
+.unsigned-links a { font-weight: 700; }
+.unsigned-links a::after { content: " →"; }
 
 .install-alt { margin-top: var(--space-md); padding: var(--space-lg); }
 .install-alt h3 {

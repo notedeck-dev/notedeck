@@ -8,7 +8,7 @@ defineProps<{
   noticeHref: string
 }>()
 
-const { t } = useI18n()
+const { t, localePath } = useI18n()
 </script>
 
 <template>
@@ -50,7 +50,7 @@ const { t } = useI18n()
           </a>
           <div class="hero-buttons">
             <a href="#download" class="btn btn-accent shadow">{{ t.hero.download }}</a>
-            <a href="#guest" class="btn btn-plain">{{ t.hero.tryGuest }}</a>
+            <a :href="localePath('/docs/guest')" class="btn btn-plain">{{ t.hero.tryGuest }}</a>
           </div>
         </div>
         <!-- Hub の Mi3d (回るロゴ) の位置。アプリアイコンをゆっくり浮かせる -->

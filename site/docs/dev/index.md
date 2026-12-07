@@ -33,3 +33,7 @@ NoteDeck は入れた機能を使うだけでなく、自分で機能を足せ�
 ## 配る
 
 作ったものは [MisStore](https://store.notedeck.io) で配布できます。提出の手順とキュレーションの基準は MisStore 側のドキュメント（[提出のしかた](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [書式リファレンス](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md)）を参照してください。テーマは NoteDeck 固有の形式ではないため、素の Misskey にもそのまま配れます。
+
+## 本体の開発に参加する
+
+拡張ではなく NoteDeck 本体（Vue 3 + TypeScript / Rust）に手を入れるなら、リポジトリの [CONTRIBUTING](https://github.com/notedeck-dev/notedeck/blob/main/CONTRIBUTING.md) から。全体の構成は [ARCHITECTURE](https://github.com/notedeck-dev/notedeck/blob/main/ARCHITECTURE.md)、日々の手引きは [DEVELOPMENT](https://github.com/notedeck-dev/notedeck/blob/main/DEVELOPMENT.md) にあります。

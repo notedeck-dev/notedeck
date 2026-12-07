@@ -1,5 +1,5 @@
 ---
-sourceHash: 7a98c84bc547
+sourceHash: 34685812469c
 ---
 
 # 확장 만들기
@@ -37,3 +37,7 @@ NoteDeck은 들어 있는 기능을 쓰는 데 그치지 않고, 직접 기능�
 ## 배포하기
 
 만든 것은 [MisStore](https://store.notedeck.io)에서 배포할 수 있습니다. 제출 절차와 큐레이션 기준은 MisStore 쪽 문서 ([제출 방법](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [형식 레퍼런스](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md))를 참고하세요. 테마는 NoteDeck 고유의 형식이 아니므로, 일반 Misskey에도 그대로 배포할 수 있습니다.
+
+## 앱 본체 개발에 참여하기
+
+확장이 아니라 NoteDeck 본체(Vue 3 + TypeScript / Rust)를 고치고 싶다면 저장소의 [CONTRIBUTING](https://github.com/notedeck-dev/notedeck/blob/main/CONTRIBUTING.md)부터 읽어 보세요. 전체 구성은 [ARCHITECTURE](https://github.com/notedeck-dev/notedeck/blob/main/ARCHITECTURE.md), 일상적인 개발 안내는 [DEVELOPMENT](https://github.com/notedeck-dev/notedeck/blob/main/DEVELOPMENT.md)에 있습니다(모두 일본어).

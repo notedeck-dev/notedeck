@@ -6,14 +6,11 @@ import LandingFrame from './LandingFrame.vue'
 const { t } = useI18n()
 
 const CARDS = computed(() => {
-  const { store, ai, inspect, extend, grow, api } = t.value.ide
+  const { store, ai, extend } = t.value.ide
   return [
     { ...store, body: undefined, bodyHtml: store.bodyHtml, emoji: 'shopping_bags' },
     { ...ai, bodyHtml: undefined, emoji: 'robot' },
-    { ...inspect, bodyHtml: undefined, emoji: 'magnifying_glass_tilted_left' },
-    { ...extend, bodyHtml: undefined, emoji: undefined },
-    { ...grow, bodyHtml: undefined, emoji: undefined },
-    { ...api, bodyHtml: undefined, emoji: undefined },
+    { ...extend, bodyHtml: undefined, emoji: 'puzzle_piece' },
   ]
 })
 </script>
