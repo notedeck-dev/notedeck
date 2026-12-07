@@ -193,6 +193,13 @@ nix develop -c pnpm test:e2e           # WSL2 では nix develop 必須 (EGL 対
   起動直後に vite の依存最適化が走るとカラムの読み込みが失敗するので、そのときは起動し直す
   面を一巡して撮るのは `tests/e2e/visual/sweep.sh`（デッキ / 取得失敗 / ウィンドウ / メニュー / ダイアログ / Tab の順に
   撮るだけ。ダークと窓の大きさは環境変数、前提は冒頭）。キー入力が届かない環境では Xvfb の上で起動する
+- ストアとランディングに載せるスクリーンショットは `pnpm screenshots` で作り直す（#1459、Linux）。
+  撮影（`marketing/screenshots/capture.sh`）と合成（`render.mjs`）の 2 段で、撮影は上の mock に
+  架空のサーバーとユーザー（`showcase.mjs`）を載せて実アプリを撮り、合成は文言（`captions.json`）と
+  テンプレート（`template.html` / `feature-graphic.html`）をヘッドレスの Chromium で各ストアの大きさに描く。
+  文言だけ直したときは `pnpm screenshots:render`。ストア用（`out/`）は都度作ってコミットせず、
+  ランディングが使う素の画面（`site/public/img/screenshots/`）だけコミットする。出力の大きさは `render.mjs`、
+  撮る場面は `capture.mjs`、要るツールは `capture.sh` の冒頭
 - CI では `xvfb-run` で実行する。視覚スモーク（`NOTEDECK_E2E_SCREENSHOT=1`
   でスクリーンショットをアーティファクト保存）は develop / main への push の
   ときだけ有効にしている。GPU なしランナーではソフトウェアレンダリングを

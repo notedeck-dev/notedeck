@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- 合成のテンプレート — render.mjs が ?target=&shot=&title=&sub=&lang= を付けて開き、窓の大きさのまま PNG にする -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 100%; height: 100%; overflow: hidden; }
+      body {
+        font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+        color: #fff;
+        background: linear-gradient(135deg, #86b300, #4ab300);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+      }
+      /* ランディングと同じブロブ */
+      body::before, body::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: #fff;
+        opacity: 0.12;
+      }
+      body::before { width: 70vmin; height: 70vmin; right: -22vmin; top: -26vmin; }
+      body::after { width: 56vmin; height: 56vmin; left: -20vmin; bottom: -18vmin; }
+      /* 文言の高さを固定して、枠の位置を場面ごとに揃える */
+      .caption { position: relative; z-index: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; flex: none; }
+      /* auto-phrase: 日本語を文節で折り返す */
+      h1 { font-weight: 900; letter-spacing: 0.01em; line-height: 1.25; text-wrap: balance; word-break: auto-phrase; }
+      p { font-weight: 500; opacity: 0.92; line-height: 1.5; text-wrap: balance; word-break: auto-phrase; }
+      .frame { position: relative; z-index: 1; overflow: hidden; background: #111; box-shadow: 0 24px 80px #0005; }
+      .frame img { display: block; width: 100%; }
+
+      /* 縦長 (スマホ): 文言の下に端末。下端は画面の外に逃がす */
+      .phone .caption { height: 440px; padding: 70px 60px 0; }
+      .phone h1 { font-size: 66px; }
+      .phone p { font-size: 34px; margin-top: 24px; }
+      .phone .frame { width: 800px; margin-top: 50px; border: 14px solid #111; border-bottom: 0; border-radius: 64px 64px 0 0; flex: 1; }
+
+      /* 横長 (タブレット / デスクトップ): 文言の下に窓 */
+      .wide .caption { height: 190px; padding: 30px 80px 0; }
+      .wide h1 { font-size: 60px; }
+      .wide p { font-size: 28px; margin-top: 12px; }
+      .wide .frame { width: 1560px; margin-top: 30px; border-radius: 18px 18px 0 0; flex: 1; }
+    </style>
+  </head>
+  <body>
+    <div class="caption"><h1 id="title"></h1><p id="sub"></p></div>
+    <div class="frame"><img id="shot" alt="" /></div>
+    <script>
+      const q = new URLSearchParams(location.search)
+      document.documentElement.lang = q.get('lang') ?? 'ja'
+      document.body.className = q.get('target')
+      document.getElementById('title').textContent = q.get('title')
+      document.getElementById('sub').textContent = q.get('sub')
+      document.getElementById('shot').src = q.get('shot')
+    </script>
+  </body>
+</html>

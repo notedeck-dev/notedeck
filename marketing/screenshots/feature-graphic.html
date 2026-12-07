@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Google Play のフィーチャーグラフィック (1024x500) — render.mjs が ?title=&sub=&shot=&icon= を付けて開く -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 100%; height: 100%; overflow: hidden; }
+      body {
+        font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+        color: #fff;
+        background: linear-gradient(135deg, #86b300, #4ab300);
+        position: relative;
+      }
+      body::before {
+        content: "";
+        position: absolute;
+        width: 520px; height: 520px; left: -200px; top: -260px;
+        border-radius: 50%; background: #fff; opacity: 0.12;
+      }
+      .text { position: absolute; left: 64px; top: 0; bottom: 0; width: 440px; display: flex; flex-direction: column; justify-content: center; }
+      .brand { display: flex; align-items: center; gap: 20px; }
+      .brand img { width: 88px; height: 88px; border-radius: 20px; }
+      h1 { font-size: 64px; font-weight: 900; }
+      p { font-size: 26px; font-weight: 500; margin-top: 22px; line-height: 1.5; opacity: 0.92; }
+      .shot { position: absolute; left: 540px; top: 70px; width: 760px; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px #0005; }
+      .shot img { display: block; width: 100%; }
+    </style>
+  </head>
+  <body>
+    <div class="text">
+      <div class="brand"><img id="icon" alt="" /><h1 id="title"></h1></div>
+      <p id="sub"></p>
+    </div>
+    <div class="shot"><img id="shot" alt="" /></div>
+    <script>
+      const q = new URLSearchParams(location.search)
+      document.documentElement.lang = q.get('lang') ?? 'ja'
+      for (const id of ['title', 'sub']) document.getElementById(id).textContent = q.get(id)
+      for (const id of ['icon', 'shot']) document.getElementById(id).src = q.get(id)
+    </script>
+  </body>
+</html>

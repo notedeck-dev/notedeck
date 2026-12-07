@@ -57,7 +57,14 @@ const LONG_TEXT =
   '最後の段落。'.repeat(20)
 
 /**
- * @param {{ name: string, shortName: string, themeColor: string, username: string, displayName: string }} profile
+ * 掲載用の撮影 (marketing/screenshots) は中身と待受を差し替える:
+ * `content` が users / notes / notifications を組み、`images` が /files/ の画像を足し、
+ * `listen` と `publicHost` で 127.0.0.1:<port> 以外の名前を名乗る。
+ *
+ * @param {{ name: string, shortName: string, themeColor: string, username: string, displayName: string,
+ *   content?: (ctx: object) => { users: object[], notes: object[], notifications: object[], files?: object[], folders?: object[] },
+ *   iconUrl?: string,
+ *   images?: Record<string, Buffer>, listen?: { host: string, port: number }, publicHost?: string }} profile
  */
 export async function startVisualMock(profile) {
   let host = ''
@@ -162,6 +169,23 @@ export async function startVisualMock(profile) {
 
   /** host が決まってから組む (URL に host を埋めるため) */
   const build = () => {
+    if (profile.content) {
+      const asset = (name) => `http://${host}/files/${name}`
+      ;({
+        users,
+        notes,
+        notifications,
+        files = [],
+        folders = [],
+      } = profile.content({
+        me,
+        user,
+        note,
+        file,
+        asset,
+      }))
+      return
+    }
     const self = user(me.id, me.username, me.name)
     const alice = user('user0002', 'alice', 'ありす')
     const bob = user('user0003', 'bob_the_builder', 'Bob 🛠️ とても長い表示名のユーザー', {
@@ -328,7 +352,7 @@ export async function startVisualMock(profile) {
           description: 'mock server for NoteDeck visual checks',
           maintainerName: null,
           maintainerEmail: null,
-          iconUrl: null,
+          iconUrl: profile.iconUrl ?? null,
           bannerUrl: null,
           themeColor: profile.themeColor,
           features: {},
@@ -434,7 +458,8 @@ export async function startVisualMock(profile) {
       })
     }
     if (url.pathname.startsWith('/files/')) {
-      const image = IMAGES[url.pathname.slice('/files/'.length)]
+      const name = url.pathname.slice('/files/'.length)
+      const image = profile.images?.[name] ?? IMAGES[name]
       if (!image) return json(res, 404, { error: 'not found' })
       res.writeHead(200, { 'Content-Type': 'image/png' })
       return res.end(image)
@@ -483,8 +508,9 @@ export async function startVisualMock(profile) {
     })
   })
 
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-  host = `127.0.0.1:${server.address().port}`
+  const listen = profile.listen ?? { host: '127.0.0.1', port: 0 }
+  await new Promise((resolve) => server.listen(listen.port, listen.host, resolve))
+  host = profile.publicHost ?? `127.0.0.1:${server.address().port}`
   build()
 
   return {
