@@ -1,8 +1,8 @@
 ---
-sourceHash: 2704c066d958
+sourceHash: 596fb0acbb25
 ---
 
-# Using NoteDeck from other apps (browser / Raycast / Stream Deck / Obsidian)
+# Use from other apps
 
 While it runs, the desktop version of NoteDeck keeps a local HTTP API open on `127.0.0.1:19820`, and it registers the `notedeck://` link scheme with the OS at install time. Those two entry points let other apps drive NoteDeck.
 
@@ -30,10 +30,10 @@ All four use the same two entry points. Once you have set up one, the others wor
 3. When issuing, pick what the token may do. The default is read-only; writes such as posting are allowed individually. The ceiling is the "External apps" permission on the same screen, and what actually applies is the intersection of both
 4. Writes such as posting are always confirmed in the NoteDeck window before they run. The integration waits until you answer in NoteDeck
 
-**Operations that need no token** — opening the post form, switching profiles, bringing a column to the front: these UI actions go through `notedeck://` links. No token, no permission, no confirmation, because you are the one opening the link. See [Opening from links](/en/docs/guide/links) for what links can do.
+**Operations that need no token** — opening the post form, switching profiles, bringing a column to the front: these UI actions go through `notedeck://` links. No token, no permission, no confirmation, because you are the one opening the link. See [Open from links](/en/docs/guide/links) for what links can do.
 
 ::: tip This is not a security boundary
-Token permissions exist to prevent accidents in well-behaved integrations and to tell who did what. A program running as the same OS user can reach the same things NoteDeck itself can. See the same note under [Using AI](/en/docs/ai/guide#using-notedeck-from-an-external-ai-agent-mcp).
+Token permissions exist to prevent accidents in well-behaved integrations and to tell who did what. A program running as the same OS user can reach the same things NoteDeck itself can. See the same note under [Connect and use AI](/en/docs/ai/guide#using-notedeck-from-an-external-ai-agent-mcp).
 :::
 
 Every integration only works while NoteDeck is running on the same machine. A development build of NoteDeck (`pnpm tauri:dev`) uses a different API port, so change the API URL in the integration's settings.

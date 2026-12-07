@@ -1,8 +1,8 @@
 ---
-sourceHash: cebc243482fb
+sourceHash: 157c5ef012ca
 ---
 
-# Skills
+# Write a skill
 
 A skill is a Markdown instruction sheet that shapes how the AI behaves. Write down its role and tone, which data to look at and how, and what format to answer in, and the AI follows it every time.
 

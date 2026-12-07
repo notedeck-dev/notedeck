@@ -1,8 +1,8 @@
 ---
-sourceHash: 0652fa3f4479
+sourceHash: 6191b2672e74
 ---
 
-# Troubleshooting
+# Solve problems
 
 When something goes wrong, first look at "Self-diagnosis" (自己診断) in the **About NoteDeck** window. It gathers stream disconnections, the previous abnormal exit, the state of the AI's separate process and repeated HEARTBEAT failures in one place. "Copy info" (情報をコピー) gives you the details for a report.
 

@@ -1,8 +1,8 @@
 ---
-sourceHash: 3dbaa93cfa70
+sourceHash: 02c75e488f94
 ---
 
-# 设置文件
+# 读写设置文件
 
 NoteDeck 的设置全部以文件形式保存在本机。能在 UI 中更改的内容会原样写入文件，也可以用外部编辑器直接编辑。
 
@@ -45,7 +45,7 @@ NoteDeck 的设置全部以文件形式保存在本机。能在 UI 中更改的�
 |---|---|
 | `settings.json5` | 主题选择、模式、屏蔽、缓存设置等简单值的汇总处 |
 | `keybinds.json5` | [快捷键](/zh/docs/guide/keyboard)的覆盖 |
-| `navbar.json5` | [导航栏](/zh/docs/deck/navbar)的按钮配置 |
+| `navbar.json5` | [整理导航栏](/zh/docs/deck/navbar)的按钮配置 |
 | `performance.json5` | 渲染相关的调整值 |
 | `postform.json5` | 发帖表单的设置 |
 | `ai.json5` | [AI](/zh/docs/ai/guide) 的连接与模型选择、HEARTBEAT 设置 |

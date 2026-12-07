@@ -1,8 +1,8 @@
 ---
-sourceHash: 2322a0ca38cb
+sourceHash: 0a6677bd3e85
 ---
 
-# 플러그인
+# 플러그인 만들기
 
 플러그인은 AiScript로 쓰는 확장입니다. 노트와 유저에 조작을 더하거나, 게시할 내용을 고쳐 쓰거나, 명령 팔레트에 명령을 추가할 수 있습니다. Misskey 본체의 플러그인과 같은 사고방식이지만, NoteDeck 고유의 API가 더해집니다.
 
@@ -104,7 +104,7 @@ if Core:type(res) == "error" {
 
 ## Misskey 호환 API
 
-`Mk:api` `Mk:dialog` `Mk:confirm` `Mk:toast` `Mk:save` `Mk:load` `Mk:remove` `Mk:url` `Mk:nyaize`를 쓸 수 있습니다. Misskey 본체의 플러그인을 그대로 가져올 때는 이 범위 안에서 쓰여 있는지 확인하세요. `Mk:save`의 값은 파일이 아니라 앱 안의 저장 영역에 들어가며, [백업](/ko/docs/config/backup)에는 포함되지 않습니다.
+`Mk:api` `Mk:dialog` `Mk:confirm` `Mk:toast` `Mk:save` `Mk:load` `Mk:remove` `Mk:url` `Mk:nyaize`를 쓸 수 있습니다. Misskey 본체의 플러그인을 그대로 가져올 때는 이 범위 안에서 쓰여 있는지 확인하세요. `Mk:save`의 값은 파일이 아니라 앱 안의 저장 영역에 들어가며, [백업하기](/ko/docs/config/backup)에는 포함되지 않습니다.
 
 ## 권한
 

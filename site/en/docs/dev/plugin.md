@@ -1,8 +1,8 @@
 ---
-sourceHash: 2322a0ca38cb
+sourceHash: 0a6677bd3e85
 ---
 
-# Plugins
+# Build a plugin
 
 Plugins are extensions written in AiScript. They can add actions on notes and users, rewrite what you post, or add commands to the command palette. The idea is the same as Misskey's own plugins, with NoteDeck-specific APIs on top.
 

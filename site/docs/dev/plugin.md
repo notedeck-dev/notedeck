@@ -1,4 +1,4 @@
-# プラグイン
+# プラグインをつくる
 
 プラグインは AiScript で書く拡張です。ノートやユーザーに操作を足したり、投稿する内容を書き換えたり、コマンドパレットにコマンドを生やしたりできます。Misskey 本体のプラグインと同じ考え方ですが、NoteDeck 独自の API が加わります。
 
@@ -100,7 +100,7 @@ if Core:type(res) == "error" {
 
 ## Misskey 互換 API
 
-`Mk:api` `Mk:dialog` `Mk:confirm` `Mk:toast` `Mk:save` `Mk:load` `Mk:remove` `Mk:url` `Mk:nyaize` が使えます。Misskey 本体のプラグインをそのまま持ち込む場合は、この範囲で書かれているかを確認してください。`Mk:save` の値はファイルではなくアプリ内の保存領域に入り、[バックアップ](/docs/config/backup)には含まれません。
+`Mk:api` `Mk:dialog` `Mk:confirm` `Mk:toast` `Mk:save` `Mk:load` `Mk:remove` `Mk:url` `Mk:nyaize` が使えます。Misskey 本体のプラグインをそのまま持ち込む場合は、この範囲で書かれているかを確認してください。`Mk:save` の値はファイルではなくアプリ内の保存領域に入り、[バックアップを取る](/docs/config/backup)には含まれません。
 
 ## 権限
 

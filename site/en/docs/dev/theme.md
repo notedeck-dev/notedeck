@@ -1,12 +1,12 @@
 ---
-sourceHash: a9186a0abe14
+sourceHash: 0954bc5c11e9
 ---
 
-# Themes
+# Build a theme
 
 A theme is a color definition. It uses the same format as Misskey itself, so themes made in NoteDeck can be shared with plain Misskey as they are.
 
-To change layout or show and hide elements rather than colors, use custom CSS from [Changing the look](/en/docs/guide/appearance).
+To change layout or show and hide elements rather than colors, use custom CSS from [Change the appearance](/en/docs/guide/appearance).
 
 ## Structure
 

@@ -1,8 +1,8 @@
 ---
-sourceHash: 97fd5621c565
+sourceHash: 45e58acc55a7
 ---
 
-# Using AI
+# Connect and use AI
 
 NoteDeck can have AI built in, but **using it is optional**. It only turns on when you connect an AI provider's API key or make a local CLI the AI, and everything else works without it.
 

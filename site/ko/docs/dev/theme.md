@@ -1,8 +1,8 @@
 ---
-sourceHash: a9186a0abe14
+sourceHash: 0954bc5c11e9
 ---
 
-# 테마
+# 테마 만들기
 
 테마는 색 구성의 정의입니다. Misskey 본체와 같은 형식이므로, NoteDeck에서 만든 테마는 일반 Misskey에도 그대로 배포할 수 있습니다.
 

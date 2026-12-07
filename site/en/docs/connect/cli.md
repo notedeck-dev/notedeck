@@ -2,7 +2,7 @@
 sourceHash: 25e396cf45b1
 ---
 
-# Using as a CLI
+# Use as a CLI
 
 **notecli** is the part NoteDeck uses to talk to Misskey, taken out as a standalone command. Without any window, it fetches timelines, posts, reacts, searches and more from the terminal. It works even if NoteDeck itself is not installed.
 

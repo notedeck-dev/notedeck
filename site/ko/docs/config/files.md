@@ -1,8 +1,8 @@
 ---
-sourceHash: 3dbaa93cfa70
+sourceHash: 02c75e488f94
 ---
 
-# 설정 파일
+# 설정 파일 읽고 쓰기
 
 NoteDeck의 설정은 모두 파일로 손안에 있습니다. UI에서 바꿀 수 있는 것은 그대로 파일에도 쓰입니다. 외부 에디터로 직접 편집해도 괜찮습니다.
 
@@ -45,7 +45,7 @@ NoteDeck의 설정은 모두 파일로 손안에 있습니다. UI에서 바꿀 �
 |---|---|
 | `settings.json5` | 테마 선택, 모드, 뮤트, 캐시 설정 등 단순한 값을 모아 두는 곳 |
 | `keybinds.json5` | [키 바인딩](/ko/docs/guide/keyboard) 덮어쓰기 |
-| `navbar.json5` | [내비게이션 바](/ko/docs/deck/navbar)의 버튼 구성 |
+| `navbar.json5` | [내비게이션 바 정리하기](/ko/docs/deck/navbar)의 버튼 구성 |
 | `performance.json5` | 렌더링 관련 조정값 |
 | `postform.json5` | 글 입력란 설정 |
 | `ai.json5` | [AI](/ko/docs/ai/guide)의 연결과 모델 선택, HEARTBEAT 설정 |

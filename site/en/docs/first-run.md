@@ -1,8 +1,8 @@
 ---
-sourceHash: cbcffe9e6b1e
+sourceHash: 349c6320d5c7
 ---
 
-# First-run setup
+# Set up for the first time
 
 On first launch, with no account added yet, a tutorial starts. Follow it and you will go from logging in to checking your notifications.
 
@@ -29,7 +29,7 @@ Repeat the same steps to add accounts on other servers. Add as many as you like,
 
 NoteDeck is used by lining up columns. On first launch the deck starts with a home timeline and a mentions column side by side, both set to "All accounts" (全アカウント) — columns that show every account you have added together. The more accounts you add, the more servers flow into the same column.
 
-Use them as they are or remove them. From a column's header you can reorder, resize and remove it, and "Add column" (カラム追加, +) lets you add the notifications, search, chat or other columns you need. For what can go where, see [Columns and windows](/en/docs/deck/columns).
+Use them as they are or remove them. From a column's header you can reorder, resize and remove it, and "Add column" (カラム追加, +) lets you add the notifications, search, chat or other columns you need. For what can go where, see [Arrange columns and windows](/en/docs/deck/columns).
 
 Even if you remove everything, "Start with the default layout" (デフォルトの構成で始める) on the empty deck brings back the initial arrangement.
 
@@ -41,7 +41,7 @@ From here on you are outside the first-run tutorial. To use the AI features, reg
 2. Under **Agent** (エージェント) in the settings menu, choose the connection you registered as the AI provider
 3. Open an AI column from "More" (もっと) in the navbar (you can also put an AI button on the navbar)
 
-API keys are stored in the OS keychain and never written into settings files. For details, see [Using AI](/en/docs/ai/guide).
+API keys are stored in the OS keychain and never written into settings files. For details, see [Connect and use AI](/en/docs/ai/guide).
 
 ## Redo the tutorial
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 83d48a0bf53b
+sourceHash: 8339800b56b2
 ---
 
 # What is NoteDeck
@@ -28,16 +28,16 @@ Learn these three and you can read the NoteDeck screen.
 | **Window** | A small window opened for the moment: note details, profiles, settings, editors and so on | No. It disappears when closed |
 | **Profile** | A saved arrangement of columns. Switch between them per purpose | Yes |
 
-"Things that keep flowing are columns, things you only need right now are windows." For details, see [Columns and windows](/en/docs/deck/columns).
+"Things that keep flowing are columns, things you only need right now are windows." For details, see [Arrange columns and windows](/en/docs/deck/columns).
 
 ## Where to start
 
-- First time → [Installation](/en/docs/install) → [First-run setup](/en/docs/first-run)
+- First time → [Install](/en/docs/install) → [Set up for the first time](/en/docs/first-run)
 - Want to try without creating an account → [Try without logging in](/en/docs/guest)
-- How to lay out the screen → [Columns and windows](/en/docs/deck/columns)
-- Want to work without a mouse → [Keyboard](/en/docs/guide/keyboard)
-- Want to connect an AI, or learn how the separate process works → [Using AI](/en/docs/ai/guide) / [Making the AI resident](/en/docs/ai/resident)
-- Want to edit the settings files directly → [Settings files](/en/docs/config/files)
+- How to lay out the screen → [Arrange columns and windows](/en/docs/deck/columns)
+- Want to work without a mouse → [Operate with the keyboard](/en/docs/guide/keyboard)
+- Want to connect an AI, or learn how the separate process works → [Connect and use AI](/en/docs/ai/guide) / [Keep the AI resident](/en/docs/ai/resident)
+- Want to edit the settings files directly → [Read and edit settings files](/en/docs/config/files)
 
 ## Why we call it an "IDE"
 

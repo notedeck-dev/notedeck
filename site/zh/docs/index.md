@@ -1,5 +1,5 @@
 ---
-sourceHash: 83d48a0bf53b
+sourceHash: 8339800b56b2
 ---
 
 # NoteDeck 是什么
@@ -28,16 +28,16 @@ NoteDeck 是一个不自带服务器的“客户端”。账户要在 misskey.io
 | **窗口** | 临时打开的小窗口。帖子详情、个人资料、设置、编辑器等 | 关闭即消失，不会保存 |
 | **配置文件** | 完整保存下来的列排列方式。可按用途切换 | 会保存 |
 
-“持续刷新的东西放列，只是现在想看的东西开窗口”，就是这样区分的。详情请参阅[列与窗口](/zh/docs/deck/columns)。
+“持续刷新的东西放列，只是现在想看的东西开窗口”，就是这样区分的。详情请参阅[排列列与窗口](/zh/docs/deck/columns)。
 
 ## 从哪里开始读
 
-- 第一次使用 → [安装](/zh/docs/install) → [首次设置](/zh/docs/first-run)
+- 第一次使用 → [安装](/zh/docs/install) → [完成首次设置](/zh/docs/first-run)
 - 想不注册账户先试试 → [不登录试用](/zh/docs/guest)
-- 想了解如何搭建界面 → [列与窗口](/zh/docs/deck/columns)
-- 想不用鼠标操作 → [键盘操作](/zh/docs/guide/keyboard)
-- 想接入 AI，或想了解独立进程的机制 → [与 AI 一起使用](/zh/docs/ai/guide) / [让 AI 常驻](/zh/docs/ai/resident)
-- 想直接修改设置文件 → [设置文件](/zh/docs/config/files)
+- 想了解如何搭建界面 → [排列列与窗口](/zh/docs/deck/columns)
+- 想不用鼠标操作 → [用键盘操作](/zh/docs/guide/keyboard)
+- 想接入 AI，或想了解独立进程的机制 → [连接并使用 AI](/zh/docs/ai/guide) / [让 AI 常驻](/zh/docs/ai/resident)
+- 想直接修改设置文件 → [读写设置文件](/zh/docs/config/files)
 
 ## 为什么叫它“IDE”
 

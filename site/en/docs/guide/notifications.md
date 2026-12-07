@@ -2,7 +2,7 @@
 sourceHash: a5d2a8109be6
 ---
 
-# Receiving notifications
+# Receive notifications
 
 Notifications arrive differently depending on whether the app is open.
 

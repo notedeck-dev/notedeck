@@ -1,8 +1,8 @@
 ---
-sourceHash: d8d079ea7feb
+sourceHash: 229e2e0d48da
 ---
 
-# 설치
+# 설치하기
 
 OS별 설치 프로그램은 [GitHub Releases](https://github.com/notedeck-dev/notedeck/releases/latest)에서 배포합니다. 첫 페이지의 [다운로드](/ko/#download)에서도 바로 받을 수 있습니다.
 

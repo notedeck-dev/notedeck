@@ -1,8 +1,8 @@
 ---
-sourceHash: a9186a0abe14
+sourceHash: 0954bc5c11e9
 ---
 
-# 主题
+# 制作主题
 
 主题是配色的定义。它与 Misskey 本身使用相同的格式，因此在 NoteDeck 中制作的主题也可以原样分享给普通的 Misskey 使用。
 

@@ -1,4 +1,4 @@
-# インストール
+# インストールする
 
 各 OS 向けのインストーラは [GitHub Releases](https://github.com/notedeck-dev/notedeck/releases/latest) で配布しています。トップページの[ダウンロード](/#download)からも直接たどれます。
 

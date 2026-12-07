@@ -1,8 +1,8 @@
 ---
-sourceHash: 3dbaa93cfa70
+sourceHash: 02c75e488f94
 ---
 
-# Settings files
+# Read and edit settings files
 
 All of NoteDeck's settings live as files on your device. Anything you change in the UI is written straight to those files, and you are free to edit them directly in an external editor.
 
@@ -28,7 +28,7 @@ The app data folder is split into four parts by how each should be treated.
 
 | Folder | What it is | Carry / sync |
 |---|---|---|
-| `config/` | **Settings.** Column layout, themes, keybindings, plugins, AI connections and so on | Yes ([Managing settings with Git](/en/docs/config/sync); sync tools only with caveats) |
+| `config/` | **Settings.** Column layout, themes, keybindings, plugins, AI connections and so on | Yes ([Manage settings with Git](/en/docs/config/sync); sync tools only with caveats) |
 | `data/` | **Your records.** Memos, AI conversations, the AI's personality and memory | Not recommended: it contains other people's post bodies |
 | `state/` | **This PC's state.** Window positions, zoom, consents and whether keys are present, "don't ask again" memory, edit history | No |
 | `cache/` | **Disposable.** Images, emoji, pet sprites | No |

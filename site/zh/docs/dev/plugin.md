@@ -1,8 +1,8 @@
 ---
-sourceHash: 2322a0ca38cb
+sourceHash: 0a6677bd3e85
 ---
 
-# 插件
+# 制作插件
 
 插件是用 AiScript 编写的扩展。它可以为帖子和用户添加操作、改写要发布的内容，或在命令面板中添加命令。思路与 Misskey 本身的插件相同，但增加了 NoteDeck 独有的 API。
 
@@ -104,7 +104,7 @@ if Core:type(res) == "error" {
 
 ## Misskey 兼容 API
 
-可以使用 `Mk:api` `Mk:dialog` `Mk:confirm` `Mk:toast` `Mk:save` `Mk:load` `Mk:remove` `Mk:url` `Mk:nyaize`。如果要直接引入 Misskey 本身的插件，请确认它是否只使用了这些 API。`Mk:save` 的值不是文件，而是存放在应用内的保存区域中，不包含在[备份](/zh/docs/config/backup)里。
+可以使用 `Mk:api` `Mk:dialog` `Mk:confirm` `Mk:toast` `Mk:save` `Mk:load` `Mk:remove` `Mk:url` `Mk:nyaize`。如果要直接引入 Misskey 本身的插件，请确认它是否只使用了这些 API。`Mk:save` 的值不是文件，而是存放在应用内的保存区域中，不包含在[进行备份](/zh/docs/config/backup)里。
 
 ## 权限
 

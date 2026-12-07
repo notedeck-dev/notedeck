@@ -1,8 +1,8 @@
 ---
-sourceHash: d3caf05786d2
+sourceHash: e28bb4469ef6
 ---
 
-# Supported servers
+# Check supported servers
 
 NoteDeck supports upstream Misskey and the forks that still call themselves Misskey. Forks that became something else by name (Sharkey, CherryPick, Iceshrimp and so on) are not supported. The login screen shows what kind of server you are connecting to, and says so when it is unsupported.
 

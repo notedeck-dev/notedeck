@@ -1,8 +1,8 @@
 ---
-sourceHash: 2704c066d958
+sourceHash: 596fb0acbb25
 ---
 
-# 从其他应用使用（浏览器 / Raycast / Stream Deck / Obsidian）
+# 从其他应用使用
 
 桌面版 NoteDeck 在运行期间始终在本机开放 HTTP API（`127.0.0.1:19820`），并在安装时向操作系统注册 `notedeck://` 链接。借助这两个入口，其他应用可以操作 NoteDeck。
 
@@ -33,7 +33,7 @@ sourceHash: 2704c066d958
 **不需要令牌的操作** — 打开发帖表单、切换配置文件、把列提到前面等界面操作通过 `notedeck://` 链接完成。不需要令牌、权限和确认，因为打开链接的是你自己。链接能做什么见[通过链接打开](/zh/docs/guide/links)。
 
 ::: tip 这不是安全边界
-令牌的权限是为了防止守规矩的集成出事故，以及分辨谁做了什么。以同一操作系统用户运行的程序能够到 NoteDeck 本体所能到的一切。详见[与 AI 一起使用](/zh/docs/ai/guide#从外部-ai-智能体使用-mcp)中的同一条注意。
+令牌的权限是为了防止守规矩的集成出事故，以及分辨谁做了什么。以同一操作系统用户运行的程序能够到 NoteDeck 本体所能到的一切。详见[连接并使用 AI](/zh/docs/ai/guide#从外部-ai-智能体使用-mcp)中的同一条注意。
 :::
 
 所有集成都只在 NoteDeck 于同一台机器上运行时才能工作。开发版 NoteDeck（`pnpm tauri:dev`）的 API 端口不同，需要在集成的设置里修改 API URL。
@@ -61,7 +61,7 @@ sourceHash: 2704c066d958
 | Open Post Form | 打开 NoteDeck 的发帖表单并填入正文 | 无 |
 | Search My Notes | 搜索本机积累的自己的帖子和备忘。留空显示最近的。Enter 在 NoteDeck 中打开 | 令牌 + `notes.readArchive` 与 `memos.read` |
 | Jump to Column | 选择 deck 中的列并提到前面 | 令牌（默认的只读即可） |
-| Switch Deck Profile | 按名称切换[配置文件](/zh/docs/deck/profiles) | 无 |
+| Switch Deck Profile | 按名称切换[用配置文件切换](/zh/docs/deck/profiles) | 无 |
 | Ask AI | 打开 AI 列并填入提示词。发送由你自己按下 | 无 |
 | New Memo | 新建一条本地备忘 | 令牌 + `memos.write` |
 | Hide NoteDeck / Show NoteDeck | 隐藏窗口 / 恢复到前台（老板键） | 令牌（不需要权限） |

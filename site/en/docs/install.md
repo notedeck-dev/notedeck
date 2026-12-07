@@ -1,8 +1,8 @@
 ---
-sourceHash: d8d079ea7feb
+sourceHash: 229e2e0d48da
 ---
 
-# Installation
+# Install
 
 Installers for each OS are published on [GitHub Releases](https://github.com/notedeck-dev/notedeck/releases/latest). You can also get them from [Download](/en/#download) on the top page.
 

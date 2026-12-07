@@ -1,5 +1,5 @@
 ---
-sourceHash: 2d1b6c6cc52a
+sourceHash: dfd314ee406c
 ---
 
 # AI 상주시키기
@@ -35,7 +35,7 @@ notemaid service enable                       # 등록하고 실행
 
 Linux에서 로그아웃 후에도 계속 동작시키려면 `loginctl enable-linger`를 설정합니다. 멈출 때는 `notemaid service stop`, 필요 없으면 `uninstall`입니다.
 
-상주하는 쪽에만 연결하고 싶을 때 (자식 프로세스를 실행하지 않게 하려면) 설정 폴더의 `client.json5`를 `{ backend: "resident" }`로 합니다. 로그인 시 작업이 등록되어 있지 않으면 `auto`로 되돌려 자식 프로세스로 동작합니다. 반대로 항상 앱 안에서 돌리고 싶을 때 (개발이나 문제 분리)는 `{ backend: "embedded" }`입니다. 기본값은 `auto`입니다. 이 파일은 기기별 파일이며 [백업](/ko/docs/config/backup)에는 들어가지 않습니다.
+상주하는 쪽에만 연결하고 싶을 때 (자식 프로세스를 실행하지 않게 하려면) 설정 폴더의 `client.json5`를 `{ backend: "resident" }`로 합니다. 로그인 시 작업이 등록되어 있지 않으면 `auto`로 되돌려 자식 프로세스로 동작합니다. 반대로 항상 앱 안에서 돌리고 싶을 때 (개발이나 문제 분리)는 `{ backend: "embedded" }`입니다. 기본값은 `auto`입니다. 이 파일은 기기별 파일이며 [백업하기](/ko/docs/config/backup)에는 들어가지 않습니다.
 
 ## 전제 조건
 
@@ -52,7 +52,7 @@ Linux에서 로그아웃 후에도 계속 동작시키려면 `loginctl enable-li
 
 notemaid가 쓰는 것은 앱 데이터 폴더 안의 자기 소유물뿐입니다: AI의 인격과 기억 (`data/notemaid/`), AI 세션 (`data/sessions/`), 메모 (`data/memos/`), 스킬 (`config/skills/`), AI 설정 (`config/ai.json5`). 앱의 데이터베이스는 열지 않습니다. 앱에서 복사해 온 계정 목록 (`notemaid-accounts.json`. 토큰은 OS 키체인에 있으며, 키체인을 쓸 수 없는 환경에서는 이 파일에 토큰도 들어갑니다. 소유자만 읽을 수 있습니다)은 `state/secrets/`에 둡니다. Linux에서 Secret Service가 없는 환경에서는 토큰의 대피처로 암호화 파일과 키도 씁니다.
 
-인격과 기억의 내용은 에이전트 설정의 "페르소나" (ペルソナ)와 "메모리" (メモリー)에서 읽고 쓸 수 있습니다 (인격의 본문 SOUL.md만은 개발자 모드의 탭이나 외부 에디터에서). 파일 목록은 [설정 파일](/ko/docs/config/files)에 있습니다.
+인격과 기억의 내용은 에이전트 설정의 "페르소나" (ペルソナ)와 "메모리" (メモリー)에서 읽고 쓸 수 있습니다 (인격의 본문 SOUL.md만은 개발자 모드의 탭이나 외부 에디터에서). 파일 목록은 [설정 파일 읽고 쓰기](/ko/docs/config/files)에 있습니다.
 
 ## 명령
 

@@ -1,8 +1,8 @@
 ---
-sourceHash: 2704c066d958
+sourceHash: 596fb0acbb25
 ---
 
-# 다른 앱에서 쓰기 (브라우저 / Raycast / Stream Deck / Obsidian)
+# 다른 앱에서 쓰기
 
 데스크톱판 NoteDeck은 실행 중 내내 로컬 HTTP API(`127.0.0.1:19820`)를 열어 두고, 설치할 때 `notedeck://` 링크를 OS에 등록합니다. 이 두 입구를 쓰면 다른 앱에서 NoteDeck을 조작할 수 있습니다.
 
@@ -33,7 +33,7 @@ sourceHash: 2704c066d958
 **토큰이 필요 없는 조작** — 게시 폼 열기, 프로파일 전환, 칼럼을 앞으로 가져오기 같은 화면 조작은 `notedeck://` 링크로 합니다. 토큰도 권한도 확인도 필요 없습니다. 링크를 여는 것은 본인이기 때문입니다. 링크로 할 수 있는 일은 [링크로 열기](/ko/docs/guide/links)에 있습니다.
 
 ::: tip 보안 경계가 아닙니다
-토큰의 권한은 얌전한 연동의 사고를 막고 누가 무엇을 했는지 구분하기 위한 것입니다. 같은 OS 사용자로 동작하는 프로그램은 NoteDeck 본체와 같은 것에 닿을 수 있습니다. 자세한 내용은 [AI와 함께 쓰기](/ko/docs/ai/guide#외부-ai-에이전트에서-쓰기-mcp)의 같은 주의를 참고하세요.
+토큰의 권한은 얌전한 연동의 사고를 막고 누가 무엇을 했는지 구분하기 위한 것입니다. 같은 OS 사용자로 동작하는 프로그램은 NoteDeck 본체와 같은 것에 닿을 수 있습니다. 자세한 내용은 [AI 연결해서 쓰기](/ko/docs/ai/guide#외부-ai-에이전트에서-쓰기-mcp)의 같은 주의를 참고하세요.
 :::
 
 어느 연동이든 NoteDeck이 같은 기기에서 실행 중인 동안만 동작합니다. 개발판 NoteDeck(`pnpm tauri:dev`)은 API 포트가 다르므로 연동 쪽 설정에서 API URL을 바꿉니다.
@@ -61,7 +61,7 @@ Raycast(macOS / Windows)의 명령으로 NoteDeck을 부릅니다.
 | Open Post Form | NoteDeck의 게시 폼을 본문이 들어간 상태로 엽니다 | 없음 |
 | Search My Notes | 로컬에 쌓인 자신의 노트와 메모를 검색합니다. 비우면 최근 것. Enter로 NoteDeck 안에서 엽니다 | 토큰 + `notes.readArchive`와 `memos.read` |
 | Jump to Column | 덱의 칼럼을 골라 앞으로 가져옵니다 | 토큰(읽기 기본값으로 충분) |
-| Switch Deck Profile | [프로파일](/ko/docs/deck/profiles)을 이름으로 전환합니다 | 없음 |
+| Switch Deck Profile | [프로파일로 전환하기](/ko/docs/deck/profiles)을 이름으로 전환합니다 | 없음 |
 | Ask AI | AI 칼럼을 프롬프트가 들어간 상태로 엽니다. 전송은 직접 누릅니다 | 없음 |
 | New Memo | 로컬 메모를 하나 만듭니다 | 토큰 + `memos.write` |
 | Hide NoteDeck / Show NoteDeck | 창을 숨기기 / 앞으로 되돌리기(보스 키) | 토큰(권한은 불필요) |

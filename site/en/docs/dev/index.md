@@ -1,18 +1,18 @@
 ---
-sourceHash: 769561a245b5
+sourceHash: 6b038ffb4866
 ---
 
-# Build extensions
+# What are extensions
 
 NoteDeck is not only about using the features that ship with it — you can add your own. There are 5 kinds of things you can add, each with its own role and language.
 
 | Kind | What it does | Written in |
 |---|---|---|
-| [Plugins](/en/docs/dev/plugin) | Add actions on notes and users. Rewrite posts, add commands | AiScript |
-| [Widgets](/en/docs/dev/widget) | Place a small UI. Clocks, tallies, data from outside | AiScript |
-| [Themes](/en/docs/dev/theme) | Change the colors | JSON5 |
-| [Column queries](/en/docs/dev/query) | Narrow down the notes that flow into a column | A subset of AiScript |
-| [Skills](/en/docs/dev/skill) | Shape how the AI behaves | Markdown |
+| [Build a plugin](/en/docs/dev/plugin) | Add actions on notes and users. Rewrite posts, add commands | AiScript |
+| [Build a widget](/en/docs/dev/widget) | Place a small UI. Clocks, tallies, data from outside | AiScript |
+| [Build a theme](/en/docs/dev/theme) | Change the colors | JSON5 |
+| [Write a column query](/en/docs/dev/query) | Narrow down the notes that flow into a column | A subset of AiScript |
+| [Write a skill](/en/docs/dev/skill) | Shape how the AI behaves | Markdown |
 
 If you are unsure, choose by what you want to change. For **looks**, a theme; for **what flows in**, a column query; for **actions**, a plugin; for **something on screen**, a widget; for **how the AI responds**, a skill.
 
@@ -30,7 +30,7 @@ For all 5 kinds, anyone can install from the store, turn them on or off and dele
 
 ## Where they live
 
-Every extension is a file in the settings folder. They are stored separately from account information and are included in [backups](/en/docs/config/backup). For file locations and roles, see [Settings files](/en/docs/config/files). The one exception is the values plugins and widgets keep with `Mk:save`: those live in the app's internal storage rather than in files, and are not included in backups.
+Every extension is a file in the settings folder. They are stored separately from account information and are included in [backups](/en/docs/config/backup). For file locations and roles, see [Read and edit settings files](/en/docs/config/files). The one exception is the values plugins and widgets keep with `Mk:save`: those live in the app's internal storage rather than in files, and are not included in backups.
 
 For all 5 kinds, what you install is managed in two pools, **for all accounts** and **per account** (an item can also just sit in the library without being used anywhere). A plugin you only use on a certain server can be enabled without affecting other accounts.
 

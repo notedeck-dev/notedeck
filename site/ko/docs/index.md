@@ -1,5 +1,5 @@
 ---
-sourceHash: 83d48a0bf53b
+sourceHash: 8339800b56b2
 ---
 
 # NoteDeck이란
@@ -28,16 +28,16 @@ NoteDeck은 서버를 갖지 않는 "클라이언트"입니다. 계정은 misske
 | **창** | 잠시 여는 작은 창. 노트 상세, 프로필, 설정, 에디터 등 | 닫으면 사라집니다. 저장되지 않습니다 |
 | **프로파일** | 칼럼 배치를 통째로 저장한 것. 용도별로 전환합니다 | 저장됩니다 |
 
-"계속 흘러가는 것은 칼럼, 지금만 보고 싶은 것은 창"이라는 구분입니다. 자세한 내용은 [칼럼과 창](/ko/docs/deck/columns)을 참고하세요.
+"계속 흘러가는 것은 칼럼, 지금만 보고 싶은 것은 창"이라는 구분입니다. 자세한 내용은 [칼럼과 창 배치하기](/ko/docs/deck/columns)을 참고하세요.
 
 ## 어디서부터 읽을까
 
-- 처음 쓴다 → [설치](/ko/docs/install) → [처음 설정하기](/ko/docs/first-run)
+- 처음 쓴다 → [설치하기](/ko/docs/install) → [처음 설정하기](/ko/docs/first-run)
 - 계정을 만들지 않고 써 보고 싶다 → [로그인 없이 써 보기](/ko/docs/guest)
-- 화면을 구성하는 방법을 알고 싶다 → [칼럼과 창](/ko/docs/deck/columns)
-- 마우스 없이 조작하고 싶다 → [키보드 조작](/ko/docs/guide/keyboard)
-- AI를 연결하고 싶다, 별도 프로세스의 구조를 알고 싶다 → [AI와 함께 쓰기](/ko/docs/ai/guide) / [AI 상주시키기](/ko/docs/ai/resident)
-- 설정 파일을 직접 고치고 싶다 → [설정 파일](/ko/docs/config/files)
+- 화면을 구성하는 방법을 알고 싶다 → [칼럼과 창 배치하기](/ko/docs/deck/columns)
+- 마우스 없이 조작하고 싶다 → [키보드로 조작하기](/ko/docs/guide/keyboard)
+- AI를 연결하고 싶다, 별도 프로세스의 구조를 알고 싶다 → [AI 연결해서 쓰기](/ko/docs/ai/guide) / [AI 상주시키기](/ko/docs/ai/resident)
+- 설정 파일을 직접 고치고 싶다 → [설정 파일 읽고 쓰기](/ko/docs/config/files)
 
 ## "IDE"라고 부르는 이유
 

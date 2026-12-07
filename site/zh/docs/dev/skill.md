@@ -1,8 +1,8 @@
 ---
-sourceHash: cebc243482fb
+sourceHash: 157c5ef012ca
 ---
 
-# 技能
+# 编写技能
 
 技能是决定 AI 行为方式的 Markdown 指示书。写下它的角色和语气、看哪些数据以及怎么看、用什么格式回答，AI 每次都会照做。
 

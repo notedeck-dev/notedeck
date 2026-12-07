@@ -1,8 +1,8 @@
 ---
-sourceHash: 810e142ffac4
+sourceHash: 4ef32c5a4ea5
 ---
 
-# Keyboard
+# Operate with the keyboard
 
 NoteDeck is built so you can use it without a mouse. When in doubt, open the **command palette**.
 
@@ -48,4 +48,4 @@ Each shortcut has a scope.
 
 Setting a single key to `global` stops you from typing it, so give keys without modifiers the `body` scope.
 
-For where the file lives and how to edit it, see [Settings files](/en/docs/config/files).
+For where the file lives and how to edit it, see [Read and edit settings files](/en/docs/config/files).

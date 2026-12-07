@@ -1,12 +1,12 @@
 ---
-sourceHash: b8e6ddf7ef0d
+sourceHash: 3fcac7743a43
 ---
 
-# Managing settings with Git
+# Manage settings with Git
 
 All of NoteDeck's settings sit in one folder inside the app data folder: **`config/`**. That single folder is the unit you carry around, and **it is built to be managed with Git**, just like dotfiles.
 
-Everything outside `config/` (the note cache, AI conversations, window positions, consents and whether keys are present) is not meant to travel. [Settings files](/en/docs/config/files#where-settings-live) explains what lives where.
+Everything outside `config/` (the note cache, AI conversations, window positions, consents and whether keys are present) is not meant to travel. [Read and edit settings files](/en/docs/config/files#where-settings-live) explains what lives where.
 
 ::: warning Do not publish it
 `config/` contains which account each column looks at (`user@host`), the URLs of external services, code that runs (plugins / widgets / skills) and the actions you allow the AI and plugins to take. API keys and access tokens are not in it, but **it is not in a shape meant for a public repository**. Use a private repository.

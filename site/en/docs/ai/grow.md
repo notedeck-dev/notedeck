@@ -1,10 +1,10 @@
 ---
-sourceHash: d6f2daa8a229
+sourceHash: 4ede3565873f
 ---
 
-# Growing your environment
+# Grow your environment with AI
 
-The AI you connected in [Using AI](/en/docs/ai/guide) is not just something that answers questions. The more you use it, the more it reshapes NoteDeck itself.
+The AI you connected in [Connect and use AI](/en/docs/ai/guide) is not just something that answers questions. The more you use it, the more it reshapes NoteDeck itself.
 
 This page describes where that leads and the stages along the way, in order. **You do not have to do all of it from the top.** Stop wherever you like, and you can always go back.
 

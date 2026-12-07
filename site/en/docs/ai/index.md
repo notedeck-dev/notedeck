@@ -1,12 +1,12 @@
 ---
-sourceHash: e87a433c128c
+sourceHash: cff80627c372
 ---
 
-# The AI assistant
+# What is the AI assistant
 
 NoteDeck comes with an AI assistant that helps with your Misskey life. It takes requests in chat, watches your notifications and timelines while you are away, and learns your preferences as you use it. It runs on your own device, and your account keys are never handed to a cloud service. Using it is optional: nothing runs unless you connect an AI.
 
-How to connect it, what it can do and how permissions work are covered in [Using AI](/en/docs/ai/guide); how to grow it is in [Growing your environment](/en/docs/ai/grow). This page sums up what the assistant is and where it is heading.
+How to connect it, what it can do and how permissions work are covered in [Connect and use AI](/en/docs/ai/guide); how to grow it is in [Grow your environment with AI](/en/docs/ai/grow). This page sums up what the assistant is and where it is heading.
 
 ## What the assistant does
 
@@ -22,7 +22,7 @@ How to connect it, what it can do and how permissions work are covered in [Using
 
 ## It runs in a separate process
 
-The assistant is a separate process from the app, **notemaid**. Fetching timelines, archiving, subscriptions and the deck run inside the app; notemaid holds only the AI (the agent loop and HEARTBEAT). Normally you never notice it. When it is awake, how to keep it running after the app is closed, and where its files live are covered in [Making the AI resident](/en/docs/ai/resident).
+The assistant is a separate process from the app, **notemaid**. Fetching timelines, archiving, subscriptions and the deck run inside the app; notemaid holds only the AI (the agent loop and HEARTBEAT). Normally you never notice it. When it is awake, how to keep it running after the app is closed, and where its files live are covered in [Keep the AI resident](/en/docs/ai/resident).
 
 ## What comes next
 

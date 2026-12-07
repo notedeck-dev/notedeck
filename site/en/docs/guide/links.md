@@ -1,8 +1,8 @@
 ---
-sourceHash: 9397afb87422
+sourceHash: a738f0c125f9
 ---
 
-# Opening from links (notedeck://)
+# Open from links
 
 The desktop version of NoteDeck registers the `notedeck://` URL with the OS when it is installed. Open one of these URLs from a browser, a launcher, a notes app or a script, and the running NoteDeck comes to the front and opens that screen.
 

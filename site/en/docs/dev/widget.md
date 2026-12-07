@@ -1,8 +1,8 @@
 ---
-sourceHash: d0d473a68486
+sourceHash: 3fc1cb9bd688
 ---
 
-# Widgets
+# Build a widget
 
 Widgets are extensions for placing a small UI on screen. They are written in AiScript and used for things like clocks, tallies, or showing data fetched from outside. Unlike plugins they have no hooks — they simply draw when run.
 
