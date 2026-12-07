@@ -179,23 +179,24 @@
 
 .hero-blob {
   position: absolute;
-  width: 640px;
+  /* Hub は 1000px の箱に半径 345px の円。こちらの path は箱いっぱいに近いので 780px で同じ大きさになる */
+  width: 780px;
   opacity: 0.5;
   animation: hero-parallax linear both;
   animation-timeline: --parallax;
   animation-range: cover;
 }
 @keyframes hero-parallax {
-  from { transform: translateY(-260px); }
-  to   { transform: translateY(260px); }
+  from { transform: translateY(-400px); }
+  to   { transform: translateY(400px); }
 }
 
 .hero-blob svg { display: block; width: 100%; height: auto; }
 
-.hero-blob-1 { right: -170px; top: -260px; }
+.hero-blob-1 { right: -248px; top: -390px; }
 .hero-blob-1 svg { animation: hero-blob-spin 60s linear infinite; }
 
-.hero-blob-2 { left: -150px; top: 240px; }
+.hero-blob-2 { left: -152px; top: 410px; }
 .hero-blob-2 svg { animation: hero-blob-spin 80s linear infinite reverse; }
 
 @keyframes hero-blob-spin {
@@ -345,6 +346,18 @@
   .hero-visual { display: none; }
 }
 
+/* Hub のモバイル版 (mobile.vue) のヒーロー: 面もブロブもティッカーも無く、中央寄せ */
+@media (max-width: 1200px) {
+  .hero-card { background: none; padding-bottom: 160px; }
+  .hero-card > .hero-bg,
+  .tickers { display: none; }
+  .hero-copy { padding-top: var(--space-lg); text-align: center; }
+  .hero-tagline { font-size: clamp(2.25rem, 9vw, 2.5rem); }
+  .hero-sub,
+  .hero-buttons { justify-content: center; }
+  .notice { margin-inline: auto; }
+}
+
 /* Hub .section_top_barcode — 右下の薄いバーコード */
 .hero-barcode {
   position: absolute;
@@ -401,7 +414,7 @@
   padding: var(--space-2lg);
   text-align: center;
 }
-.keyfeature-icon { font-size: 44px; line-height: 1.2; }
+.keyfeature-icon { display: block; width: 50px; height: 50px; margin: 0 auto; }
 .keyfeature h3 {
   font-size: var(--text-lg);
   font-weight: 700;
@@ -435,11 +448,11 @@
 .scroll-label {
   text-align: center;
   margin-top: var(--space-lg);
-  font-size: var(--text-2xs);
+  font-size: var(--text-sm);
   font-weight: 800;
   letter-spacing: 0.5em;
   text-indent: 0.5em;
-  color: var(--text-muted);
+  color: var(--text);
   text-transform: uppercase;
 }
 
@@ -469,7 +482,7 @@
   text-align: center;
   display: flex; flex-direction: column; align-items: center;
 }
-.get-started-icon { font-size: 44px; line-height: 50px; }
+.get-started-icon { display: block; width: 50px; height: 50px; }
 .get-started-item-title {
   display: block;
   margin: 12px 0;
@@ -508,6 +521,20 @@
   from { transform: translateY(-300px) rotate(-6deg); }
   to   { transform: translateY(300px) rotate(6deg); }
 }
+/* Hub .section_introduction_barcode: 面の左端を縦に走る薄いバーコード。
+ * 横向きの SVG を左上を軸に起こす。本文の左の余白に収まる幅でだけ出す */
+.intro-barcode {
+  position: absolute;
+  top: 42px; left: 38px;
+  width: 280px; height: auto;
+  transform-origin: top left;
+  transform: rotate(-90deg) translateX(-100%);
+  color: var(--barcode);
+  fill: currentColor;
+  opacity: 0.6;
+  pointer-events: none;
+}
+@media (max-width: 1440px) { .intro-barcode { display: none; } }
 .intro-content {
   position: relative;
   padding-top: 55px;
@@ -698,7 +725,7 @@
   background: radial-gradient(farthest-corner at 40px 40px, var(--usecase-glow) 0%, transparent 100%);
   border: 1px solid var(--usecase-border);
 }
-.use-case-icon { font-size: 44px; line-height: 50px; }
+.use-case-icon { display: block; width: 50px; height: 50px; margin: 0 auto; }
 .use-case-label { display: block; width: max-content; margin: 10px auto 8px; font-size: var(--text-xs); padding: 3px 16px; }
 .use-case-title { font-size: var(--text-sm); font-weight: 400; }
 
@@ -803,25 +830,40 @@
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: var(--space-md);
 }
+/* 行は 絵 / 見出し / 本文 / 補足。絵の無いカードだけの段では絵の行が潰れる (Hub と同じ) */
 .feature-card {
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 3;
+  grid-row: span 4;
+  row-gap: 0;
   padding: 20px;
   font-size: var(--text-sm);
 }
+/* Hub .features_itemContentImage の枠 (1.8:1・角丸 8) に、Hub の「多要素認証」と同じ
+ * dots の地 + 絵文字 1 つの札を置く */
+.feature-art {
+  display: grid; place-items: center;
+  aspect-ratio: 1.8;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-md);
+  background-color: var(--panel);
+  background-image: radial-gradient(var(--dots) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  background-position: center;
+}
+.feature-art img { width: 72px; height: 72px; }
 .feature-card h3 {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs);
   font-size: var(--text-lg);
   font-weight: 700;
   line-height: 1.4;
-  margin-bottom: var(--space-xs);
+  margin-bottom: var(--space-sm);
   padding: 0 6px;
   min-width: 0; overflow-wrap: anywhere;
 }
 .feature-card h3 .chip { font-size: var(--text-2xs); padding: 3px 16px; }
 .feature-card p { padding: 0 6px; line-height: var(--lh-body); }
-.feature-card .card-list { padding: 0 6px; }
+.feature-card .card-list { padding: 0 6px; margin-top: var(--space-md); }
 
 /* ===== Architecture — 縦 1 列 =====
    手元の端末 (Tauri) → notecore → notecli。Tauri と notecore の間は 2 経路で、

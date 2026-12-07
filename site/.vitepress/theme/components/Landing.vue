@@ -33,7 +33,7 @@ useScrollReveal()
     <LandingKeyFeatures />
     <LandingStats />
 
-    <div class="scroll-label" aria-hidden="true">Scroll</div>
+    <div class="scroll-label" aria-hidden="true">Scroll!</div>
 
     <LandingGetStarted />
     <LandingIntro />

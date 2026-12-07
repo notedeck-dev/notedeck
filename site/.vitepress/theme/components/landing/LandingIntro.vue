@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useI18n } from '../../i18n'
+import LandingBarcode from './LandingBarcode.vue'
 
 const { t } = useI18n()
 
@@ -43,6 +44,7 @@ onMounted(async () => {
         <img class="intro-bg-image" src="/icon-512.png" alt="" aria-hidden="true" />
       </div>
     </div>
+    <LandingBarcode class="intro-barcode" label="INTRODUCTION" />
     <div data-fade="right">
       <div class="intro-content w-secondary">
         <h2 class="intro-title"><b class="u-line">{{ t.intro.title }}</b></h2>

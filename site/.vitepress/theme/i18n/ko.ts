@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: 4c6e0dffaf6c
+// sourceHash: 1a4db1dbdaed
 
 import type { Messages } from './ja'
 
@@ -58,21 +58,18 @@ const ko: Messages = {
   },
   keyFeatures: [
     {
-      icon: '🗂️',
       title: '모든 서버를 한 화면에',
       lead: '알림, 타임라인, 검색을 ',
       leadStrong: '계정을 넘나들며 한꺼번에.',
       body: 'misskey.io, nijimiss, sushi.ski — 서버를 몇 곳 쓰든 하나의 덱에서 모두 파악할 수 있습니다. 칼럼마다 다른 계정을 지정하는 사용법은 Misskey 웹의 덱으로는 할 수 없습니다.',
     },
     {
-      icon: '💾',
       title: '본 노트는 손안에 남습니다',
       lead: '지나간 노트를 ',
       leadStrong: '앱이 자동으로 기억합니다.',
       body: '흘러간 타임라인은 로컬 DB에 자동으로 저장됩니다. "그 노트 어디 있었지?"도 전문 검색으로 금방 찾을 수 있습니다. 네트워크가 없어도 다시 읽을 수 있고, 서버에서 사라져도 손안에는 남습니다.',
     },
     {
-      icon: '⚡',
       title: '가볍고 빠르게',
       lead: '브라우저가 아닌 ',
       leadStrong: 'Rust로 만든 네이티브 앱.',

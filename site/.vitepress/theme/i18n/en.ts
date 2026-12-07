@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: 4c6e0dffaf6c
+// sourceHash: 1a4db1dbdaed
 
 import type { Messages } from './ja'
 
@@ -58,21 +58,18 @@ const en: Messages = {
   },
   keyFeatures: [
     {
-      icon: '🗂️',
       title: 'Every server, one screen',
       lead: 'Notifications, timelines and search, ',
       leadStrong: 'merged across accounts.',
       body: 'misskey.io, nijimiss, sushi.ski — however many servers you are on, keep track of them in a single deck. Assigning a different account to each column is something the deck in Misskey Web cannot do.',
     },
     {
-      icon: '💾',
       title: 'Notes you have seen stay with you',
       lead: 'Every note that scrolls past, ',
       leadStrong: 'the app remembers for you.',
       body: 'Timelines are saved to a local database automatically, so "where was that note?" is one full-text search away. Read them again offline, and keep them even after they disappear from the server.',
     },
     {
-      icon: '⚡',
       title: 'Light and fast',
       lead: 'Not a browser — ',
       leadStrong: 'a native app built with Rust.',

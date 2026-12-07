@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: 4c6e0dffaf6c
+// sourceHash: 1a4db1dbdaed
 
 import type { Messages } from './ja'
 
@@ -58,21 +58,18 @@ const zh: Messages = {
   },
   keyFeatures: [
     {
-      icon: '🗂️',
       title: '所有服务器，尽在一屏',
       lead: '通知、时间线与搜索，',
       leadStrong: '跨账户汇总一览。',
       body: 'misskey.io、nijimiss、sushi.ski — 无论你在多少个服务器上，都能在一个 Deck 里统一掌握。为每个列分配不同的账户，这是 Misskey 网页版的 Deck 做不到的。',
     },
     {
-      icon: '💾',
       title: '看过的帖子，留在手边',
       lead: '刷过去的每一条帖子，',
       leadStrong: '应用都会自动记住。',
       body: '时间线会自动保存到本地数据库。“那条帖子在哪来着？”全文搜索一下就能找到。没有网络也能重读，即使从服务器上消失，本地也依然保留。',
     },
     {
-      icon: '⚡',
       title: '轻量，快速',
       lead: '不是浏览器，',
       leadStrong: '而是用 Rust 打造的原生应用。',
