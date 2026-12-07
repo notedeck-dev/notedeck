@@ -1,8 +1,8 @@
 ---
-sourceHash: 8c870f5dc630
+sourceHash: 2d1b6c6cc52a
 ---
 
-# AI 별도 프로세스 (notemaid)
+# AI 상주시키기
 
 NoteDeck의 AI (에이전트 루프와 HEARTBEAT)는 앱과는 별도의 프로세스인 **notemaid**에서 동작합니다. 타임라인 가져오기, 저장, 구독, 덱은 앱 안에서 동작하고, notemaid는 AI만 맡습니다. 평소에는 신경 쓸 필요가 없습니다. 앱이 실행될 때 함께 들어 있는 notemaid를 자식 프로세스로 띄우고, 앱이 종료될 때 함께 종료됩니다.
 

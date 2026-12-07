@@ -1,8 +1,8 @@
 ---
-sourceHash: 8c870f5dc630
+sourceHash: 2d1b6c6cc52a
 ---
 
-# The AI process (notemaid)
+# Making the AI resident
 
 NoteDeck's AI (the agent loop and HEARTBEAT) runs in a separate process, **notemaid**. Fetching timelines, archiving, subscriptions and the deck run inside the app; notemaid holds only the AI. Normally you never notice it: the app starts the bundled notemaid as a child process when it launches and it exits with the app.
 

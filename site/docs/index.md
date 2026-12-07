@@ -28,7 +28,7 @@ NoteDeck の画面は、この 3 つを覚えれば読み解けます。
 - アカウントを作らずに試したい → [ログインせずに試す](/docs/guest)
 - 画面の組み方を知りたい → [カラムとウィンドウ](/docs/deck/columns)
 - マウスを使わず操作したい → [キーボード操作](/docs/guide/keyboard)
-- AI を繋ぎたい、別プロセスの仕組みを知りたい → [AI と使う](/docs/guide/ai) / [AI の別プロセス (notemaid)](/docs/notemaid)
+- AI を繋ぎたい、別プロセスの仕組みを知りたい → [AI と使う](/docs/guide/ai) / [AI を常駐させる](/docs/notemaid)
 - 設定ファイルを直接いじりたい → [設定ファイル](/docs/config/files)
 
 ## 「IDE」と呼んでいる理由

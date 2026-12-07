@@ -1,5 +1,5 @@
 ---
-sourceHash: ac5f7065e02c
+sourceHash: 93e3585533f0
 ---
 
 # NoteDeck이란
@@ -36,7 +36,7 @@ NoteDeck은 서버를 갖지 않는 "클라이언트"입니다. 계정은 misske
 - 계정을 만들지 않고 써 보고 싶다 → [로그인 없이 써 보기](/ko/docs/guest)
 - 화면을 구성하는 방법을 알고 싶다 → [칼럼과 창](/ko/docs/deck/columns)
 - 마우스 없이 조작하고 싶다 → [키보드 조작](/ko/docs/guide/keyboard)
-- AI를 연결하고 싶다, 별도 프로세스의 구조를 알고 싶다 → [AI와 함께 쓰기](/ko/docs/guide/ai) / [AI 별도 프로세스 (notemaid)](/ko/docs/notemaid)
+- AI를 연결하고 싶다, 별도 프로세스의 구조를 알고 싶다 → [AI와 함께 쓰기](/ko/docs/guide/ai) / [AI 상주시키기](/ko/docs/notemaid)
 - 설정 파일을 직접 고치고 싶다 → [설정 파일](/ko/docs/config/files)
 
 ## "IDE"라고 부르는 이유

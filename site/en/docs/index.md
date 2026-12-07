@@ -1,5 +1,5 @@
 ---
-sourceHash: ac5f7065e02c
+sourceHash: 93e3585533f0
 ---
 
 # What is NoteDeck
@@ -36,7 +36,7 @@ Learn these three and you can read the NoteDeck screen.
 - Want to try without creating an account → [Try without logging in](/en/docs/guest)
 - How to lay out the screen → [Columns and windows](/en/docs/deck/columns)
 - Want to work without a mouse → [Keyboard](/en/docs/guide/keyboard)
-- Want to connect an AI, or learn how the separate process works → [Using AI](/en/docs/guide/ai) / [The AI process (notemaid)](/en/docs/notemaid)
+- Want to connect an AI, or learn how the separate process works → [Using AI](/en/docs/guide/ai) / [Making the AI resident](/en/docs/notemaid)
 - Want to edit the settings files directly → [Settings files](/en/docs/config/files)
 
 ## Why we call it an "IDE"

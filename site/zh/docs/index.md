@@ -1,5 +1,5 @@
 ---
-sourceHash: ac5f7065e02c
+sourceHash: 93e3585533f0
 ---
 
 # NoteDeck 是什么
@@ -36,7 +36,7 @@ NoteDeck 是一个不自带服务器的“客户端”。账户要在 misskey.io
 - 想不注册账户先试试 → [不登录试用](/zh/docs/guest)
 - 想了解如何搭建界面 → [列与窗口](/zh/docs/deck/columns)
 - 想不用鼠标操作 → [键盘操作](/zh/docs/guide/keyboard)
-- 想接入 AI，或想了解独立进程的机制 → [与 AI 一起使用](/zh/docs/guide/ai) / [AI 的独立进程（notemaid）](/zh/docs/notemaid)
+- 想接入 AI，或想了解独立进程的机制 → [与 AI 一起使用](/zh/docs/guide/ai) / [让 AI 常驻](/zh/docs/notemaid)
 - 想直接修改设置文件 → [设置文件](/zh/docs/config/files)
 
 ## 为什么叫它“IDE”

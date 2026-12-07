@@ -1,8 +1,8 @@
 ---
-sourceHash: 8c870f5dc630
+sourceHash: 2d1b6c6cc52a
 ---
 
-# AI 的独立进程 (notemaid)
+# 让 AI 常驻
 
 NoteDeck 的 AI（智能体循环和 HEARTBEAT）运行在独立于应用的进程 **notemaid** 中。时间线的获取、存档、订阅以及 Deck 都在应用内运行，notemaid 只负责 AI。平时你无需在意它：应用启动时会把内置的 notemaid 作为子进程启动，退出时一起结束。
 
