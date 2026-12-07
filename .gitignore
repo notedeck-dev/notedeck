@@ -61,6 +61,10 @@ CLAUDE.local.md
 .codex
 e2e-artifacts/
 
+# 掲載用スクリーンショットの中間物と書き出し (pnpm screenshots で作り直す)
+marketing/screenshots/raw/
+marketing/screenshots/out/
+
 # VitePress (site/)
 site/.vitepress/cache
 site/.vitepress/dist

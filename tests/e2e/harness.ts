@@ -70,6 +70,9 @@ export interface SeedAccount {
   token: string
   userId: string
   username: string
+  /** 表示名とアバター (撮影用。省くと username と既定のアバター) */
+  displayName?: string
+  avatarUrl?: string
 }
 
 export interface LaunchOptions {
@@ -170,14 +173,15 @@ function seedAccountDb(profileDir: string, account: SeedAccount): void {
   )`)
   db.prepare(
     `INSERT INTO accounts (id, host, token, user_id, username, display_name, avatar_url, software)
-     VALUES (?, ?, ?, ?, ?, ?, NULL, 'misskey')`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'misskey')`,
   ).run(
     account.id,
     account.host,
     account.token,
     account.userId,
     account.username,
-    account.username,
+    account.displayName ?? account.username,
+    account.avatarUrl ?? null,
   )
   db.close()
 }

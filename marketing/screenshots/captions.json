@@ -1,0 +1,44 @@
+{
+  "scenes": [
+    {
+      "id": "deck",
+      "shots": { "phone": "phone-light", "wide": "desktop-light" },
+      "ja": {
+        "title": "全部のサーバーを、ひとつの画面に",
+        "sub": "アカウントをまたいでカラムを並べる、Misskey のデッキ"
+      },
+      "en": {
+        "title": "Every server, on one screen",
+        "sub": "A deck for Misskey that lines up columns across accounts"
+      }
+    },
+    {
+      "id": "dark",
+      "shots": { "phone": "phone-dark", "wide": "desktop-dark" },
+      "ja": {
+        "title": "夜は、ダークテーマで",
+        "sub": "テーマもカラムの並びも、自分の好みに"
+      },
+      "en": {
+        "title": "Dark theme for the night",
+        "sub": "Themes and layout, the way you like them"
+      }
+    },
+    {
+      "id": "notifications",
+      "shots": { "phone": "phone-notifications" },
+      "ja": {
+        "title": "通知を、見逃さない",
+        "sub": "リアクションも返信も、アカウントごとにまとめて"
+      },
+      "en": {
+        "title": "Never miss a notification",
+        "sub": "Reactions and replies, gathered per account"
+      }
+    }
+  ],
+  "feature": {
+    "ja": { "title": "NoteDeck", "sub": "Misskey のための統合デッキ環境" },
+    "en": { "title": "NoteDeck", "sub": "The integrated deck environment for Misskey" }
+  }
+}

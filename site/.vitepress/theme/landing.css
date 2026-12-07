@@ -573,6 +573,9 @@
   user-select: none;
 }
 .intro-slide img { display: block; height: 100%; width: auto; }
+/* サイトのテーマと同じテーマのアプリを見せる (隠した側は lazy なので読み込まれない) */
+html:not(.dark) .intro-shot-dark,
+html.dark .intro-shot-light { display: none; }
 @media (max-width: 800px) { .intro-gallery { padding: var(--space-md); } }
 
 /* ===== Section 共通 — Hub features 系 ===== */
