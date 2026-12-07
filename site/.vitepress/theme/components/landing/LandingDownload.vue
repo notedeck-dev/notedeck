@@ -88,8 +88,10 @@ onUnmounted(() => clearTimeout(resetTimer))
 
       <p class="unsigned-note" data-fade>
         {{ t.download.unsigned }}
-        <a href="#store-distribution">{{ t.download.unsignedLink }}</a>
-        <a :href="policyHref">Code signing policy</a>
+        <span class="unsigned-links">
+          <a href="#store-distribution">{{ t.download.unsignedLink }}</a>
+          <a :href="policyHref">Code signing policy</a>
+        </span>
       </p>
 
       <div class="install-alt acrylic" data-fade>

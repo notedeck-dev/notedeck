@@ -6,10 +6,10 @@ const { t, localePath } = useI18n()
 
 /** Hub .section_getStarted の 4 枚: 絵文字 + 見出し + accent ボタン */
 const ITEMS = computed(() => [
-  { icon: '📦', ...t.value.getStarted.download, href: '#download', external: false },
-  { icon: '💡', ...t.value.getStarted.docs, href: localePath('/docs/'), external: false },
-  { icon: '🪐', ...t.value.getStarted.store, href: 'https://store.notedeck.io', external: true },
-  { icon: '🛠️', ...t.value.getStarted.dev, href: 'https://github.com/notedeck-dev/notedeck', external: true },
+  { icon: 'package', ...t.value.getStarted.download, href: '#download', external: false },
+  { icon: 'light_bulb', ...t.value.getStarted.docs, href: localePath('/docs/'), external: false },
+  { icon: 'ringed_planet', ...t.value.getStarted.store, href: 'https://store.notedeck.io', external: true },
+  { icon: 'hammer_and_wrench', ...t.value.getStarted.dev, href: 'https://github.com/notedeck-dev/notedeck', external: true },
 ])
 </script>
 
@@ -25,7 +25,7 @@ const ITEMS = computed(() => [
       <div class="get-started-items">
         <div v-for="item in ITEMS" :key="item.href" data-fade>
           <div class="get-started-item acrylic">
-            <div class="get-started-icon" aria-hidden="true">{{ item.icon }}</div>
+            <img class="get-started-icon" :src="`/img/emojis/${item.icon}_color.svg`" alt="" width="50" height="50" loading="lazy" />
             <b class="get-started-item-title">{{ item.title }}</b>
             <a :href="item.href" class="btn btn-accent btn-sm">
               {{ item.button }}

@@ -1,5 +1,5 @@
 ---
-sourceHash: 7a98c84bc547
+sourceHash: 34685812469c
 ---
 
 # Build extensions
@@ -37,3 +37,7 @@ For all 5 kinds, what you install is managed in two pools, **for all accounts** 
 ## Share them
 
 You can distribute what you make on [MisStore](https://store.notedeck.io). For how to submit and the curation criteria, see MisStore's own documentation ([how to submit](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [format reference](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md)). Themes are not a NoteDeck-specific format, so they can be shared with plain Misskey as they are.
+
+## Contribute to the app itself
+
+If you want to work on NoteDeck itself (Vue 3 + TypeScript / Rust) rather than an extension, start from [CONTRIBUTING](https://github.com/notedeck-dev/notedeck/blob/main/CONTRIBUTING.md) in the repository. The overall structure is in [ARCHITECTURE](https://github.com/notedeck-dev/notedeck/blob/main/ARCHITECTURE.md), and the day-to-day guide is in [DEVELOPMENT](https://github.com/notedeck-dev/notedeck/blob/main/DEVELOPMENT.md) (both in Japanese).

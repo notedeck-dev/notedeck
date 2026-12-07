@@ -3,7 +3,7 @@ import { useI18n } from '../../i18n'
 
 const { t } = useI18n()
 
-const ICONS = ['🏠', '💾', '👀', '🧪']
+const ICONS = ['house', 'floppy_disk', 'eyes', 'test_tube']
 </script>
 
 <template>
@@ -16,7 +16,7 @@ const ICONS = ['🏠', '💾', '👀', '🧪']
       <div class="use-cases-items">
         <div v-for="(item, i) in t.useCases.items" :key="item.label" data-fade>
           <div class="use-case punched">
-            <div class="use-case-icon" aria-hidden="true">{{ ICONS[i] }}</div>
+            <img class="use-case-icon" :src="`/img/emojis/${ICONS[i]}_color.svg`" alt="" width="50" height="50" loading="lazy" />
             <b class="chip use-case-label">{{ item.label }}</b>
             <h3 class="use-case-title">{{ item.title }}</h3>
           </div>

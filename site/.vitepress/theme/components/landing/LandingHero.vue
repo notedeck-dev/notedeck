@@ -1,28 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from '../../i18n'
 import HeroBlobs from './HeroBlobs.vue'
+import LandingBarcode from './LandingBarcode.vue'
 
 defineProps<{
   noticeText: string
   noticeHref: string
 }>()
 
-const { t } = useI18n()
-
-/** Hub の section_top_barcode 相当の飾り。バーの幅を決め打ちで並べ、下に製品名を刻む */
-const BARCODE_BARS = [
-  1, 2, 1, 3, 1, 1, 2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 1, 2, 1, 1, 3, 2, 1, 1, 2,
-  1, 3, 1, 2, 1, 1, 2, 1, 3, 1, 1, 2, 1, 1, 3, 1, 2, 1, 2,
-]
-const barcodeRects = (() => {
-  const rects: { x: number; w: number }[] = []
-  let x = 0
-  for (const w of BARCODE_BARS) {
-    rects.push({ x, w })
-    x += w + 1.2
-  }
-  return { rects, width: x }
-})()
+const { t, localePath } = useI18n()
 </script>
 
 <template>
@@ -64,7 +50,7 @@ const barcodeRects = (() => {
           </a>
           <div class="hero-buttons">
             <a href="#download" class="btn btn-accent shadow">{{ t.hero.download }}</a>
-            <a href="#guest" class="btn btn-plain">{{ t.hero.tryGuest }}</a>
+            <a :href="localePath('/docs/guest')" class="btn btn-plain">{{ t.hero.tryGuest }}</a>
           </div>
         </div>
         <!-- Hub の Mi3d (回るロゴ) の位置。アプリアイコンをゆっくり浮かせる -->
@@ -73,23 +59,7 @@ const barcodeRects = (() => {
         </div>
       </div>
 
-      <svg
-        class="hero-barcode"
-        :viewBox="`0 0 ${barcodeRects.width} 32`"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <rect v-for="r in barcodeRects.rects" :key="r.x" :x="r.x" y="0" :width="r.w" height="20" />
-        <text
-          :x="barcodeRects.width / 2"
-          y="30"
-          text-anchor="middle"
-          font-family="ui-monospace, monospace"
-          font-size="7"
-          font-weight="700"
-          letter-spacing="2.2"
-        >NOTEDECK</text>
-      </svg>
+      <LandingBarcode class="hero-barcode" label="NOTEDECK" />
     </div>
   </section>
 </template>
