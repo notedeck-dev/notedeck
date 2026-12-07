@@ -1,4 +1,4 @@
-# 他のアプリから使う（ブラウザ / Raycast / Stream Deck / Obsidian）
+# 他のアプリから使う
 
 デスクトップ版の NoteDeck は、起動中ずっと手元の HTTP API（`127.0.0.1:19820`）を開いていて、インストール時に `notedeck://` リンクを OS に登録しています。この 2 つを使うと、他のアプリから NoteDeck を操作できます。
 
@@ -29,7 +29,7 @@
 **トークンが要らない操作** — 投稿フォームを開く、プロファイルを切り替える、カラムを前面に出す、といった画面の操作は `notedeck://` リンクで行います。トークンも権限も確認も要りません。リンクを開くのはあなた自身だからです。リンクで何ができるかは[リンクで開く](/docs/guide/links)にあります。
 
 ::: tip 安全境界ではありません
-トークンの権限は、行儀のよい連携の事故を防ぎ、誰が何をしたかを見分けるためのものです。同じ OS ユーザーで動くプログラムは、NoteDeck 本体と同じものに届きます。詳しくは [AI と使う](/docs/guide/ai#外部の-ai-エージェントから使う-mcp) の同じ注意を参照してください。
+トークンの権限は、行儀のよい連携の事故を防ぎ、誰が何をしたかを見分けるためのものです。同じ OS ユーザーで動くプログラムは、NoteDeck 本体と同じものに届きます。詳しくは [AI を繋いで使う](/docs/ai/guide#外部の-ai-エージェントから使う-mcp) の同じ注意を参照してください。
 :::
 
 どの連携も、NoteDeck が同じ端末で起動している間だけ動きます。開発版の NoteDeck（`pnpm tauri:dev`）は API のポートが違うので、連携側の設定で API の URL を変えます。
@@ -57,7 +57,7 @@ Raycast（macOS / Windows）のコマンドとして NoteDeck を呼びます。
 | Open Post Form | NoteDeck の投稿フォームを、本文を入れた状態で開く | なし |
 | Search My Notes | 手元に貯まった自分のノートとメモを検索する。空で直近のもの。Enter で NoteDeck の中で開く | トークン + `notes.readArchive` と `memos.read` |
 | Jump to Column | デッキのカラムを選んで前面に出す | トークン（読み取りの既定で足りる） |
-| Switch Deck Profile | [プロファイル](/docs/deck/profiles)を名前で切り替える | なし |
+| Switch Deck Profile | [プロファイルで切り替える](/docs/deck/profiles)を名前で切り替える | なし |
 | Ask AI | AI カラムを、プロンプトを入れた状態で開く。送信は自分で押す | なし |
 | New Memo | ローカルのメモを 1 件作る | トークン + `memos.write` |
 | Hide NoteDeck / Show NoteDeck | ウィンドウを隠す / 前面に戻す（ボスキー） | トークン（権限は不要） |
@@ -106,6 +106,6 @@ Clip a note by URL が受け付けるのは、NoteDeck でログインしてい�
 
 - API の一覧は、[開発者モード](/docs/#開発者モード)の「API ドキュメント」カラムで見られます。capability は `POST /api/capabilities/<id>/execute` で呼び、`GET /api/capabilities` にすべての capability とその引数・権限の宣言があります
 - 新しいノートや通知をその場で受け取るには `GET /api/events` の Server-Sent Events を購読します
-- AI エージェントから使うなら、同じトークンで [MCP](/docs/guide/ai#外部の-ai-エージェントから使う-mcp) に繋ぐ方が早いです
+- AI エージェントから使うなら、同じトークンで [MCP](/docs/ai/guide#外部の-ai-エージェントから使う-mcp) に繋ぐ方が早いです
 
 連携を作ったら、issue で知らせてください。このページに並べます。

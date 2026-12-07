@@ -1,8 +1,8 @@
 ---
-sourceHash: 0347f7c30fcd
+sourceHash: 677052953847
 ---
 
-# Backup
+# Take backups
 
 ## What you want to protect
 
@@ -25,7 +25,7 @@ You can ask the AI to do the same (the capability `backup.create`; because of it
 
 Settings support export and import. Load the exported file on another machine to reproduce the same environment.
 
-It covers the contents of `config/` listed in [Settings files](/en/docs/config/files#what-is-in-config) plus, from `data/`, the memos, the AI conversations and the three Markdown files of personality and memory. This PC's state (`state/`: window positions, consents, tutorial progress and so on) and the edit history are not included, nor are the values plugins and widgets keep with `Mk:save`.
+It covers the contents of `config/` listed in [Read and edit settings files](/en/docs/config/files#what-is-in-config) plus, from `data/`, the memos, the AI conversations and the three Markdown files of personality and memory. This PC's state (`state/`: window positions, consents, tutorial progress and so on) and the edit history are not included, nor are the values plugins and widgets keep with `Mk:save`.
 
 If you want to keep settings in step with another PC, [managing them with Git](/en/docs/config/sync) suits better than backups.
 

@@ -1,8 +1,8 @@
 ---
-sourceHash: 8c870f5dc630
+sourceHash: dfd314ee406c
 ---
 
-# The AI process (notemaid)
+# Keep the AI resident
 
 NoteDeck's AI (the agent loop and HEARTBEAT) runs in a separate process, **notemaid**. Fetching timelines, archiving, subscriptions and the deck run inside the app; notemaid holds only the AI. Normally you never notice it: the app starts the bundled notemaid as a child process when it launches and it exits with the app.
 
@@ -52,7 +52,7 @@ If you only want to connect to the resident one (never start a child process), s
 
 notemaid writes only its own things inside the app data folder: the AI's personality and memory (`data/notemaid/`), AI sessions (`data/sessions/`), memos (`data/memos/`), skills (`config/skills/`) and the AI settings (`config/ai.json5`). It never opens the app database. The list of accounts copied over from the app (`notemaid-accounts.json`; tokens live in the OS keychain, and where no keychain is available this file holds the tokens too — it is readable only by its owner) goes in `state/secrets/`. On Linux without Secret Service it also writes an encrypted file and a key as the fallback store for tokens.
 
-You read and edit the personality and memory under "Persona" (ペルソナ) and "Memory" (メモリー) in the Agent settings (only the personality text itself, SOUL.md, is edited in a developer-mode tab or an external editor). The file list is in [Settings files](/en/docs/config/files).
+You read and edit the personality and memory under "Persona" (ペルソナ) and "Memory" (メモリー) in the Agent settings (only the personality text itself, SOUL.md, is edited in a developer-mode tab or an external editor). The file list is in [Read and edit settings files](/en/docs/config/files).
 
 ## Commands
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: ac5f7065e02c
+sourceHash: 8339800b56b2
 ---
 
 # What is NoteDeck
@@ -28,16 +28,16 @@ Learn these three and you can read the NoteDeck screen.
 | **Window** | A small window opened for the moment: note details, profiles, settings, editors and so on | No. It disappears when closed |
 | **Profile** | A saved arrangement of columns. Switch between them per purpose | Yes |
 
-"Things that keep flowing are columns, things you only need right now are windows." For details, see [Columns and windows](/en/docs/deck/columns).
+"Things that keep flowing are columns, things you only need right now are windows." For details, see [Arrange columns and windows](/en/docs/deck/columns).
 
 ## Where to start
 
-- First time → [Installation](/en/docs/install) → [First-run setup](/en/docs/first-run)
+- First time → [Install](/en/docs/install) → [Set up for the first time](/en/docs/first-run)
 - Want to try without creating an account → [Try without logging in](/en/docs/guest)
-- How to lay out the screen → [Columns and windows](/en/docs/deck/columns)
-- Want to work without a mouse → [Keyboard](/en/docs/guide/keyboard)
-- Want to connect an AI, or learn how the separate process works → [Using AI](/en/docs/guide/ai) / [The AI process (notemaid)](/en/docs/notemaid)
-- Want to edit the settings files directly → [Settings files](/en/docs/config/files)
+- How to lay out the screen → [Arrange columns and windows](/en/docs/deck/columns)
+- Want to work without a mouse → [Operate with the keyboard](/en/docs/guide/keyboard)
+- Want to connect an AI, or learn how the separate process works → [Connect and use AI](/en/docs/ai/guide) / [Keep the AI resident](/en/docs/ai/resident)
+- Want to edit the settings files directly → [Read and edit settings files](/en/docs/config/files)
 
 ## Why we call it an "IDE"
 
@@ -46,7 +46,7 @@ NoteDeck calls itself an Integrated Deck Environment. Just as an editor is more 
 - An [inspector](/en/docs/deck/columns#columns-for-developers) that shows traffic with the server as it is
 - Plugins, themes and widgets installed from the [store](/en/docs/guide/store)
 - AiScript, which turns code you write into commands
-- A way to keep [AI](/en/docs/guide/ai) around as a partner
+- A way to keep [AI](/en/docs/ai/guide) around as a partner
 
 You can use it as an ordinary client without any of that, but the further you go, the more it becomes your own tool.
 

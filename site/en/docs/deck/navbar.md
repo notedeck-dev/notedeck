@@ -1,8 +1,8 @@
 ---
-sourceHash: a2ca38dbc0ea
+sourceHash: 1236a758a311
 ---
 
-# Navbar
+# Tidy the navbar
 
 The tall bar on the left edge of the screen. Like the Activity Bar in VS Code, it holds **column toggle buttons**.
 

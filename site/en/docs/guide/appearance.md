@@ -1,8 +1,8 @@
 ---
-sourceHash: ef8d7a341889
+sourceHash: ab08df600f2a
 ---
 
-# Changing the look
+# Change the appearance
 
 ## Themes
 
@@ -26,7 +26,7 @@ You can put a pet on the deck. Enter a slug or URL from [petdex.dev](https://pet
 
 ## Fine-tuning with CSS
 
-Where themes cannot reach, write CSS directly in `custom.css`. For where the file lives, see [Settings files](/en/docs/config/files).
+Where themes cannot reach, write CSS directly in `custom.css`. For where the file lives, see [Read and edit settings files](/en/docs/config/files).
 
 Note elements carry attributes that identify them. For example, you can style your own posts differently from others', or change colors by visibility, with CSS alone.
 

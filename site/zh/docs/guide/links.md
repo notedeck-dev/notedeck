@@ -1,8 +1,8 @@
 ---
-sourceHash: 9397afb87422
+sourceHash: a738f0c125f9
 ---
 
-# 通过链接打开（notedeck://）
+# 通过链接打开
 
 桌面版 NoteDeck 在安装时会向操作系统注册 `notedeck://` 这个 URL。从浏览器、启动器、笔记应用或脚本中打开这种 URL，正在运行的 NoteDeck 就会切换到前台并打开对应的界面。
 
@@ -25,7 +25,7 @@ sourceHash: 9397afb87422
 | `notedeck://compose?text=<正文>&cw=<注释>&visibility=<可见性>` | 打开已填入正文、注释和可见性的发帖窗口。均可省略。可见性为 `public` `home` `followers` `specified` 之一 |
 | `notedeck://ai?prompt=<文字>` | 打开 AI 列，并在输入框中填入文字。没有 AI 列时会添加一个 |
 | `notedeck://memo/new?text=<正文>` | 创建一条带正文的备忘 |
-| `notedeck://profile/<名称>` | 切换 Deck 的[配置文件](/zh/docs/deck/profiles)。名称不匹配时会作为 id 查找 |
+| `notedeck://profile/<名称>` | 切换 Deck 的[用配置文件切换](/zh/docs/deck/profiles)。名称不匹配时会作为 id 查找 |
 | `notedeck://column/<id>` | 激活该列 |
 | `notedeck://install-plugin?id=<id>` | 确认后安装 [MisStore](/zh/docs/guide/store) 上的插件 |
 | `notedeck://install-theme?id=<id>` | 确认后安装 MisStore 上的主题 |

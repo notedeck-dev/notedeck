@@ -1,8 +1,8 @@
 ---
-sourceHash: c6c7b7b84e50
+sourceHash: 3fc1cb9bd688
 ---
 
-# Widgets
+# Build a widget
 
 Widgets are extensions for placing a small UI on screen. They are written in AiScript and used for things like clocks, tallies, or showing data fetched from outside. Unlike plugins they have no hooks — they simply draw when run.
 
@@ -43,7 +43,7 @@ Ui:render([
 
 By default widgets are started manually. Opening the column does not run them; they run when you press "Run" (実行). You can switch "Auto-run" (自動実行) on, but note that for widgets that talk to the outside, simply opening them causes network requests. You can switch back at any time.
 
-Which account a widget runs as is held by its placement in the Widget column. What widgets can do is decided by the same rules as the "Plugins" row of the [permission settings](/en/docs/guide/ai#permissions).
+Which account a widget runs as is held by its placement in the Widget column. What widgets can do is decided by the same rules as the "Plugins" row of the [permission settings](/en/docs/ai/guide#permissions).
 
 ## Where they are stored
 

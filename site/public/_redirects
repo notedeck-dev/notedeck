@@ -1,0 +1,20 @@
+# ドキュメントの置き場を目的別に組み直したときの旧 URL (2026-12)。
+# 出荷済みのアプリや外部の記事が古い URL を指しているので消さない
+/docs/guide/ai /docs/ai/guide 301
+/docs/guide/grow /docs/ai/grow 301
+/docs/notemaid /docs/ai/resident 301
+/docs/guide/integrations /docs/connect/apps 301
+/docs/guide/cli /docs/connect/cli 301
+/en/docs/guide/ai /en/docs/ai/guide 301
+/en/docs/guide/grow /en/docs/ai/grow 301
+/en/docs/notemaid /en/docs/ai/resident 301
+/en/docs/guide/integrations /en/docs/connect/apps 301
+/en/docs/guide/cli /en/docs/connect/cli 301
+/zh/docs/guide/ai /zh/docs/ai/guide 301
+/zh/docs/guide/grow /zh/docs/ai/grow 301
+/zh/docs/notemaid /zh/docs/ai/resident 301
+/zh/docs/guide/integrations /zh/docs/connect/apps 301
+/ko/docs/guide/ai /ko/docs/ai/guide 301
+/ko/docs/guide/grow /ko/docs/ai/grow 301
+/ko/docs/notemaid /ko/docs/ai/resident 301
+/ko/docs/guide/integrations /ko/docs/connect/apps 301

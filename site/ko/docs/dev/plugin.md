@@ -1,8 +1,8 @@
 ---
-sourceHash: edb09c917e46
+sourceHash: 0a6677bd3e85
 ---
 
-# 플러그인
+# 플러그인 만들기
 
 플러그인은 AiScript로 쓰는 확장입니다. 노트와 유저에 조작을 더하거나, 게시할 내용을 고쳐 쓰거나, 명령 팔레트에 명령을 추가할 수 있습니다. Misskey 본체의 플러그인과 같은 사고방식이지만, NoteDeck 고유의 API가 더해집니다.
 
@@ -104,11 +104,11 @@ if Core:type(res) == "error" {
 
 ## Misskey 호환 API
 
-`Mk:api` `Mk:dialog` `Mk:confirm` `Mk:toast` `Mk:save` `Mk:load` `Mk:remove` `Mk:url` `Mk:nyaize`를 쓸 수 있습니다. Misskey 본체의 플러그인을 그대로 가져올 때는 이 범위 안에서 쓰여 있는지 확인하세요. `Mk:save`의 값은 파일이 아니라 앱 안의 저장 영역에 들어가며, [백업](/ko/docs/config/backup)에는 포함되지 않습니다.
+`Mk:api` `Mk:dialog` `Mk:confirm` `Mk:toast` `Mk:save` `Mk:load` `Mk:remove` `Mk:url` `Mk:nyaize`를 쓸 수 있습니다. Misskey 본체의 플러그인을 그대로 가져올 때는 이 범위 안에서 쓰여 있는지 확인하세요. `Mk:save`의 값은 파일이 아니라 앱 안의 저장 영역에 들어가며, [백업하기](/ko/docs/config/backup)에는 포함되지 않습니다.
 
 ## 권한
 
-플러그인이 할 수 있는 일은 [권한 설정](/ko/docs/guide/ai#권한)의 "플러그인" (プラグイン) 행에서 정해집니다. 기본값은 읽기 위주의 안전한 범위와 외부 통신이며, 게시 등의 쓰기는 하나씩 허용합니다. `Nd:call` / `Nd:http` / `Mk:api`는 모두 이 설정으로 판정되며, 거부된 조작은 플러그인 칼럼에 거부 배지로 나타납니다. 스킬 쓰기나 AI에 대한 지시에 해당하는 조작은 설정과 관계없이 항상 거부됩니다.
+플러그인이 할 수 있는 일은 [권한 설정](/ko/docs/ai/guide#권한)의 "플러그인" (プラグイン) 행에서 정해집니다. 기본값은 읽기 위주의 안전한 범위와 외부 통신이며, 게시 등의 쓰기는 하나씩 허용합니다. `Nd:call` / `Nd:http` / `Mk:api`는 모두 이 설정으로 판정되며, 거부된 조작은 플러그인 칼럼에 거부 배지로 나타납니다. 스킬 쓰기나 AI에 대한 지시에 해당하는 조작은 설정과 관계없이 항상 거부됩니다.
 
 메타 헤더의 `permissions`는 스토어에서 업데이트했을 때 "새로 요구하는 권한"을 보여 주고 다시 동의를 받기 위한 선언입니다.
 

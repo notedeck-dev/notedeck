@@ -1,5 +1,5 @@
 ---
-sourceHash: ef8d7a341889
+sourceHash: ab08df600f2a
 ---
 
 # 更改外观
@@ -26,7 +26,7 @@ sourceHash: ef8d7a341889
 
 ## 用 CSS 精细调整
 
-主题覆盖不到的地方，可以直接在 `custom.css` 中写 CSS 来调整。文件位置请参阅[设置文件](/zh/docs/config/files)。
+主题覆盖不到的地方，可以直接在 `custom.css` 中写 CSS 来调整。文件位置请参阅[读写设置文件](/zh/docs/config/files)。
 
 帖子的各个元素都带有用于识别的属性。例如让自己的帖子和他人的帖子显示不同的样式，或根据可见性改变颜色，只用 CSS 就能做到。
 

@@ -1,8 +1,8 @@
 ---
-sourceHash: 9397afb87422
+sourceHash: a738f0c125f9
 ---
 
-# 링크로 열기 (notedeck://)
+# 링크로 열기
 
 데스크톱 버전의 NoteDeck은 설치할 때 `notedeck://`라는 URL을 OS에 등록합니다. 브라우저, 런처, 메모 앱, 스크립트에서 이 URL을 열면 실행 중인 NoteDeck이 앞으로 나와 그 화면을 엽니다.
 
@@ -25,7 +25,7 @@ sourceHash: 9397afb87422
 | `notedeck://compose?text=<본문>&cw=<주석>&visibility=<공개 범위>` | 본문, 주석 (CW), 공개 범위를 넣은 상태로 글 입력란을 엽니다. 모두 생략할 수 있습니다. 공개 범위는 `public` `home` `followers` `specified` 중 하나 |
 | `notedeck://ai?prompt=<문장>` | AI 칼럼을 열고 입력란에 문장을 넣습니다. AI 칼럼이 없으면 추가합니다 |
 | `notedeck://memo/new?text=<본문>` | 본문이 담긴 메모를 하나 만듭니다 |
-| `notedeck://profile/<이름>` | 덱의 [프로파일](/ko/docs/deck/profiles)을 전환합니다. 이름이 일치하지 않으면 id로 찾습니다 |
+| `notedeck://profile/<이름>` | 덱의 [프로파일로 전환하기](/ko/docs/deck/profiles)을 전환합니다. 이름이 일치하지 않으면 id로 찾습니다 |
 | `notedeck://column/<id>` | 그 칼럼을 활성화합니다 |
 | `notedeck://install-plugin?id=<id>` | [MisStore](/ko/docs/guide/store)의 플러그인을 확인 후 설치합니다 |
 | `notedeck://install-theme?id=<id>` | MisStore의 테마를 확인 후 설치합니다 |

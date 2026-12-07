@@ -1,8 +1,8 @@
 ---
-sourceHash: a9c742f4b4e2
+sourceHash: d737d6c027be
 ---
 
-# Profiles
+# Switch with profiles
 
 A profile is **a saved arrangement of your columns**. Make one per purpose and switch with one click.
 

@@ -1,8 +1,8 @@
 ---
-sourceHash: 2d775546f9f4
+sourceHash: c288c68686dc
 ---
 
-# Column queries
+# Write a column query
 
 A column query is an expression that narrows down the notes flowing into a column. It is written in a subset of AiScript, and **notes for which it returns true are shown**. To write "hide X", write the condition and then wrap the whole thing in `!(...)`.
 

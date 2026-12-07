@@ -1,8 +1,8 @@
 ---
-sourceHash: edb09c917e46
+sourceHash: 0a6677bd3e85
 ---
 
-# Plugins
+# Build a plugin
 
 Plugins are extensions written in AiScript. They can add actions on notes and users, rewrite what you post, or add commands to the command palette. The idea is the same as Misskey's own plugins, with NoteDeck-specific APIs on top.
 
@@ -108,7 +108,7 @@ To handle differences between servers (an API that does not exist, for example) 
 
 ## Permissions
 
-What plugins can do is decided by the "Plugins" row of the [permission settings](/en/docs/guide/ai#permissions). The default is a safe, mostly read-only range plus requests to the outside; writes such as posting are allowed individually. `Nd:call` / `Nd:http` / `Mk:api` are all judged by this setting, and rejected operations show up as a rejection badge in the Plugins column. Operations that amount to writing skills or instructing the AI are always rejected regardless of the setting.
+What plugins can do is decided by the "Plugins" row of the [permission settings](/en/docs/ai/guide#permissions). The default is a safe, mostly read-only range plus requests to the outside; writes such as posting are allowed individually. `Nd:call` / `Nd:http` / `Mk:api` are all judged by this setting, and rejected operations show up as a rejection badge in the Plugins column. Operations that amount to writing skills or instructing the AI are always rejected regardless of the setting.
 
 `permissions` in the meta header is a declaration used when updating from the store: it shows "newly requested permissions" and asks for your consent again.
 

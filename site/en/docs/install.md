@@ -1,8 +1,8 @@
 ---
-sourceHash: 5f1b53df7e7a
+sourceHash: 229e2e0d48da
 ---
 
-# Installation
+# Install
 
 Installers for each OS are published on [GitHub Releases](https://github.com/notedeck-dev/notedeck/releases/latest). You can also get them from [Download](/en/#download) on the top page.
 
@@ -13,7 +13,7 @@ Installers for each OS are published on [GitHub Releases](https://github.com/not
 | Linux | `.deb` / `.AppImage` / `.tar.gz` (the app + notemaid + a systemd user unit) |
 | Android | `.apk` (three builds by CPU: `arm64` / `armv7` / `x86_64`. Almost every real device is `arm64`) |
 
-The same Release also carries standalone binaries of [notemaid](/en/docs/notemaid), the AI's separate process, and of the [notecli](/en/docs/guide/cli) CLI (both for Linux and Apple Silicon macOS; notecli also for Windows). The app bundles notemaid, so you normally do not need them.
+The same Release also carries standalone binaries of [notemaid](/en/docs/ai/resident), the AI's separate process, and of the [notecli](/en/docs/connect/cli) CLI (both for Linux and Apple Silicon macOS; notecli also for Windows). The app bundles notemaid, so you normally do not need them.
 
 ## Package managers
 
@@ -45,7 +45,7 @@ On Windows you can also install NoteDeck from the [Microsoft Store](https://apps
 
 It is the same app as the installer build, with these differences:
 
-- **No resident mode or launch at login yet.** "Keep running after the app exits" (the [resident notemaid](/en/docs/notemaid#making-it-resident)) and launching at login are not available
+- **No resident mode or launch at login yet.** "Keep running after the app exits" (the [resident notemaid](/en/docs/ai/resident#making-it-resident)) and launching at login are not available
 - **Its data is separate from the installer build.** The Store build keeps its data in a location that belongs to the package, and uninstalling removes it (tokens stored in the OS Credential Manager remain). Details are in the [privacy policy](https://github.com/notedeck-dev/notedeck/blob/main/PRIVACY.en.md)
 - **It cannot be used side by side with the installer build.** With both installed, only one runs at a time, and the one already running comes to the front
 
@@ -86,4 +86,4 @@ The [Microsoft Store build](#microsoft-store-build-windows) is the exception: un
 
 Removing the app leaves the settings files and the note cache in your OS's application data area. To erase everything, delete the [settings folder](/en/docs/config/files#where-settings-live) and its parent, the app data folder (which holds the note cache `notecli.db` and the logs). Tokens stored in the OS keychain remain separately.
 
-If you had [notemaid running resident](/en/docs/notemaid#making-it-resident), turn the toggle off first (or run `notemaid service uninstall`) so that no login task is left pointing at a binary that no longer exists.
+If you had [notemaid running resident](/en/docs/ai/resident#making-it-resident), turn the toggle off first (or run `notemaid service uninstall`) so that no login task is left pointing at a binary that no longer exists.

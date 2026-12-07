@@ -1,8 +1,8 @@
 ---
-sourceHash: 0439799386f9
+sourceHash: 2bb64f30badc
 ---
 
-# Extending from the store
+# Extend from the store
 
 Install things other people made from [MisStore](https://store.notedeck.io) in one click. You can open it straight from a column.
 
@@ -37,10 +37,10 @@ Register a command in AiScript with `Nd:register_command`, and it can be called 
 
 In other words, write it once and use it from any entrance.
 
-For how to write them, see [Build extensions](/en/docs/dev/).
+For how to write them, see [What are extensions](/en/docs/dev/).
 
 ## How it stays safe
 
 What plugins and widgets can do is limited by permissions. High-impact actions such as posting or account operations show a confirmation dialog.
 
-Before installing something you do not trust, check what it asks for. Permissions are managed in `permissions.json5` (see [Settings files](/en/docs/config/files)) and cannot be rewritten by plugins.
+Before installing something you do not trust, check what it asks for. Permissions are managed in `permissions.json5` (see [Read and edit settings files](/en/docs/config/files)) and cannot be rewritten by plugins.

@@ -1,8 +1,8 @@
 ---
-sourceHash: edb09c917e46
+sourceHash: 0a6677bd3e85
 ---
 
-# 插件
+# 制作插件
 
 插件是用 AiScript 编写的扩展。它可以为帖子和用户添加操作、改写要发布的内容，或在命令面板中添加命令。思路与 Misskey 本身的插件相同，但增加了 NoteDeck 独有的 API。
 
@@ -104,11 +104,11 @@ if Core:type(res) == "error" {
 
 ## Misskey 兼容 API
 
-可以使用 `Mk:api` `Mk:dialog` `Mk:confirm` `Mk:toast` `Mk:save` `Mk:load` `Mk:remove` `Mk:url` `Mk:nyaize`。如果要直接引入 Misskey 本身的插件，请确认它是否只使用了这些 API。`Mk:save` 的值不是文件，而是存放在应用内的保存区域中，不包含在[备份](/zh/docs/config/backup)里。
+可以使用 `Mk:api` `Mk:dialog` `Mk:confirm` `Mk:toast` `Mk:save` `Mk:load` `Mk:remove` `Mk:url` `Mk:nyaize`。如果要直接引入 Misskey 本身的插件，请确认它是否只使用了这些 API。`Mk:save` 的值不是文件，而是存放在应用内的保存区域中，不包含在[进行备份](/zh/docs/config/backup)里。
 
 ## 权限
 
-插件能做什么，由[权限设置](/zh/docs/guide/ai#权限)中“插件”那一行决定。默认是以读取为主的安全范围加上对外通信，发帖等写入操作需要逐项允许。`Nd:call` / `Nd:http` / `Mk:api` 都按这个设置判定，被拒绝的操作会作为拒绝徽标显示在插件列中。写入技能、相当于向 AI 下指示的操作，无论设置如何都始终被拒绝。
+插件能做什么，由[权限设置](/zh/docs/ai/guide#权限)中“插件”那一行决定。默认是以读取为主的安全范围加上对外通信，发帖等写入操作需要逐项允许。`Nd:call` / `Nd:http` / `Mk:api` 都按这个设置判定，被拒绝的操作会作为拒绝徽标显示在插件列中。写入技能、相当于向 AI 下指示的操作，无论设置如何都始终被拒绝。
 
 元数据头中的 `permissions` 是在从商店更新时用于显示“新请求的权限”并重新取得同意的声明。
 

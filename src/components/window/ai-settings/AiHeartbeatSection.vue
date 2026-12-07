@@ -51,7 +51,7 @@ defineProps<{
 }>()
 
 /** 利用者向けの説明 (ローカル接続の context の上げ方はここ) */
-const DOCS_URL = 'https://notedeck.io/docs/guide/ai'
+const DOCS_URL = 'https://notedeck.io/docs/ai/guide'
 
 const { config, save: saveConfig } = useAiConfig()
 const windowsStore = useWindowsStore()

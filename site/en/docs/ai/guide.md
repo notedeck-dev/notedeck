@@ -1,14 +1,14 @@
 ---
-sourceHash: e4a267166a4a
+sourceHash: 45e58acc55a7
 ---
 
-# Using AI
+# Connect and use AI
 
 NoteDeck can have AI built in, but **using it is optional**. It only turns on when you connect an AI provider's API key or make a local CLI the AI, and everything else works without it.
 
 The app has no scheme for paying AI usage fees on your behalf. You are billed directly by the provider you signed up with.
 
-The AI itself (the agent loop and HEARTBEAT) runs in a process separate from the app. You normally never notice it; for how it works, see [The AI process](/en/docs/notemaid).
+The AI itself (the agent loop and HEARTBEAT) runs in a process separate from the app. You normally never notice it; for how it works, see [The AI process](/en/docs/ai/resident).
 
 ## Connecting
 
@@ -92,7 +92,7 @@ A way to run the AI periodically. You can have it keep watch, for example "tell 
 - "Try this connection" sends one round with the same content and checks whether the AI can report (uses token budget). Small models may not support tools, or the input may be so long that the instructions get cut off; then it says "Cannot". Raise Ollama's context limit with `OLLAMA_CONTEXT_LENGTH` or the model's `num_ctx`
 - The "Last round" line shows when and how the last round ended and when the next one is due. "Run a round now" runs one round without waiting for the next one
 
-By default it runs only while the app is open. Turn on "Keep running after the app exits" and [the AI process stays resident](/en/docs/notemaid#making-it-resident); reports from while the app was closed arrive as one summary the next time you open it.
+By default it runs only while the app is open. Turn on "Keep running after the app exits" and [the AI process stays resident](/en/docs/ai/resident#making-it-resident); reports from while the app was closed arrive as one summary the next time you open it.
 
 Because it runs unattended, its permissions are separate from chat and stricter by default. While unattended it never writes memory, and actions that need confirmation are not run but left in the target session as "confirm later, then run" cards.
 

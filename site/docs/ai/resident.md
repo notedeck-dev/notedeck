@@ -1,4 +1,4 @@
-# AI の別プロセス (notemaid)
+# AI を常駐させる
 
 NoteDeck の AI (エージェントループと HEARTBEAT) は、アプリとは別のプロセス **notemaid** で動きます。タイムラインの取得・蓄積・購読・デッキはアプリの中で動き、notemaid は AI だけを持ちます。ふだんは意識する必要はありません。アプリが起動時に同梱の notemaid を子プロセスとして立ち上げ、終了時に一緒に終わります。
 
@@ -31,7 +31,7 @@ notemaid service enable                       # 登録して起動
 
 Linux でログアウト後も動かし続けるには `loginctl enable-linger` を設定します。止めるときは `notemaid service stop`、不要なら `uninstall` です。
 
-常駐にだけ繋ぎたい (子プロセスを起動してほしくない) ときは、設定フォルダの `client.json5` を `{ backend: "resident" }` にします。ログイン時タスクが登録されていなければ `auto` に戻して子プロセスで動きます。逆に常にアプリの中で回したい (開発や切り分け) ときは `{ backend: "embedded" }` です。既定は `auto` です。このファイルは端末ごとのもので、[バックアップ](/docs/config/backup)には入りません。
+常駐にだけ繋ぎたい (子プロセスを起動してほしくない) ときは、設定フォルダの `client.json5` を `{ backend: "resident" }` にします。ログイン時タスクが登録されていなければ `auto` に戻して子プロセスで動きます。逆に常にアプリの中で回したい (開発や切り分け) ときは `{ backend: "embedded" }` です。既定は `auto` です。このファイルは端末ごとのもので、[バックアップを取る](/docs/config/backup)には入りません。
 
 ## 前提
 
@@ -48,7 +48,7 @@ Linux でログアウト後も動かし続けるには `loginctl enable-linger` 
 
 notemaid が書くのはアプリデータフォルダの中の自分の持ち物だけです: AI の人格と記憶 (`data/notemaid/`)、AI セッション (`data/sessions/`)、メモ (`data/memos/`)、スキル (`config/skills/`)、AI 設定 (`config/ai.json5`)。アプリのデータベースは開きません。アプリから写されたアカウントの一覧 (`notemaid-accounts.json`。トークンは OS キーチェーンにあり、キーチェーンが使えない環境ではこのファイルにトークンも入ります。読めるのは所有者だけです) は `state/secrets/` に置きます。Linux で Secret Service が無い環境では、トークンの退避先として暗号化ファイルと鍵も書きます。
 
-人格と記憶の中身はエージェント設定の「ペルソナ」と「メモリー」で読み書きできます (人格の本文 SOUL.md だけは開発者モードのタブか外部エディタで)。ファイルの一覧は[設定ファイル](/docs/config/files)にあります。
+人格と記憶の中身はエージェント設定の「ペルソナ」と「メモリー」で読み書きできます (人格の本文 SOUL.md だけは開発者モードのタブか外部エディタで)。ファイルの一覧は[設定ファイルを読み書きする](/docs/config/files)にあります。
 
 ## コマンド
 

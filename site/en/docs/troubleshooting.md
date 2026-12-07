@@ -1,8 +1,8 @@
 ---
-sourceHash: 94a1221efabb
+sourceHash: 6191b2672e74
 ---
 
-# Troubleshooting
+# Solve problems
 
 When something goes wrong, first look at "Self-diagnosis" (自己診断) in the **About NoteDeck** window. It gathers stream disconnections, the previous abnormal exit, the state of the AI's separate process and repeated HEARTBEAT failures in one place. "Copy info" (情報をコピー) gives you the details for a report.
 
@@ -58,7 +58,7 @@ A theme can also be the cause. Switch back to the default theme to narrow it dow
 - Is the API key valid, and is there balance left with the provider?
 - Is a provider selected in the Agent settings?
 - Is a needed action forbidden by permissions (or did you close the confirmation dialog)?
-- Is the AI's separate process running? The About self-diagnosis shows reasons such as the child process having exited, a version mismatch, or the resident one not running. For details, see [The AI process](/en/docs/notemaid#troubleshooting)
+- Is the AI's separate process running? The About self-diagnosis shows reasons such as the child process having exited, a version mismatch, or the resident one not running. For details, see [The AI process](/en/docs/ai/resident#troubleshooting)
 
 If HEARTBEAT fails repeatedly, it stops automatically and shows a warning. Fix the cause, then turn it on again.
 

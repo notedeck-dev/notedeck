@@ -251,7 +251,7 @@ export const TUTORIAL_CATEGORIES: TutorialCategory[] = [
       return i18n.ts._tutorialSteps.masteryAchievementName
     },
     achievementEmoji: '⌨️',
-    docsPath: '/docs/guide/ai',
+    docsPath: '/docs/ai/guide',
   },
   {
     id: 'extend',
@@ -516,7 +516,7 @@ export function buildTutorialSteps(): TutorialStep[] {
     {
       id: 'ai-setup',
       category: 'mastery',
-      docsPath: '/docs/guide/ai',
+      docsPath: '/docs/ai/guide',
       wizard: false,
       get title() {
         return i18n.ts._tutorialSteps.aiSetupTitle
@@ -547,7 +547,7 @@ export function buildTutorialSteps(): TutorialStep[] {
     {
       id: 'ai-select-provider',
       category: 'mastery',
-      docsPath: '/docs/guide/ai',
+      docsPath: '/docs/ai/guide',
       wizard: false,
       get title() {
         return i18n.ts._tutorialSteps.aiSelectProviderTitle
@@ -573,7 +573,7 @@ export function buildTutorialSteps(): TutorialStep[] {
     {
       id: 'ai-column',
       category: 'mastery',
-      docsPath: '/docs/guide/ai',
+      docsPath: '/docs/ai/guide',
       wizard: false,
       get title() {
         return i18n.ts._tutorialSteps.aiColumnTitle

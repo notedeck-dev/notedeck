@@ -2,7 +2,7 @@
 sourceHash: 88095380ab5f
 ---
 
-# Finding notes
+# Find notes
 
 Search in NoteDeck has two layers.
 

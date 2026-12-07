@@ -1,4 +1,4 @@
-# リンクで開く（notedeck://）
+# リンクで開く
 
 デスクトップ版の NoteDeck は、インストール時に `notedeck://` という URL を OS に登録します。ブラウザやランチャー、メモアプリ、スクリプトからこの URL を開くと、起動中の NoteDeck が前面に出てその画面を開きます。
 
@@ -21,7 +21,7 @@
 | `notedeck://compose?text=<本文>&cw=<注釈>&visibility=<公開範囲>` | 投稿フォームを本文・注釈・公開範囲を入れた状態で開く。どれも省略可。公開範囲は `public` `home` `followers` `specified` のどれか |
 | `notedeck://ai?prompt=<文>` | AI カラムを開き、入力欄に文を入れる。AI カラムが無ければ足す |
 | `notedeck://memo/new?text=<本文>` | 本文つきのメモを 1 件作る |
-| `notedeck://profile/<名前>` | デッキの[プロファイル](/docs/deck/profiles)を切り替える。名前が一致しなければ id として探す |
+| `notedeck://profile/<名前>` | デッキの[プロファイルで切り替える](/docs/deck/profiles)を切り替える。名前が一致しなければ id として探す |
 | `notedeck://column/<id>` | そのカラムをアクティブにする |
 | `notedeck://install-plugin?id=<id>` | [MisStore](/docs/guide/store) のプラグインを確認のうえ入れる |
 | `notedeck://install-theme?id=<id>` | MisStore のテーマを確認のうえ入れる |

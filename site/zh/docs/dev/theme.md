@@ -1,8 +1,8 @@
 ---
-sourceHash: d9dad1fc2339
+sourceHash: 0954bc5c11e9
 ---
 
-# 主题
+# 制作主题
 
 主题是配色的定义。它与 Misskey 本身使用相同的格式，因此在 NoteDeck 中制作的主题也可以原样分享给普通的 Misskey 使用。
 
@@ -65,4 +65,4 @@ panelBorder: '" solid 1px var(--MI_THEME-divider)',
 
 ## 制作与发布
 
-可以在 AI 列中提出“做一个某某风格的主题”（需要先安装 MisStore 的作者技能，并在[权限](/zh/docs/guide/ai#权限)中允许写入主题。默认是关闭的）。创建与编辑的入口在[开发者模式](/zh/docs/#开发者模式)下开放。制作的内容可以在 [MisStore](https://store.notedeck.io) 上发布（[提交方法](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [格式](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md#テーマ)）。
+可以在 AI 列中提出“做一个某某风格的主题”（需要先安装 MisStore 的作者技能，并在[权限](/zh/docs/ai/guide#权限)中允许写入主题。默认是关闭的）。创建与编辑的入口在[开发者模式](/zh/docs/#开发者模式)下开放。制作的内容可以在 [MisStore](https://store.notedeck.io) 上发布（[提交方法](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [格式](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md#テーマ)）。

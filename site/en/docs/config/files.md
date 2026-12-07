@@ -1,8 +1,8 @@
 ---
-sourceHash: 8cc64f54e242
+sourceHash: 02c75e488f94
 ---
 
-# Settings files
+# Read and edit settings files
 
 All of NoteDeck's settings live as files on your device. Anything you change in the UI is written straight to those files, and you are free to edit them directly in an external editor.
 
@@ -28,7 +28,7 @@ The app data folder is split into four parts by how each should be treated.
 
 | Folder | What it is | Carry / sync |
 |---|---|---|
-| `config/` | **Settings.** Column layout, themes, keybindings, plugins, AI connections and so on | Yes ([Managing settings with Git](/en/docs/config/sync); sync tools only with caveats) |
+| `config/` | **Settings.** Column layout, themes, keybindings, plugins, AI connections and so on | Yes ([Manage settings with Git](/en/docs/config/sync); sync tools only with caveats) |
 | `data/` | **Your records.** Memos, AI conversations, the AI's personality and memory | Not recommended: it contains other people's post bodies |
 | `state/` | **This PC's state.** Window positions, zoom, consents and whether keys are present, "don't ask again" memory, edit history | No |
 | `cache/` | **Disposable.** Images, emoji, pet sprites | No |
@@ -48,7 +48,7 @@ Settings, records and state used to share one folder named `notedeck/`. The firs
 | `navbar.json5` | The [navbar](/en/docs/deck/navbar) button layout |
 | `performance.json5` | Rendering tuning values |
 | `postform.json5` | Post form settings |
-| `ai.json5` | [AI](/en/docs/guide/ai) connection and model choice, HEARTBEAT settings |
+| `ai.json5` | [AI](/en/docs/ai/guide) connection and model choice, HEARTBEAT settings |
 | `tasks.json5` | Declarations of the tasks run from the Tasks column |
 | `permissions.json5` | The policy of actions allowed for plugins and the AI. If it is broken, the app starts with every row read-only |
 | `connections.json` | Definitions of connections to external services (URL and auth method; the keys and consents are on the `state/` side) |
@@ -92,7 +92,7 @@ You never need to touch these, and deleting them does not lose any settings.
 | `deck/<profile id>.json5` | The layout of popped-out windows and in-progress column input (search terms and the like) |
 | `connections-meta.json` | Per-connection consents (show to the AI / to external apps), whether a key is stored, when it was last used |
 | `permissions-meta.json5` | "Don't ask again" memory and a copy of last start's permissions (you are told at startup if they widened from outside) |
-| `client.json5` | Configuration for this PC only (how to connect to [the AI process](/en/docs/notemaid)) |
+| `client.json5` | Configuration for this PC only (how to connect to [the AI process](/en/docs/ai/resident)) |
 | `tutorial.json5` | Tutorial progress and achievements |
 | `theme-dropins.json5` | Record of themes imported after being dropped into `themes/` by hand |
 | `history/` | The contents of settings files before each edit (read by the history window) |

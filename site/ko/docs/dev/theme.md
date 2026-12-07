@@ -1,8 +1,8 @@
 ---
-sourceHash: d9dad1fc2339
+sourceHash: 0954bc5c11e9
 ---
 
-# 테마
+# 테마 만들기
 
 테마는 색 구성의 정의입니다. Misskey 본체와 같은 형식이므로, NoteDeck에서 만든 테마는 일반 Misskey에도 그대로 배포할 수 있습니다.
 
@@ -65,4 +65,4 @@ panelBorder: '" solid 1px var(--MI_THEME-divider)',
 
 ## 만들기와 배포하기
 
-AI 칼럼에서 "○○ 느낌의 테마를 만들어 줘"라고 부탁할 수 있습니다 (먼저 MisStore의 작성자 스킬을 설치하고, [권한](/ko/docs/guide/ai#권한)에서 테마 쓰기를 허용해 둡니다. 기본값은 꺼져 있습니다). 작성과 편집의 입구는 [개발자 모드](/ko/docs/#개발자-모드)에서 열립니다. 만든 것은 [MisStore](https://store.notedeck.io)에서 배포할 수 있습니다 ([제출 방법](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [형식](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md#テーマ)).
+AI 칼럼에서 "○○ 느낌의 테마를 만들어 줘"라고 부탁할 수 있습니다 (먼저 MisStore의 작성자 스킬을 설치하고, [권한](/ko/docs/ai/guide#권한)에서 테마 쓰기를 허용해 둡니다. 기본값은 꺼져 있습니다). 작성과 편집의 입구는 [개발자 모드](/ko/docs/#개발자-모드)에서 열립니다. 만든 것은 [MisStore](https://store.notedeck.io)에서 배포할 수 있습니다 ([제출 방법](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [형식](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md#テーマ)).

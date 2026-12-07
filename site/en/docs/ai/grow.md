@@ -1,10 +1,10 @@
 ---
-sourceHash: 026b805577d5
+sourceHash: 4ede3565873f
 ---
 
-# Growing your environment
+# Grow your environment with AI
 
-The AI you connected in [Using AI](/en/docs/guide/ai) is not just something that answers questions. The more you use it, the more it reshapes NoteDeck itself.
+The AI you connected in [Connect and use AI](/en/docs/ai/guide) is not just something that answers questions. The more you use it, the more it reshapes NoteDeck itself.
 
 This page describes where that leads and the stages along the way, in order. **You do not have to do all of it from the top.** Stop wherever you like, and you can always go back.
 
@@ -25,7 +25,7 @@ Open an AI column and ask about the notes visible on screen. Summaries, translat
 
 The AI knows **what you are looking at right now**, so there is no need to paste URLs or copy text.
 
-Even without an API key, if you have an AI CLI logged in on your machine you can start using it [as the AI as it is](/en/docs/guide/ai#making-a-local-cli-the-ai).
+Even without an API key, if you have an AI CLI logged in on your machine you can start using it [as the AI as it is](/en/docs/ai/guide#making-a-local-cli-the-ai).
 
 ## 2. Make it remember
 
@@ -79,15 +79,15 @@ Register connections to external services and the AI can fetch information from 
 
 ## 9. Drive it from outside
 
-It works the other way too. While the app is running, NoteDeck opens an entrance only inside your own machine, so terminals and other apps can call its commands. It cannot be reached from outside networks. External AI agents reach it through [MCP](/en/docs/guide/ai#using-notedeck-from-an-external-ai-agent-mcp), browsers and launchers through [`notedeck://` links](/en/docs/guide/links), and while you are in another app, through [system-wide hotkeys](/en/docs/guide/keyboard).
+It works the other way too. While the app is running, NoteDeck opens an entrance only inside your own machine, so terminals and other apps can call its commands. It cannot be reached from outside networks. External AI agents reach it through [MCP](/en/docs/ai/guide#using-notedeck-from-an-external-ai-agent-mcp), browsers and launchers through [`notedeck://` links](/en/docs/guide/links), and while you are in another app, through [system-wide hotkeys](/en/docs/guide/keyboard).
 
 This is where the tools from step 7 pay off. **Once built, they can be called from any entrance** — asking the AI, the command palette, a keyboard shortcut, or an external script.
 
 ## 10. Let it mind the house
 
-Turn on [HEARTBEAT](/en/docs/guide/ai#running-while-you-are-away-heartbeat) and the AI runs on its own periodically. Besides keeping watch like "only tell me about important notifications", it can **run the tools you had it build on a schedule**.
+Turn on [HEARTBEAT](/en/docs/ai/guide#running-while-you-are-away-heartbeat) and the AI runs on its own periodically. Besides keeping watch like "only tell me about important notifications", it can **run the tools you had it build on a schedule**.
 
-If there is nothing to report, it stays quiet. When it has something to tell you it lands in app notifications, and if you make it [resident](/en/docs/notemaid#making-it-resident) it keeps going while the app is closed. It does not run on a connection where a local CLI is the AI.
+If there is nothing to report, it stays quiet. When it has something to tell you it lands in app notifications, and if you make it [resident](/en/docs/ai/resident#making-it-resident) it keeps going while the app is closed. It does not run on a connection where a local CLI is the AI.
 
 ## 11. The loop starts turning
 
