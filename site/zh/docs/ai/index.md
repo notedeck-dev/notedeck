@@ -1,12 +1,12 @@
 ---
-sourceHash: c8a305990f23
+sourceHash: e87a433c128c
 ---
 
 # AI 助手
 
 NoteDeck 自带一个 AI 助手，帮你打理 Misskey 上的事情。它在聊天中接受请求，在你不在的时候巡视通知和时间线，并在使用中逐渐记住你的喜好。它运行在你自己的设备上，账号的密钥不会交给云端。是否使用由你决定：不连接 AI，它就不会运行。
 
-连接方式、能做什么以及权限的详细说明见[与 AI 一起使用](/zh/docs/guide/ai)，培养方法见[培育环境](/zh/docs/guide/grow)。本页概述助手是什么，以及今后的方向。
+连接方式、能做什么以及权限的详细说明见[与 AI 一起使用](/zh/docs/ai/guide)，培养方法见[培育环境](/zh/docs/ai/grow)。本页概述助手是什么，以及今后的方向。
 
 ## 助手做什么
 
@@ -22,7 +22,7 @@ NoteDeck 自带一个 AI 助手，帮你打理 Misskey 上的事情。它在聊�
 
 ## 在独立进程中运行
 
-助手的实体是与应用分开的进程 **notemaid**。时间线的获取、存档、订阅和 Deck 在应用内运行，notemaid 只负责 AI（代理循环和 HEARTBEAT）。平时无需在意。它什么时候醒着、如何在关闭应用后继续运行、文件放在哪里，见 [让 AI 常驻](/zh/docs/notemaid)。
+助手的实体是与应用分开的进程 **notemaid**。时间线的获取、存档、订阅和 Deck 在应用内运行，notemaid 只负责 AI（代理循环和 HEARTBEAT）。平时无需在意。它什么时候醒着、如何在关闭应用后继续运行、文件放在哪里，见 [让 AI 常驻](/zh/docs/ai/resident)。
 
 ## 今后
 
@@ -38,7 +38,7 @@ NoteDeck 自带一个 AI 助手，帮你打理 Misskey 上的事情。它在聊�
 正在考虑的事：
 
 - 不打开应用也能提出请求的入口，以及接收报告的方式
-- 让在本机运行的外部 AI 助手（CLI 或支持 MCP 的应用）把 NoteDeck 当作工具来调用。这是现有 [MCP](/zh/docs/guide/ai) 支持的延伸
+- 让在本机运行的外部 AI 助手（CLI 或支持 MCP 的应用）把 NoteDeck 当作工具来调用。这是现有 [MCP](/zh/docs/ai/guide) 支持的延伸
 - 供 AI 读取本机存档记录的工具
 
 讨论在 [#1445](https://github.com/notedeck-dev/notedeck/issues/1445)（日语）中进行。

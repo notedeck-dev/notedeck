@@ -2,7 +2,7 @@
 
 Misskey をヘッドレスで操作する Rust ライブラリ & CLI。
 
-GUI なしで Misskey の主要機能（タイムライン取得、投稿、リアクション等）を CLI から利用できます。AI エージェントに使わせる手順を含む利用者向けの案内は[ドキュメントサイト](https://notedeck.io/docs/guide/cli)にあります。[NoteDeck](https://github.com/notedeck-dev/notedeck) の Rust バックエンドとしても利用されています。
+GUI なしで Misskey の主要機能（タイムライン取得、投稿、リアクション等）を CLI から利用できます。AI エージェントに使わせる手順を含む利用者向けの案内は[ドキュメントサイト](https://notedeck.io/docs/connect/cli)にあります。[NoteDeck](https://github.com/notedeck-dev/notedeck) の Rust バックエンドとしても利用されています。
 
 ## インストール
 

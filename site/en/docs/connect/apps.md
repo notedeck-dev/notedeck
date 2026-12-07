@@ -1,5 +1,5 @@
 ---
-sourceHash: 9e7e04168016
+sourceHash: 2704c066d958
 ---
 
 # Using NoteDeck from other apps (browser / Raycast / Stream Deck / Obsidian)
@@ -33,7 +33,7 @@ All four use the same two entry points. Once you have set up one, the others wor
 **Operations that need no token** — opening the post form, switching profiles, bringing a column to the front: these UI actions go through `notedeck://` links. No token, no permission, no confirmation, because you are the one opening the link. See [Opening from links](/en/docs/guide/links) for what links can do.
 
 ::: tip This is not a security boundary
-Token permissions exist to prevent accidents in well-behaved integrations and to tell who did what. A program running as the same OS user can reach the same things NoteDeck itself can. See the same note under [Using AI](/en/docs/guide/ai#using-notedeck-from-an-external-ai-agent-mcp).
+Token permissions exist to prevent accidents in well-behaved integrations and to tell who did what. A program running as the same OS user can reach the same things NoteDeck itself can. See the same note under [Using AI](/en/docs/ai/guide#using-notedeck-from-an-external-ai-agent-mcp).
 :::
 
 Every integration only works while NoteDeck is running on the same machine. A development build of NoteDeck (`pnpm tauri:dev`) uses a different API port, so change the API URL in the integration's settings.
@@ -110,6 +110,6 @@ All the four integrations do is send HTTP requests with a Bearer token to `127.0
 
 - The API reference is the "API docs" column (API ドキュメント) in [developer mode](/en/docs/#developer-mode). Capabilities are called with `POST /api/capabilities/<id>/execute`, and `GET /api/capabilities` lists every capability with its parameters and permissions
 - To receive new notes and notifications as they arrive, subscribe to the Server-Sent Events at `GET /api/events`
-- If the caller is an AI agent, connecting to [MCP](/en/docs/guide/ai#using-notedeck-from-an-external-ai-agent-mcp) with the same token is quicker
+- If the caller is an AI agent, connecting to [MCP](/en/docs/ai/guide#using-notedeck-from-an-external-ai-agent-mcp) with the same token is quicker
 
 If you build an integration, open an issue and it will be listed on this page.

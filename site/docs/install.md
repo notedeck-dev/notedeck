@@ -9,7 +9,7 @@
 | Linux | `.deb` / `.AppImage` / `.tar.gz`（アプリ本体 + notemaid + systemd の user unit） |
 | Android | `.apk`（CPU ごとに `arm64` / `armv7` / `x86_64` の 3 種。実機のほとんどは `arm64`） |
 
-同じ Release に、AI の別プロセス [notemaid](/docs/notemaid) と CLI の [notecli](/docs/guide/cli) の standalone バイナリもあります（どちらも Linux と Apple Silicon の macOS 向け。notecli は Windows 向けもあります）。アプリには notemaid が同梱されているので、ふだんは要りません。
+同じ Release に、AI の別プロセス [notemaid](/docs/ai/resident) と CLI の [notecli](/docs/connect/cli) の standalone バイナリもあります（どちらも Linux と Apple Silicon の macOS 向け。notecli は Windows 向けもあります）。アプリには notemaid が同梱されているので、ふだんは要りません。
 
 ## パッケージマネージャー
 
@@ -41,7 +41,7 @@ Windows は [Microsoft Store](https://apps.microsoft.com/detail/9NMFMMFNF7RT) �
 
 中身はインストーラ版と同じアプリですが、次の点が違います。
 
-- **常駐と自動起動はまだありません。** 「アプリを終了しても続ける」（[notemaid の常駐](/docs/notemaid#常駐にする)）と、ログイン時の自動起動は使えません
+- **常駐と自動起動はまだありません。** 「アプリを終了しても続ける」（[notemaid の常駐](/docs/ai/resident#常駐にする)）と、ログイン時の自動起動は使えません
 - **データはインストーラ版と別です。** Store 版はパッケージ専用の場所に保存し、アンインストールすると消えます（OS の資格情報マネージャーに入れたトークンは残ります）。詳しくは[プライバシーポリシー](https://github.com/notedeck-dev/notedeck/blob/main/PRIVACY.md)にあります
 - **インストーラ版との併用はできません。** 両方入れても同時には動かず、先に動いているほうが前に出ます
 
@@ -82,4 +82,4 @@ Android 版は自動更新機能を持ちません。[Obtainium](#モバイル) 
 
 アプリを削除しても、設定ファイルとノートのキャッシュは OS のアプリケーションデータ領域に残ります。完全に消したい場合は、[設定フォルダ](/docs/config/files#設定はどこにあるか)とその親のアプリデータフォルダ（ノートのキャッシュ `notecli.db` とログがある）を削除してください。OS のキーチェーンに入れたトークンは別に残ります。
 
-[notemaid を常駐](/docs/notemaid#常駐にする)させていた場合は、先にトグルをオフにする（または `notemaid service uninstall`）と、消えたバイナリを指すログイン時タスクが残りません。
+[notemaid を常駐](/docs/ai/resident#常駐にする)させていた場合は、先にトグルをオフにする（または `notemaid service uninstall`）と、消えたバイナリを指すログイン時タスクが残りません。

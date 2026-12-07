@@ -1,5 +1,5 @@
 ---
-sourceHash: 8cc64f54e242
+sourceHash: 3dbaa93cfa70
 ---
 
 # 설정 파일
@@ -48,7 +48,7 @@ NoteDeck의 설정은 모두 파일로 손안에 있습니다. UI에서 바꿀 �
 | `navbar.json5` | [내비게이션 바](/ko/docs/deck/navbar)의 버튼 구성 |
 | `performance.json5` | 렌더링 관련 조정값 |
 | `postform.json5` | 글 입력란 설정 |
-| `ai.json5` | [AI](/ko/docs/guide/ai)의 연결과 모델 선택, HEARTBEAT 설정 |
+| `ai.json5` | [AI](/ko/docs/ai/guide)의 연결과 모델 선택, HEARTBEAT 설정 |
 | `tasks.json5` | 작업 칼럼에서 실행하는 작업의 선언 |
 | `permissions.json5` | 플러그인과 AI에게 허용하는 조작의 방침. 깨져 있으면 모든 행을 읽기만으로 두고 실행함 |
 | `connections.json` | 외부 서비스 연결의 정의 (URL과 인증 방식. 키 본체와 동의는 `state/` 쪽) |
@@ -92,7 +92,7 @@ NoteDeck의 설정은 모두 파일로 손안에 있습니다. UI에서 바꿀 �
 | `deck/<프로파일 id>.json5` | 팝아웃한 창의 배치와 칼럼의 입력 도중 내용 (검색어 등) |
 | `connections-meta.json` | 연결별 동의 (AI / 외부 앱에 보이기), 키가 들어 있는지, 마지막에 쓴 시각 |
 | `permissions-meta.json5` | 「다음부터 확인하지 않기」의 기억과, 지난 실행 시 권한의 사본 (밖에서 넓어졌으면 실행 시 알림) |
-| `client.json5` | 이 PC만의 구성 ([AI 별도 프로세스](/ko/docs/notemaid)의 연결 방식) |
+| `client.json5` | 이 PC만의 구성 ([AI 별도 프로세스](/ko/docs/ai/resident)의 연결 방식) |
 | `tutorial.json5` | 튜토리얼의 달성 기록과 업적 |
 | `theme-dropins.json5` | `themes/`에 손으로 둔 테마의 가져오기 기록 |
 | `history/` | 설정 파일의 편집 전 내용 (이력 창이 읽음) |

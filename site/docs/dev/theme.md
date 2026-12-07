@@ -61,4 +61,4 @@ panelBorder: '" solid 1px var(--MI_THEME-divider)',
 
 ## 作る・配る
 
-AI カラムで「〇〇なイメージのテーマを作って」と頼めます（先に MisStore の作者スキルを入れ、[権限](/docs/guide/ai#権限)でテーマの書き込みを許可しておきます。既定ではオフです）。作成と編集の入口は[開発者モード](/docs/#開発者モード)で開放されます。作ったものは [MisStore](https://store.notedeck.io) で配布できます（[提出のしかた](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [書式](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md#テーマ)）。
+AI カラムで「〇〇なイメージのテーマを作って」と頼めます（先に MisStore の作者スキルを入れ、[権限](/docs/ai/guide#権限)でテーマの書き込みを許可しておきます。既定ではオフです）。作成と編集の入口は[開発者モード](/docs/#開発者モード)で開放されます。作ったものは [MisStore](https://store.notedeck.io) で配布できます（[提出のしかた](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [書式](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md#テーマ)）。

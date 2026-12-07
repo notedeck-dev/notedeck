@@ -1,5 +1,5 @@
 ---
-sourceHash: 8cc64f54e242
+sourceHash: 3dbaa93cfa70
 ---
 
 # 设置文件
@@ -48,7 +48,7 @@ NoteDeck 的设置全部以文件形式保存在本机。能在 UI 中更改的�
 | `navbar.json5` | [导航栏](/zh/docs/deck/navbar)的按钮配置 |
 | `performance.json5` | 渲染相关的调整值 |
 | `postform.json5` | 发帖表单的设置 |
-| `ai.json5` | [AI](/zh/docs/guide/ai) 的连接与模型选择、HEARTBEAT 设置 |
+| `ai.json5` | [AI](/zh/docs/ai/guide) 的连接与模型选择、HEARTBEAT 设置 |
 | `tasks.json5` | 任务列中执行的任务声明 |
 | `permissions.json5` | 允许插件和 AI 进行的操作方针。损坏时会把所有行当作只读来启动 |
 | `connections.json` | 到外部服务的连接定义（URL 和认证方式。密钥本体和同意在 `state/` 一侧） |
@@ -92,7 +92,7 @@ NoteDeck 的设置全部以文件形式保存在本机。能在 UI 中更改的�
 | `deck/<配置文件 id>.json5` | 弹出窗口的布局，以及列中输入到一半的内容（搜索词等） |
 | `connections-meta.json` | 每个连接的同意（给 AI / 给外部应用看）、是否存有密钥、上次使用时刻 |
 | `permissions-meta.json5` | "不再确认"的记忆，以及上次启动时权限的副本（从外部被放宽时启动时会告知） |
-| `client.json5` | 仅这台电脑的配置（[AI 独立进程](/zh/docs/notemaid)的连接方式） |
+| `client.json5` | 仅这台电脑的配置（[AI 独立进程](/zh/docs/ai/resident)的连接方式） |
 | `tutorial.json5` | 教程的完成记录和成就 |
 | `theme-dropins.json5` | 手动放进 `themes/` 的主题的导入记录 |
 | `history/` | 设置文件编辑前的内容（历史窗口读取） |

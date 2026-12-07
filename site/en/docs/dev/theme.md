@@ -1,5 +1,5 @@
 ---
-sourceHash: d9dad1fc2339
+sourceHash: a9186a0abe14
 ---
 
 # Themes
@@ -65,4 +65,4 @@ Themes are stored in `themes/` in the settings folder as `<slug>.ndtheme.json5`.
 
 ## Make and share
 
-Ask an AI column "make a theme that feels like X" (install the author skill from MisStore first, and allow theme writes in the [permissions](/en/docs/guide/ai#permissions); it is off by default). The entrance for creating and editing is opened by [developer mode](/en/docs/#developer-mode). You can distribute what you make on [MisStore](https://store.notedeck.io) ([how to submit](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [format](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md#テーマ)).
+Ask an AI column "make a theme that feels like X" (install the author skill from MisStore first, and allow theme writes in the [permissions](/en/docs/ai/guide#permissions); it is off by default). The entrance for creating and editing is opened by [developer mode](/en/docs/#developer-mode). You can distribute what you make on [MisStore](https://store.notedeck.io) ([how to submit](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [format](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md#テーマ)).

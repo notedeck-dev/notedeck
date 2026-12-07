@@ -1,5 +1,5 @@
 ---
-sourceHash: 93e3585533f0
+sourceHash: 83d48a0bf53b
 ---
 
 # What is NoteDeck
@@ -36,7 +36,7 @@ Learn these three and you can read the NoteDeck screen.
 - Want to try without creating an account → [Try without logging in](/en/docs/guest)
 - How to lay out the screen → [Columns and windows](/en/docs/deck/columns)
 - Want to work without a mouse → [Keyboard](/en/docs/guide/keyboard)
-- Want to connect an AI, or learn how the separate process works → [Using AI](/en/docs/guide/ai) / [Making the AI resident](/en/docs/notemaid)
+- Want to connect an AI, or learn how the separate process works → [Using AI](/en/docs/ai/guide) / [Making the AI resident](/en/docs/ai/resident)
 - Want to edit the settings files directly → [Settings files](/en/docs/config/files)
 
 ## Why we call it an "IDE"
@@ -46,7 +46,7 @@ NoteDeck calls itself an Integrated Deck Environment. Just as an editor is more 
 - An [inspector](/en/docs/deck/columns#columns-for-developers) that shows traffic with the server as it is
 - Plugins, themes and widgets installed from the [store](/en/docs/guide/store)
 - AiScript, which turns code you write into commands
-- A way to keep [AI](/en/docs/guide/ai) around as a partner
+- A way to keep [AI](/en/docs/ai/guide) around as a partner
 
 You can use it as an ordinary client without any of that, but the further you go, the more it becomes your own tool.
 

@@ -44,7 +44,7 @@ NoteDeck の設定はすべてファイルとして手元にあります。UI �
 | `navbar.json5` | [ナビバー](/docs/deck/navbar)のボタン構成 |
 | `performance.json5` | 描画まわりの調整値 |
 | `postform.json5` | 投稿フォームの設定 |
-| `ai.json5` | [AI](/docs/guide/ai) の接続とモデルの選択、HEARTBEAT の設定 |
+| `ai.json5` | [AI](/docs/ai/guide) の接続とモデルの選択、HEARTBEAT の設定 |
 | `tasks.json5` | タスクカラムで実行するタスクの宣言 |
 | `permissions.json5` | プラグインや AI に許可する操作の方針。壊れていると、すべての行を読み取りのみとして起動する |
 | `connections.json` | 外部サービスへの接続の定義（URL と認証方式。キー本体と同意は `state/` 側） |
@@ -88,7 +88,7 @@ NoteDeck の設定はすべてファイルとして手元にあります。UI �
 | `deck/<プロファイル id>.json5` | ポップアウトしたウィンドウの配置と、カラムの入力途中の内容（検索語など） |
 | `connections-meta.json` | 接続ごとの同意（AI / 外部アプリに見せる）、鍵が入っているか、最後に使った時刻 |
 | `permissions-meta.json5` | 「今後確認しない」の記憶と、前回起動時の権限の写し（外から広がっていたら起動時に知らせる） |
-| `client.json5` | この PC だけの構成（[AI の別プロセス](/docs/notemaid)の繋ぎ方） |
+| `client.json5` | この PC だけの構成（[AI の別プロセス](/docs/ai/resident)の繋ぎ方） |
 | `tutorial.json5` | チュートリアルの達成記録と実績 |
 | `theme-dropins.json5` | `themes/` に手で置いたテーマの取り込み記録 |
 | `history/` | 設定ファイルの編集前の内容（履歴ウィンドウが読む） |

@@ -1,5 +1,5 @@
 ---
-sourceHash: 9bb3a7cf397f
+sourceHash: cbcffe9e6b1e
 ---
 
 # First-run setup
@@ -41,7 +41,7 @@ From here on you are outside the first-run tutorial. To use the AI features, reg
 2. Under **Agent** (エージェント) in the settings menu, choose the connection you registered as the AI provider
 3. Open an AI column from "More" (もっと) in the navbar (you can also put an AI button on the navbar)
 
-API keys are stored in the OS keychain and never written into settings files. For details, see [Using AI](/en/docs/guide/ai).
+API keys are stored in the OS keychain and never written into settings files. For details, see [Using AI](/en/docs/ai/guide).
 
 ## Redo the tutorial
 

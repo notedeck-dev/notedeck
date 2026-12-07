@@ -1,5 +1,5 @@
 ---
-sourceHash: 93e3585533f0
+sourceHash: 83d48a0bf53b
 ---
 
 # NoteDeck이란
@@ -36,7 +36,7 @@ NoteDeck은 서버를 갖지 않는 "클라이언트"입니다. 계정은 misske
 - 계정을 만들지 않고 써 보고 싶다 → [로그인 없이 써 보기](/ko/docs/guest)
 - 화면을 구성하는 방법을 알고 싶다 → [칼럼과 창](/ko/docs/deck/columns)
 - 마우스 없이 조작하고 싶다 → [키보드 조작](/ko/docs/guide/keyboard)
-- AI를 연결하고 싶다, 별도 프로세스의 구조를 알고 싶다 → [AI와 함께 쓰기](/ko/docs/guide/ai) / [AI 상주시키기](/ko/docs/notemaid)
+- AI를 연결하고 싶다, 별도 프로세스의 구조를 알고 싶다 → [AI와 함께 쓰기](/ko/docs/ai/guide) / [AI 상주시키기](/ko/docs/ai/resident)
 - 설정 파일을 직접 고치고 싶다 → [설정 파일](/ko/docs/config/files)
 
 ## "IDE"라고 부르는 이유
@@ -46,7 +46,7 @@ NoteDeck은 스스로를 Integrated Deck Environment (통합 덱 환경)라고 �
 - 서버와 주고받는 내용을 그대로 들여다보는 [인스펙터](/ko/docs/deck/columns#개발자용-칼럼)
 - [스토어](/ko/docs/guide/store)에서 설치하는 플러그인, 테마, 위젯
 - 직접 쓴 처리를 명령으로 추가할 수 있는 AiScript
-- [AI](/ko/docs/guide/ai)를 파트너로 상주시키는 구조
+- [AI](/ko/docs/ai/guide)를 파트너로 상주시키는 구조
 
 쓰지 않아도 평범한 클라이언트로 충분히 쓸 수 있지만, 깊이 들어갈수록 나만의 도구가 됩니다.
 

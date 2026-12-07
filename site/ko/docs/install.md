@@ -1,5 +1,5 @@
 ---
-sourceHash: 5f1b53df7e7a
+sourceHash: d8d079ea7feb
 ---
 
 # 설치
@@ -13,7 +13,7 @@ OS별 설치 프로그램은 [GitHub Releases](https://github.com/notedeck-dev/n
 | Linux | `.deb` / `.AppImage` / `.tar.gz` (앱 본체 + notemaid + systemd user unit) |
 | Android | `.apk` (CPU별로 `arm64` / `armv7` / `x86_64` 3종. 실제 기기는 대부분 `arm64`) |
 
-같은 Release에 AI 별도 프로세스 [notemaid](/ko/docs/notemaid)와 CLI인 notecli의 standalone 바이너리도 있습니다 (둘 다 Linux와 Apple Silicon macOS용. notecli는 Windows용도 있습니다). 앱에는 notemaid가 함께 들어 있으므로 평소에는 필요 없습니다.
+같은 Release에 AI 별도 프로세스 [notemaid](/ko/docs/ai/resident)와 CLI인 notecli의 standalone 바이너리도 있습니다 (둘 다 Linux와 Apple Silicon macOS용. notecli는 Windows용도 있습니다). 앱에는 notemaid가 함께 들어 있으므로 평소에는 필요 없습니다.
 
 ## 패키지 관리자
 
@@ -45,7 +45,7 @@ Windows는 [Microsoft Store](https://apps.microsoft.com/detail/9NMFMMFNF7RT)에�
 
 설치 프로그램 버전과 같은 앱이지만, 다음 점이 다릅니다.
 
-- **상주와 자동 시작은 아직 없습니다.** "앱을 종료해도 계속" ([notemaid 상주](/ko/docs/notemaid#상주시키기))와 로그인 시 자동 시작은 쓸 수 없습니다
+- **상주와 자동 시작은 아직 없습니다.** "앱을 종료해도 계속" ([notemaid 상주](/ko/docs/ai/resident#상주시키기))와 로그인 시 자동 시작은 쓸 수 없습니다
 - **데이터는 설치 프로그램 버전과 따로입니다.** Store 버전은 패키지 전용 위치에 저장하며, 제거하면 지워집니다 (OS의 자격 증명 관리자에 넣은 토큰은 남습니다). 자세한 내용은 [개인정보 처리방침](https://github.com/notedeck-dev/notedeck/blob/main/PRIVACY.en.md)(영문)에 있습니다
 - **설치 프로그램 버전과 함께 쓸 수 없습니다.** 둘 다 설치해도 동시에 실행되지 않고, 먼저 실행 중인 쪽이 앞으로 나옵니다
 
@@ -86,4 +86,4 @@ Android 버전에는 자동 업데이트 기능이 없습니다. [Obtainium](#�
 
 앱을 삭제해도 설정 파일과 노트 캐시는 OS의 애플리케이션 데이터 영역에 남습니다. 완전히 지우려면 [설정 폴더](/ko/docs/config/files#설정은-어디에-있나)와 그 상위의 앱 데이터 폴더 (노트 캐시 `notecli.db`와 로그가 있습니다)를 삭제하세요. OS 키체인에 넣은 토큰은 별도로 남습니다.
 
-[notemaid를 상주](/ko/docs/notemaid#상주시키기)시켰다면 먼저 토글을 끄면 (또는 `notemaid service uninstall`) 사라진 바이너리를 가리키는 로그인 시 작업이 남지 않습니다.
+[notemaid를 상주](/ko/docs/ai/resident#상주시키기)시켰다면 먼저 토글을 끄면 (또는 `notemaid service uninstall`) 사라진 바이너리를 가리키는 로그인 시 작업이 남지 않습니다.

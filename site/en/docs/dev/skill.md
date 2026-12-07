@@ -1,14 +1,14 @@
 ---
-sourceHash: b43ea0278cf4
+sourceHash: cebc243482fb
 ---
 
 # Skills
 
 A skill is a Markdown instruction sheet that shapes how the AI behaves. Write down its role and tone, which data to look at and how, and what format to answer in, and the AI follows it every time.
 
-Skills are something the AI **reads**, separate from the features the AI can **execute**. Executable features (operations like applying a theme or adding a column) are called capabilities, and only those you allow in the [permission settings](/en/docs/guide/ai#permissions) can be used. No matter what a skill says, operations you have not allowed are not executed.
+Skills are something the AI **reads**, separate from the features the AI can **execute**. Executable features (operations like applying a theme or adding a column) are called capabilities, and only those you allow in the [permission settings](/en/docs/ai/guide#permissions) can be used. No matter what a skill says, operations you have not allowed are not executed.
 
-Separately from skills, the AI has a [personality and memory](/en/docs/guide/ai#personality-and-memory) (a core that stays the same when you switch skills). What a skill dresses up is the tone and role (the character) on top of it.
+Separately from skills, the AI has a [personality and memory](/en/docs/ai/guide#personality-and-memory) (a core that stays the same when you switch skills). What a skill dresses up is the tone and role (the character) on top of it.
 
 ## Minimal example
 
@@ -59,7 +59,7 @@ For `mode: trigger`, list the words in `triggers`. Matching is a case-insensitiv
 
 ## Skills that run periodically
 
-Skills with `mode: heartbeat` run periodically while HEARTBEAT is turned on in the Agent settings (off by default). Basically they run while the app is open; make it [resident](/en/docs/notemaid#making-it-resident) and they keep going after you quit the app. They also run once when the machine wakes from sleep.
+Skills with `mode: heartbeat` run periodically while HEARTBEAT is turned on in the Agent settings (off by default). Basically they run while the app is open; make it [resident](/en/docs/ai/resident#making-it-resident) and they keep going after you quit the app. They also run once when the machine wakes from sleep.
 
 List "what to watch" (cheap, read-only capabilities such as the notification list) in `cheapCheckCapabilities` in the frontmatter, and the AI call itself is skipped while nothing has changed since last time. Without that declaration, the AI is called — and billed — every time, even when nothing changed. Even when skips keep happening, it always runs at a fixed interval.
 

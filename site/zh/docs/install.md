@@ -1,5 +1,5 @@
 ---
-sourceHash: 5f1b53df7e7a
+sourceHash: d8d079ea7feb
 ---
 
 # 安装
@@ -13,7 +13,7 @@ sourceHash: 5f1b53df7e7a
 | Linux | `.deb` / `.AppImage` / `.tar.gz`（应用本体 + notemaid + systemd user unit） |
 | Android | `.apk`（按 CPU 分为 `arm64` / `armv7` / `x86_64` 3 种。绝大多数真机是 `arm64`） |
 
-同一个 Release 中还有 AI 的独立进程 [notemaid](/zh/docs/notemaid) 和 CLI notecli 的独立二进制文件（两者都面向 Linux 和 Apple Silicon 的 macOS，notecli 还提供 Windows 版）。应用已内置 notemaid，平时不需要它们。
+同一个 Release 中还有 AI 的独立进程 [notemaid](/zh/docs/ai/resident) 和 CLI notecli 的独立二进制文件（两者都面向 Linux 和 Apple Silicon 的 macOS，notecli 还提供 Windows 版）。应用已内置 notemaid，平时不需要它们。
 
 ## 包管理器
 
@@ -45,7 +45,7 @@ Windows 也可以从 [Microsoft Store](https://apps.microsoft.com/detail/9NMFMMF
 
 它与安装程序版是同一个应用，但有以下不同：
 
-- **暂时没有常驻和开机自启。** “退出应用后继续运行”（[notemaid 常驻](/zh/docs/notemaid#设为常驻)）和登录时自动启动无法使用
+- **暂时没有常驻和开机自启。** “退出应用后继续运行”（[notemaid 常驻](/zh/docs/ai/resident#设为常驻)）和登录时自动启动无法使用
 - **数据与安装程序版分开。** Store 版保存在软件包专用的位置，卸载后会被删除（存入操作系统凭据管理器的令牌会保留）。详情见[隐私政策](https://github.com/notedeck-dev/notedeck/blob/main/PRIVACY.en.md)（英文）
 - **不能与安装程序版同时使用。** 即使两个都安装了也不会同时运行，先运行的那个会显示到前台
 
@@ -86,4 +86,4 @@ Android 版没有自动更新功能。使用 [Obtainium](#移动端) 可以接�
 
 即使删除了应用，设置文件和帖子缓存仍会保留在操作系统的应用数据目录中。如果想彻底清除，请删除[设置文件夹](/zh/docs/config/files#设置在哪里)及其上一级的应用数据文件夹（里面有帖子缓存 `notecli.db` 和日志）。存入操作系统钥匙串的令牌会另外保留。
 
-如果曾[让 notemaid 常驻](/zh/docs/notemaid#设为常驻)，请先关闭该开关（或执行 `notemaid service uninstall`），这样就不会留下指向已删除二进制文件的登录时任务。
+如果曾[让 notemaid 常驻](/zh/docs/ai/resident#设为常驻)，请先关闭该开关（或执行 `notemaid service uninstall`），这样就不会留下指向已删除二进制文件的登录时任务。

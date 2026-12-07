@@ -1,5 +1,5 @@
 ---
-sourceHash: 9e7e04168016
+sourceHash: 2704c066d958
 ---
 
 # 다른 앱에서 쓰기 (브라우저 / Raycast / Stream Deck / Obsidian)
@@ -33,7 +33,7 @@ sourceHash: 9e7e04168016
 **토큰이 필요 없는 조작** — 게시 폼 열기, 프로파일 전환, 칼럼을 앞으로 가져오기 같은 화면 조작은 `notedeck://` 링크로 합니다. 토큰도 권한도 확인도 필요 없습니다. 링크를 여는 것은 본인이기 때문입니다. 링크로 할 수 있는 일은 [링크로 열기](/ko/docs/guide/links)에 있습니다.
 
 ::: tip 보안 경계가 아닙니다
-토큰의 권한은 얌전한 연동의 사고를 막고 누가 무엇을 했는지 구분하기 위한 것입니다. 같은 OS 사용자로 동작하는 프로그램은 NoteDeck 본체와 같은 것에 닿을 수 있습니다. 자세한 내용은 [AI와 함께 쓰기](/ko/docs/guide/ai#외부-ai-에이전트에서-쓰기-mcp)의 같은 주의를 참고하세요.
+토큰의 권한은 얌전한 연동의 사고를 막고 누가 무엇을 했는지 구분하기 위한 것입니다. 같은 OS 사용자로 동작하는 프로그램은 NoteDeck 본체와 같은 것에 닿을 수 있습니다. 자세한 내용은 [AI와 함께 쓰기](/ko/docs/ai/guide#외부-ai-에이전트에서-쓰기-mcp)의 같은 주의를 참고하세요.
 :::
 
 어느 연동이든 NoteDeck이 같은 기기에서 실행 중인 동안만 동작합니다. 개발판 NoteDeck(`pnpm tauri:dev`)은 API 포트가 다르므로 연동 쪽 설정에서 API URL을 바꿉니다.
@@ -110,6 +110,6 @@ Clip a note by URL이 받는 것은 NoteDeck에 로그인한 서버의 노트 UR
 
 - API 목록은 [개발자 모드](/ko/docs/#개발자-모드)의 「API 문서」 칼럼에서 볼 수 있습니다. capability는 `POST /api/capabilities/<id>/execute`로 부르고, `GET /api/capabilities`에 모든 capability와 그 인자·권한의 선언이 있습니다
 - 새 노트와 알림을 바로 받으려면 `GET /api/events`의 Server-Sent Events를 구독합니다
-- 호출하는 쪽이 AI 에이전트라면 같은 토큰으로 [MCP](/ko/docs/guide/ai#외부-ai-에이전트에서-쓰기-mcp)에 연결하는 편이 빠릅니다
+- 호출하는 쪽이 AI 에이전트라면 같은 토큰으로 [MCP](/ko/docs/ai/guide#외부-ai-에이전트에서-쓰기-mcp)에 연결하는 편이 빠릅니다
 
 연동을 만들었다면 issue로 알려 주세요. 이 페이지에 올리겠습니다.

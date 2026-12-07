@@ -15,10 +15,6 @@ const JA_SIDEBAR: DefaultTheme.Sidebar = {
       items: [
         { text: 'NoteDeck とは', link: '/docs/' },
         { text: 'インストール', link: '/docs/install' },
-        { text: 'Code signing policy', link: '/docs/code-signing-policy' },
-        { text: 'プライバシーポリシー', link: '/docs/privacy' },
-        { text: 'AI アシスタント', link: '/docs/assistant' },
-        { text: 'AI を常駐させる', link: '/docs/notemaid' },
         { text: '最初のセットアップ', link: '/docs/first-run' },
         { text: 'ログインせずに試す', link: '/docs/guest' },
         { text: '対応サーバー', link: '/docs/forks' },
@@ -41,12 +37,26 @@ const JA_SIDEBAR: DefaultTheme.Sidebar = {
         { text: 'ノートを探す', link: '/docs/guide/search' },
         { text: '見た目を変える', link: '/docs/guide/appearance' },
         { text: 'ストアで拡張する', link: '/docs/guide/store' },
-        { text: 'AI と使う', link: '/docs/guide/ai' },
-        { text: '環境を育てる', link: '/docs/guide/grow' },
         { text: 'リンクで開く', link: '/docs/guide/links' },
-        { text: '他のアプリから使う', link: '/docs/guide/integrations' },
-        { text: 'CLI として使う', link: '/docs/guide/cli' },
         { text: '通知を受け取る', link: '/docs/guide/notifications' },
+      ],
+    },
+    {
+      text: 'AI',
+      collapsed: false,
+      items: [
+        { text: 'AI アシスタント', link: '/docs/ai/' },
+        { text: 'AI と使う', link: '/docs/ai/guide' },
+        { text: '環境を育てる', link: '/docs/ai/grow' },
+        { text: 'AI を常駐させる', link: '/docs/ai/resident' },
+      ],
+    },
+    {
+      text: '外から使う',
+      collapsed: false,
+      items: [
+        { text: '他のアプリから使う', link: '/docs/connect/apps' },
+        { text: 'CLI として使う', link: '/docs/connect/cli' },
       ],
     },
     {
@@ -75,6 +85,14 @@ const JA_SIDEBAR: DefaultTheme.Sidebar = {
       collapsed: false,
       items: [{ text: 'トラブルシューティング', link: '/docs/troubleshooting' }],
     },
+    {
+      text: '方針',
+      collapsed: false,
+      items: [
+        { text: 'プライバシーポリシー', link: '/docs/privacy' },
+        { text: 'Code signing policy', link: '/docs/code-signing-policy' },
+      ],
+    },
   ],
 }
 
@@ -89,10 +107,6 @@ const EN_SIDEBAR: DefaultTheme.Sidebar = {
       items: [
         { text: 'What is NoteDeck', link: '/en/docs/' },
         { text: 'Installation', link: '/en/docs/install' },
-        { text: 'Code signing policy', link: '/en/docs/code-signing-policy' },
-        { text: 'Privacy policy', link: '/en/docs/privacy' },
-        { text: 'The AI assistant', link: '/en/docs/assistant' },
-        { text: 'Making the AI resident', link: '/en/docs/notemaid' },
         { text: 'First-run setup', link: '/en/docs/first-run' },
         { text: 'Try without logging in', link: '/en/docs/guest' },
         { text: 'Supported servers', link: '/en/docs/forks' },
@@ -115,12 +129,26 @@ const EN_SIDEBAR: DefaultTheme.Sidebar = {
         { text: 'Finding notes', link: '/en/docs/guide/search' },
         { text: 'Appearance', link: '/en/docs/guide/appearance' },
         { text: 'Extending from the store', link: '/en/docs/guide/store' },
-        { text: 'Using AI', link: '/en/docs/guide/ai' },
-        { text: 'Growing your environment', link: '/en/docs/guide/grow' },
         { text: 'Opening from links', link: '/en/docs/guide/links' },
-        { text: 'Using from other apps', link: '/en/docs/guide/integrations' },
-        { text: 'Using as a CLI', link: '/en/docs/guide/cli' },
         { text: 'Receiving notifications', link: '/en/docs/guide/notifications' },
+      ],
+    },
+    {
+      text: 'AI',
+      collapsed: false,
+      items: [
+        { text: 'The AI assistant', link: '/en/docs/ai/' },
+        { text: 'Using AI', link: '/en/docs/ai/guide' },
+        { text: 'Growing your environment', link: '/en/docs/ai/grow' },
+        { text: 'Making the AI resident', link: '/en/docs/ai/resident' },
+      ],
+    },
+    {
+      text: 'Use from outside',
+      collapsed: false,
+      items: [
+        { text: 'Using from other apps', link: '/en/docs/connect/apps' },
+        { text: 'Using as a CLI', link: '/en/docs/connect/cli' },
       ],
     },
     {
@@ -149,6 +177,14 @@ const EN_SIDEBAR: DefaultTheme.Sidebar = {
       collapsed: false,
       items: [{ text: 'Troubleshooting', link: '/en/docs/troubleshooting' }],
     },
+    {
+      text: 'Policies',
+      collapsed: false,
+      items: [
+        { text: 'Privacy policy', link: '/en/docs/privacy' },
+        { text: 'Code signing policy', link: '/en/docs/code-signing-policy' },
+      ],
+    },
   ],
 }
 
@@ -160,8 +196,6 @@ const ZH_SIDEBAR: DefaultTheme.Sidebar = {
       items: [
         { text: 'NoteDeck 是什么', link: '/zh/docs/' },
         { text: '安装', link: '/zh/docs/install' },
-        { text: 'AI 助手', link: '/zh/docs/assistant' },
-        { text: '让 AI 常驻', link: '/zh/docs/notemaid' },
         { text: '首次设置', link: '/zh/docs/first-run' },
         { text: '不登录试用', link: '/zh/docs/guest' },
       ],
@@ -183,10 +217,24 @@ const ZH_SIDEBAR: DefaultTheme.Sidebar = {
         { text: '查找帖子', link: '/zh/docs/guide/search' },
         { text: '更改外观', link: '/zh/docs/guide/appearance' },
         { text: '用商店扩展', link: '/zh/docs/guide/store' },
-        { text: '与 AI 一起使用', link: '/zh/docs/guide/ai' },
-        { text: '培养你的环境', link: '/zh/docs/guide/grow' },
         { text: '通过链接打开', link: '/zh/docs/guide/links' },
-        { text: '从其他应用使用', link: '/zh/docs/guide/integrations' },
+      ],
+    },
+    {
+      text: 'AI',
+      collapsed: false,
+      items: [
+        { text: 'AI 助手', link: '/zh/docs/ai/' },
+        { text: '与 AI 一起使用', link: '/zh/docs/ai/guide' },
+        { text: '培养你的环境', link: '/zh/docs/ai/grow' },
+        { text: '让 AI 常驻', link: '/zh/docs/ai/resident' },
+      ],
+    },
+    {
+      text: '从外部使用',
+      collapsed: false,
+      items: [
+        { text: '从其他应用使用', link: '/zh/docs/connect/apps' },
       ],
     },
     {
@@ -228,8 +276,6 @@ const KO_SIDEBAR: DefaultTheme.Sidebar = {
       items: [
         { text: 'NoteDeck이란', link: '/ko/docs/' },
         { text: '설치', link: '/ko/docs/install' },
-        { text: 'AI 어시스턴트', link: '/ko/docs/assistant' },
-        { text: 'AI 상주시키기', link: '/ko/docs/notemaid' },
         { text: '처음 설정하기', link: '/ko/docs/first-run' },
         { text: '로그인 없이 써 보기', link: '/ko/docs/guest' },
       ],
@@ -251,10 +297,24 @@ const KO_SIDEBAR: DefaultTheme.Sidebar = {
         { text: '노트 찾기', link: '/ko/docs/guide/search' },
         { text: '외관 바꾸기', link: '/ko/docs/guide/appearance' },
         { text: '스토어로 확장하기', link: '/ko/docs/guide/store' },
-        { text: 'AI와 함께 쓰기', link: '/ko/docs/guide/ai' },
-        { text: '환경 키우기', link: '/ko/docs/guide/grow' },
         { text: '링크로 열기', link: '/ko/docs/guide/links' },
-        { text: '다른 앱에서 쓰기', link: '/ko/docs/guide/integrations' },
+      ],
+    },
+    {
+      text: 'AI',
+      collapsed: false,
+      items: [
+        { text: 'AI 어시스턴트', link: '/ko/docs/ai/' },
+        { text: 'AI와 함께 쓰기', link: '/ko/docs/ai/guide' },
+        { text: '환경 키우기', link: '/ko/docs/ai/grow' },
+        { text: 'AI 상주시키기', link: '/ko/docs/ai/resident' },
+      ],
+    },
+    {
+      text: '바깥에서 쓰기',
+      collapsed: false,
+      items: [
+        { text: '다른 앱에서 쓰기', link: '/ko/docs/connect/apps' },
       ],
     },
     {

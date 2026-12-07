@@ -1,5 +1,5 @@
 ---
-sourceHash: 93e3585533f0
+sourceHash: 83d48a0bf53b
 ---
 
 # NoteDeck 是什么
@@ -36,7 +36,7 @@ NoteDeck 是一个不自带服务器的“客户端”。账户要在 misskey.io
 - 想不注册账户先试试 → [不登录试用](/zh/docs/guest)
 - 想了解如何搭建界面 → [列与窗口](/zh/docs/deck/columns)
 - 想不用鼠标操作 → [键盘操作](/zh/docs/guide/keyboard)
-- 想接入 AI，或想了解独立进程的机制 → [与 AI 一起使用](/zh/docs/guide/ai) / [让 AI 常驻](/zh/docs/notemaid)
+- 想接入 AI，或想了解独立进程的机制 → [与 AI 一起使用](/zh/docs/ai/guide) / [让 AI 常驻](/zh/docs/ai/resident)
 - 想直接修改设置文件 → [设置文件](/zh/docs/config/files)
 
 ## 为什么叫它“IDE”
@@ -46,7 +46,7 @@ NoteDeck 自称 Integrated Deck Environment（集成 Deck 环境）。正如编�
 - 原样查看与服务器之间通信的[检查器](/zh/docs/deck/columns#面向开发者的列)
 - 从[商店](/zh/docs/guide/store)安装的插件、主题和小工具
 - 能把自己写的处理变成命令的 AiScript
-- 让 [AI](/zh/docs/guide/ai) 作为搭档常驻的机制
+- 让 [AI](/zh/docs/ai/guide) 作为搭档常驻的机制
 
 即使不用这些，它也是一个完整的普通客户端；但越深入，它就越成为你自己的工具。
 

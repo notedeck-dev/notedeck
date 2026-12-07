@@ -28,7 +28,7 @@ NoteDeck の画面は、この 3 つを覚えれば読み解けます。
 - アカウントを作らずに試したい → [ログインせずに試す](/docs/guest)
 - 画面の組み方を知りたい → [カラムとウィンドウ](/docs/deck/columns)
 - マウスを使わず操作したい → [キーボード操作](/docs/guide/keyboard)
-- AI を繋ぎたい、別プロセスの仕組みを知りたい → [AI と使う](/docs/guide/ai) / [AI を常駐させる](/docs/notemaid)
+- AI を繋ぎたい、別プロセスの仕組みを知りたい → [AI と使う](/docs/ai/guide) / [AI を常駐させる](/docs/ai/resident)
 - 設定ファイルを直接いじりたい → [設定ファイル](/docs/config/files)
 
 ## 「IDE」と呼んでいる理由
@@ -38,7 +38,7 @@ NoteDeck は自らを Integrated Deck Environment（統合デッキ環境）と�
 - サーバーとのやり取りをそのまま覗く[インスペクタ](/docs/deck/columns#開発者向けのカラム)
 - [ストア](/docs/guide/store)から入れるプラグイン・テーマ・ウィジェット
 - 自分で書いた処理をコマンドとして生やせる AiScript
-- [AI](/docs/guide/ai) を相棒として常駐させる仕組み
+- [AI](/docs/ai/guide) を相棒として常駐させる仕組み
 
 使わなくても普通のクライアントとして成立しますが、踏み込むほど自分の道具になります。
 
