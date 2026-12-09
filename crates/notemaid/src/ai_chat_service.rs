@@ -641,9 +641,9 @@ pub async fn start_stream(
     // 作業ディレクトリは呼び出しごとに別の空の場所にして、終わったら (中断でも) 消す。
     // 使い回すと、事前に許可された書込が打ち切りより先に済んだとき、次の呼び出しがそれを読める
     let single_shot_dir = harness.as_ref().map(|_| {
-        RemoveDirOnDrop(
-            crate::acp::single_shot_workspace(app_dir).join(uuid::Uuid::new_v4().to_string()),
-        )
+        let parent = crate::acp::single_shot_workspace(app_dir);
+        remove_stale_dirs(&parent, STALE_SINGLE_SHOT_DIR);
+        RemoveDirOnDrop(parent.join(uuid::Uuid::new_v4().to_string()))
     });
     let provider: Arc<dyn crate::ai_turn::ProviderRound> = match harness {
         Some(info) => Arc::new(crate::acp::AcpProvider {
@@ -692,6 +692,27 @@ struct RemoveDirOnDrop(std::path::PathBuf);
 impl Drop for RemoveDirOnDrop {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// これより古い 1 往復の作業ディレクトリは持ち主がいない (CLI の 1 ターンの上限は 30 分)
+const STALE_SINGLE_SHOT_DIR: Duration = Duration::from_secs(60 * 60);
+
+/// 異常終了で消し損ねた作業ディレクトリを片付ける。並列の呼び出しが使っている最中の
+/// ものを消さないよう、古いものだけ
+fn remove_stale_dirs(parent: &Path, older_than: Duration) {
+    let Ok(entries) = std::fs::read_dir(parent) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let age = entry
+            .metadata()
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.elapsed().ok());
+        if age.is_some_and(|a| a >= older_than) {
+            let _ = std::fs::remove_dir_all(entry.path());
+        }
     }
 }
 
@@ -1843,6 +1864,20 @@ mod tests {
             req.affinity,
             Some(ConversationKey::Stream("stream-x".into()))
         );
+    }
+
+    #[test]
+    fn stale_single_shot_dirs_are_removed_and_fresh_ones_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let left = dir.path().join("left-by-a-crash");
+        std::fs::create_dir_all(left.join("sub")).unwrap();
+        // 使用中 (新しい) のものは残す
+        remove_stale_dirs(dir.path(), Duration::from_secs(3600));
+        assert!(left.is_dir());
+        remove_stale_dirs(dir.path(), Duration::ZERO);
+        assert!(!left.exists());
+        // 親が無くても落ちない
+        remove_stale_dirs(&dir.path().join("missing"), Duration::ZERO);
     }
 
     #[tokio::test]

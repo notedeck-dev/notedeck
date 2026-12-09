@@ -1689,6 +1689,18 @@ read l
             eprintln!("skip: claude-code is not available");
             return;
         };
+        // 先に動いている同種の CLI (AI カラムのものなど) は数えない
+        let running = |pids: &str| -> std::collections::HashSet<String> {
+            pids.split_whitespace().map(str::to_string).collect()
+        };
+        let pgrep = || {
+            let out = std::process::Command::new("pgrep")
+                .args(["-f", "claude-agent-ac[p]"])
+                .output()
+                .unwrap();
+            String::from_utf8_lossy(&out.stdout).to_string()
+        };
+        let before = running(&pgrep());
         let dir = tempfile::tempdir().unwrap();
         let provider = AcpProvider {
             harness: h,
@@ -1704,11 +1716,9 @@ read l
         drop(provider);
         // npx の先の node は、stdin が閉じたのを見て自分で終わる (kill が届くのは npx まで)
         let left = || {
-            let out = std::process::Command::new("pgrep")
-                .args(["-f", "claude-agent-ac[p]"])
-                .output()
-                .unwrap();
-            String::from_utf8_lossy(&out.stdout).trim().to_string()
+            let mut pids: Vec<String> = running(&pgrep()).difference(&before).cloned().collect();
+            pids.sort();
+            pids.join(" ")
         };
         let dropped = std::time::Instant::now();
         while !left().is_empty() && dropped.elapsed() < Duration::from_secs(30) {
