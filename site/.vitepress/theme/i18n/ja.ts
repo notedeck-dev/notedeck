@@ -11,6 +11,7 @@ const ja = {
     menu: 'メニュー',
     colorMode: 'カラーモード切り替え',
     language: '言語',
+    top: 'ページの先頭へ',
   },
   release: {
     latest: '最新リリースを見る',

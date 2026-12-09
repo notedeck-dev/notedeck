@@ -2,6 +2,7 @@
 import DefaultTheme from 'vitepress/theme'
 import HubFooter from './components/HubFooter.vue'
 import HubNav from './components/HubNav.vue'
+import ScrollTop from './components/ScrollTop.vue'
 
 const { Layout: DefaultLayout } = DefaultTheme
 </script>
@@ -15,6 +16,7 @@ const { Layout: DefaultLayout } = DefaultTheme
     </template>
     <template #layout-bottom>
       <HubFooter />
+      <ScrollTop />
     </template>
   </DefaultLayout>
 </template>

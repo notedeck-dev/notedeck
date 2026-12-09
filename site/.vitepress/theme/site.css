@@ -16,7 +16,8 @@ html {
 
 /* sticky nav ぶんだけアンカー着地をずらす。nav 実高と同じ変数を使う */
 html {
-  scroll-padding-top: var(--nav-height);
+  scroll-padding-top: calc(var(--nav-height) + var(--space-md));
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -61,9 +62,37 @@ body {
   padding-top: 0 !important;
 }
 
+/* ===== ドキュメントは読み物の面にする (Hub の docs レイアウト: 白 / neutral-950) ===== */
+.Layout:not(.landing-page) {
+  --vp-c-bg: #fff;
+  --vp-sidebar-bg-color: #fff;
+  --vp-code-block-bg: #eff1f5;
+  background: var(--vp-c-bg);
+}
+html.dark .Layout:not(.landing-page) {
+  --vp-c-bg: #0a0a0a;
+  --vp-sidebar-bg-color: #0a0a0a;
+  --vp-code-block-bg: #282c34;
+}
+
 /* 960px 未満で出る VitePress のサブバー (サイドバーを開く / このページの内容) は
  * top: 0 で貼り付くので、自前ナビの下へずらす */
 .VPLocalNav { top: var(--nav-height) !important; }
+
+/* ===== トップへ戻る (Hub の scrollToTopButton 相当) ===== */
+.scroll-top {
+  position: fixed; right: 32px; bottom: 32px; z-index: var(--z-dropdown);
+  display: grid; place-content: center;
+  width: 50px; height: 50px;
+  border: none; border-radius: var(--radius-pill);
+  background: var(--chip); color: var(--chip-ink);
+  cursor: pointer;
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.scroll-top.shown { opacity: 0.75; pointer-events: auto; }
+.scroll-top.shown:hover { opacity: 1; }
+@media (max-width: 800px) { .scroll-top { right: 16px; bottom: 16px; } }
 
 /* ===== ページ遷移のプログレスバー (Hub の nprogress 相当) ===== */
 .route-progress {

@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: d8f5109d47fa
+// sourceHash: 7d34210255c2
 
 import type { Messages } from './ja'
 
@@ -12,6 +12,7 @@ const ko: Messages = {
     menu: '메뉴',
     colorMode: '색상 모드 전환',
     language: '언어',
+    top: '맨 위로',
   },
   release: {
     latest: '최신 릴리스 보기',
