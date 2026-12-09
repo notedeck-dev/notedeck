@@ -91,14 +91,14 @@ pub static CAPABILITIES: &[CapabilityDecl] = &[
             ParamDecl {
                 name: "model",
                 ty: ParamType::String,
-                description: "モデル override (省略時は現在の AI 設定を使う)",
+                description: "モデル override (省略時は現在の AI 設定を使う)。手元の CLI の接続では使われない (CLI 側が決める)",
                 optional: true,
                 enum_values: None,
             },
             ParamDecl {
                 name: "maxTokens",
                 ty: ParamType::Number,
-                description: "最大トークン数 (省略時はプロバイダのデフォルト)",
+                description: "最大トークン数 (省略時はプロバイダのデフォルト)。手元の CLI の接続では使われない",
                 optional: true,
                 enum_values: None,
             },
