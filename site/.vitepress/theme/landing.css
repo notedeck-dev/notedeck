@@ -409,7 +409,7 @@
 }
 .keyfeature-icon { display: block; width: 50px; height: 50px; margin: 0 auto; }
 .keyfeature h3 {
-  font-size: var(--text-lg);
+  font-size: 1.2rem; /* Hub 120% */
   font-weight: 700;
   margin: 10px 0;
 }
@@ -457,7 +457,7 @@
   margin-bottom: var(--space-md);
 }
 .get-started-title h2 {
-  font-size: var(--text-xl);
+  font-size: 1.2rem; /* Hub 120% */
   font-weight: 700;
   min-width: 0; overflow-wrap: anywhere;
 }
@@ -573,6 +573,18 @@
   user-select: none;
 }
 .intro-slide img { display: block; height: 100%; width: auto; }
+.intro-nav {
+  position: absolute; top: 50%; translate: 0 -50%;
+  display: grid; place-content: center;
+  width: 40px; height: 40px;
+  border: none; border-radius: var(--radius-pill);
+  background: var(--chip); color: var(--chip-ink);
+  cursor: pointer; opacity: 0.75;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.intro-nav:hover { opacity: 1; }
+.intro-nav-prev { left: var(--space-xs); }
+.intro-nav-next { right: var(--space-xs); }
 /* サイトのテーマと同じテーマのアプリを見せる (隠した側は lazy なので読み込まれない) */
 html:not(.dark) .intro-shot-dark,
 html.dark .intro-shot-light { display: none; }
@@ -607,7 +619,7 @@ html.dark .intro-shot-light { display: none; }
 .use-cases { margin-top: var(--space-2lg); }
 .use-cases-title {
   text-align: center;
-  font-size: var(--text-lg);
+  font-size: 1.2rem; /* Hub 120% */
   font-weight: 700;
   margin-bottom: var(--space-2lg);
 }
@@ -644,7 +656,7 @@ html.dark .intro-shot-light { display: none; }
 @media (max-width: 900px) { .free-content { flex-direction: column; } }
 .free-main { flex: 1; min-width: 0; padding: var(--space-lg); }
 .free-title {
-  font-size: var(--text-xl);
+  font-size: 1.4rem; /* Hub 140% */
   font-weight: 700;
   line-height: var(--lh-tight);
   margin-bottom: var(--space-lg);

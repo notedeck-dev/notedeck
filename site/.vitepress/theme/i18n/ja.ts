@@ -81,7 +81,15 @@ const ja = {
     store: { title: '着せ替えと拡張', button: 'ストア' },
     dev: { title: '開発に参加する', button: 'GitHub' },
   },
+  notFound: {
+    title: 'ページが見つかりません',
+    desc: 'URL が変わったか、まだ無いページです。',
+    home: 'トップへ',
+    report: '問題を報告',
+  },
   intro: {
+    prev: '前のスクリーンショット',
+    next: '次のスクリーンショット',
     title: '実は、これ「IDE」なんです',
     descHtml:
       'NoteDeck の正体は <strong>Misskey 統合デッキ環境</strong> (Integrated Deck Environment)。タイムラインを眺めるだけの「クライアント」ではなく、複数のサーバーを束ね、流れたノートを手元に残し、拡張や AI で自分の道具に育てていくための環境です。',

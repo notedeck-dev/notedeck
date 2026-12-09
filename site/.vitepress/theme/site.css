@@ -31,7 +31,7 @@ body {
 }
 
 .landing {
-  font-size: var(--text-md);
+  font-size: 1rem; /* Hub のランディングは 16px 基準 */
   line-height: var(--lh-body);
 }
 
@@ -78,6 +78,18 @@ html.dark .Layout:not(.landing-page) {
 /* 960px 未満で出る VitePress のサブバー (サイドバーを開く / このページの内容) は
  * top: 0 で貼り付くので、自前ナビの下へずらす */
 .VPLocalNav { top: var(--nav-height) !important; }
+
+/* ===== 404 (Hub の error.vue 相当: 面カード + ボタン 2 つ) ===== */
+.not-found {
+  display: grid; place-content: center;
+  min-height: 60vh; padding: var(--space-2lg) var(--space-md);
+  text-align: center;
+}
+.not-found-card { max-width: 480px; padding: var(--space-2lg); }
+.not-found-code { font-size: 3.2rem; font-weight: 700; line-height: var(--lh-tight); width: max-content; margin: 0 auto; }
+.not-found-card h1 { font-size: var(--text-xl); font-weight: 700; margin-top: var(--space-xs); }
+.not-found-card p { margin-top: var(--space-xs); color: var(--text-sub); }
+.not-found-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-md); margin-top: var(--space-lg); }
 
 /* ===== トップへ戻る (Hub の scrollToTopButton 相当) ===== */
 .scroll-top {

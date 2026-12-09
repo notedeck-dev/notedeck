@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: 7d34210255c2
+// sourceHash: 4bb4ec1e717c
 
 import type { Messages } from './ja'
 
@@ -81,7 +81,15 @@ const zh: Messages = {
     store: { title: '换装与扩展', button: '商店' },
     dev: { title: '参与开发', button: 'GitHub' },
   },
+  notFound: {
+    title: '找不到页面',
+    desc: '网址可能已更改，或者该页面尚不存在。',
+    home: '返回首页',
+    report: '报告问题',
+  },
   intro: {
+    prev: '上一张截图',
+    next: '下一张截图',
     title: '其实，它是一个“IDE”',
     descHtml:
       'NoteDeck 的真面目是 <strong>Misskey 集成 Deck 环境</strong> (Integrated Deck Environment)。它不只是用来看时间线的“客户端”，而是把多个服务器汇聚起来、把刷过的帖子留在手边、并通过扩展和 AI 培育成专属工具的环境。',

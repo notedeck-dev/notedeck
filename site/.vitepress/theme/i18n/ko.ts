@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: 7d34210255c2
+// sourceHash: 4bb4ec1e717c
 
 import type { Messages } from './ja'
 
@@ -81,7 +81,15 @@ const ko: Messages = {
     store: { title: '꾸미기와 확장', button: '스토어' },
     dev: { title: '개발에 참여하기', button: 'GitHub' },
   },
+  notFound: {
+    title: '페이지를 찾을 수 없습니다',
+    desc: 'URL이 바뀌었거나 아직 없는 페이지입니다.',
+    home: '홈으로',
+    report: '문제 신고',
+  },
   intro: {
+    prev: '이전 스크린샷',
+    next: '다음 스크린샷',
     title: '사실 이건 "IDE"입니다',
     descHtml:
       'NoteDeck의 정체는 <strong>Misskey 통합 덱 환경</strong> (Integrated Deck Environment). 타임라인을 바라보기만 하는 "클라이언트"가 아니라, 여러 서버를 묶고, 흘러간 노트를 손안에 남기고, 확장과 AI로 나만의 도구로 키워 가는 환경입니다.',
