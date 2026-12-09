@@ -1820,6 +1820,23 @@ mod tests {
         );
     }
 
+    #[tokio::test]
+    async fn start_stream_resolves_a_cli_harness_before_looking_at_the_model() {
+        // 手元の CLI は model を持たない (空で届く)。「model is empty」にしない (#1463)
+        struct Nop;
+        impl AiChatSink for Nop {
+            fn emit(&self, _event: AiChatEvent) {}
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let mut req = opencode_request("s", None);
+        req.connection_id = "harness:no-such-cli".into();
+        req.model = String::new();
+        let err = start_stream(Arc::new(Nop), dir.path(), reqwest::Client::new(), req)
+            .await
+            .expect_err("unknown harness");
+        assert!(err.to_string().contains("unknown CLI harness"), "{err}");
+    }
+
     #[test]
     fn affinity_is_not_part_of_the_wire_format() {
         // フロント / 外部から指定できない: serialize に出ず、deserialize は無視する

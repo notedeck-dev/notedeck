@@ -223,6 +223,9 @@ impl AcpProvider {
                 return Ok((sid, false));
             }
         }
+        // 起動済みの CLI に別の作業ディレクトリのセッションを足すことがある (1 往復、#1463)
+        std::fs::create_dir_all(&self.workspace)
+            .map_err(|e| RoundError::from(format!("workspace: {e}")))?;
         let mcp = self.mcp_server().await;
         let sid = agent.new_session(&self.workspace, mcp).await.map_err(|e| {
             match e.strip_prefix(super::client::AUTH_REQUIRED_PREFIX) {
@@ -644,7 +647,11 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                             Err(_) => break Err(RoundError::from(format!(
                                 "{} sent nothing for {} seconds", self.harness.name, idle.as_secs()
                             ))),
-                            Ok(None) => break Err(RoundError::from(format!("{} went away", self.harness.name))),
+                            // 応答を返した直後に CLI が終了すると、応答は届いている
+                            Ok(None) => break match reply.try_recv() {
+                                Ok(r) => prompt_outcome(r),
+                                Err(_) => Err(RoundError::from(format!("{} went away", self.harness.name))),
+                            },
                             Ok(Some(Incoming::Update(u))) => {
                               if self.unattended && matches!(
                                   u.get("sessionUpdate").and_then(Value::as_str),
@@ -728,11 +735,7 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                     }
                     r = &mut reply => {
                         break match r {
-                            Ok(Ok(v)) => {
-                                let stop = v.get("stopReason").and_then(Value::as_str).unwrap_or("end_turn");
-                                if stop == "cancelled" { Err(RoundError::from("cancelled".to_string())) } else { Ok(()) }
-                            }
-                            Ok(Err(e)) => Err(RoundError::from(e)),
+                            Ok(r) => prompt_outcome(r),
                             Err(_) => Err(RoundError::from(format!("{} stopped answering", self.harness.name))),
                         };
                     }
@@ -743,6 +746,20 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
             agent.end_prompt(&acp_session);
             result
         })
+    }
+}
+
+/// `session/prompt` の応答をラウンドの結果にする
+fn prompt_outcome(reply: Result<Value, String>) -> Result<(), RoundError> {
+    let v = reply.map_err(RoundError::from)?;
+    let stop = v
+        .get("stopReason")
+        .and_then(Value::as_str)
+        .unwrap_or("end_turn");
+    if stop == "cancelled" {
+        Err(RoundError::from("cancelled".to_string()))
+    } else {
+        Ok(())
     }
 }
 
@@ -1571,5 +1588,57 @@ read l
             tokio::time::sleep(Duration::from_millis(20)).await;
         }
         assert!(marker.exists(), "session/cancel did not reach the CLI");
+    }
+
+    /// 偽の CLI: 本文と応答を返した直後に終了する
+    #[cfg(unix)]
+    const ANSWER_AND_EXIT_AGENT: &str = r#"
+read l; echo '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read l; echo '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1"}}'
+read l
+echo '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s1","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"bye"}}}}'
+echo '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
+"#;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_answer_survives_the_cli_exiting_right_after_it() {
+        for _ in 0..20 {
+            let dir = tempfile::tempdir().unwrap();
+            let provider = unattended_provider(ANSWER_AND_EXIT_AGENT, dir.path());
+            let (result, events) = run_once(&provider).await;
+            result.expect("the reply arrived before the exit");
+            assert!(events.iter().any(|e| e.text.as_deref() == Some("bye")));
+        }
+    }
+
+    /// 偽の CLI: 何度でもセッションを作り、prompt にはすぐ応答する
+    #[cfg(unix)]
+    const MANY_SESSIONS_AGENT: &str = r#"
+n=0
+while read l; do
+  id=$(printf %s "$l" | sed 's/.*"id":\([0-9]*\).*/\1/')
+  case "$l" in
+    *'"initialize"'*) echo '{"jsonrpc":"2.0","id":'$id',"result":{"protocolVersion":1}}' ;;
+    *'"session/new"'*) n=$((n+1)); echo '{"jsonrpc":"2.0","id":'$id',"result":{"sessionId":"s'$n'"}}' ;;
+    *'"session/prompt"'*) echo '{"jsonrpc":"2.0","id":'$id',"result":{"stopReason":"end_turn"}}' ;;
+  esac
+done
+"#;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_session_on_a_running_agent_still_gets_its_own_workspace_created() {
+        // チャットが先に CLI を起動していても、1 往復用の作業ディレクトリは無ければ作る
+        let dir = tempfile::tempdir().unwrap();
+        let first = unattended_provider(MANY_SESSIONS_AGENT, &dir.path().join("chat"));
+        run_once(&first).await.0.expect("first round");
+        let workspace = dir.path().join("single-shot");
+        let second = AcpProvider {
+            registry: first.registry.clone(),
+            ..unattended_provider(MANY_SESSIONS_AGENT, &workspace)
+        };
+        run_once(&second).await.0.expect("second round");
+        assert!(workspace.is_dir());
     }
 }
