@@ -5,7 +5,7 @@ const FOOTER_LINKS = [
   { text: 'GitHub', href: REPO },
   { text: 'Issues', href: `${REPO}/issues` },
   { text: 'Roadmap', href: `${REPO}/blob/main/ROADMAP.md` },
-  { text: 'Store', href: 'https://store.notedeck.io' },
+  { text: 'MisStore', href: 'https://store.notedeck.io' },
   { text: 'Sponsor', href: 'https://github.com/sponsors/hitalin' },
 ]
 </script>

@@ -25,7 +25,7 @@ const NAV_ITEMS = computed(() => [
   { text: t.value.nav.why, href: localePath('/#why') },
   { text: t.value.nav.features, href: localePath('/#features') },
   { text: t.value.nav.download, href: localePath('/#download') },
-  { text: 'Store', href: 'https://store.notedeck.io' },
+  { text: 'MisStore', href: 'https://store.notedeck.io' },
 ])
 
 function sidebarLinks(sidebar: DefaultTheme.Sidebar | undefined): Set<string> {

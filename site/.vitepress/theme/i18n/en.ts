@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: bc6f6bac8558
+// sourceHash: d8f5109d47fa
 
 import type { Messages } from './ja'
 
@@ -159,7 +159,7 @@ const en: Messages = {
       title: 'Restyle and extend from the store',
       strong: 'Plugins, themes and widgets in one click. ',
       bodyHtml:
-        'Install them straight from <a href="https://store.notedeck.io">misstore</a>, the dedicated store, and turn each one on or off per account. A built-in AiScript editor with live preview runs what you write on the spot.',
+        'Install them straight from <a href="https://store.notedeck.io">MisStore</a>, the dedicated store, and turn each one on or off per account. A built-in AiScript editor with live preview runs what you write on the spot.',
     },
     ai: {
       title: 'AI that lives in your deck',
