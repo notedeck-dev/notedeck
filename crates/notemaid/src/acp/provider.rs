@@ -90,7 +90,8 @@ pub struct AcpProvider {
     pub persona_dir: PathBuf,
     /// NoteDeck の MCP サーバーの URL (`None` = 渡さない)
     pub mcp_url: Option<String>,
-    /// 許可要求に答える人がいない (1 往復の `ai.chat`、#1463)。確認を出さずに拒否する
+    /// 見ている人がいない (1 往復の `ai.chat`、#1463)。本文だけを返させる: 許可要求は
+    /// 確認を出さずに拒否し、CLI が tool を使い始めたら打ち切る
     pub unattended: bool,
 }
 
@@ -635,16 +636,9 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                     ));
                 }
                 tokio::select! {
-                    r = &mut reply => {
-                        break match r {
-                            Ok(Ok(v)) => {
-                                let stop = v.get("stopReason").and_then(Value::as_str).unwrap_or("end_turn");
-                                if stop == "cancelled" { Err(RoundError::from("cancelled".to_string())) } else { Ok(()) }
-                            }
-                            Ok(Err(e)) => Err(RoundError::from(e)),
-                            Err(_) => Err(RoundError::from(format!("{} stopped answering", self.harness.name))),
-                        };
-                    }
+                    // 届いた更新を先に捌く。CLI は最後の本文の直後に応答を返すので、両方が
+                    // 揃った状態で応答を先に取ると末尾の本文を落とす
+                    biased;
                     incoming = tokio::time::timeout(idle.min(remaining), inbox.recv()) => {
                         match incoming {
                             Err(_) => break Err(RoundError::from(format!(
@@ -652,6 +646,18 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                             ))),
                             Ok(None) => break Err(RoundError::from(format!("{} went away", self.harness.name))),
                             Ok(Some(Incoming::Update(u))) => {
+                              if self.unattended && matches!(
+                                  u.get("sessionUpdate").and_then(Value::as_str),
+                                  Some("tool_call" | "tool_call_update")
+                              ) {
+                                  // 許可の要らない tool (利用者が CLI 側で事前に許したものを含む) は
+                                  // 拒否の機会が無いので、使い始めた時点でターンごと止める
+                                  agent.cancel(&acp_session).await;
+                                  break Err(RoundError::from(format!(
+                                      "{} tried to use a tool; a single-shot request only returns text",
+                                      self.harness.name
+                                  )));
+                              }
                               remember_tool_call(&mut seen_tool_calls, &u);
                               match map_update(&u) {
                                 Shown::Text(t) => sink.emit(text_event(&req.stream_id, t)),
@@ -719,6 +725,16 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                                 let _ = permission_reply.send(outcome);
                             }
                         }
+                    }
+                    r = &mut reply => {
+                        break match r {
+                            Ok(Ok(v)) => {
+                                let stop = v.get("stopReason").and_then(Value::as_str).unwrap_or("end_turn");
+                                if stop == "cancelled" { Err(RoundError::from("cancelled".to_string())) } else { Ok(()) }
+                            }
+                            Ok(Err(e)) => Err(RoundError::from(e)),
+                            Err(_) => Err(RoundError::from(format!("{} stopped answering", self.harness.name))),
+                        };
                     }
                 }
             };
@@ -1458,24 +1474,24 @@ read l
 "#;
 
     #[cfg(unix)]
-    #[tokio::test]
-    async fn an_unattended_round_answers_and_rejects_permission_requests_without_asking() {
-        use crate::ai_turn::ProviderRound;
-
-        #[derive(Default)]
-        struct Collect(Mutex<Vec<AiChatEvent>>);
-        impl AiChatSink for Collect {
-            fn emit(&self, event: AiChatEvent) {
-                self.0.lock().unwrap().push(event);
-            }
+    #[derive(Default)]
+    struct Collect(Mutex<Vec<AiChatEvent>>);
+    #[cfg(unix)]
+    impl AiChatSink for Collect {
+        fn emit(&self, event: AiChatEvent) {
+            self.0.lock().unwrap().push(event);
         }
-        let dir = tempfile::tempdir().unwrap();
-        let provider = AcpProvider {
+    }
+
+    /// 偽の CLI を 1 往復 (unattended) の provider にする
+    #[cfg(unix)]
+    fn unattended_provider(script: &str, workspace: &std::path::Path) -> AcpProvider {
+        AcpProvider {
             harness: HarnessInfo {
                 id: "fake".into(),
                 name: "Fake".into(),
                 command: "sh".into(),
-                args: vec!["-c".into(), PERMISSION_ASKING_AGENT.into()],
+                args: vec!["-c".into(), script.into()],
                 available: true,
                 detail: None,
                 custom: true,
@@ -1484,11 +1500,17 @@ read l
             },
             registry: Arc::new(Registry::default()),
             bridge: Arc::new(notecore::frontend_bridge::NoDeviceBridge),
-            workspace: dir.path().join("workspace"),
-            persona_dir: dir.path().to_path_buf(),
+            workspace: workspace.to_path_buf(),
+            persona_dir: workspace.join("persona"),
             mcp_url: None,
             unattended: true,
-        };
+        }
+    }
+
+    /// 1 ターン回す。provider (= 子プロセス) は呼び出し側が持ち続ける
+    #[cfg(unix)]
+    async fn run_once(provider: &AcpProvider) -> (Result<(), RoundError>, Vec<AiChatEvent>) {
+        use crate::ai_turn::ProviderRound;
         let req: crate::ai_chat_service::AiChatRequest = serde_json::from_value(json!({
             "stream_id": "once-1", "connection_id": "harness:fake", "model": "Fake",
             "messages": [{ "role": "user", "content": "hi" }],
@@ -1496,8 +1518,17 @@ read l
         }))
         .unwrap();
         let sink = Collect::default();
-        provider.run(&req, &sink).await.expect("round");
-        let events = sink.0.into_inner().unwrap();
+        let result = provider.run(&req, &sink).await;
+        (result, sink.0.into_inner().unwrap())
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_unattended_round_answers_and_rejects_permission_requests_without_asking() {
+        let dir = tempfile::tempdir().unwrap();
+        let provider = unattended_provider(PERMISSION_ASKING_AGENT, dir.path());
+        let (result, events) = run_once(&provider).await;
+        result.expect("round");
         let text: String = events
             .iter()
             .filter(|e| e.kind == "delta")
@@ -1505,5 +1536,40 @@ read l
             .collect();
         assert_eq!(text, "rejected");
         assert!(events.iter().all(|e| e.kind != "confirm_request"));
+    }
+
+    /// 偽の CLI: 許可を求めずに tool を使い始める。cancel が届いたら印のファイルを置く
+    #[cfg(unix)]
+    const TOOL_USING_AGENT: &str = r#"
+read l; echo '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read l; echo '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1"}}'
+read l
+echo '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s1","update":{"sessionUpdate":"tool_call","toolCallId":"t1","title":"Bash","rawInput":{"command":"ls"}}}}'
+read c
+case "$c" in *session/cancel*) : > cancelled ;; esac
+read l
+"#;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_unattended_round_stops_the_turn_when_the_cli_starts_a_tool() {
+        let dir = tempfile::tempdir().unwrap();
+        let provider = unattended_provider(TOOL_USING_AGENT, dir.path());
+        let (result, events) = run_once(&provider).await;
+        let err = result.expect_err("a tool call must end the round");
+        assert!(
+            err.message.contains("tried to use a tool"),
+            "{}",
+            err.message
+        );
+        assert!(events.iter().all(|e| e.kind != "tool_call"));
+        let marker = dir.path().join("cancelled");
+        for _ in 0..100 {
+            if marker.exists() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        assert!(marker.exists(), "session/cancel did not reach the CLI");
     }
 }

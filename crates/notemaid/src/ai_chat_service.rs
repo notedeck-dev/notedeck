@@ -616,11 +616,12 @@ pub async fn run_round(
 pub async fn start_stream(
     sink: Arc<dyn AiChatSink>,
     app_dir: &Path,
-    bridge: Arc<dyn notecore::frontend_bridge::FrontendBridge>,
+    _client: reqwest::Client,
     mut req: AiChatRequest,
 ) -> Result<()> {
     // 手元の CLI (#1104): 使い捨ての ACP セッションで 1 ターンだけ答えさせる (#1463)。
-    // NoteDeck の capability (MCP) は渡さず、CLI 自身の tool の許可要求は聞かずに拒否する
+    // 入力に他人の本文が入り、見ている人もいないので、本文だけを返させる: NoteDeck の
+    // capability (MCP) は渡さず、作業ディレクトリは空、tool を使い始めたら打ち切る
     let harness = match crate::acp::harness_id(&req.connection_id) {
         Some(id) => {
             let custom = crate::ai_config::load_from_app_dir(app_dir).harnesses;
@@ -640,8 +641,9 @@ pub async fn start_stream(
         Some(info) => Arc::new(crate::acp::AcpProvider {
             harness: info,
             registry: crate::acp::registry(),
-            bridge,
-            workspace: crate::acp::workspace(app_dir),
+            // MCP も確認も無いので橋は使わない
+            bridge: Arc::new(notecore::frontend_bridge::NoDeviceBridge),
+            workspace: crate::acp::single_shot_workspace(app_dir),
             persona_dir: crate::workspace::dir(app_dir),
             mcp_url: None,
             unattended: true,
