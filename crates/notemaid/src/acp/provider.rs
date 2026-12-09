@@ -1677,4 +1677,43 @@ read l
         }
         assert!(!alive(), "the CLI outlived its provider");
     }
+
+    /// 手元に `claude` がある環境でだけ手で回す (CLI の契約を 1 リクエスト使う):
+    /// `cargo test -p notemaid acp::provider::tests::live -- --ignored --nocapture`
+    #[cfg(unix)]
+    #[tokio::test]
+    #[ignore]
+    async fn live_claude_answers_a_single_shot_and_leaves_no_process_behind() {
+        let Some(h) = crate::acp::harness::find(&[], "claude-code").filter(|h| h.available) else {
+            eprintln!("skip: claude-code is not available");
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let provider = AcpProvider {
+            harness: h,
+            ..unattended_provider("", dir.path())
+        };
+        let started = std::time::Instant::now();
+        let (result, events) = run_once(&provider).await;
+        eprintln!("round took {:?}: {result:?}", started.elapsed());
+        let text: String = events.iter().filter_map(|e| e.text.clone()).collect();
+        eprintln!("text = {text:?}");
+        result.expect("round");
+        assert!(!text.trim().is_empty());
+        drop(provider);
+        // npx の先の node は、stdin が閉じたのを見て自分で終わる (kill が届くのは npx まで)
+        let left = || {
+            let out = std::process::Command::new("pgrep")
+                .args(["-f", "claude-agent-ac[p]"])
+                .output()
+                .unwrap();
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        };
+        let dropped = std::time::Instant::now();
+        while !left().is_empty() && dropped.elapsed() < Duration::from_secs(30) {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        eprintln!("the CLI was gone {:?} after the drop", dropped.elapsed());
+        assert!(left().is_empty(), "left behind: {}", left());
+    }
 }
