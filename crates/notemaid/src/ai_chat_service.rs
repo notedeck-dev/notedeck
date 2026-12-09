@@ -638,6 +638,13 @@ pub async fn start_stream(
     validate_request(&req)?;
     // 1 往復の経路は会話を持たない。呼び出しごとに新しい会話として見せる (#1160)
     req.affinity = Some(ConversationKey::Stream(req.stream_id.clone()));
+    // 作業ディレクトリは呼び出しごとに別の空の場所にして、終わったら (中断でも) 消す。
+    // 使い回すと、事前に許可された書込が打ち切りより先に済んだとき、次の呼び出しがそれを読める
+    let single_shot_dir = harness.as_ref().map(|_| {
+        RemoveDirOnDrop(
+            crate::acp::single_shot_workspace(app_dir).join(uuid::Uuid::new_v4().to_string()),
+        )
+    });
     let provider: Arc<dyn crate::ai_turn::ProviderRound> = match harness {
         Some(info) => Arc::new(crate::acp::AcpProvider {
             harness: info,
@@ -646,7 +653,10 @@ pub async fn start_stream(
             registry: Arc::new(crate::acp::Registry::default()),
             // MCP も確認も無いので橋は使わない
             bridge: Arc::new(notecore::frontend_bridge::NoDeviceBridge),
-            workspace: crate::acp::single_shot_workspace(app_dir),
+            workspace: single_shot_dir
+                .as_ref()
+                .map(|d| d.0.clone())
+                .unwrap_or_default(),
             persona_dir: crate::workspace::dir(app_dir),
             mcp_url: None,
             unattended: true,
@@ -661,6 +671,9 @@ pub async fn start_stream(
     let stream_id_for_task = stream_id.clone();
 
     let handle = tokio::spawn(async move {
+        // CLI を先に捨ててから作業ディレクトリを消す (宣言の逆順に drop される)
+        let _single_shot_dir = single_shot_dir;
+        let provider = provider;
         match provider.run(&req, sink.as_ref()).await {
             Ok(()) => emit_done(sink.as_ref(), &stream_id_for_task),
             Err(e) => emit_error(sink.as_ref(), &stream_id_for_task, e),
@@ -671,6 +684,15 @@ pub async fn start_stream(
     register_stream(stream_id, handle);
 
     Ok(())
+}
+
+/// 1 往復の CLI の作業ディレクトリ (#1463)。捨てるときに中身ごと消す
+struct RemoveDirOnDrop(std::path::PathBuf);
+
+impl Drop for RemoveDirOnDrop {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
 /// 終了処理 (#1098): 進行中の全ストリームを中断する。

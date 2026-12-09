@@ -1643,7 +1643,7 @@ done
     }
 
     /// 偽の CLI: 自分の pid を作業ディレクトリに書き、1 ターン答えて待ち続ける
-    #[cfg(unix)]
+    #[cfg(target_os = "linux")]
     const LINGERING_AGENT: &str = r#"
 echo $$ > pid
 read l; echo '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
@@ -1652,7 +1652,8 @@ read l; echo '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
 read l
 "#;
 
-    #[cfg(unix)]
+    // 生存の判定に /proc を使うので Linux だけ
+    #[cfg(target_os = "linux")]
     #[tokio::test]
     async fn dropping_the_provider_with_its_own_registry_ends_the_cli() {
         // 1 往復は呼び出しごとに registry を持つ。捨てれば CLI も終わる (#1463)
