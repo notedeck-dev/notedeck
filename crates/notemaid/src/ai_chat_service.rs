@@ -619,7 +619,8 @@ pub async fn start_stream(
     _client: reqwest::Client,
     mut req: AiChatRequest,
 ) -> Result<()> {
-    // 手元の CLI (#1104): 使い捨ての ACP セッションで 1 ターンだけ答えさせる (#1463)。
+    // 手元の CLI (#1104): 呼び出しごとに専用の CLI を起動して 1 ターンだけ答えさせ、
+    // 終わったら (中断でも) プロセスごと捨てる (#1463)。
     // 入力に他人の本文が入り、見ている人もいないので、本文だけを返させる: NoteDeck の
     // capability (MCP) は渡さず、作業ディレクトリは空、tool を使い始めたら打ち切る
     let harness = match crate::acp::harness_id(&req.connection_id) {
@@ -640,7 +641,9 @@ pub async fn start_stream(
     let provider: Arc<dyn crate::ai_turn::ProviderRound> = match harness {
         Some(info) => Arc::new(crate::acp::AcpProvider {
             harness: info,
-            registry: crate::acp::registry(),
+            // チャットの CLI とは別のプロセス: 作業ディレクトリが起動時から空になり、
+            // provider が捨てられた時点で CLI も終わる (セッションを溜めない)
+            registry: Arc::new(crate::acp::Registry::default()),
             // MCP も確認も無いので橋は使わない
             bridge: Arc::new(notecore::frontend_bridge::NoDeviceBridge),
             workspace: crate::acp::single_shot_workspace(app_dir),

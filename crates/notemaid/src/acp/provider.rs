@@ -1641,4 +1641,40 @@ done
         run_once(&second).await.0.expect("second round");
         assert!(workspace.is_dir());
     }
+
+    /// 偽の CLI: 自分の pid を作業ディレクトリに書き、1 ターン答えて待ち続ける
+    #[cfg(unix)]
+    const LINGERING_AGENT: &str = r#"
+echo $$ > pid
+read l; echo '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read l; echo '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1"}}'
+read l; echo '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
+read l
+"#;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn dropping_the_provider_with_its_own_registry_ends_the_cli() {
+        // 1 往復は呼び出しごとに registry を持つ。捨てれば CLI も終わる (#1463)
+        let dir = tempfile::tempdir().unwrap();
+        let provider = unattended_provider(LINGERING_AGENT, dir.path());
+        run_once(&provider).await.0.expect("round");
+        let pid = std::fs::read_to_string(dir.path().join("pid")).unwrap();
+        let alive = || {
+            std::path::Path::new("/proc")
+                .join(pid.trim())
+                .join("fd")
+                .read_dir()
+                .is_ok()
+        };
+        assert!(alive());
+        drop(provider);
+        for _ in 0..100 {
+            if !alive() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        assert!(!alive(), "the CLI outlived its provider");
+    }
 }

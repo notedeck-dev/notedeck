@@ -467,7 +467,7 @@ export const CAPABILITY_DECLARATIONS: Record<CapabilityId, CapabilityDeclaration
     destinations: [],
     exec: "device",
     description: "NoteDeck の AI に 1 ターンだけ問い合わせて応答テキストを得る。AiScript プラグインや外部 API / CLI から呼ぶ用途。AI チャット本体からの自己再帰呼出しは aiTool:false で塞がれている。",
-    params: {"prompt":{"type":"string","description":"ユーザー側プロンプト (= user role の content)"},"system":{"type":"string","description":"システムプロンプト (= AI に与える役割設定)","optional":true},"model":{"type":"string","description":"モデル override (省略時は現在の AI 設定を使う)","optional":true},"maxTokens":{"type":"number","description":"最大トークン数 (省略時はプロバイダのデフォルト)","optional":true}},
+    params: {"prompt":{"type":"string","description":"ユーザー側プロンプト (= user role の content)"},"system":{"type":"string","description":"システムプロンプト (= AI に与える役割設定)","optional":true},"model":{"type":"string","description":"モデル override (省略時は現在の AI 設定を使う)。手元の CLI の接続では使われない (CLI 側が決める)","optional":true},"maxTokens":{"type":"number","description":"最大トークン数 (省略時はプロバイダのデフォルト)。手元の CLI の接続では使われない","optional":true}},
     returns: {"type":"object","description":"{ response: string }"},
   },
   "ai.listPersonas": {
