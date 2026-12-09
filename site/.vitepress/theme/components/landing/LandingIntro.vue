@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from '../../i18n'
 import LandingBarcode from './LandingBarcode.vue'
 
@@ -15,6 +16,25 @@ const shots: Shot[] = [
   { name: 'phone', width: 800, height: 1600, alt: t.value.hero.screenshotMobileAlt },
 ]
 const THEMES = ['light', 'dark'] as const
+
+// 前後ボタンは、横にはみ出して送れるときだけ出す (Hub のスライダーの prev / next 相当)
+const track = ref<HTMLElement>()
+const scrollable = ref(false)
+const measure = () => {
+  const el = track.value
+  scrollable.value = !!el && el.scrollWidth > el.clientWidth + 1
+}
+function slide(dir: 1 | -1) {
+  const el = track.value
+  if (!el) return
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' })
+}
+onMounted(() => {
+  measure()
+  window.addEventListener('resize', measure)
+})
+onBeforeUnmount(() => window.removeEventListener('resize', measure))
 </script>
 
 <template>
@@ -35,7 +55,7 @@ const THEMES = ['light', 'dark'] as const
     <div data-fade>
       <!-- 高さを揃えて横に並べる。横長 (デスクトップ) と縦長 (スマホ) が混ざるので幅は画像任せ -->
       <div class="intro-gallery acrylic w-secondary">
-        <div class="intro-track">
+        <div ref="track" class="intro-track">
           <figure v-for="shot in shots" :key="shot.name" class="intro-slide">
             <img
               v-for="theme in THEMES"
@@ -47,9 +67,18 @@ const THEMES = ['light', 'dark'] as const
               :height="shot.height"
               loading="lazy"
               decoding="async"
+              @load="measure"
             />
           </figure>
         </div>
+        <template v-if="scrollable">
+          <button type="button" class="intro-nav intro-nav-prev" :aria-label="t.intro.prev" @click="slide(-1)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+          </button>
+          <button type="button" class="intro-nav intro-nav-next" :aria-label="t.intro.next" @click="slide(1)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+          </button>
+        </template>
       </div>
     </div>
   </section>

@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: d8f5109d47fa
+// sourceHash: 4bb4ec1e717c
 
 import type { Messages } from './ja'
 
@@ -12,6 +12,7 @@ const en: Messages = {
     menu: 'Menu',
     colorMode: 'Toggle color mode',
     language: 'Language',
+    top: 'Back to top',
   },
   release: {
     latest: 'See the latest release',
@@ -80,7 +81,15 @@ const en: Messages = {
     store: { title: 'Restyle and extend', button: 'Store' },
     dev: { title: 'Join development', button: 'GitHub' },
   },
+  notFound: {
+    title: 'Page not found',
+    desc: 'The URL may have changed, or the page does not exist yet.',
+    home: 'Back to home',
+    report: 'Report an issue',
+  },
   intro: {
+    prev: 'Previous screenshot',
+    next: 'Next screenshot',
     title: 'It is actually an “IDE”',
     descHtml:
       'Under the hood, NoteDeck is a <strong>Misskey Integrated Deck Environment</strong>. Not just a “client” for watching timelines: an environment that brings your servers together, keeps the notes that scroll by, and grows into your own tool through extensions and AI.',
