@@ -61,6 +61,21 @@ body {
   padding-top: 0 !important;
 }
 
+/* 960px 未満で出る VitePress のサブバー (サイドバーを開く / このページの内容) は
+ * top: 0 で貼り付くので、自前ナビの下へずらす */
+.VPLocalNav { top: var(--nav-height) !important; }
+
+/* ===== ページ遷移のプログレスバー (Hub の nprogress 相当) ===== */
+.route-progress {
+  position: fixed; top: 0; left: 0; z-index: 10010;
+  width: 0; height: 2px;
+  background: #4ab300;
+  box-shadow: 0 0 10px #4ab300, 0 0 5px #4ab300;
+  opacity: 0; pointer-events: none;
+}
+.route-progress.is-loading { width: 80%; opacity: 1; transition: width 8s cubic-bezier(0.1, 0.7, 0.1, 1); }
+.route-progress.is-done { width: 100%; opacity: 0; transition: width 0.2s ease, opacity 0.2s ease 0.2s; }
+
 /* ===== Nav — Misskey Hub の GNav（元のランディングから移設） ===== */
 .nav-root {
   position: sticky;
@@ -110,11 +125,6 @@ body {
 }
 @media (max-width: 1200px) { .nav-menu-button { display: grid; } }
 
-.nav-sp-spacer { display: none; }
-@media (max-width: 1200px) {
-  .nav-sp-spacer { display: block; width: var(--nav-height); height: var(--nav-height); flex-shrink: 0; }
-}
-
 .nav-brand {
   display: flex; align-items: center; gap: var(--space-xs);
   white-space: nowrap; font-size: var(--text-lg);
@@ -137,7 +147,14 @@ body {
 @media (max-width: 1200px) { .nav-items { display: none; } }
 
 .nav-right { margin-left: auto; display: flex; align-items: center; gap: var(--space-sm); }
-@media (max-width: 1200px) { .nav-right { display: none; } }
+/* 畳んだナビでも検索は右端 (spacer の位置) に残す。言語とカラーモードはドロワーへ */
+@media (max-width: 1200px) {
+  .nav-right { margin-left: 0; width: var(--nav-height); flex-shrink: 0; justify-content: center; }
+  .nav-right > :not(.nav-search) { display: none; }
+  .nav-search .DocSearch-Button { width: 40px; padding: 0; justify-content: center; }
+  .nav-search .DocSearch-Button-Placeholder,
+  .nav-search .DocSearch-Button-Keys { display: none; }
+}
 
 .nav-right-button {
   display: grid; place-content: center;
@@ -158,6 +175,7 @@ body {
   padding: var(--space-xs);
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-btn);
   z-index: var(--z-dropdown);
 }
 .nav-lang-menu a {
@@ -166,7 +184,8 @@ body {
   color: var(--text); font-size: var(--text-sm); font-weight: 600; text-decoration: none;
 }
 .nav-lang-menu a:hover { background: var(--surface-hover); }
-.nav-lang-menu a.current { color: var(--accent-text); }
+.nav-lang-menu a.current { color: var(--accent-text); font-weight: 800; }
+.nav-lang-menu a.current::before { content: '•'; margin-right: var(--space-2xs); }
 
 /* カラーモードは VitePress の appearance (html.dark) に委ねる。
  * SSR とズレないよう、アイコンの出し分けは JS ではなく CSS で行う */
@@ -190,6 +209,7 @@ html.dark .icon-sun { display: none; }
   text-decoration: none; background: none;
   transition: background var(--duration-base) var(--ease-out);
 }
+button.nav-mobile-item { width: 100%; border: none; cursor: pointer; font-family: inherit; text-align: left; }
 .nav-mobile-item:not(:last-child) { border-bottom: 1px solid var(--border); }
 .nav-mobile-item:hover { background: var(--surface-hover); color: var(--text); text-decoration: none; }
 
