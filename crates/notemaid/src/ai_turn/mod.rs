@@ -2203,6 +2203,7 @@ pub async fn start_turn_with_sink(
             workspace: crate::acp::workspace(app_dir),
             persona_dir: crate::workspace::dir(app_dir),
             mcp_url: Some(notecore::http_server::mcp_url()),
+            unattended: false,
         }),
         None => Arc::new(VaultProvider(ai_chat_service::resolve_connection(
             app_dir,

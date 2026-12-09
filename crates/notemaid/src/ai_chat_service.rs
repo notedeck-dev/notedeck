@@ -610,31 +610,53 @@ pub async fn run_round(
     }
 }
 
-/// ストリーミングチャットを開始する。入力検証 → Vault 接続解決 →
-/// protocol 別ランナーを background task で起動し、ストリーム台帳に登録する。
+/// ストリーミングチャットを開始する。入力検証 → 接続解決 (Vault / 手元の CLI) →
+/// ランナーを background task で起動し、ストリーム台帳に登録する。
 /// 即座に返り、以後のイベントは `nd:ai-chat-event` に流れる。
 pub async fn start_stream(
     sink: Arc<dyn AiChatSink>,
     app_dir: &Path,
-    _client: reqwest::Client,
+    bridge: Arc<dyn notecore::frontend_bridge::FrontendBridge>,
     mut req: AiChatRequest,
 ) -> Result<()> {
+    // 手元の CLI (#1104): 使い捨ての ACP セッションで 1 ターンだけ答えさせる (#1463)。
+    // NoteDeck の capability (MCP) は渡さず、CLI 自身の tool の許可要求は聞かずに拒否する
+    let harness = match crate::acp::harness_id(&req.connection_id) {
+        Some(id) => {
+            let custom = crate::ai_config::load_from_app_dir(app_dir).harnesses;
+            let info = crate::acp::harness::find(&custom, id)
+                .ok_or_else(|| NoteDeckError::InvalidInput(format!("unknown CLI harness: {id}")))?;
+            // model は CLI 側が決める。呼び出し側の指定は使わない
+            req.model = info.name.clone();
+            req.session_id = None;
+            Some(info)
+        }
+        None => None,
+    };
     validate_request(&req)?;
     // 1 往復の経路は会話を持たない。呼び出しごとに新しい会話として見せる (#1160)
     req.affinity = Some(ConversationKey::Stream(req.stream_id.clone()));
-    if crate::acp::harness_id(&req.connection_id).is_some() {
-        // 手元の CLI (#1104) はターン実行器 (ai_turn) だけが回す。1 往復の経路は無い
-        return Err(NoteDeckError::InvalidInput(
-            "a CLI harness cannot answer a single-shot request; use the AI column".into(),
-        ));
-    }
-    let conn = resolve_connection(app_dir, &req.connection_id)?;
+    let provider: Arc<dyn crate::ai_turn::ProviderRound> = match harness {
+        Some(info) => Arc::new(crate::acp::AcpProvider {
+            harness: info,
+            registry: crate::acp::registry(),
+            bridge,
+            workspace: crate::acp::workspace(app_dir),
+            persona_dir: crate::workspace::dir(app_dir),
+            mcp_url: None,
+            unattended: true,
+        }),
+        None => Arc::new(crate::ai_turn::VaultProvider(resolve_connection(
+            app_dir,
+            &req.connection_id,
+        )?)),
+    };
 
     let stream_id = req.stream_id.clone();
     let stream_id_for_task = stream_id.clone();
 
     let handle = tokio::spawn(async move {
-        match run_round(&req, &conn, sink.as_ref()).await {
+        match provider.run(&req, sink.as_ref()).await {
             Ok(()) => emit_done(sink.as_ref(), &stream_id_for_task),
             Err(e) => emit_error(sink.as_ref(), &stream_id_for_task, e),
         }

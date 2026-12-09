@@ -14,7 +14,7 @@ pub async fn ai_chat_send(core: &Core, req: AiChatRequest) -> Result<()> {
     ai_chat_service::start_stream(
         core.ai_chat_sink()?,
         core.app_dir()?,
-        core.http()?.clone(),
+        core.frontend_bridge()?,
         req,
     )
     .await

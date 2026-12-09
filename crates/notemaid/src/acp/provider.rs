@@ -90,6 +90,8 @@ pub struct AcpProvider {
     pub persona_dir: PathBuf,
     /// NoteDeck の MCP サーバーの URL (`None` = 渡さない)
     pub mcp_url: Option<String>,
+    /// 許可要求に答える人がいない (1 往復の `ai.chat`、#1463)。確認を出さずに拒否する
+    pub unattended: bool,
 }
 
 impl AcpProvider {
@@ -698,6 +700,8 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                                             is_error: true,
                                         },
                                     ));
+                                    false
+                                } else if self.unattended {
                                     false
                                 } else if let Some((capability_id, input)) = notedeck_capability_request(&params) {
                                     // NoteDeck の capability: 権限の判定と確認ダイアログをこの段階で
@@ -1437,5 +1441,69 @@ mod tests {
         let unknown = json!({ "toolCall": { "toolCallId": "c9" } });
         assert!(resolve_permission(&unknown, &seen).is_none());
         assert!(resolve_permission(&json!({}), &seen).is_none());
+    }
+
+    /// 偽の CLI: 許可要求を 1 つ出し、選ばれた選択肢を本文にして答える
+    #[cfg(unix)]
+    const PERMISSION_ASKING_AGENT: &str = r#"
+read l; echo '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read l; echo '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1"}}'
+read l
+echo '{"jsonrpc":"2.0","id":100,"method":"session/request_permission","params":{"sessionId":"s1","toolCall":{"toolCallId":"t1","title":"Bash","rawInput":{"command":"ls"}},"options":[{"optionId":"yes","kind":"allow_once"},{"optionId":"no","kind":"reject_once"}]}}'
+read answer
+case "$answer" in *'"no"'*) word=rejected ;; *) word=allowed ;; esac
+echo '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s1","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"'$word'"}}}}'
+echo '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
+read l
+"#;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_unattended_round_answers_and_rejects_permission_requests_without_asking() {
+        use crate::ai_turn::ProviderRound;
+
+        #[derive(Default)]
+        struct Collect(Mutex<Vec<AiChatEvent>>);
+        impl AiChatSink for Collect {
+            fn emit(&self, event: AiChatEvent) {
+                self.0.lock().unwrap().push(event);
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let provider = AcpProvider {
+            harness: HarnessInfo {
+                id: "fake".into(),
+                name: "Fake".into(),
+                command: "sh".into(),
+                args: vec!["-c".into(), PERMISSION_ASKING_AGENT.into()],
+                available: true,
+                detail: None,
+                custom: true,
+                blocked: false,
+                homepage: None,
+            },
+            registry: Arc::new(Registry::default()),
+            bridge: Arc::new(notecore::frontend_bridge::NoDeviceBridge),
+            workspace: dir.path().join("workspace"),
+            persona_dir: dir.path().to_path_buf(),
+            mcp_url: None,
+            unattended: true,
+        };
+        let req: crate::ai_chat_service::AiChatRequest = serde_json::from_value(json!({
+            "stream_id": "once-1", "connection_id": "harness:fake", "model": "Fake",
+            "messages": [{ "role": "user", "content": "hi" }],
+            "system": null, "max_tokens": null, "read_timeout_ms": null, "tools": null,
+        }))
+        .unwrap();
+        let sink = Collect::default();
+        provider.run(&req, &sink).await.expect("round");
+        let events = sink.0.into_inner().unwrap();
+        let text: String = events
+            .iter()
+            .filter(|e| e.kind == "delta")
+            .filter_map(|e| e.text.clone())
+            .collect();
+        assert_eq!(text, "rejected");
+        assert!(events.iter().all(|e| e.kind != "confirm_request"));
     }
 }
