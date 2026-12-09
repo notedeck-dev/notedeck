@@ -2,7 +2,7 @@
 
 NoteDeck の AI チャット機能で使う **SKILL (= Markdown 形式の指示書)** を書くための技術リファレンス。
 
-> **入門ガイド・ベストプラクティス例集・配布手順** は misstore 側のドキュメント ([CONTRIBUTING](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [レジストリ形式](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md)) を参照してください。本書は NoteDeck コア仕様に対応する **API リファレンス** に近い性格です。
+> **入門ガイド・ベストプラクティス例集・配布手順** は MisStore 側のドキュメント ([CONTRIBUTING](https://github.com/notedeck-dev/misstore/blob/main/CONTRIBUTING.md) / [レジストリ形式](https://github.com/notedeck-dev/misstore/blob/main/docs/registry-format.md)) を参照してください。本書は NoteDeck コア仕様に対応する **API リファレンス** に近い性格です。
 
 ---
 
@@ -20,7 +20,7 @@ NoteDeck の AI チャット機能で使う **SKILL (= Markdown 形式の指示�
 |---|---|---|
 | 形式 | Markdown | TypeScript / AiScript コード |
 | 役割 | AI への指示 (read-only) | AI が呼べる関数 (tool calling) |
-| 配布 | misstore で配布 | NoteDeck 本体に実装 or AiScript プラグイン |
+| 配布 | MisStore で配布 | NoteDeck 本体に実装 or AiScript プラグイン |
 | 例 | 「丁寧に応答する」 | `time.now()` → ISO 8601 |
 
 ### 1.1 起動 mode (frontmatter `mode`)
@@ -626,6 +626,6 @@ skill / plugin / query / widget は 0 個でも成立する (無ければ何も�
 - [#408](https://github.com/notedeck-dev/notedeck/issues/408) — Capability Registry 設計議論
 
 外部:
-- misstore 入門ガイド (近日) — SKILL を書いて配布する手順
+- MisStore 入門ガイド (近日) — SKILL を書いて配布する手順
 - [Anthropic tool use](https://docs.anthropic.com/en/docs/build-with-claude/tool-use)
 - [OpenAI function calling](https://platform.openai.com/docs/guides/function-calling)

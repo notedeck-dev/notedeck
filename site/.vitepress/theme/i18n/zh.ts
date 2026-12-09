@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: bc6f6bac8558
+// sourceHash: d8f5109d47fa
 
 import type { Messages } from './ja'
 
@@ -159,7 +159,7 @@ const zh: Messages = {
       title: '在商店里换装和扩展',
       strong: '插件、主题、小工具一键安装。',
       bodyHtml:
-        '直接从专用商店 <a href="https://store.notedeck.io">misstore</a> 安装，并按账户分别开关。内置带实时预览的 AiScript 编辑器，自己写的东西当场就能运行。',
+        '直接从专用商店 <a href="https://store.notedeck.io">MisStore</a> 安装，并按账户分别开关。内置带实时预览的 AiScript 编辑器，自己写的东西当场就能运行。',
     },
     ai: {
       title: 'AI，住在你的 Deck 里',

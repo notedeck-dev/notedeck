@@ -1,5 +1,5 @@
 // 原文 ja.ts から訳した時点のハッシュ。docs-lint が訳の置き去りを検出する (#1145)
-// sourceHash: bc6f6bac8558
+// sourceHash: d8f5109d47fa
 
 import type { Messages } from './ja'
 
@@ -159,7 +159,7 @@ const ko: Messages = {
       title: '스토어에서 꾸미고 기능을 더하기',
       strong: '플러그인, 테마, 위젯을 클릭 한 번으로. ',
       bodyHtml:
-        '전용 스토어 <a href="https://store.notedeck.io">misstore</a>에서 바로 설치하고, 계정마다 켜고 끌 수 있습니다. AiScript 에디터와 라이브 미리보기도 내장되어 있어 직접 만든 것이 그 자리에서 동작합니다.',
+        '전용 스토어 <a href="https://store.notedeck.io">MisStore</a>에서 바로 설치하고, 계정마다 켜고 끌 수 있습니다. AiScript 에디터와 라이브 미리보기도 내장되어 있어 직접 만든 것이 그 자리에서 동작합니다.',
     },
     ai: {
       title: 'AI가 덱에 산다',
