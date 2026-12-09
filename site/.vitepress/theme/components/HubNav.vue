@@ -84,7 +84,7 @@ const LANG_LINKS = computed(() => {
 
         <a :href="localePath('/')" class="nav-brand">
           <img src="/favicon.png" alt="" />
-          <b>Note<span class="text-gradient">Deck</span></b>
+          <b class="text-gradient">NoteDeck</b>
         </a>
 
         <div class="nav-items">
