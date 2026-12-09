@@ -32,11 +32,11 @@
           },
           "model": {
             "type": "string",
-            "description": "モデル override (省略時は現在の AI 設定を使う)"
+            "description": "モデル override (省略時は現在の AI 設定を使う)。手元の CLI の接続では使われない (CLI 側が決める)"
           },
           "maxTokens": {
             "type": "number",
-            "description": "最大トークン数 (省略時はプロバイダのデフォルト)"
+            "description": "最大トークン数 (省略時はプロバイダのデフォルト)。手元の CLI の接続では使われない"
           }
         },
         "required": [

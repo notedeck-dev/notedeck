@@ -39,3 +39,12 @@ pub async fn shutdown_all(bridge: Option<Arc<dyn notecore::frontend_bridge::Fron
 pub fn workspace(app_dir: &std::path::Path) -> std::path::PathBuf {
     crate::migrations::workspace_dir(app_dir)
 }
+
+/// 1 往復の `ai.chat` 用の作業ディレクトリの親 (#1463)。入力に他人の本文が入り、見ている人も
+/// いないので、CLI が許可なしで読める範囲を空にする。呼び出しごとにこの下へ使い捨ての
+/// ディレクトリを作り、終わったら消す (`ai_chat_service::start_stream`)
+pub fn single_shot_workspace(app_dir: &std::path::Path) -> std::path::PathBuf {
+    notecore::app_dir::Layout::from_root(app_dir)
+        .notemaid_state()
+        .join("workspace-single-shot")
+}

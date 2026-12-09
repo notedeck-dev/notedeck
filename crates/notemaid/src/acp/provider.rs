@@ -90,6 +90,9 @@ pub struct AcpProvider {
     pub persona_dir: PathBuf,
     /// NoteDeck の MCP サーバーの URL (`None` = 渡さない)
     pub mcp_url: Option<String>,
+    /// 見ている人がいない (1 往復の `ai.chat`、#1463)。本文だけを返させる: 許可要求は
+    /// 確認を出さずに拒否し、CLI が tool を使い始めたら打ち切る
+    pub unattended: bool,
 }
 
 impl AcpProvider {
@@ -220,6 +223,9 @@ impl AcpProvider {
                 return Ok((sid, false));
             }
         }
+        // 起動済みの CLI に別の作業ディレクトリのセッションを足すことがある (1 往復、#1463)
+        std::fs::create_dir_all(&self.workspace)
+            .map_err(|e| RoundError::from(format!("workspace: {e}")))?;
         let mcp = self.mcp_server().await;
         let sid = agent.new_session(&self.workspace, mcp).await.map_err(|e| {
             match e.strip_prefix(super::client::AUTH_REQUIRED_PREFIX) {
@@ -633,23 +639,32 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                     ));
                 }
                 tokio::select! {
-                    r = &mut reply => {
-                        break match r {
-                            Ok(Ok(v)) => {
-                                let stop = v.get("stopReason").and_then(Value::as_str).unwrap_or("end_turn");
-                                if stop == "cancelled" { Err(RoundError::from("cancelled".to_string())) } else { Ok(()) }
-                            }
-                            Ok(Err(e)) => Err(RoundError::from(e)),
-                            Err(_) => Err(RoundError::from(format!("{} stopped answering", self.harness.name))),
-                        };
-                    }
+                    // 届いた更新を先に捌く。CLI は最後の本文の直後に応答を返すので、両方が
+                    // 揃った状態で応答を先に取ると末尾の本文を落とす
+                    biased;
                     incoming = tokio::time::timeout(idle.min(remaining), inbox.recv()) => {
                         match incoming {
                             Err(_) => break Err(RoundError::from(format!(
                                 "{} sent nothing for {} seconds", self.harness.name, idle.as_secs()
                             ))),
-                            Ok(None) => break Err(RoundError::from(format!("{} went away", self.harness.name))),
+                            // 応答を返した直後に CLI が終了すると、応答は届いている
+                            Ok(None) => break match reply.try_recv() {
+                                Ok(r) => prompt_outcome(r),
+                                Err(_) => Err(RoundError::from(format!("{} went away", self.harness.name))),
+                            },
                             Ok(Some(Incoming::Update(u))) => {
+                              if self.unattended && matches!(
+                                  u.get("sessionUpdate").and_then(Value::as_str),
+                                  Some("tool_call" | "tool_call_update")
+                              ) {
+                                  // 許可の要らない tool (利用者が CLI 側で事前に許したものを含む) は
+                                  // 拒否の機会が無いので、使い始めた時点でターンごと止める
+                                  agent.cancel(&acp_session).await;
+                                  break Err(RoundError::from(format!(
+                                      "{} tried to use a tool; a single-shot request only returns text",
+                                      self.harness.name
+                                  )));
+                              }
                               remember_tool_call(&mut seen_tool_calls, &u);
                               match map_update(&u) {
                                 Shown::Text(t) => sink.emit(text_event(&req.stream_id, t)),
@@ -699,6 +714,8 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                                         },
                                     ));
                                     false
+                                } else if self.unattended {
+                                    false
                                 } else if let Some((capability_id, input)) = notedeck_capability_request(&params) {
                                     // NoteDeck の capability: 権限の判定と確認ダイアログをこの段階で
                                     // NoteDeck 自身に済ませてもらう (#1191)。承認は記録され、直後の
@@ -716,6 +733,12 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
                             }
                         }
                     }
+                    r = &mut reply => {
+                        break match r {
+                            Ok(r) => prompt_outcome(r),
+                            Err(_) => Err(RoundError::from(format!("{} stopped answering", self.harness.name))),
+                        };
+                    }
                 }
             };
             let mut guard = guard;
@@ -723,6 +746,20 @@ impl crate::ai_turn::ProviderRound for AcpProvider {
             agent.end_prompt(&acp_session);
             result
         })
+    }
+}
+
+/// `session/prompt` の応答をラウンドの結果にする
+fn prompt_outcome(reply: Result<Value, String>) -> Result<(), RoundError> {
+    let v = reply.map_err(RoundError::from)?;
+    let stop = v
+        .get("stopReason")
+        .and_then(Value::as_str)
+        .unwrap_or("end_turn");
+    if stop == "cancelled" {
+        Err(RoundError::from("cancelled".to_string()))
+    } else {
+        Ok(())
     }
 }
 
@@ -1437,5 +1474,257 @@ mod tests {
         let unknown = json!({ "toolCall": { "toolCallId": "c9" } });
         assert!(resolve_permission(&unknown, &seen).is_none());
         assert!(resolve_permission(&json!({}), &seen).is_none());
+    }
+
+    /// 偽の CLI: 許可要求を 1 つ出し、選ばれた選択肢を本文にして答える
+    #[cfg(unix)]
+    const PERMISSION_ASKING_AGENT: &str = r#"
+read l; echo '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read l; echo '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1"}}'
+read l
+echo '{"jsonrpc":"2.0","id":100,"method":"session/request_permission","params":{"sessionId":"s1","toolCall":{"toolCallId":"t1","title":"Bash","rawInput":{"command":"ls"}},"options":[{"optionId":"yes","kind":"allow_once"},{"optionId":"no","kind":"reject_once"}]}}'
+read answer
+case "$answer" in *'"no"'*) word=rejected ;; *) word=allowed ;; esac
+echo '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s1","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"'$word'"}}}}'
+echo '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
+read l
+"#;
+
+    #[cfg(unix)]
+    #[derive(Default)]
+    struct Collect(Mutex<Vec<AiChatEvent>>);
+    #[cfg(unix)]
+    impl AiChatSink for Collect {
+        fn emit(&self, event: AiChatEvent) {
+            self.0.lock().unwrap().push(event);
+        }
+    }
+
+    /// 偽の CLI を 1 往復 (unattended) の provider にする
+    #[cfg(unix)]
+    fn unattended_provider(script: &str, workspace: &std::path::Path) -> AcpProvider {
+        AcpProvider {
+            harness: HarnessInfo {
+                id: "fake".into(),
+                name: "Fake".into(),
+                command: "sh".into(),
+                args: vec!["-c".into(), script.into()],
+                available: true,
+                detail: None,
+                custom: true,
+                blocked: false,
+                homepage: None,
+            },
+            registry: Arc::new(Registry::default()),
+            bridge: Arc::new(notecore::frontend_bridge::NoDeviceBridge),
+            workspace: workspace.to_path_buf(),
+            persona_dir: workspace.join("persona"),
+            mcp_url: None,
+            unattended: true,
+        }
+    }
+
+    /// 1 ターン回す。provider (= 子プロセス) は呼び出し側が持ち続ける
+    #[cfg(unix)]
+    async fn run_once(provider: &AcpProvider) -> (Result<(), RoundError>, Vec<AiChatEvent>) {
+        use crate::ai_turn::ProviderRound;
+        let req: crate::ai_chat_service::AiChatRequest = serde_json::from_value(json!({
+            "stream_id": "once-1", "connection_id": "harness:fake", "model": "Fake",
+            "messages": [{ "role": "user", "content": "hi" }],
+            "system": null, "max_tokens": null, "read_timeout_ms": null, "tools": null,
+        }))
+        .unwrap();
+        let sink = Collect::default();
+        let result = provider.run(&req, &sink).await;
+        (result, sink.0.into_inner().unwrap())
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_unattended_round_answers_and_rejects_permission_requests_without_asking() {
+        let dir = tempfile::tempdir().unwrap();
+        let provider = unattended_provider(PERMISSION_ASKING_AGENT, dir.path());
+        let (result, events) = run_once(&provider).await;
+        result.expect("round");
+        let text: String = events
+            .iter()
+            .filter(|e| e.kind == "delta")
+            .filter_map(|e| e.text.clone())
+            .collect();
+        assert_eq!(text, "rejected");
+        assert!(events.iter().all(|e| e.kind != "confirm_request"));
+    }
+
+    /// 偽の CLI: 許可を求めずに tool を使い始める。cancel が届いたら印のファイルを置く
+    #[cfg(unix)]
+    const TOOL_USING_AGENT: &str = r#"
+read l; echo '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read l; echo '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1"}}'
+read l
+echo '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s1","update":{"sessionUpdate":"tool_call","toolCallId":"t1","title":"Bash","rawInput":{"command":"ls"}}}}'
+read c
+case "$c" in *session/cancel*) : > cancelled ;; esac
+read l
+"#;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_unattended_round_stops_the_turn_when_the_cli_starts_a_tool() {
+        let dir = tempfile::tempdir().unwrap();
+        let provider = unattended_provider(TOOL_USING_AGENT, dir.path());
+        let (result, events) = run_once(&provider).await;
+        let err = result.expect_err("a tool call must end the round");
+        assert!(
+            err.message.contains("tried to use a tool"),
+            "{}",
+            err.message
+        );
+        assert!(events.iter().all(|e| e.kind != "tool_call"));
+        let marker = dir.path().join("cancelled");
+        for _ in 0..100 {
+            if marker.exists() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        assert!(marker.exists(), "session/cancel did not reach the CLI");
+    }
+
+    /// 偽の CLI: 本文と応答を返した直後に終了する
+    #[cfg(unix)]
+    const ANSWER_AND_EXIT_AGENT: &str = r#"
+read l; echo '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read l; echo '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1"}}'
+read l
+echo '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s1","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"bye"}}}}'
+echo '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
+"#;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_answer_survives_the_cli_exiting_right_after_it() {
+        for _ in 0..20 {
+            let dir = tempfile::tempdir().unwrap();
+            let provider = unattended_provider(ANSWER_AND_EXIT_AGENT, dir.path());
+            let (result, events) = run_once(&provider).await;
+            result.expect("the reply arrived before the exit");
+            assert!(events.iter().any(|e| e.text.as_deref() == Some("bye")));
+        }
+    }
+
+    /// 偽の CLI: 何度でもセッションを作り、prompt にはすぐ応答する
+    #[cfg(unix)]
+    const MANY_SESSIONS_AGENT: &str = r#"
+n=0
+while read l; do
+  id=$(printf %s "$l" | sed 's/.*"id":\([0-9]*\).*/\1/')
+  case "$l" in
+    *'"initialize"'*) echo '{"jsonrpc":"2.0","id":'$id',"result":{"protocolVersion":1}}' ;;
+    *'"session/new"'*) n=$((n+1)); echo '{"jsonrpc":"2.0","id":'$id',"result":{"sessionId":"s'$n'"}}' ;;
+    *'"session/prompt"'*) echo '{"jsonrpc":"2.0","id":'$id',"result":{"stopReason":"end_turn"}}' ;;
+  esac
+done
+"#;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_session_on_a_running_agent_still_gets_its_own_workspace_created() {
+        // チャットが先に CLI を起動していても、1 往復用の作業ディレクトリは無ければ作る
+        let dir = tempfile::tempdir().unwrap();
+        let first = unattended_provider(MANY_SESSIONS_AGENT, &dir.path().join("chat"));
+        run_once(&first).await.0.expect("first round");
+        let workspace = dir.path().join("single-shot");
+        let second = AcpProvider {
+            registry: first.registry.clone(),
+            ..unattended_provider(MANY_SESSIONS_AGENT, &workspace)
+        };
+        run_once(&second).await.0.expect("second round");
+        assert!(workspace.is_dir());
+    }
+
+    /// 偽の CLI: 自分の pid を作業ディレクトリに書き、1 ターン答えて待ち続ける
+    #[cfg(target_os = "linux")]
+    const LINGERING_AGENT: &str = r#"
+echo $$ > pid
+read l; echo '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read l; echo '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1"}}'
+read l; echo '{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}'
+read l
+"#;
+
+    // 生存の判定に /proc を使うので Linux だけ
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn dropping_the_provider_with_its_own_registry_ends_the_cli() {
+        // 1 往復は呼び出しごとに registry を持つ。捨てれば CLI も終わる (#1463)
+        let dir = tempfile::tempdir().unwrap();
+        let provider = unattended_provider(LINGERING_AGENT, dir.path());
+        run_once(&provider).await.0.expect("round");
+        let pid = std::fs::read_to_string(dir.path().join("pid")).unwrap();
+        let alive = || {
+            std::path::Path::new("/proc")
+                .join(pid.trim())
+                .join("fd")
+                .read_dir()
+                .is_ok()
+        };
+        assert!(alive());
+        drop(provider);
+        for _ in 0..100 {
+            if !alive() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        assert!(!alive(), "the CLI outlived its provider");
+    }
+
+    /// 手元に `claude` がある環境でだけ手で回す (CLI の契約を 1 リクエスト使う):
+    /// `cargo test -p notemaid acp::provider::tests::live -- --ignored --nocapture`
+    #[cfg(unix)]
+    #[tokio::test]
+    #[ignore]
+    async fn live_claude_answers_a_single_shot_and_leaves_no_process_behind() {
+        let Some(h) = crate::acp::harness::find(&[], "claude-code").filter(|h| h.available) else {
+            eprintln!("skip: claude-code is not available");
+            return;
+        };
+        // 先に動いている同種の CLI (AI カラムのものなど) は数えない
+        let running = |pids: &str| -> std::collections::HashSet<String> {
+            pids.split_whitespace().map(str::to_string).collect()
+        };
+        let pgrep = || {
+            let out = std::process::Command::new("pgrep")
+                .args(["-f", "claude-agent-ac[p]"])
+                .output()
+                .unwrap();
+            String::from_utf8_lossy(&out.stdout).to_string()
+        };
+        let before = running(&pgrep());
+        let dir = tempfile::tempdir().unwrap();
+        let provider = AcpProvider {
+            harness: h,
+            ..unattended_provider("", dir.path())
+        };
+        let started = std::time::Instant::now();
+        let (result, events) = run_once(&provider).await;
+        eprintln!("round took {:?}: {result:?}", started.elapsed());
+        let text: String = events.iter().filter_map(|e| e.text.clone()).collect();
+        eprintln!("text = {text:?}");
+        result.expect("round");
+        assert!(!text.trim().is_empty());
+        drop(provider);
+        // npx の先の node は、stdin が閉じたのを見て自分で終わる (kill が届くのは npx まで)
+        let left = || {
+            let mut pids: Vec<String> = running(&pgrep()).difference(&before).cloned().collect();
+            pids.sort();
+            pids.join(" ")
+        };
+        let dropped = std::time::Instant::now();
+        while !left().is_empty() && dropped.elapsed() < Duration::from_secs(30) {
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        eprintln!("the CLI was gone {:?} after the drop", dropped.elapsed());
+        assert!(left().is_empty(), "left behind: {}", left());
     }
 }

@@ -6,7 +6,7 @@
     "license": {
       "name": "MIT"
     },
-    "version": "1.111.2"
+    "version": "1.111.3"
   },
   "paths": {
     "/api": {
