@@ -109,15 +109,17 @@ body {
   -webkit-mask-composite: xor; mask-composite: exclude;
 }
 @media (max-width: 1500px) { .nav-bg { -webkit-mask-image: none; mask-image: none; } }
+/* Hub と同じ 2 態: ランディングは線なし、ドキュメントは線ありで切り欠きなし */
+.landing-page .nav-bg { border-bottom: none; }
+.Layout:not(.landing-page) .nav-bg { -webkit-mask-image: none; mask-image: none; }
 
 .nav-container {
   position: relative; z-index: var(--z-base);
-  width: 100%; max-width: var(--content-width);
-  padding-inline: var(--space-lg);
+  width: calc(100% - 42px); max-width: var(--content-width);
   margin: 0 auto; height: 100%;
   display: flex; align-items: center; gap: var(--space-2lg);
 }
-@media (max-width: 1200px) { .nav-container { padding-inline: 0; gap: var(--space-md); } }
+@media (max-width: 1200px) { .nav-container { width: 100%; gap: var(--space-md); } }
 
 .nav-menu-button {
   display: none; background: none; border: none; cursor: pointer; color: var(--text);
@@ -159,12 +161,14 @@ body {
 .nav-right-button {
   display: grid; place-content: center;
   width: 40px; height: 40px;
-  background: var(--surface); border: 1px solid var(--border);
+  background: #0001; border: none;
   border-radius: var(--radius-pill); color: var(--text);
   cursor: pointer; text-decoration: none;
   transition: background var(--duration-base) var(--ease-out);
 }
-.nav-right-button:hover { background: var(--surface-hover); color: var(--text); text-decoration: none; }
+.nav-right-button:hover { background: #0002; color: var(--text); text-decoration: none; }
+html.dark .nav-right-button { background: #fff2; }
+html.dark .nav-right-button:hover { background: #fff3; }
 .nav-right-button:active { transform: translateY(1px); }
 
 /* 言語スイッチャー (#1145)。標準の VPNav を隠しているので自前で持つ */
@@ -222,14 +226,16 @@ button.nav-mobile-item { width: 100%; border: none; cursor: pointer; font-family
   margin: 0;
   height: 40px;
   border-radius: var(--radius-pill);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: #0001;
+  border: none;
   transition: background var(--duration-base) var(--ease-out);
 }
 .nav-search .DocSearch-Button:hover {
-  background: var(--surface-hover);
+  background: #0002;
   box-shadow: none;
 }
+html.dark .nav-search .DocSearch-Button { background: #fff2; }
+html.dark .nav-search .DocSearch-Button:hover { background: #fff3; }
 .nav-search .DocSearch-Button-Key {
   background: transparent;
   box-shadow: none;

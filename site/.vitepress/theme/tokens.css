@@ -34,7 +34,7 @@
   --surface-hover: #f4f4f4;
   --border:        rgba(0, 0, 0, 0.1);
   --border-strong: rgba(0, 0, 0, 0.18);
-  --nav-bg:        rgba(238, 238, 238, 0.86);
+  --nav-bg:        #fbfbfbcc;
   --code-bg:       #fff;
   --dots:          rgba(0, 0, 0, 0.13);
   --barcode:       rgba(0, 0, 0, 0.13);   /* Hub の section_top_barcode #0002 */
@@ -136,7 +136,7 @@
   --surface-hover: #3d3d3d;
   --border:        rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.2);
-  --nav-bg:        rgba(26, 26, 26, 0.86);
+  --nav-bg:        #2e2e2ecc;
   --code-bg:       #111;
   --dots:          rgba(255, 255, 255, 0.13);
   --barcode:       rgba(255, 255, 255, 0.13);
