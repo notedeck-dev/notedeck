@@ -3363,7 +3363,7 @@ dependencies = [
 
 [[package]]
 name = "notedeck"
-version = "1.111.2"
+version = "1.111.3"
 dependencies = [
  "async-trait",
  "axum",
@@ -3432,7 +3432,7 @@ dependencies = [
 
 [[package]]
 name = "notemaid"
-version = "1.111.2"
+version = "1.111.3"
 dependencies = [
  "chrono",
  "clap",
