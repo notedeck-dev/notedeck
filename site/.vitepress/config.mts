@@ -357,6 +357,8 @@ export default defineConfig({
 
   head: [
     ['link', { rel: 'icon', href: '/favicon.png', type: 'image/png' }],
+    ['link', { rel: 'apple-touch-icon', href: '/icon-512.png' }],
+    ['meta', { name: 'theme-color', content: '#9ad11b' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'NoteDeck' }],
     ['meta', { property: 'og:image', content: OGP_IMAGE }],
@@ -588,6 +590,8 @@ export default defineConfig({
   },
 
   markdown: {
+    // Hub と同じ配色 (地の色は site.css の --vp-code-block-bg)
+    theme: { light: 'catppuccin-latte', dark: 'one-dark-pro' },
     // 既定の slugify は NFKD で分解したまま id にするので、濁点のある和文や
     // ハングルの見出しでは id が本文のリンク (NFC) と一致せず飛ばない (#1145)。
     // 既定と同じ規則で作り、最後に NFC に戻す

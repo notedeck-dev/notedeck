@@ -188,7 +188,7 @@
   --vp-code-block-bg: var(--code-bg);
   --vp-code-bg: var(--surface-hover);
 
-  --vp-layout-max-width: var(--primary-width);
+  --vp-layout-max-width: 1280px;
   --vp-nav-height: var(--nav-height);
 
   --vp-custom-block-tip-border: var(--accent);
