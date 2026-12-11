@@ -6,11 +6,22 @@ import {
   onMounted,
   onUnmounted,
   ref,
+  shallowRef,
+  watch,
 } from 'vue'
 import type { HeartbeatStatus } from '@/bindings'
+import type { MetricsSnapshot } from '@/capabilities/builtins/metrics'
 import FormSelect from '@/components/common/form/FormSelect.vue'
+import DevTrendChart from '@/components/dev/DevTrendChart.vue'
 import { i18n } from '@/i18n'
 import { nativeField } from '@/i18n/native'
+import {
+  buildWaterfall,
+  rotateStartupHistory,
+  type StartupHistory,
+  type StartupTraceData,
+  WEBVIEW_PHASE,
+} from '@/services/startupWaterfall'
 import { formatTime } from '@/utils/formatTime'
 
 /**
@@ -64,6 +75,7 @@ type ViewId =
   | 'caps'
   | 'perms'
   | 'startup'
+  | 'runtime'
   | 'heartbeat'
   | 'notemaid'
   | 'caches'
@@ -73,6 +85,17 @@ type ViewId =
   | 'mfm'
 
 const activeView = ref<ViewId>('overview')
+
+/** ナビに常に出すビュー。それ以外は本体と同じ「もっと」のランチャーに入れる */
+const PRIMARY_VIEWS: ReadonlySet<ViewId> = new Set([
+  'overview',
+  'sse',
+  'timeline',
+  'caps',
+  'startup',
+  'runtime',
+  'heartbeat',
+])
 
 const NAV_GROUPS: {
   label: string
@@ -142,6 +165,13 @@ const NAV_GROUPS: {
           return i18n.ts._devDashboard.startup
         },
       },
+      {
+        id: 'runtime',
+        icon: 'ti ti-activity',
+        get label() {
+          return i18n.ts._devDashboard.runtime
+        },
+      },
       { id: 'heartbeat', icon: 'ti ti-heartbeat', label: 'HEARTBEAT' },
       { id: 'notemaid', icon: 'ti ti-robot', label: 'notemaid' },
       {
@@ -163,10 +193,38 @@ const NAV_GROUPS: {
   },
 ]
 
+const primaryGroups = computed(() =>
+  NAV_GROUPS.map((g) => ({
+    label: g.label,
+    items: g.items.filter((i) => PRIMARY_VIEWS.has(i.id)),
+  })).filter((g) => g.items.length > 0),
+)
+
+const moreItems = computed(() =>
+  NAV_GROUPS.flatMap((g) => g.items).filter((i) => !PRIMARY_VIEWS.has(i.id)),
+)
+
+// 「もっと」のランチャー (本体の DeckLaunchPad と同じ見た目)。押したボタンの高さに出す
+const moreAnchorY = ref<number | null>(null)
+
+function toggleMore(e: MouseEvent) {
+  if (moreAnchorY.value !== null) {
+    moreAnchorY.value = null
+    return
+  }
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  moreAnchorY.value = rect.top + rect.height / 2
+}
+
+function selectFromMore(id: ViewId) {
+  moreAnchorY.value = null
+  selectView(id)
+}
+
 function selectView(id: ViewId) {
   activeView.value = id
   // 開いたときに取得する遅延ロード系ビュー
-  if (id === 'overview') fetchHealth()
+  if (id === 'overview') refreshOverview()
   if (id === 'startup') fetchStartup()
   if (id === 'notemaid') fetchNotemaid()
   if (id === 'media') fetchMedia()
@@ -229,6 +287,10 @@ async function fetchHealth() {
 function refreshOverview() {
   refreshStatus()
   fetchHealth()
+  // タイルに出す各ビューの要点 (起動 / 実行時 / キャッシュ / 画像プロキシ)
+  fetchStartup()
+  runtimeTick = 0
+  fetchRuntime()
 }
 const spec = ref('')
 const showSpec = ref(false)
@@ -246,44 +308,293 @@ async function toggleSpec() {
 }
 
 // --- 起動計測 (#985) ---
-// About ウィンドウにしか出ていなかった startupTrace の露出面。
-// 開くたびに取り直す (アプリ再起動をまたいでも古い値を見せない)
+// startupTrace の表示面。About には出さない (読んで行動できるのは開発者だけ。
+// 配布版の値は About の「情報をコピー」で取る)。開くたびに取り直し、前回の起動を
+// localStorage に 1 つ残して区間ごとの差を並べる (単発の値では退行に気づけない)
 
-interface StartupTrace {
-  entries: { name: string; at: number }[]
-  webviewFixedCost: number | null
+const STARTUP_HISTORY_KEY = 'nd-control-startup'
+
+function loadStartupHistory(): StartupHistory | null {
+  try {
+    const raw = localStorage.getItem(STARTUP_HISTORY_KEY)
+    return raw ? (JSON.parse(raw) as StartupHistory) : null
+  } catch {
+    return null
+  }
 }
 
-const startup = ref<StartupTrace | null>(null)
+const startupHistory = ref<StartupHistory | null>(loadStartupHistory())
 
-const startupRows = computed(() => {
-  const entries = startup.value?.entries ?? []
-  return entries.map((m, i) => ({
-    ...m,
-    delta: i > 0 ? m.at - (entries[i - 1]?.at ?? 0) : 0,
-  }))
+const waterfall = computed(() => {
+  const h = startupHistory.value
+  return h ? buildWaterfall(h.current, h.previous) : null
 })
 
-/** ウォーターフォールバーの正規化基準 (最長区間 = 100%) */
-const startupMaxDelta = computed(() =>
-  Math.max(1, ...startupRows.value.map((r) => r.delta)),
+/** 時間軸上の位置 (合計に対する %)。数 ms の区間も見えるよう最小幅を持たせる */
+function wfSpan(startMs: number, endMs: number) {
+  const total = Math.max(1, waterfall.value?.totalMs ?? 1)
+  return {
+    left: `${(startMs / total) * 100}%`,
+    width: `${Math.max(((endMs - startMs) / total) * 100, 0.5)}%`,
+  }
+}
+
+/** 最長の区間 = いちばん先に見るべき行 */
+const wfHottest = computed(() =>
+  Math.max(0, ...(waterfall.value?.phases ?? []).map((p) => p.deltaMs)),
 )
 
-/** 最終マーク (通常 first-notes) までの合計 ms */
-const startupTotal = computed(() => {
-  const entries = startup.value?.entries ?? []
-  const last = entries[entries.length - 1]
-  return last ? Math.round(last.at) : null
-})
+function fmtDiff(diff: number | null): string {
+  if (diff === null) return '—'
+  return `${diff > 0 ? '+' : ''}${diff}ms`
+}
+
+// 起動ごとの揺れより小さい差に色を付けない
+const DIFF_NOISE_MS = 20
 
 async function fetchStartup() {
   try {
     const res = await fetch('/api/startup/trace')
-    if (res.ok) startup.value = await res.json()
+    if (!res.ok) return
+    const fetched = (await res.json()) as StartupTraceData
+    if (fetched.entries.length === 0) return
+    startupHistory.value = rotateStartupHistory(startupHistory.value, fetched)
+    try {
+      localStorage.setItem(
+        STARTUP_HISTORY_KEY,
+        JSON.stringify(startupHistory.value),
+      )
+    } catch {
+      // localStorage 不可なら前回比だけ諦める
+    }
   } catch {
     // アプリ未起動
   }
 }
+
+// --- 実行時の計測 (#732) ---
+// metrics.read capability と同じ snapshot (AI に見せている実測値) + DOM の量。
+// capability を通すと external の権限 (deck.read) が無い構成で見えないので、専用の
+// 読み取り口で取る。point-in-time の値は単発では読めない (揺れか傾向か分からない) ので、
+// ビューを開いている間だけ 1 秒ごとに取って直近の推移を持つ。閉じている間は取らない
+// (取ること自体がアプリ側の仕事を増やす)
+
+const RUNTIME_SLOTS = 120
+const RUNTIME_INTERVAL_MS = 1000
+
+type RuntimeSample = MetricsSnapshot & { dom?: { elementCount: number } }
+
+const runtimeHistory = shallowRef<RuntimeSample[]>([])
+const runtime = computed(
+  () => runtimeHistory.value[runtimeHistory.value.length - 1] ?? null,
+)
+const runtimeError = ref<string | null>(null)
+let runtimeTimer: ReturnType<typeof setInterval> | null = null
+let runtimeTick = 0
+
+async function fetchRuntime() {
+  // キャッシュと画像プロキシは動きが遅いので 5 回に 1 回
+  if (runtimeTick++ % 5 === 0) {
+    fetchCaches()
+    fetchMedia()
+  }
+  try {
+    const res = await fetch('/api/perf/metrics')
+    if (!res.ok) {
+      runtimeError.value = `HTTP ${res.status}`
+      return
+    }
+    const sample = (await res.json()) as RuntimeSample
+    runtimeHistory.value = [...runtimeHistory.value, sample].slice(
+      -RUNTIME_SLOTS,
+    )
+    runtimeError.value = null
+  } catch (e) {
+    runtimeError.value = String(e)
+  }
+}
+
+function stopRuntimeTimer() {
+  if (runtimeTimer) clearInterval(runtimeTimer)
+  runtimeTimer = null
+}
+
+watch(activeView, (id) => {
+  stopRuntimeTimer()
+  if (id !== 'runtime') return
+  runtimeTick = 0
+  fetchRuntime()
+  runtimeTimer = setInterval(fetchRuntime, RUNTIME_INTERVAL_MS)
+})
+
+/** 推移の 1 系列 (古い順)。フレーム系はアイドル中 null になる */
+function runtimeSeries(pick: (s: RuntimeSample) => number | null | undefined) {
+  return runtimeHistory.value.map((s) => pick(s) ?? null)
+}
+
+const MB = 1024 * 1024
+const fmtMs1 = (v: number) => `${v.toFixed(1)}ms`
+const fmtInt = (v: number) => Math.round(v).toLocaleString(i18n.lang)
+const fmtMb = (v: number) => `${v.toFixed(1)} MB`
+
+/** フレーム時間の予算比。予算内 = 通常、2 倍以内 = warn、超えたら err (jank 判定と同じ) */
+function frameTone(v: number | null | undefined): 'warn' | 'err' | undefined {
+  const budget = runtime.value?.frame.frameBudgetMs
+  if (v == null || budget === undefined || v <= budget) return undefined
+  return v <= budget * 2 ? 'warn' : 'err'
+}
+
+function jankTone(v: number | null | undefined): 'warn' | 'err' | undefined {
+  const threshold = runtime.value?.frame.jankDowngradeThreshold
+  if (!v || threshold === undefined) return undefined
+  return v > threshold ? 'err' : 'warn'
+}
+
+/** いまの状態を一言で (数値を見てどうすべきかの橋渡し) */
+const runtimeVerdict = computed<{
+  tone: 'ok' | 'warn' | 'err'
+  icon: string
+  text: string
+} | null>(() => {
+  const f = runtime.value?.frame
+  if (!f) return null
+  if (!f.available)
+    return {
+      tone: 'ok',
+      icon: 'ti ti-player-pause',
+      text: i18n.ts._devDashboard.verdictIdle,
+    }
+  const tones = [
+    frameTone(f.frameTimeEmaMs),
+    frameTone(f.p95FrameTimeMs),
+    jankTone(f.jankCount),
+  ]
+  if (tones.includes('err'))
+    return {
+      tone: 'err',
+      icon: 'ti ti-alert-triangle',
+      text: i18n.ts._devDashboard.verdictFail,
+    }
+  if (tones.includes('warn'))
+    return {
+      tone: 'warn',
+      icon: 'ti ti-alert-circle',
+      text: i18n.ts._devDashboard.verdictWarn,
+    }
+  return {
+    tone: 'ok',
+    icon: 'ti ti-circle-check',
+    text: i18n.ts._devDashboard.verdictGood,
+  }
+})
+
+/**
+ * 概要のタイル。値を見せるだけでなく、押すとその詳細のビューへ飛ぶ入口にする
+ * (概要 = 全ビューの要点の一覧)
+ */
+const overviewTiles = computed(() => {
+  const r = runtime.value
+  const fullest = fullestCaches.value[0]
+  const hb = heartbeat.value
+  const tiles: {
+    view: ViewId
+    icon: string
+    value: string
+    unit?: string
+    label: string
+    tone?: 'statusOk' | 'statusWarn' | 'statusErr'
+    spark?: boolean
+  }[] = [
+    {
+      view: 'sse',
+      icon: 'ti ti-broadcast',
+      value: String(sseRatePerMin.value),
+      unit: '/min',
+      label: `events · ${sseCount.value}`,
+      spark: true,
+    },
+    {
+      view: 'timeline',
+      icon: 'ti ti-alert-triangle',
+      value: String(timelineErrorCount.value),
+      label: 'errors',
+      tone: timelineErrorCount.value > 0 ? 'statusErr' : undefined,
+    },
+    {
+      view: 'timeline',
+      icon: 'ti ti-alert-circle',
+      value: String(timelineWarnCount.value),
+      label: 'warnings',
+      tone: timelineWarnCount.value > 0 ? 'statusWarn' : undefined,
+    },
+    {
+      view: 'caps',
+      icon: 'ti ti-bolt',
+      value: String(capabilities.value.length),
+      label: 'capabilities',
+    },
+    {
+      view: 'startup',
+      icon: 'ti ti-rocket',
+      value: waterfall.value ? fmtInt(waterfall.value.totalMs) : '—',
+      unit: 'ms',
+      label: 'startup',
+    },
+    {
+      view: 'runtime',
+      icon: 'ti ti-activity',
+      value: r?.frame.available ? fmtMs1(r.frame.frameTimeEmaMs ?? 0) : 'idle',
+      label: 'frame time',
+      tone:
+        frameTone(r?.frame.frameTimeEmaMs) === 'err'
+          ? 'statusErr'
+          : frameTone(r?.frame.frameTimeEmaMs) === 'warn'
+            ? 'statusWarn'
+            : undefined,
+    },
+    {
+      view: 'runtime',
+      icon: 'ti ti-sitemap',
+      value: r?.dom ? fmtInt(r.dom.elementCount) : '—',
+      label: 'DOM elements',
+    },
+    {
+      view: 'heartbeat',
+      icon: 'ti ti-heartbeat',
+      value: hb?.config?.enabled ? 'on' : 'off',
+      label: 'HEARTBEAT',
+      tone: hb?.config?.enabled ? 'statusOk' : undefined,
+    },
+    {
+      view: 'caches',
+      icon: 'ti ti-database',
+      value: fullest ? String(Math.round(fullest.ratio * 100)) : '—',
+      unit: '%',
+      label: fullest ? `fullest cache · ${fullest.name}` : 'caches',
+      tone: fullest && fullest.ratio >= 1 ? 'statusWarn' : undefined,
+    },
+    {
+      view: 'media',
+      icon: 'ti ti-photo',
+      value: media.value ? formatBytes(media.value.memBytes) : '—',
+      label: 'image proxy memory',
+    },
+  ]
+  return tiles
+})
+
+/** 上限に近い順のキャッシュ (#987)。満杯が続くものは上限か刈り方の見直し候補 */
+const fullestCaches = computed(() =>
+  caches.value
+    .filter((c) => c.limit > 0)
+    .map((c) => ({ ...c, ratio: c.size / c.limit }))
+    .sort((a, b) => b.ratio - a.ratio)
+    .slice(0, 8),
+)
+
+const meterWidth = (ratio: number) => ({
+  transform: `scaleX(${Math.min(1, Math.max(0, ratio))})`,
+})
 
 // --- HEARTBEAT 状態 (#411) ---
 // daemon の silent fail 防止機構 (連続失敗 auto-disable) の観測面
@@ -1092,8 +1403,7 @@ async function fetchInspector() {
 
 onMounted(() => {
   document.title = 'NoteDeck Control'
-  refreshStatus()
-  fetchHealth()
+  refreshOverview()
   statusTimer = setInterval(refreshStatus, 5000)
   connectSse()
   loadCapabilities()
@@ -1117,6 +1427,7 @@ onUnmounted(() => {
   if (statusTimer) clearInterval(statusTimer)
   if (frontTimer) clearInterval(frontTimer)
   if (tickTimer) clearInterval(tickTimer)
+  stopRuntimeTimer()
   stopSse()
   stopLogs()
 })
@@ -1129,59 +1440,85 @@ onUnmounted(() => {
     </div>
 
     <div :class="$style.body">
+      <!-- 本体のナビバー (DeckNavbar) と同じ見た目: 上部のアイコン + 状態、pill の項目、
+           区切り線、下部の主ボタン、右端に突き出た開閉タブ -->
       <aside :class="[$style.sidebar, navCollapsed && $style.sidebarCollapsed]">
-        <div :class="$style.sidebarHead">
-          <img
-            src="/favicon.svg"
-            alt=""
-            :class="[$style.brandLogo, sseState === 'open' && $style.logoLive]"
-            :title="sseState === 'open' ? 'LIVE' : sseState"
-          />
-          <span v-if="!navCollapsed" :class="$style.brandName">NoteDeck</span>
-          <button
-            type="button"
-            :class="$style.navToggle"
-            :title="navCollapsed ? i18n.ts._devDashboard.expandNav : i18n.ts._devDashboard.collapseNav"
-            @click="toggleNav"
-          >
-            <i :class="navCollapsed ? 'ti ti-chevrons-right' : 'ti ti-chevrons-left'" />
-          </button>
-        </div>
-        <nav :class="$style.nav">
-          <div
-            v-for="group in NAV_GROUPS"
-            :key="group.label"
-            :class="$style.navGroup"
-          >
-            <p v-if="!navCollapsed" :class="$style.navGroupLabel">{{ group.label }}</p>
-            <button
-              v-for="item in group.items"
-              :key="item.id"
-              type="button"
-              :class="[
-                $style.navItem,
-                activeView === item.id && $style.navItemActive,
-              ]"
-              :title="item.label"
-              @click="selectView(item.id)"
-            >
-              <i :class="item.icon" />
-              <span v-if="!navCollapsed" :class="$style.navLabel">{{ item.label }}</span>
-              <i
-                v-if="
-                  item.id === 'heartbeat' &&
-                  heartbeat?.config?.enabled &&
-                  !navCollapsed
-                "
-                class="ti ti-heartbeat"
-                :class="[$style.beat, $style.navItemSuffix]"
+        <div :class="$style.navBody">
+          <div :class="$style.navTop">
+            <span :class="$style.instanceBtn">
+              <img
+                src="/favicon.svg"
+                alt="NoteDeck"
+                :class="[$style.instanceIcon, sseState === 'open' && $style.logoLive]"
               />
-            </button>
+            </span>
+            <span
+              v-if="!navCollapsed"
+              :class="[$style.topBtn, appReachable ? $style.topOnline : $style.topOffline]"
+              :title="appReachable ? 'app: connected' : i18n.ts._devDashboard.appDisconnected"
+            >
+              <i :class="appReachable ? 'ti ti-wifi' : 'ti ti-wifi-off'" />
+            </span>
+            <span
+              v-if="!navCollapsed"
+              :class="[$style.topBtn, sseState === 'open' ? $style.topLive : $style.topIdle]"
+              :title="`SSE: ${sseState === 'open' ? 'LIVE' : sseState}`"
+            >
+              <i :class="sseState === 'open' ? 'ti ti-bolt' : 'ti ti-bolt-off'" />
+            </span>
           </div>
-          <div :class="$style.navGroup">
-            <p v-if="!navCollapsed" :class="$style.navGroupLabel">{{ i18n.ts._devDashboard.resources }}</p>
+          <nav :class="$style.nav">
+            <template v-for="(group, gi) in primaryGroups" :key="group.label">
+              <div v-if="gi > 0" :class="$style.navDivider" />
+              <div :class="$style.navSection" role="group" :aria-label="group.label">
+                <button
+                  v-for="item in group.items"
+                  :key="item.id"
+                  type="button"
+                  :class="[
+                    $style.navItem,
+                    activeView === item.id && $style.navItemActive,
+                  ]"
+                  :title="item.label"
+                  @click="selectView(item.id)"
+                >
+                  <i :class="item.icon" />
+                  <span v-if="!navCollapsed" :class="$style.navLabel">{{ item.label }}</span>
+                  <i
+                    v-if="
+                      item.id === 'heartbeat' &&
+                      heartbeat?.config?.enabled &&
+                      !navCollapsed
+                    "
+                    class="ti ti-heartbeat"
+                    :class="[$style.beat, $style.navItemSuffix]"
+                  />
+                </button>
+              </div>
+            </template>
+            <div :class="$style.navSection">
+              <button
+                type="button"
+                :class="[
+                  $style.navItem,
+                  (moreAnchorY !== null || !PRIMARY_VIEWS.has(activeView)) && $style.navItemActive,
+                ]"
+                :title="i18n.ts._deckNavbar.more"
+                :aria-expanded="moreAnchorY !== null"
+                @click="toggleMore"
+              >
+                <i class="ti ti-grid-dots" />
+                <span v-if="!navCollapsed" :class="$style.navLabel">{{ i18n.ts._deckNavbar.more }}</span>
+              </button>
+            </div>
+          </nav>
+          <div
+            :class="[$style.navSection, $style.navBottom]"
+            role="group"
+            :aria-label="i18n.ts._devDashboard.resources"
+          >
             <a
-              :class="$style.navItem"
+              :class="$style.postBtn"
               href="/api/docs"
               target="_blank"
               rel="noopener"
@@ -1190,9 +1527,61 @@ onUnmounted(() => {
               <i class="ti ti-book-2" />
               <span v-if="!navCollapsed" :class="$style.navLabel">{{ i18n.ts._devDashboard.apiDocs }}</span>
             </a>
+            <button
+              type="button"
+              :class="[$style.navItem, $style.navAccount]"
+              :title="`NoteDeck v${app?.version ?? '—'}`"
+              @click="selectView('overview')"
+            >
+              <i class="ti ti-app-window" />
+              <span v-if="!navCollapsed" :class="$style.navLabel">v{{ app?.version ?? '—' }}</span>
+            </button>
           </div>
-        </nav>
+        </div>
+        <div :class="$style.subButtons">
+          <div :class="$style.subButton">
+            <svg viewBox="0 0 16 64" :class="$style.subButtonShape" aria-hidden="true">
+              <g transform="matrix(0.333333,0,0,0.222222,0.000895785,21.3333)">
+                <path d="M47.488,7.995C47.79,10.11 47.943,12.266 47.943,14.429C47.997,26.989 47.997,84 47.997,84C47.997,84 44.018,118.246 23.997,133.5C-0.374,152.07 -0.003,192 -0.003,192L-0.003,-96C-0.003,-96 0.151,-56.216 23.997,-37.5C40.861,-24.265 46.043,-1.243 47.488,7.995Z" fill="currentColor" />
+              </g>
+            </svg>
+            <button
+              type="button"
+              :class="$style.subButtonClickable"
+              :title="navCollapsed ? i18n.ts._devDashboard.expandNav : i18n.ts._devDashboard.collapseNav"
+              @click="toggleNav"
+            >
+              <i :class="navCollapsed ? 'ti ti-chevron-right' : 'ti ti-chevron-left'" />
+            </button>
+          </div>
+        </div>
       </aside>
+
+      <div
+        v-if="moreAnchorY !== null"
+        :class="$style.moreOverlay"
+        @click.self="moreAnchorY = null"
+        @keydown.esc="moreAnchorY = null"
+      >
+        <div
+          class="_popup"
+          :class="$style.morePopup"
+          :style="{ top: `${moreAnchorY}px`, left: `${navCollapsed ? 88 : 258}px` }"
+        >
+          <div :class="$style.moreGrid">
+            <button
+              v-for="item in moreItems"
+              :key="item.id"
+              type="button"
+              :class="[$style.moreItem, activeView === item.id && $style.moreItemActive]"
+              @click="selectFromMore(item.id)"
+            >
+              <i :class="item.icon" />
+              <span>{{ item.label }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <main :class="$style.content">
         <section v-if="activeView === 'overview'" :class="$style.view">
@@ -1211,31 +1600,26 @@ onUnmounted(() => {
               </button>
             </div>
           </header>
-          <div :class="$style.statCards">
-            <div :class="$style.statCard">
-              <span :class="$style.statValue">{{ sseCount }}</span>
-              <span :class="$style.statLabel">events</span>
-            </div>
-            <div :class="$style.statCard">
-              <span :class="$style.statValue">{{ sseRatePerMin }}</span>
-              <span :class="$style.statLabel">events/min</span>
-            </div>
-            <div :class="$style.statCard">
-              <span :class="[$style.statValue, timelineErrorCount > 0 && $style.statusErr]">{{ timelineErrorCount }}</span>
-              <span :class="$style.statLabel">errors</span>
-            </div>
-            <div :class="$style.statCard">
-              <span :class="[$style.statValue, timelineWarnCount > 0 && $style.statusWarn]">{{ timelineWarnCount }}</span>
-              <span :class="$style.statLabel">warnings</span>
-            </div>
-            <div :class="$style.statCard">
-              <span :class="$style.statValue">{{ columns.length }}</span>
-              <span :class="$style.statLabel">columns</span>
-            </div>
-            <div :class="$style.statCard">
-              <span :class="$style.statValue">{{ capabilities.length }}</span>
-              <span :class="$style.statLabel">capabilities</span>
-            </div>
+          <div :class="$style.tiles">
+            <button
+              v-for="tile in overviewTiles"
+              :key="tile.label"
+              type="button"
+              :class="$style.tile"
+              @click="selectView(tile.view)"
+            >
+              <i :class="[tile.icon, $style.tileIcon]" />
+              <span :class="[$style.statValue, tile.tone && $style[tile.tone]]">{{ tile.value }}<small v-if="tile.unit">{{ tile.unit }}</small></span>
+              <span :class="$style.statLabel">{{ tile.label }}</span>
+              <span v-if="tile.spark" :class="[$style.spark, $style.tileSpark]">
+                <span
+                  v-for="(h, si) in sparkBars"
+                  :key="si"
+                  :class="$style.sparkBar"
+                  :style="{ height: `${Math.max(8, h * 100)}%` }"
+                />
+              </span>
+            </button>
           </div>
           <div :class="$style.card">
             <p :class="$style.cardTitle">{{ i18n.tsx._devDashboard.deckColumns_plural({ count: columns.length }) }}</p>
@@ -1269,7 +1653,12 @@ onUnmounted(() => {
                         $style.mono,
                         st.state === 'connected' ? $style.statusOk : $style.statusWarn,
                       ]"
-                    >{{ st.state }}</td>
+                    >
+                      <span :class="$style.stateCell">
+                        <span :class="[$style.led, st.state === 'connected' && $style.ledOpen]" />
+                        {{ st.state }}
+                      </span>
+                    </td>
                     <td :class="$style.mono">{{ relativeTime(st.since) }}</td>
                   </tr>
                 </tbody>
@@ -1327,14 +1716,23 @@ onUnmounted(() => {
               </button>
             </div>
           </header>
-          <template v-if="startup">
+          <template v-if="waterfall">
             <div :class="$style.statCards">
               <div :class="$style.statCard">
-                <span :class="$style.statValue">{{ startupTotal ?? '—' }}<small>ms</small></span>
+                <span :class="$style.statValue">{{ waterfall.totalMs }}<small>ms</small></span>
                 <span :class="$style.statLabel">{{ i18n.ts._devDashboard.untilLastMark }}</span>
               </div>
+              <div v-if="waterfall.prevTotalMs !== null" :class="$style.statCard">
+                <span
+                  :class="[
+                    $style.statValue,
+                    waterfall.totalMs - waterfall.prevTotalMs > DIFF_NOISE_MS && $style.statusWarn,
+                  ]"
+                >{{ fmtDiff(waterfall.totalMs - waterfall.prevTotalMs) }}</span>
+                <span :class="$style.statLabel">{{ i18n.ts._devDashboard.vsPrevious }}</span>
+              </div>
               <div :class="$style.statCard">
-                <span :class="$style.statValue">{{ startup.webviewFixedCost ?? '—' }}<small>ms</small></span>
+                <span :class="$style.statValue">{{ startupHistory?.current.webviewFixedCost ?? '—' }}<small>ms</small></span>
                 <span :class="$style.statLabel">{{ i18n.ts._devDashboard.webviewFixedCost }}</span>
               </div>
             </div>
@@ -1343,19 +1741,57 @@ onUnmounted(() => {
               <div :class="$style.tableWrap">
                 <table :class="$style.table">
                   <thead>
-                    <tr><th>mark</th><th>at</th><th>+Δ</th><th /></tr>
+                    <tr>
+                      <th>mark</th>
+                      <th :class="$style.wfTrackCell" />
+                      <th :class="$style.num">+Δ</th>
+                      <th :class="$style.num">at</th>
+                      <th :class="$style.num">{{ i18n.ts._devDashboard.vsPrevious }}</th>
+                    </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="row in startupRows" :key="row.name">
-                      <td :class="$style.mono">{{ row.name }}</td>
-                      <td :class="$style.mono">{{ Math.round(row.at) }}ms</td>
-                      <td :class="$style.mono">+{{ Math.round(row.delta) }}ms</td>
-                      <td :class="$style.barCell">
-                        <span
-                          :class="$style.bar"
-                          :style="{ width: `${(row.delta / startupMaxDelta) * 100}%` }"
-                        />
+                    <tr v-for="row in waterfall.phases" :key="row.name">
+                      <td :class="$style.mono">{{ row.name === WEBVIEW_PHASE ? i18n.ts._devDashboard.webviewPhase : row.name }}</td>
+                      <td :class="$style.wfTrackCell">
+                        <span :class="$style.wfTrack">
+                          <span
+                            :class="[$style.wfSeg, row.deltaMs === wfHottest && $style.wfSegHot]"
+                            :style="wfSpan(row.startMs, row.endMs)"
+                          />
+                        </span>
                       </td>
+                      <td :class="[$style.mono, $style.num]">+{{ row.deltaMs }}ms</td>
+                      <td :class="[$style.mono, $style.num]">{{ row.endMs }}ms</td>
+                      <td
+                        :class="[
+                          $style.mono,
+                          $style.num,
+                          row.diffMs !== null && row.diffMs > DIFF_NOISE_MS && $style.statusWarn,
+                          row.diffMs !== null && row.diffMs < -DIFF_NOISE_MS && $style.statusOk,
+                        ]"
+                      >{{ fmtDiff(row.diffMs) }}</td>
+                    </tr>
+                    <!-- 並行する処理の完了時刻。区間ではないので、同じ時間軸の上の「点」で出す -->
+                    <tr v-if="waterfall.details.length > 0" :class="$style.groupRow">
+                      <td colspan="5">{{ i18n.ts._devDashboard.startupDetails }}</td>
+                    </tr>
+                    <tr v-for="row in waterfall.details" :key="row.name">
+                      <td :class="$style.mono">{{ row.name }}</td>
+                      <td :class="$style.wfTrackCell">
+                        <span :class="$style.wfTrack">
+                          <span :class="$style.wfPoint" :style="{ left: wfSpan(row.atMs, row.atMs).left }" />
+                        </span>
+                      </td>
+                      <td />
+                      <td :class="[$style.mono, $style.num]">{{ row.atMs }}ms</td>
+                      <td
+                        :class="[
+                          $style.mono,
+                          $style.num,
+                          row.diffMs !== null && row.diffMs > DIFF_NOISE_MS && $style.statusWarn,
+                          row.diffMs !== null && row.diffMs < -DIFF_NOISE_MS && $style.statusOk,
+                        ]"
+                      >{{ fmtDiff(row.diffMs) }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1365,6 +1801,173 @@ onUnmounted(() => {
           <div v-else :class="$style.emptyBox">
             <i class="ti ti-rocket" />
             {{ i18n.ts._devDashboard.noStartupData }}
+          </div>
+        </section>
+
+        <section v-if="activeView === 'runtime'" :class="$style.view">
+          <header :class="$style.viewHead">
+            <div>
+              <h2 :class="$style.viewTitle">
+                <i class="ti ti-activity" /> {{ i18n.ts._devDashboard.runtime }}
+              </h2>
+              <p :class="$style.viewDesc">
+                {{ i18n.ts._devDashboard.runtimeDesc }}
+              </p>
+            </div>
+          </header>
+          <div v-if="runtimeError" :class="$style.emptyBox">
+            <i class="ti ti-alert-triangle" />
+            {{ runtimeError }}
+          </div>
+          <template v-else-if="runtime">
+            <div
+              v-if="runtimeVerdict"
+              :class="[$style.verdict, $style[`verdict-${runtimeVerdict.tone}`]]"
+            >
+              <i :class="runtimeVerdict.icon" />
+              <span>{{ runtimeVerdict.text }}</span>
+            </div>
+            <div :class="$style.statCards">
+              <div :class="$style.statCard">
+                <span :class="$style.statValue">{{ runtime.frame.fps ?? '—' }}</span>
+                <span :class="$style.statLabel">FPS</span>
+              </div>
+              <div :class="$style.statCard">
+                <span :class="$style.statValue">{{ runtime.frame.frameBudgetMs.toFixed(1) }}<small>ms</small></span>
+                <span :class="$style.statLabel">frame budget</span>
+              </div>
+              <div :class="$style.statCard">
+                <span :class="$style.statValue">{{ runtime.adaptiveQuality.currentLevel }}<small>{{ runtime.adaptiveQuality.autoAdjustEnabled ? ' auto' : ' manual' }}</small></span>
+                <span :class="$style.statLabel">quality</span>
+              </div>
+              <div :class="$style.statCard">
+                <span
+                  :class="[
+                    $style.statValue,
+                    runtime.streaming.overallHealth === 'offline'
+                      ? $style.statusErr
+                      : runtime.streaming.overallHealth === 'degraded' && $style.statusWarn,
+                  ]"
+                >{{ runtime.streaming.overallHealth }}</span>
+                <span :class="$style.statLabel">
+                  streams ·
+                  {{ runtime.streaming.byState.connected }} connected /
+                  {{ runtime.streaming.byState.reconnecting }} reconnecting /
+                  {{ runtime.streaming.byState.disconnected }} disconnected
+                </span>
+              </div>
+              <div :class="$style.statCard">
+                <span :class="$style.statValue">{{ runtime.memory.images.uniqueCount }}<small> URL / {{ runtime.memory.images.elementCount }} img</small></span>
+                <span :class="$style.statLabel">images</span>
+              </div>
+            </div>
+            <div :class="$style.trendGrid">
+              <DevTrendChart
+                title="frame time"
+                :series="[
+                  { label: 'EMA', values: runtimeSeries((s) => s.frame.frameTimeEmaMs) },
+                  { label: 'p95', values: runtimeSeries((s) => s.frame.p95FrameTimeMs) },
+                ]"
+                :refs="[
+                  { value: runtime.frame.frameBudgetMs, label: 'budget', tone: 'warn' },
+                  { value: runtime.frame.frameBudgetMs * 2, label: 'jank (2x)', tone: 'err' },
+                ]"
+                :slots="RUNTIME_SLOTS"
+                :interval-ms="RUNTIME_INTERVAL_MS"
+                :format="fmtMs1"
+                :tone="frameTone(runtime.frame.frameTimeEmaMs)"
+                :empty-label="i18n.ts._devDashboard.frameIdle"
+              />
+              <DevTrendChart
+                title="FPS"
+                :series="[{ label: 'fps', values: runtimeSeries((s) => s.frame.fps) }]"
+                :slots="RUNTIME_SLOTS"
+                :interval-ms="RUNTIME_INTERVAL_MS"
+                :format="fmtInt"
+                :empty-label="i18n.ts._devDashboard.frameIdle"
+              />
+              <DevTrendChart
+                title="jank / s"
+                :series="[{ label: 'jank', values: runtimeSeries((s) => s.frame.jankCount) }]"
+                :refs="[
+                  { value: runtime.frame.jankDowngradeThreshold, label: 'downgrade', tone: 'err' },
+                ]"
+                :slots="RUNTIME_SLOTS"
+                :interval-ms="RUNTIME_INTERVAL_MS"
+                :format="fmtInt"
+                :tone="jankTone(runtime.frame.jankCount)"
+                :empty-label="i18n.ts._devDashboard.frameIdle"
+              />
+              <DevTrendChart
+                title="DOM elements"
+                :series="[{ label: 'elements', values: runtimeSeries((s) => s.dom?.elementCount) }]"
+                :slots="RUNTIME_SLOTS"
+                :interval-ms="RUNTIME_INTERVAL_MS"
+                :format="fmtInt"
+              />
+              <DevTrendChart
+                :title="i18n.ts._devDashboard.imageMemory"
+                :series="[{ label: 'decoded', values: runtimeSeries((s) => s.memory.images.estimatedDecodedBytes / MB) }]"
+                :slots="RUNTIME_SLOTS"
+                :interval-ms="RUNTIME_INTERVAL_MS"
+                :format="fmtMb"
+              />
+              <!-- JS ヒープは Chromium 系 WebView だけ (WebKit では取れない) -->
+              <DevTrendChart
+                v-if="runtime.memory.jsHeap"
+                title="JS heap"
+                :series="[
+                  { label: 'used', values: runtimeSeries((s) => (s.memory.jsHeap ? s.memory.jsHeap.usedBytes / MB : null)) },
+                  { label: 'total', values: runtimeSeries((s) => (s.memory.jsHeap ? s.memory.jsHeap.totalBytes / MB : null)) },
+                ]"
+                :slots="RUNTIME_SLOTS"
+                :interval-ms="RUNTIME_INTERVAL_MS"
+                :format="fmtMb"
+              />
+            </div>
+            <div :class="$style.trendGrid">
+              <div v-if="fullestCaches.length > 0" :class="$style.card">
+                <p :class="$style.cardTitle">{{ i18n.ts._devDashboard.fullestCaches }}</p>
+                <div v-for="c in fullestCaches" :key="c.name" :class="$style.meterRow">
+                  <span :class="[$style.mono, $style.meterName]">{{ c.name }}</span>
+                  <span :class="$style.meter">
+                    <span
+                      :class="[$style.meterFill, c.ratio >= 1 && $style.meterFull]"
+                      :style="meterWidth(c.ratio)"
+                    />
+                  </span>
+                  <span :class="[$style.mono, $style.meterValue]">{{ c.size }}/{{ c.limit }}</span>
+                </div>
+              </div>
+              <div v-if="media" :class="$style.card">
+                <p :class="$style.cardTitle">{{ i18n.ts._devDashboard.navMedia }}</p>
+                <div :class="$style.meterRow">
+                  <span :class="[$style.mono, $style.meterName]">memory</span>
+                  <span :class="$style.meter">
+                    <span :class="$style.meterFill" :style="meterWidth(media.memBytes / media.memMaxBytes)" />
+                  </span>
+                  <span :class="[$style.mono, $style.meterValue]">{{ formatBytes(media.memBytes) }}/{{ formatBytes(media.memMaxBytes) }}</span>
+                </div>
+                <div :class="$style.meterRow">
+                  <span :class="[$style.mono, $style.meterName]">disk</span>
+                  <span :class="$style.meter">
+                    <span :class="$style.meterFill" :style="meterWidth(media.diskBytes / media.diskMaxBytes)" />
+                  </span>
+                  <span :class="[$style.mono, $style.meterValue]">{{ formatBytes(media.diskBytes) }}/{{ formatBytes(media.diskMaxBytes) }}</span>
+                </div>
+                <div :class="$style.meterRow">
+                  <span :class="[$style.mono, $style.meterName]">fetch slots</span>
+                  <span :class="$style.meter">
+                    <span :class="$style.meterFill" :style="meterWidth((media.fetchLimit - media.fetchAvailable) / media.fetchLimit)" />
+                  </span>
+                  <span :class="[$style.mono, $style.meterValue]">{{ media.fetchLimit - media.fetchAvailable }}/{{ media.fetchLimit }}</span>
+                </div>
+              </div>
+            </div>
+          </template>
+          <div v-else :class="$style.emptyBox">
+            <i class="ti ti-activity" />
+            {{ i18n.ts._devDashboard.noRuntimeData }}
           </div>
         </section>
 
@@ -2143,101 +2746,101 @@ onUnmounted(() => {
   display: flex;
 }
 
-/* OpenClaw Control UI 流のサイドバー: グループ分けナビ + 下部 identity カード */
+/* サイドバーは本体のナビバー (DeckNavbar.vue) の寸法と色をそのまま写す:
+   境界線なしの面、80px の上部、左右 16px インセットの pill、0.5px の区切り線、
+   グラデーションの主ボタン、右端に突き出た開閉タブ */
 .sidebar {
-  flex: none;
-  width: 248px;
+  --nav-surface: color-mix(in srgb, var(--nd-navBg) 50%, var(--nd-deckBg));
+
+  position: relative;
+  z-index: 1;
+  flex: 0 0 250px;
+  display: flex;
+  background: var(--nav-surface);
+}
+
+.navBody {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  background: var(--nd-panel);
-  border-right: 1px solid var(--nd-divider);
+  height: 100%;
+  overflow: hidden;
 }
 
-/* アイコンのみの折りたたみ。寸法は本体ナビバーの折りたたみ (44px 円形 +
-   margin 2px auto) を踏襲 */
-.sidebarCollapsed {
-  width: 56px;
-
-  .sidebarHead {
-    flex-direction: column;
-    gap: 8px;
-    padding: 12px 0 10px;
-  }
-
-  .navItem {
-    justify-content: center;
-    padding: 0;
-    width: 44px;
-    height: 44px;
-    margin: 2px auto;
-    border-radius: 50%;
-    line-height: 1;
-
-    i {
-      width: auto;
-    }
-  }
-
-  .navGroup {
-    margin-bottom: 8px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--nd-divider);
-
-    &:last-child {
-      border-bottom: none;
-    }
-  }
-}
-
-/* identity はサイドバー上部 (OpenClaw Control UI の配置) */
-.sidebarHead {
-  flex: none;
+.navTop {
+  flex-shrink: 0;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 12px 10px;
-  border-bottom: 1px solid var(--nd-divider);
+  height: 80px;
+  padding-left: 6px;
 }
 
-.brandLogo {
-  width: 30px;
-  height: 30px;
+.instanceBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+
+.instanceIcon {
+  width: 38px;
+  aspect-ratio: 1;
   border-radius: var(--nd-radius-md);
+  user-select: none;
   transition: filter var(--nd-duration-slow) ease-out;
 }
 
-.brandName {
-  flex: 1;
-  min-width: 0;
-  font-size: 0.92rem;
-  font-weight: var(--nd-weight-bold);
-  letter-spacing: -0.01em;
-  color: var(--nd-fgHighlighted);
-}
-
-.navToggle {
-  flex: none;
-  display: flex;
+/* 本体では オフライン / リアルタイム の切替が並ぶ位置。ここではアプリと SSE の接続状態 */
+.topBtn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border: none;
-  border-radius: var(--nd-radius-sm);
-  background: none;
-  color: var(--nd-fg);
-  opacity: 0.6;
-  cursor: pointer;
-  transition: background var(--nd-duration-base) ease-out;
+  flex: 1;
+  color: var(--nd-navFg, var(--nd-fg));
 
-  &:hover {
-    background: var(--nd-buttonBg);
-    opacity: 1;
+  i {
+    font-size: 20px;
   }
+}
 
-  &:focus-visible {
-    @include nd-focus-ring-inset;
-  }
+.topOnline {
+  color: var(--nd-accentText);
+}
+
+.topOffline {
+  color: var(--nd-error);
+}
+
+.topLive {
+  color: var(--nd-warn);
+}
+
+.topIdle {
+  color: var(--nd-modePolling);
+}
+
+.nav {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.navSection {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+}
+
+.navBottom {
+  flex-shrink: 0;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.navDivider {
+  height: 0;
+  border-top: solid 0.5px var(--nd-divider);
+  margin: 16px;
 }
 
 .navLabel {
@@ -2248,45 +2851,23 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-.nav {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 12px 8px;
-}
-
-.navGroup {
-  margin-bottom: 14px;
-}
-
-.navGroupLabel {
-  padding: 0 10px 4px;
-  font-size: 0.65rem;
-  font-weight: var(--nd-weight-bold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.45;
-  user-select: none;
-}
-
-/* 寸法は本体ナビバー (DeckNavbar) を踏襲 */
 .navItem {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 0 14px;
+  padding: 0 12px;
   line-height: 2.85rem;
   border: none;
   border-radius: var(--nd-radius-full);
   background: none;
-  color: var(--nd-fg);
+  color: var(--nd-navFg, var(--nd-fg));
   font-size: var(--nd-font-body);
   white-space: nowrap;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--nd-duration-base) ease-out, color var(--nd-duration-base) ease-out;
+  transition: background var(--nd-duration-base), color var(--nd-duration-base);
 
   i {
     flex-shrink: 0;
@@ -2296,9 +2877,10 @@ onUnmounted(() => {
     opacity: 0.7;
   }
 
+  /* hover / 選択中はアクセント色 + accentedBg の pill (本体と同じ) */
   &:hover {
-    background: var(--nd-buttonHoverBg);
-    color: var(--nd-fgHighlighted);
+    background: var(--nd-accentedBg);
+    color: var(--nd-accentText);
 
     i {
       opacity: 1;
@@ -2311,8 +2893,8 @@ onUnmounted(() => {
 }
 
 .navItemActive {
-  background: var(--nd-buttonHoverBg);
-  color: var(--nd-fgHighlighted);
+  background: var(--nd-accentedBg);
+  color: var(--nd-accentText);
 
   i {
     opacity: 1;
@@ -2324,25 +2906,238 @@ onUnmounted(() => {
   width: auto;
 }
 
-.footText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.footName {
-  font-size: 0.78rem;
-  font-weight: var(--nd-weight-bold);
-  color: var(--nd-fgHighlighted);
-}
-
-.footMeta {
+/* 本体の「ノート」ボタンと同じ主ボタン (高さ 40px の pill) */
+.postBtn {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--nd-font-mono);
-  font-size: 0.65rem;
-  opacity: 0.6;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: var(--nd-radius-full);
+  background: linear-gradient(90deg, var(--nd-buttonGradateA, var(--nd-accent)), var(--nd-buttonGradateB, var(--nd-accentDarken)));
+  color: var(--nd-fgOnAccent);
+  font-weight: var(--nd-weight-bold);
+  font-size: var(--nd-font-body);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform var(--nd-duration-fast) var(--nd-ease-spring);
+
+  &:hover {
+    transform: scale(1.03);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--nd-accent) 40%, transparent);
+  }
+
+  &:active {
+    transform: scale(var(--nd-active-scale));
+  }
+
+  &:focus-visible {
+    @include nd-focus-ring;
+  }
+
+  i {
+    flex-shrink: 0;
+    width: 32px;
+    font-size: var(--nd-font-2xl);
+    text-align: center;
+  }
+}
+
+/* 本体のアカウントボタンの位置 (主ボタンから 20px 離れて最下部) */
+.navAccount {
+  margin-top: 20px;
+}
+
+/* 右端に突き出た開閉タブ */
+.subButtons {
+  --sub-button-width: 20px;
+
+  position: absolute;
+  right: 0;
+  bottom: 80px;
+  translate: 100% 0;
+  z-index: 11;
+}
+
+.subButton {
+  display: block;
+  position: relative;
+  width: var(--sub-button-width);
+  height: 50px;
+  align-content: center;
+}
+
+.subButtonShape {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  width: var(--sub-button-width);
+  height: calc(var(--sub-button-width) * 4);
+  pointer-events: none;
+  color: var(--nav-surface);
+}
+
+.subButtonClickable {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  width: 24px;
+  height: 42px;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: var(--nd-navFg, var(--nd-fg));
+  cursor: pointer;
+
+  i {
+    margin-left: -4px;
+    opacity: 0.7;
+    transition: opacity var(--nd-duration-base);
+  }
+
+  &:hover i {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    @include nd-focus-ring-inset;
+  }
+}
+
+/* 「もっと」のランチャー: 本体の DeckLaunchPad と同じ 100px のマス目 */
+.moreOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+
+.morePopup {
+  position: fixed;
+  width: min(460px, calc(100vw - 280px));
+  max-height: calc(100vh - 32px);
+  padding: 24px;
+  box-sizing: border-box;
+  color: var(--nd-fg);
+  /* 下のグラフや表が透けると読めないので、ここは不透明な面にする */
+  background: var(--nd-panel);
+  border: 1px solid var(--nd-divider);
+  border-radius: var(--nd-radius-sheet);
+  overflow: auto;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  animation: kf-more-in var(--nd-duration-medium) var(--nd-ease-menu);
+}
+
+@keyframes kf-more-in {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.85);
+  }
+}
+
+.moreGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+}
+
+.moreItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+  padding: 10px 4px;
+  border: none;
+  border-radius: var(--nd-radius-lg);
+  background: none;
+  color: var(--nd-fg);
+  cursor: pointer;
+  transition: background var(--nd-duration-fast), color var(--nd-duration-fast);
+
+  &:hover {
+    background: var(--nd-accentedBg);
+    color: var(--nd-accentText);
+  }
+
+  &:focus-visible {
+    @include nd-focus-ring-inset;
+  }
+
+  i {
+    font-size: 24px;
+    height: 24px;
+    line-height: 1;
+  }
+
+  span {
+    margin-top: 12px;
+    font-size: var(--nd-font-sm);
+    line-height: 1.5em;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+
+.moreItemActive {
+  color: var(--nd-accentText);
+}
+
+/* アイコンのみ。寸法は本体の折りたたみ (幅 80px、52px の円) に合わせる */
+.sidebarCollapsed {
+  flex-basis: 80px;
+
+  .navBody {
+    overflow: visible;
+  }
+
+  .navTop {
+    height: auto;
+    padding: 20px 0;
+    justify-content: center;
+  }
+
+  .instanceIcon {
+    width: 30px;
+  }
+
+  .navSection {
+    padding: 0;
+    align-items: center;
+  }
+
+  .navItem,
+  .postBtn {
+    justify-content: center;
+    padding: 0;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto;
+    border-radius: 50%;
+
+    i {
+      width: auto;
+      font-size: 22px;
+    }
+  }
+
+  .navAccount {
+    margin-top: 20px;
+  }
+
+  .navDivider {
+    width: calc(100% - 32px);
+    margin: 8px auto;
+  }
 }
 
 .content {
@@ -2355,6 +3150,20 @@ onUnmounted(() => {
      Win=BIZ UDGothic) を明示。等幅データは --nd-font-mono のまま */
   font-family: 'Hiragino Sans', 'BIZ UDGothic', 'Segoe UI', sans-serif;
   font-size: 14px;
+  /* 計器盤らしさ: 上からのアクセント色の薄い光と、細かい点の格子 */
+  background:
+    radial-gradient(
+      ellipse 900px 320px at 30% -80px,
+      color-mix(in srgb, var(--nd-accent) 9%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      circle at 1px 1px,
+      color-mix(in srgb, var(--nd-fg) 7%, transparent) 1px,
+      transparent 0
+    )
+    0 0 / 22px 22px,
+    var(--nd-bg);
 }
 
 .view {
@@ -2398,20 +3207,30 @@ onUnmounted(() => {
 .viewTitle {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 1.05rem;
+  gap: 12px;
+  font-size: 1.3rem;
   font-weight: var(--nd-weight-bold);
   letter-spacing: -0.01em;
   color: var(--nd-fgHighlighted);
 
+  /* アイコンは本体のナビ項目と同じアクセントの面に載せる */
   i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--nd-radius-md);
+    background: var(--nd-accentedBg);
     color: var(--nd-accentText);
-    font-size: 1.15rem;
+    font-size: 1.25rem;
   }
 }
 
 .viewDesc {
-  margin-top: 2px;
+  margin-top: 6px;
+  max-width: 80ch;
+  line-height: 1.5;
   font-size: 0.8rem;
   opacity: 0.6;
 }
@@ -2500,18 +3319,101 @@ onUnmounted(() => {
 }
 
 .statCard {
+  position: relative;
   display: flex;
   flex-direction: column;
-  min-width: 92px;
-  padding: 8px 14px;
+  gap: 2px;
+  min-width: 112px;
+  padding: 12px 16px 10px;
   border: 1px solid var(--nd-divider);
-  border-radius: var(--nd-radius-md);
-  background: var(--nd-panel);
+  border-radius: var(--nd-radius);
+  background:
+    linear-gradient(var(--nd-panelHighlight), transparent 42px),
+    var(--nd-panel);
+  overflow: hidden;
+
+  /* 上辺のアクセントの細い光 */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--nd-accent), transparent 70%);
+    opacity: 0.55;
+  }
+}
+
+/* 概要のタイル: 値 + 行き先。押すとそのビューへ飛ぶ */
+.tiles {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  @extend .statCard;
+
+  padding-right: 44px;
+  color: var(--nd-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--nd-duration-fast) var(--nd-ease-spring),
+    border-color var(--nd-duration-base) ease-out;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-divider));
+
+    .tileIcon {
+      opacity: 1;
+    }
+  }
+
+  &:focus-visible {
+    @include nd-focus-ring;
+  }
+}
+
+.tileIcon {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 1.25rem;
+  color: var(--nd-accentText);
+  opacity: 0.6;
+  transition: opacity var(--nd-duration-base);
+}
+
+.tileSpark {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  height: 18px;
+  margin: 0;
+}
+
+.stateCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 表の中の小見出し行 (起動計測の「内訳」) */
+.groupRow td {
+  padding-top: 14px;
+  font-size: 0.72rem;
+  font-weight: var(--nd-weight-bold);
+  letter-spacing: 0.04em;
+  opacity: 0.55;
 }
 
 .statValue {
   font-family: var(--nd-font-mono);
-  font-size: 1.15rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
   font-weight: var(--nd-weight-bold);
   font-variant-numeric: tabular-nums;
   color: var(--nd-fgHighlighted);
@@ -2525,8 +3427,11 @@ onUnmounted(() => {
 }
 
 .statLabel {
-  font-size: 0.66rem;
-  opacity: 0.55;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .logoLive {
@@ -3025,6 +3930,126 @@ onUnmounted(() => {
   transition: width var(--nd-duration-slow) ease-out;
 }
 
+// 起動計測のウォーターフォール: 行ごとに同じ時間軸 (プロセス起動 → 最後の点) を持つ
+.wfTrackCell {
+  width: 45%;
+  min-width: 120px;
+}
+
+.wfTrack {
+  position: relative;
+  display: block;
+  height: 8px;
+  border-radius: var(--nd-radius-xs);
+  background: color-mix(in srgb, var(--nd-divider) 60%, transparent);
+}
+
+.wfSeg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--nd-radius-xs);
+  background: var(--nd-accent);
+  opacity: 0.6;
+}
+
+.wfSegHot {
+  opacity: 1;
+}
+
+.wfPoint {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--nd-accent);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+// 実行時の計測: いまの状態の一言
+.verdict {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--nd-divider);
+  border-radius: var(--nd-radius);
+  background: var(--nd-panel);
+  font-size: 0.85rem;
+
+  > i {
+    font-size: 1.1rem;
+  }
+}
+
+.verdict-ok > i {
+  color: var(--nd-success);
+}
+
+.verdict-warn > i {
+  color: var(--nd-warn);
+}
+
+.verdict-err > i {
+  color: var(--nd-error);
+}
+
+.trendGrid {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+// 充填率のメーター (上限に対する現在量)
+.meterRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.72rem;
+}
+
+.meterName {
+  flex: 0 0 40%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meter {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--nd-radius-xs);
+  background: color-mix(in srgb, var(--nd-divider) 60%, transparent);
+  overflow: hidden;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  background: var(--nd-accent);
+  transform-origin: left;
+  transition: transform var(--nd-duration-slow) ease-out;
+}
+
+.meterFull {
+  background: var(--nd-warn);
+}
+
+.meterValue {
+  flex: none;
+  min-width: 84px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
 .barHot {
   background: linear-gradient(
     90deg,
@@ -3086,7 +4111,7 @@ onUnmounted(() => {
 
   .sparkBar,
   .bar,
-  .brandLogo,
+  .instanceIcon,
   .navItem,
   .btn,
   .filterInput {

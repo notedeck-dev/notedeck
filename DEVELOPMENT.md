@@ -252,7 +252,9 @@ attach モードはデバイス側アプリを終了させず、デッキ操作�
 出て、起動を検知すると自動で切り替わる）。デッキとは独立した画面なので、
 アプリの UI 状態を汚さずに観測できる。
 
-左のナビでビューを切り替える (観測 / 実行 / 診断 / リソース の 4 グループ)。
+左のナビは本体のナビバーと同じ見た目で、よく使うビューだけを並べる。残りは本体と同じ
+「その他」のランチャーから開く (ナビに出すものは `DevDashboard.vue` の `PRIMARY_VIEWS`)。
+概要のタイルは各ビューの要点で、押すとそのビューへ飛ぶ。
 
 観測:
 
@@ -294,8 +296,14 @@ attach モードはデバイス側アプリを終了させず、デッキ操作�
 
 診断:
 
-- **起動計測** — 起動マークのウォーターフォールと WebView 固定費
-  ([#985](https://github.com/notedeck-dev/notedeck/issues/985))
+- **起動計測** — 起動マークを、プロセス起動からの時間軸に並べたウォーターフォール
+  ([#985](https://github.com/notedeck-dev/notedeck/issues/985))。区間 (前のマークからの差) と、並行する
+  処理の完了時刻 (内訳) を別の表に分け、ブラウザに残した前回の起動との差を並べる。
+  About には出さない (読んで行動できるのは開発者だけ)。配布版の値は About の
+  「情報をコピー」に同じ計測が入る
+- **実行時の計測** — フレーム時間 / 描画品質 / ストリーム / JS ヒープ / 画像メモリの
+  現在値 ([#732](https://github.com/notedeck-dev/notedeck/issues/732))。`metrics.read` の snapshot を
+  開いている間だけ定期的に取り直す
 - **HEARTBEAT** — 最終 tick / 直近の結末 / 連続失敗 / 本日の AI 起動 / 設定の断面 /
   失敗の記録 ([#411](https://github.com/notedeck-dev/notedeck/issues/411))。値は HEARTBEAT を回している
   プロセスのもの (notemaid が別プロセスならその申告を中継越しに読む)
@@ -313,7 +321,7 @@ attach モードはデバイス側アプリを終了させず、デッキ操作�
 リソース: Scalar の API ドキュメント (`/api/docs`) へのリンク。
 
 読み取り用の面 (`/api/startup/trace` `/api/heartbeat/status` `/api/notemaid/status`
-`/api/perf/caches` `/api/perf/media` `/api/logs/recent` `/api/querybridge/trace`
+`/api/perf/caches` `/api/perf/media` `/api/perf/metrics` `/api/logs/recent` `/api/querybridge/trace`
 `/api/inspector/recent` `/api/permissions/resolved`) は OpenAPI の `dev` タグで、
 永続トークン (外部アプリ / 手元の CLI) には permissions gate が Deny を返す。
 起動ごとの ephemeral トークン (= このダッシュボード) だけが読める。ダッシュボード
