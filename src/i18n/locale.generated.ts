@@ -1338,6 +1338,8 @@ export interface Locale {
     readonly "fnSyntax": string
     /** 描画 */
     readonly "fnRender": string
+    /** エディターに挿入 */
+    readonly "fnInsert": string
     /** 表示 */
     readonly "display": string
     /** アニメーションを止める */

@@ -969,6 +969,7 @@ _mfmPlayground:
   tabFunctions: "Functions"
   fnSyntax: "Syntax"
   fnRender: "Rendered"
+  fnInsert: "Insert into editor"
   display: "Display"
   paused: "Pause animation"
   pausedDesc: "The same state as notes scrolled off screen (--nd-mfm-play-state: paused)"
