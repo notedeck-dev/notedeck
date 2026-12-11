@@ -260,3 +260,62 @@ describe('parseTokens simple (本家の plain = parseSimple)', () => {
     ])
   })
 })
+
+describe('日本語ドメインの URL (#1474)', () => {
+  const url = (u: string) => ({ type: 'url', props: { url: u } })
+  const text = (t: string) => ({ type: 'text', props: { text: t } })
+
+  it('host に日本語を含む URL をリンクにする', () => {
+    expect(parseTokens('https://荒らし.com')).toEqual([
+      url('https://荒らし.com'),
+    ])
+  })
+
+  it('前後の文は text のまま残す', () => {
+    expect(parseTokens('みて https://荒らし.com/a?b=1 ね')).toEqual([
+      text('みて '),
+      url('https://荒らし.com/a?b=1'),
+      text(' ね'),
+    ])
+  })
+
+  it('空白なしで続く日本語は URL に含めない (TLD は ASCII で終わる)', () => {
+    expect(parseTokens('https://荒らし.comを見て')).toEqual([
+      url('https://荒らし.com'),
+      text('を見て'),
+    ])
+  })
+
+  it('末尾の句読点は URL に含めない', () => {
+    expect(parseTokens('https://荒らし.com/a.')).toEqual([
+      url('https://荒らし.com/a'),
+      text('.'),
+    ])
+  })
+
+  it('装飾の中でもリンクにする', () => {
+    expect(parseTokens('**https://荒らし.com**')).toEqual([
+      { type: 'bold', children: [url('https://荒らし.com')] },
+    ])
+  })
+
+  it('コードと <plain> の中はリンクにしない', () => {
+    expect(parseTokens('`https://荒らし.com`')[0]?.type).toBe('inlineCode')
+    expect(parseTokens('<plain>https://荒らし.com</plain>')).toEqual([
+      { type: 'plain', children: [text('https://荒らし.com')] },
+    ])
+  })
+
+  it('simple (ユーザー名など) ではリンクにしない', () => {
+    expect(parseTokens('https://荒らし.com', { simple: true })).toEqual([
+      text('https://荒らし.com'),
+    ])
+  })
+
+  it('ASCII だけの URL の解析は mfm-js のまま', () => {
+    expect(parseTokens('https://example.com/猫')).toEqual([
+      url('https://example.com/'),
+      text('猫'),
+    ])
+  })
+})

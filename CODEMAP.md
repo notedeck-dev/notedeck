@@ -217,6 +217,7 @@ store は「購読 + キャッシュ + UI 状態」だけを持つ。純ロジ�
 | [`src/services/reactionKey.ts`](src/services/reactionKey.ts) | [`src/services/reactionKey.test.ts`](src/services/reactionKey.test.ts) |
 | [`src/services/reactionRecount.ts`](src/services/reactionRecount.ts) | [`src/services/reactionRecount.test.ts`](src/services/reactionRecount.test.ts) |
 | [`src/services/reactionToggle.ts`](src/services/reactionToggle.ts) | [`src/services/reactionToggle.test.ts`](src/services/reactionToggle.test.ts) |
+| [`src/services/readableUrl.ts`](src/services/readableUrl.ts) | [`src/services/readableUrl.test.ts`](src/services/readableUrl.test.ts) |
 | [`src/services/remoteReaction.ts`](src/services/remoteReaction.ts) | [`src/services/remoteReaction.test.ts`](src/services/remoteReaction.test.ts) |
 | [`src/services/renderCache.ts`](src/services/renderCache.ts) | [`src/services/renderCache.test.ts`](src/services/renderCache.test.ts) |
 | [`src/services/residentUnavailable.ts`](src/services/residentUnavailable.ts) | [`src/services/residentUnavailable.test.ts`](src/services/residentUnavailable.test.ts) |

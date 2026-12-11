@@ -132,6 +132,14 @@ describe('MkMfm アニメーションの speed / delay (#1083)', () => {
 })
 
 describe('MkMfm リンク (#704)', () => {
+  it('punycode の URL は読める形で表示し、リンク先は元のまま (#1474)', () => {
+    mountMfm('https://xn--68j5e377y.com/')
+    const a = container?.querySelector('a')
+    expect(a?.textContent).toBe('https://荒らし.com/')
+    expect(a?.getAttribute('href')).toBe('https://xn--68j5e377y.com/')
+    expect(a?.getAttribute('title')).toBe('https://xn--68j5e377y.com/')
+  })
+
   it('表示テキスト付きリンクは実 URL を title に出す (本家 MkLink と同じ)', () => {
     mountMfm('[https://safe.example](https://evil.example/x)')
     expect(container?.querySelector('a')?.getAttribute('title')).toBe(
