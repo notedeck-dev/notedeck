@@ -16,11 +16,11 @@ import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import { useColumnSetup } from '@/composables/useColumnSetup'
 import { useVerticalResize } from '@/composables/useVerticalResize'
 import { i18n } from '@/i18n'
+import { groupStreamMarks } from '@/services/streamMarks'
 import { useAccountsStore } from '@/stores/accounts'
 import { type DeckColumn as DeckColumnType, useDeckStore } from '@/stores/deck'
 import {
   ALL_KINDS,
-  type ColumnRuntimeInfo,
   KIND_LABELS,
   type StreamEventEntry,
   useStreamInspectorStore,
@@ -57,8 +57,8 @@ const clearedBefore = ref(0)
  * クリックで OFF にしたカラムだけ除外する。
  * 注: main チャンネル (通知/メンション) はアカウント単位で 1 本の共有購読
  * (#984) のため、通知カラムとメンションカラムは同じ subscriptionId を持つ。
- * どちらかを OFF にすると main 由来イベント全体が非表示になる — 種別で
- * 絞りたいときは kind ピルを使う。
+ * 印は購読ごとに 1 つにまとめてあり (`groupStreamMarks`)、OFF にすると main
+ * 由来イベント全体が非表示になる — 種別で絞りたいときは kind ピルを使う。
  */
 const disabledSubIds = ref(new Set<string>())
 
@@ -173,38 +173,31 @@ function connToStatus(
 // 持つ = stream 系カラムのみが対象。すべて reactive に追従する。
 const dashboardRows = computed(() => {
   const aid = props.column.accountId
-  return deckStore.layout.flat().flatMap((colId) => {
-    // 全アカウント面はアカウントごとに 1 行
-    const infos = inspectorStore.runtimeStatesOf(colId)
-    if (aid != null) {
-      return infos.filter((i) => i.accountId === aid).flatMap(rowOf)
+  const infos = deckStore.layout.flat().flatMap((colId) => {
+    // 全アカウント面はアカウントごとに 1 件
+    const states = inspectorStore.runtimeStatesOf(colId)
+    return aid != null ? states.filter((i) => i.accountId === aid) : states
+  })
+  // 絞り込める単位は購読なので、同じ購読を共有するカラムは 1 つの印にまとめる
+  return groupStreamMarks(infos).map((mark) => {
+    const connection = mark.accountId
+      ? (inspectorStore.connectionState.get(mark.accountId) ?? null)
+      : null
+    return {
+      key: mark.key,
+      accountId: mark.accountId,
+      subscriptionId: mark.subscriptionId,
+      host: hostOf(mark.accountId),
+      onlineStatus: connToStatus(connection),
+      typeLabel: mark.columnTypes.map((t) => COLUMN_LABELS[t] ?? t).join(' / '),
+      typeIcons: mark.columnTypes.map((t) => COLUMN_ICONS[t] ?? 'circle'),
+      state: mark.state,
+      lastEventTs: mark.accountId
+        ? (lastEventTsByAccount.value.get(mark.accountId) ?? null)
+        : null,
     }
-    return infos.flatMap(rowOf)
   })
 })
-
-function rowOf(info: ColumnRuntimeInfo) {
-  {
-    const connection = info.accountId
-      ? (inspectorStore.connectionState.get(info.accountId) ?? null)
-      : null
-    return [
-      {
-        columnId: info.columnId,
-        accountId: info.accountId,
-        subscriptionId: info.subscriptionId,
-        host: hostOf(info.accountId),
-        onlineStatus: connToStatus(connection),
-        typeLabel: COLUMN_LABELS[info.columnType] ?? info.columnType,
-        typeIcon: COLUMN_ICONS[info.columnType] ?? 'circle',
-        state: info.state,
-        lastEventTs: info.accountId
-          ? (lastEventTsByAccount.value.get(info.accountId) ?? null)
-          : null,
-      },
-    ]
-  }
-}
 
 function ageText(ts: number | null): string {
   if (ts == null) return '—'
@@ -316,7 +309,7 @@ function onDetailWheel(e: WheelEvent) {
       <div v-if="dashboardRows.length > 0" :class="$style.dashboard">
         <button
           v-for="row in dashboardRows"
-          :key="row.columnId"
+          :key="row.key"
           type="button"
           class="_button"
           :class="[
@@ -333,7 +326,11 @@ function onDetailWheel(e: WheelEvent) {
           )}`"
           @click="onMarkClick(row.subscriptionId)"
         >
-          <i :class="['ti', `ti-${row.typeIcon}`, $style.markIcon]" />
+          <i
+            v-for="icon in row.typeIcons"
+            :key="icon"
+            :class="['ti', `ti-${icon}`, $style.markIcon]"
+          />
           <ColumnBadges :account-id="row.accountId" :size="12" />
           <span
             v-if="row.onlineStatus"
@@ -418,7 +415,6 @@ function onDetailWheel(e: WheelEvent) {
           :model-value="selectedJson"
           :language="jsonLang"
           :read-only="true"
-          :auto-height="true"
           :class="$style.editor"
         />
       </div>
@@ -466,22 +462,17 @@ function onDetailWheel(e: WheelEvent) {
 }
 
 .dashboard {
-  // ボトムバーのタブ同様、少数時は中央寄せ・多数時は横スクロール
-  // (scrollbar は隠す)。corner badge が上下にはみ出すぶん padding で逃がす。
+  // 入りきらない分は折り返して全部見せる。横スクロールにすると、中央寄せで左に
+  // はみ出た分へ戻れず、マウスでは送れもしない。corner badge と下線が上下に
+  // はみ出すぶん padding と行間で逃がす。
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 14px 16px;
   padding: 12px;
   border-bottom: 1px solid var(--nd-divider);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  flex-shrink: 0;
 }
 
 .mark {
@@ -490,7 +481,9 @@ function onDetailWheel(e: WheelEvent) {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 26px;
+  gap: 2px;
+  // 購読を共有するカラムの種別を並べるので、幅は中身に合わせる
+  min-width: 26px;
   height: 26px;
   border-radius: var(--nd-radius-sm);
   color: var(--nd-fg);
@@ -688,8 +681,12 @@ function onDetailWheel(e: WheelEvent) {
 }
 
 .detail {
+  // スクロールはエディタの中だけで持つ。外側で縦に流すと、エディタの横スクロール
+  // バーが JSON の最下行の下に行き、長いイベントでは見えなくなる
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .detailHeader {
@@ -713,6 +710,7 @@ function onDetailWheel(e: WheelEvent) {
 }
 
 .editor {
-  height: auto;
+  flex: 1;
+  min-height: 0;
 }
 </style>

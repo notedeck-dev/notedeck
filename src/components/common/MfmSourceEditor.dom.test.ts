@@ -9,11 +9,13 @@ let container: HTMLElement | null = null
 function mount(initial: string) {
   const value = ref(initial)
   const emitted: string[] = []
+  const editor = ref<{ insert: (text: string) => void } | null>(null)
   container = document.createElement('div')
   document.body.appendChild(container)
   app = createApp({
     render: () =>
       h(MfmSourceEditor, {
+        ref: editor,
         modelValue: value.value,
         placeholder: 'MFM...',
         ariaLabel: 'MFM source',
@@ -24,7 +26,7 @@ function mount(initial: string) {
       }),
   })
   app.mount(container)
-  return { value, emitted }
+  return { value, emitted, editor }
 }
 
 afterEach(() => {
@@ -77,5 +79,16 @@ describe('MfmSourceEditor (#1392)', () => {
     expect(
       container?.querySelector('.cm-content')?.getAttribute('aria-label'),
     ).toBe('MFM source')
+  })
+
+  it('insert はカーソルの位置に文字を入れ、v-model に伝える', async () => {
+    const { emitted, editor } = mount('ab')
+    await nextTick()
+    // 何も触っていないエディターのカーソルは先頭
+    editor.value?.insert('$[tada text]')
+    expect(emitted.at(-1)).toBe('$[tada text]ab')
+    // 続けて入れると、入れた文字の直後に続く
+    editor.value?.insert('X')
+    expect(emitted.at(-1)).toBe('$[tada text]Xab')
   })
 })

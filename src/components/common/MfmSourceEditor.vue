@@ -128,6 +128,15 @@ watch(
   },
 )
 
+/** カーソルの位置 (選択があれば置き換え) に文字を入れ、その直後にカーソルを置く */
+function insert(text: string) {
+  if (!view) return
+  view.dispatch(view.state.replaceSelection(text))
+  view.focus()
+}
+
+defineExpose({ insert })
+
 onUnmounted(() => {
   view?.destroy()
   view = null

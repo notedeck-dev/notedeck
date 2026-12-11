@@ -82,21 +82,15 @@ const ALLOWED_TOUCH: Record<string, string> = {
     'スイッチ (40x22)。行ごと押せる使い方 (FormSwitchRow) が主で、上下に並ぶ行の間隔を使う側が決める',
   'src/components/deck/DeckNavbar.vue: subButtonClickable':
     '幅だけ細い帯 (24x42)。高さは足りていて、横は隣のナビ項目に重なる',
-  'src/components/deck/DeckStreamInspectorColumn.vue: mark': OWN_AFTER,
-  'src/components/dev/DevDashboard.vue: navToggle':
-    '開発用のダッシュボード (ブラウザでだけ開く)',
+  'src/components/dev/DevDashboard.vue: subButtonClickable':
+    '本体のナビバーの開閉タブと同じ形 (24x42)。開発用のダッシュボード (ブラウザでだけ開く)',
   'src/components/tutorial/TutorialContent.vue: dot': OWN_AFTER,
   'src/components/window/NavEditorContent.vue: tabRemoveBtn': CORNER,
   'src/components/window/PostFormEditorContent.vue: removeBtn': CORNER,
   'src/components/window/ProfileEditorContent.vue: removeBtn': CORNER,
 }
 
-const ALLOWED_ICON_OPACITY: Record<string, string> = {
-  'src/components/deck/DeckStreamInspectorColumn.vue: mark':
-    '購読の印。有効 / 無効を濃さで見分けるので、アイコンボタンの段より濃い',
-  'src/components/dev/DevDashboard.vue: navToggle':
-    '開発用のダッシュボード (ブラウザでだけ開く)',
-}
+const ALLOWED_ICON_OPACITY: Record<string, string> = {}
 
 interface Decl {
   /** 入れ子の外側から順に並べたセレクタ */

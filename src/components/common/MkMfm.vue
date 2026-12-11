@@ -7,6 +7,7 @@ import { useMinuteClock } from '@/composables/useMinuteClock'
 import { useNavigation } from '@/composables/useNavigation'
 import { i18n } from '@/i18n'
 import { nyaizeTokens } from '@/services/nyaize'
+import { readableUrl } from '@/services/readableUrl'
 import { isMemoUrl, isSafeUrl } from '@/services/safeUrl'
 import { useSettingsStore } from '@/stores/settings'
 import { onCustomEmojiImgError } from '@/utils/emojiImgError'
@@ -558,7 +559,7 @@ function unixtimeValue(token: MfmFn): number | null {
 
 <template>
   <span class="mfm" :class="[$style.mfm, nowrap && $style.mfmNowrap]"><template v-for="(token, i) in resolvedTokens" :key="i"><!--
-    --><!-- URL --><a v-if="token.type === 'url'" :href="isSafeUrl(token.props.url) ? token.props.url : '#'" :class="$style.mfmUrl" target="_blank" rel="noopener noreferrer" @click.stop="handleLinkClick($event, token.props.url)">{{ token.props.url }}</a><!--
+    --><!-- URL --><a v-if="token.type === 'url'" :href="isSafeUrl(token.props.url) ? token.props.url : '#'" :class="$style.mfmUrl" :title="token.props.url" target="_blank" rel="noopener noreferrer" @click.stop="handleLinkClick($event, token.props.url)">{{ readableUrl(token.props.url) }}</a><!--
     --><!-- Link --><a v-else-if="token.type === 'link'" :href="isSafeUrl(token.props.url) ? token.props.url : '#'" :title="token.props.url" :class="$style.mfmUrl" target="_blank" rel="noopener noreferrer" @click.stop="handleLinkClick($event, token.props.url)"><MkMfm :tokens="token.children" :emojis="emojis" :reaction-emojis="reactionEmojis" :server-host="serverHost" :my-username="myUsername" :my-host="myHost" @mention-click="(u, h) => emit('mentionClick', u, h)" @mention-hover="(e, u, h) => emit('mentionHover', e, u, h)" @mention-leave="emit('mentionLeave')" @memo-link-click="(id) => emit('memoLinkClick', id)" @click-ev="(ev) => emit('clickEv', ev)" :scale="currentScale" /></a><!--
     --><!-- Mention --><span v-else-if="token.type === 'mention'" :class="isMentionMe(token.props.username, token.props.host) ? $style.mfmMentionMe : $style.mfmMention" role="link" tabindex="0" @click.stop="emit('mentionClick', token.props.username, token.props.host)" @keydown.enter.stop="emit('mentionClick', token.props.username, token.props.host)" @mouseenter="emit('mentionHover', $event, token.props.username, token.props.host)" @mouseleave="emit('mentionLeave')">{{ token.props.acct }}</span><!--
     --><!-- Hashtag --><span v-else-if="token.type === 'hashtag'" :class="$style.mfmHashtag" role="link" tabindex="0" @click.stop="navigateToHashtag(token.props.hashtag)" @keydown.enter.stop="navigateToHashtag(token.props.hashtag)">#{{ token.props.hashtag }}</span><!--

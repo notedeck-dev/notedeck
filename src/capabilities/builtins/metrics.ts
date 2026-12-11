@@ -19,7 +19,7 @@ import { getStartupEntries, getWebviewFixedCost } from '@/utils/startupTrace'
 import { implement } from '../declare'
 
 /**
- * 起動クリティカルパスの内訳 (#985 結線)。About の起動パフォーマンス
+ * 起動クリティカルパスの内訳 (#985 結線)。Dev Dashboard の起動計測
  * セクションと同じ計測点 (startupTrace) を読む。セッション中は不変。
  */
 export interface StartupMetrics {
@@ -45,7 +45,7 @@ export interface MemoryMetrics {
   images: ImageMemoryEstimate
 }
 
-/** metrics.read の返り値。About ウィンドウも同じ snapshot を表示する。 */
+/** metrics.read の返り値。Dev Dashboard の「実行時の計測」も同じ snapshot を表示する。 */
 export interface MetricsSnapshot {
   schemaVersion: 1
   capturedAt: number
@@ -82,8 +82,9 @@ function readImageMemory(): ImageMemoryEstimate {
   )
 }
 
-export const metricsReadCapability = implement('metrics.read', {
-  execute: (): MetricsSnapshot => ({
+/** いまの実測値。capability (権限つき) と Dev Dashboard の読み取り口が同じものを返す */
+export function readMetricsSnapshot(): MetricsSnapshot {
+  return {
     schemaVersion: 1,
     capturedAt: Date.now(),
     frame: frameTelemetry.snapshot(),
@@ -106,7 +107,11 @@ export const metricsReadCapability = implement('metrics.read', {
       jsHeap: readJsHeap(),
       images: readImageMemory(),
     },
-  }),
+  }
+}
+
+export const metricsReadCapability = implement('metrics.read', {
+  execute: readMetricsSnapshot,
 })
 
 export const METRICS_BUILTIN_CAPABILITIES: readonly Capability[] = [

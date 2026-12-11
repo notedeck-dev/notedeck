@@ -1338,6 +1338,8 @@ export interface Locale {
     readonly "fnSyntax": string
     /** 描画 */
     readonly "fnRender": string
+    /** エディターに挿入 */
+    readonly "fnInsert": string
     /** 表示 */
     readonly "display": string
     /** アニメーションを止める */
@@ -1414,16 +1416,42 @@ export interface Locale {
     readonly "rawData": string
     /** 起動計測 */
     readonly "startup": string
-    /** フロントの起動マークと WebView 起動固定費 (#985)。固定費は初回ナビゲーションのみ計測される */
+    /** フロントの起動マークを、プロセス起動からの時間軸に並べる (#985)。前回の起動との差も出す。WebView 起動固定費は初回ナビゲーションのみ計測される */
     readonly "startupDesc": string
     /** 最終マークまで */
     readonly "untilLastMark": string
+    /** 前回比 */
+    readonly "vsPrevious": string
     /** WebView 起動固定費 */
     readonly "webviewFixedCost": string
+    /** WebView 起動 */
+    readonly "webviewPhase": string
     /** ウォーターフォール */
     readonly "waterfall": string
+    /** 内訳 (並行する処理の完了時刻) */
+    readonly "startupDetails": string
     /** 計測データなし — アプリ起動後に「更新」で取得します */
     readonly "noStartupData": string
+    /** 実行時の計測 */
+    readonly "runtime": string
+    /** フレーム時間・DOM の量・メモリの直近 2 分の推移と、キャッシュの充填率 (#732)。開いている間だけ 1 秒ごとに取る。フレーム系はデッキが描画している間だけ値が出る */
+    readonly "runtimeDesc": string
+    /** 描画作業なし (デッキを操作すると計測が始まる) */
+    readonly "frameIdle": string
+    /** 画像メモリ (推定) */
+    readonly "imageMemory": string
+    /** 上限に近いキャッシュ */
+    readonly "fullestCaches": string
+    /** アイドル中 — 描画作業が無いのでフレームは計測されていません。デッキをスクロールすると推移が出ます */
+    readonly "verdictIdle": string
+    /** フレーム時間は予算内に収まっています */
+    readonly "verdictGood": string
+    /** フレーム時間が予算を超えることがあります。DOM の量と画像メモリの推移を見比べてください */
+    readonly "verdictWarn": string
+    /** フレーム落ちが続いています。自動調整が有効なら描画品質が下がります */
+    readonly "verdictFail": string
+    /** 計測データなし — アプリが起動していません */
+    readonly "noRuntimeData": string
     /** 定期的に様子を見て、必要なときだけ知らせます。連続 3 回失敗すると自動で止まります */
     readonly "heartbeatDesc": string
     /** daemon (tick 実行中) */
@@ -2632,22 +2660,6 @@ export interface Locale {
     readonly "noProblems": string
     /** 再診断 */
     readonly "rediagnose": string
-    /** 起動パフォーマンス */
-    readonly "startupPerformance": string
-    /** フェーズ */
-    readonly "phase": string
-    /** 区間 */
-    readonly "segment": string
-    /** 累計 */
-    readonly "cumulative": string
-    /** WebView 起動はプロセス初回のナビゲーションでのみ計測されます (累計は画面読み込み起点) */
-    readonly "webviewStartupNote": string
-    /** 実行時パフォーマンス */
-    readonly "runtimePerformance": string
-    /** 計測中... */
-    readonly "measuring": string
-    /** パフォーマンス設定を開く */
-    readonly "openPerformanceSettings": string
     /** ストリーム切断 ({duration}) */
     readonly "streamDisconnected": ParameterizedString<'duration'>
     /** ストリーム再接続中 ({duration}) */
@@ -2716,70 +2728,6 @@ export interface Locale {
     readonly "startupFirstNotes": string
     /** 内訳 (完了時刻) */
     readonly "startupDetails": string
-    /** 低 */
-    readonly "qualityLow": string
-    /** バランス */
-    readonly "qualityBalanced": string
-    /** 高 */
-    readonly "qualityHigh": string
-    /** 接続なし */
-    readonly "streamUnknown": string
-    /** 接続中 */
-    readonly "streamInitializing": string
-    /** 正常 */
-    readonly "streamHealthy": string
-    /** 一部切断 */
-    readonly "streamDegraded": string
-    /** 切断 */
-    readonly "streamOffline": string
-    /** オフラインモード */
-    readonly "streamManualOffline": string
-    /** フレーム時間 */
-    readonly "frameTime": string
-    /** {time} (予算 {budget}) */
-    readonly "frameTimeValue": ParameterizedString<'budget' | 'time'>
-    /** p95 フレーム時間 */
-    readonly "p95FrameTime": string
-    /** {time} ({count} サンプル) */
-    readonly "p95FrameTimeValue_plural": PluralString<'count' | 'time'>
-    /** フレーム落ち */
-    readonly "frameDrops": string
-    /** {count} 回/秒 */
-    readonly "frameDropsValue": ParameterizedString<'count'>
-    /** フレーム計測 */
-    readonly "frameMeasurement": string
-    /** アイドル (描画作業なし) */
-    readonly "frameIdle": string
-    /** JS ヒープ */
-    readonly "jsHeap": string
-    /** 画像メモリ (推定) */
-    readonly "imageMemory": string
-    /** {size} ({urls} URL / {elements} 要素) */
-    readonly "imageMemoryValue": ParameterizedString<'elements' | 'size' | 'urls'>
-    /** 描画品質 */
-    readonly "renderQuality": string
-    /** {level} (自動調整あり) */
-    readonly "renderQualityAuto": ParameterizedString<'level'>
-    /** {level} (自動調整なし) */
-    readonly "renderQualityManual": ParameterizedString<'level'>
-    /** ストリーム接続 */
-    readonly "streamConnection": string
-    /** {health} ({count} 接続) */
-    readonly "streamConnectionValue_plural": PluralString<'count' | 'health'>
-    /** アイドル中です。デッキを操作すると計測が始まります */
-    readonly "adviceIdle": string
-    /** 描画が追いついていません。自動調整が品質を下げて追従します。改善しない場合はパフォーマンス設定を省電力寄りにしてください */
-    readonly "adviceFailAuto": string
-    /** 描画が追いついていません。パフォーマンス設定で品質を下げるとカクつきが減ります */
-    readonly "adviceFail": string
-    /** 描画にやや負荷がかかっています。カクつきを感じる場合はパフォーマンス設定で品質を下げてください */
-    readonly "adviceWarn": string
-    /** 描画に余裕があります。安定が続けば自動調整が品質を上げます */
-    readonly "adviceRoomAuto": string
-    /** 描画に余裕があります。パフォーマンス設定で品質を上げても快適に動く見込みです */
-    readonly "adviceRoom": string
-    /** 描画は良好です */
-    readonly "adviceGood": string
     /** N/A (リロード後) */
     readonly "notAvailableAfterReload": string
     /** 合計: {time} */

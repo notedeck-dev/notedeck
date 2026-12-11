@@ -778,6 +778,24 @@ async fn get_perf_caches(State(state): State<DeckState>) -> Result<Json<Value>, 
     Ok(Json(data))
 }
 
+#[utoipa::path(get, path = "/api/perf/metrics", tag = "dev",
+    security(("bearer_auth" = [])),
+    responses(
+        (status = 200, description = "Runtime metrics snapshot (frame / quality / streaming / memory, #732). Same shape as the metrics.read capability"),
+        (status = 401, description = "Unauthorized", body = ApiErrorResponse),
+    )
+)]
+async fn get_perf_metrics(State(state): State<DeckState>) -> Result<Json<Value>, ApiError> {
+    let data = frontend_bridge::query(state.bridge.as_ref(), "perf/metrics", json!({}))
+        .await
+        .map_err(|e| ApiError {
+            status: StatusCode::INTERNAL_SERVER_ERROR,
+            code: "QUERY_FAILED".to_string(),
+            message: e,
+        })?;
+    Ok(Json(data))
+}
+
 #[utoipa::path(get, path = "/api/perf/media", tag = "dev",
     security(("bearer_auth" = [])),
     responses(
@@ -1146,6 +1164,7 @@ fn deck_openapi_router() -> OpenApiRouter<DeckState> {
         .routes(routes!(get_heartbeat_status))
         .routes(routes!(get_notemaid_status))
         .routes(routes!(get_perf_caches))
+        .routes(routes!(get_perf_metrics))
         .routes(routes!(get_perf_media))
         .routes(routes!(get_logs_recent))
         .routes(routes!(get_querybridge_trace))

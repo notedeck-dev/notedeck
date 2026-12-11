@@ -6,7 +6,7 @@
     "license": {
       "name": "MIT"
     },
-    "version": "1.111.3"
+    "version": "1.112.0"
   },
   "paths": {
     "/api": {
@@ -522,6 +522,34 @@
         "responses": {
           "200": {
             "description": "Image proxy runtime snapshot: memory / disk cache, negative cache, in-flight fetches, fetch slots, per-host circuit breaker and 429 throttle"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
+    "/api/perf/metrics": {
+      "get": {
+        "tags": [
+          "dev"
+        ],
+        "operationId": "get_perf_metrics",
+        "responses": {
+          "200": {
+            "description": "Runtime metrics snapshot (frame / quality / streaming / memory, #732). Same shape as the metrics.read capability"
           },
           "401": {
             "description": "Unauthorized",

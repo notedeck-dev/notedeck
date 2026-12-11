@@ -46,6 +46,8 @@ const MfmSourceEditor = defineAsyncComponent(
   () => import('@/components/common/MfmSourceEditor.vue'),
 )
 const jsonLanguage = jsonLang()
+// 関数一覧で押した構文を、編集欄のカーソルの位置に入れる
+const sourceEditor = ref<{ insert: (text: string) => void } | null>(null)
 
 // 本文はカラム設定に持つ。スクラッチパッドと同じく入力を 500ms まとめて書く
 const text = ref(props.column.mfmText ?? '')
@@ -210,6 +212,7 @@ const sampleLabels = computed<Record<MfmPlaygroundSample['id'], string>>(
     <div ref="scroller" :class="$style.colBody">
       <div :class="$style.editorPanel" :style="{ flex: `${editorRatio} 0 0` }">
         <MfmSourceEditor
+          ref="sourceEditor"
           v-model="text"
           :class="$style.editor"
           :aria-label="i18n.ts._mfmPlayground.editorLabel"
@@ -251,7 +254,12 @@ const sampleLabels = computed<Record<MfmPlaygroundSample['id'], string>>(
           </div>
         </div>
         <div v-else-if="tab === 'functions'" :class="[$style.panel, $style.panelFlush]">
-          <MfmFunctionTable :server-host="account?.host" :paused="paused" />
+          <MfmFunctionTable
+            :server-host="account?.host"
+            :paused="paused"
+            insertable
+            @insert="(syntax) => sourceEditor?.insert(syntax)"
+          />
         </div>
         <div v-else :class="[$style.panel, $style.panelFlush]">
           <CodeEditor :model-value="astJson" :language="jsonLanguage" read-only auto-height />
