@@ -3150,20 +3150,9 @@ onUnmounted(() => {
      Win=BIZ UDGothic) を明示。等幅データは --nd-font-mono のまま */
   font-family: 'Hiragino Sans', 'BIZ UDGothic', 'Segoe UI', sans-serif;
   font-size: 14px;
-  /* 計器盤らしさ: 上からのアクセント色の薄い光と、細かい点の格子 */
-  background:
-    radial-gradient(
-      ellipse 900px 320px at 30% -80px,
-      color-mix(in srgb, var(--nd-accent) 9%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      circle at 1px 1px,
-      color-mix(in srgb, var(--nd-fg) 7%, transparent) 1px,
-      transparent 0
-    )
-    0 0 / 22px 22px,
-    var(--nd-bg);
+  /* 本文の意匠は OpenClaw の設定画面に揃える: 面は 1 段だけで、節の見出しは面の外。
+     行は線で割らず高さで刻み、色は状態にだけ使い、動くのは色だけ */
+  background: var(--nd-bg);
 }
 
 .view {
@@ -3171,27 +3160,26 @@ onUnmounted(() => {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px 22px;
+  gap: 24px;
+  padding: 20px 24px 40px;
   overflow-y: auto;
-  animation: viewIn var(--nd-duration-base) var(--nd-ease-pop);
-}
 
-/* ビュー切替の合図 (機能的アニメ: 「切り替わった」を伝える) */
-@keyframes viewIn {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+  /* 表の多い画面なので本文の列は広め。広い窓では中央に寄せる */
+  > * {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
   }
 }
 
 /* ストリーム系ビューは内側のリストが唯一のスクロール面 */
 .viewStream {
+  gap: 16px;
   overflow: hidden;
+
+  > * {
+    max-width: none;
+  }
 }
 
 /* --- ビュー共通プリミティブ --- */
@@ -3207,31 +3195,24 @@ onUnmounted(() => {
 .viewTitle {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 1.3rem;
+  gap: 10px;
+  font-size: 22px;
   font-weight: var(--nd-weight-bold);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
   color: var(--nd-fgHighlighted);
 
-  /* アイコンは本体のナビ項目と同じアクセントの面に載せる */
   i {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: var(--nd-radius-md);
-    background: var(--nd-accentedBg);
-    color: var(--nd-accentText);
-    font-size: 1.25rem;
+    font-size: 20px;
+    opacity: 0.5;
   }
 }
 
 .viewDesc {
-  margin-top: 6px;
+  margin-top: 4px;
   max-width: 80ch;
-  line-height: 1.5;
-  font-size: 0.8rem;
+  line-height: 1.45;
+  font-size: 12px;
   opacity: 0.6;
 }
 
@@ -3243,20 +3224,32 @@ onUnmounted(() => {
 }
 
 .card {
+  position: relative;
+  isolation: isolate;
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid var(--nd-divider);
-  border-radius: var(--nd-radius);
-  background:
-    linear-gradient(var(--nd-panelHighlight), transparent 42px),
-    var(--nd-panel);
-  transition: border-color var(--nd-duration-base) ease-out;
+  gap: 4px;
+  padding: 10px 16px 12px;
 
-  &:hover {
-    border-color: color-mix(in srgb, var(--nd-accent) 20%, var(--nd-divider));
+  /* 面は ::before に描く。見出しを持つカードでは面を見出しの下から始めて、
+     見出しを「面の外の文字」にする (マークアップは 1 段のまま) */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid color-mix(in srgb, var(--nd-divider) 85%, transparent);
+    border-radius: var(--nd-radius-sheet);
+    background: var(--nd-panel);
+  }
+
+  &:has(> .cardTitle) {
+    padding-top: 0;
+
+    &::before {
+      top: 28px;
+    }
   }
 }
 
@@ -3265,15 +3258,23 @@ onUnmounted(() => {
   flex: 1;
   min-height: 0;
   padding: 0;
+  border-radius: var(--nd-radius-sheet);
   overflow: hidden;
 }
 
 .cardTitle {
-  font-size: 0.78rem;
+  flex: none;
+  height: 16px;
+  margin: 0 -12px 18px;
+  font-size: 11px;
+  line-height: 16px;
   font-weight: var(--nd-weight-bold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.55;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.6;
   user-select: none;
 }
 
@@ -3314,33 +3315,23 @@ onUnmounted(() => {
 .statCards {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 1px;
   flex: none;
+  border: 1px solid color-mix(in srgb, var(--nd-divider) 85%, transparent);
+  border-radius: var(--nd-radius-sheet);
+  background: var(--nd-divider);
+  overflow: hidden;
 }
 
 .statCard {
   position: relative;
+  flex: 1 1 140px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 112px;
-  padding: 12px 16px 10px;
-  border: 1px solid var(--nd-divider);
-  border-radius: var(--nd-radius);
-  background:
-    linear-gradient(var(--nd-panelHighlight), transparent 42px),
-    var(--nd-panel);
-  overflow: hidden;
-
-  /* 上辺のアクセントの細い光 */
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 2px;
-    background: linear-gradient(90deg, var(--nd-accent), transparent 70%);
-    opacity: 0.55;
-  }
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px 12px;
+  background: var(--nd-panel);
 }
 
 /* 概要のタイル: 値 + 行き先。押すとそのビューへ飛ぶ */
@@ -3352,23 +3343,26 @@ onUnmounted(() => {
 }
 
 .tile {
-  @extend .statCard;
-
-  padding-right: 44px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 44px 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--nd-divider) 85%, transparent);
+  border-radius: var(--nd-radius-sheet);
+  background: var(--nd-panel);
   color: var(--nd-fg);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition:
-    transform var(--nd-duration-fast) var(--nd-ease-spring),
-    border-color var(--nd-duration-base) ease-out;
+  transition: background 100ms ease-out;
 
   &:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--nd-accent) 45%, var(--nd-divider));
+    background: color-mix(in srgb, var(--nd-fg) 6%, var(--nd-panel));
 
     .tileIcon {
-      opacity: 1;
+      opacity: 0.9;
     }
   }
 
@@ -3379,12 +3373,11 @@ onUnmounted(() => {
 
 .tileIcon {
   position: absolute;
-  top: 12px;
-  right: 14px;
-  font-size: 1.25rem;
-  color: var(--nd-accentText);
-  opacity: 0.6;
-  transition: opacity var(--nd-duration-base);
+  top: 14px;
+  right: 16px;
+  font-size: 15px;
+  opacity: 0.45;
+  transition: opacity 100ms ease-out;
 }
 
 .tileSpark {
@@ -3403,31 +3396,33 @@ onUnmounted(() => {
 
 /* 表の中の小見出し行 (起動計測の「内訳」) */
 .groupRow td {
-  padding-top: 14px;
-  font-size: 0.72rem;
+  padding-top: 18px;
+  font-size: 11px;
   font-weight: var(--nd-weight-bold);
-  letter-spacing: 0.04em;
-  opacity: 0.55;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.6;
 }
 
 .statValue {
-  font-family: var(--nd-font-mono);
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   line-height: 1.2;
   font-weight: var(--nd-weight-bold);
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--nd-fgHighlighted);
 
   small {
-    font-size: 0.72rem;
+    font-size: 11px;
     font-weight: var(--nd-weight-regular);
+    letter-spacing: 0;
     opacity: 0.6;
-    margin-left: 1px;
+    margin-left: 2px;
   }
 }
 
 .statLabel {
-  font-size: 0.7rem;
+  font-size: 11px;
   opacity: 0.6;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3439,29 +3434,18 @@ onUnmounted(() => {
 }
 
 .led {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--nd-fg);
   opacity: 0.3;
   flex: none;
-  transition: background var(--nd-duration-base) ease-out;
+  transition: background 100ms ease-out;
 }
 
 .ledOpen {
   background: var(--nd-success);
   opacity: 1;
-  animation: ledPulse 2s ease-out infinite;
-}
-
-@keyframes ledPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 2px var(--nd-success);
-  }
-  50% {
-    box-shadow: 0 0 8px var(--nd-success);
-  }
 }
 
 .panelTitle {
@@ -3505,9 +3489,8 @@ onUnmounted(() => {
 
   th,
   td {
-    padding: 6px 10px;
+    padding: 8px 10px;
     text-align: left;
-    border-bottom: 1px solid var(--nd-divider);
     white-space: nowrap;
   }
 
@@ -3516,23 +3499,27 @@ onUnmounted(() => {
     top: 0;
     z-index: 1;
     background: var(--nd-panel);
-    font-size: 0.72rem;
+    font-size: 11px;
     font-weight: var(--nd-weight-bold);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    opacity: 0.55;
+    color: color-mix(in srgb, var(--nd-fg) 60%, transparent);
   }
 
   tbody tr {
-    transition: background var(--nd-duration-base) ease-out;
-
-    &:last-child td {
-      border-bottom: none;
-    }
+    transition: background 100ms ease-out;
 
     &:hover {
-      background: var(--nd-panelHighlight);
+      background: color-mix(in srgb, var(--nd-fg) 6%, transparent);
     }
+  }
+
+  tbody td:first-child {
+    border-radius: var(--nd-radius-md) 0 0 var(--nd-radius-md);
+  }
+
+  tbody td:last-child {
+    border-radius: 0 var(--nd-radius-md) var(--nd-radius-md) 0;
   }
 }
 
@@ -3919,14 +3906,10 @@ onUnmounted(() => {
 
 .bar {
   display: block;
-  height: 6px;
+  height: 3px;
   min-width: 2px;
-  border-radius: var(--nd-radius-xs);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--nd-accent) 55%, transparent),
-    var(--nd-accent)
-  );
+  border-radius: var(--nd-radius-full);
+  background: var(--nd-accent);
   transition: width var(--nd-duration-slow) ease-out;
 }
 
@@ -3939,16 +3922,16 @@ onUnmounted(() => {
 .wfTrack {
   position: relative;
   display: block;
-  height: 8px;
-  border-radius: var(--nd-radius-xs);
-  background: color-mix(in srgb, var(--nd-divider) 60%, transparent);
+  height: 4px;
+  border-radius: var(--nd-radius-full);
+  background: color-mix(in srgb, var(--nd-fg) 8%, transparent);
 }
 
 .wfSeg {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-radius: var(--nd-radius-xs);
+  border-radius: var(--nd-radius-full);
   background: var(--nd-accent);
   opacity: 0.6;
 }
@@ -3959,9 +3942,10 @@ onUnmounted(() => {
 
 .wfPoint {
   position: absolute;
-  top: -2px;
-  bottom: -2px;
+  top: -3px;
+  bottom: -3px;
   width: 2px;
+  border-radius: var(--nd-radius-full);
   background: var(--nd-accent);
 }
 
@@ -3975,15 +3959,16 @@ onUnmounted(() => {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border: 1px solid var(--nd-divider);
-  border-radius: var(--nd-radius);
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--nd-divider) 85%, transparent);
+  border-radius: var(--nd-radius-sheet);
   background: var(--nd-panel);
-  font-size: 0.85rem;
+  font-size: 14px;
+  font-weight: var(--nd-weight-medium);
 
   > i {
-    font-size: 1.1rem;
+    font-size: 16px;
   }
 }
 
@@ -4010,8 +3995,9 @@ onUnmounted(() => {
 .meterRow {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.72rem;
+  gap: 12px;
+  min-height: 32px;
+  font-size: 12px;
 }
 
 .meterName {
@@ -4024,9 +4010,9 @@ onUnmounted(() => {
 
 .meter {
   flex: 1;
-  height: 6px;
-  border-radius: var(--nd-radius-xs);
-  background: color-mix(in srgb, var(--nd-divider) 60%, transparent);
+  height: 3px;
+  border-radius: var(--nd-radius-full);
+  background: color-mix(in srgb, var(--nd-fg) 8%, transparent);
   overflow: hidden;
 }
 
@@ -4051,11 +4037,7 @@ onUnmounted(() => {
 }
 
 .barHot {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--nd-warn) 55%, transparent),
-    var(--nd-warn)
-  );
+  background: var(--nd-warn);
 }
 
 .statusOk {
@@ -4099,7 +4081,6 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ledOpen,
   .beat {
     animation: none;
   }

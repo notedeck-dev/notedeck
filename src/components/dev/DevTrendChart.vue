@@ -168,17 +168,10 @@ const hoverInfo = computed(() => {
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  padding: 12px 14px 10px;
-  border: 1px solid var(--nd-divider);
-  border-radius: var(--nd-radius);
-  background:
-    linear-gradient(var(--nd-panelHighlight), transparent 42px),
-    var(--nd-panel);
-  transition: border-color var(--nd-duration-base) ease-out;
-
-  &:hover {
-    border-color: color-mix(in srgb, var(--nd-accent) 30%, var(--nd-divider));
-  }
+  padding: 14px 16px 12px;
+  border: 1px solid color-mix(in srgb, var(--nd-divider) 85%, transparent);
+  border-radius: var(--nd-radius-sheet);
+  background: var(--nd-panel);
 }
 
 .head {
@@ -188,11 +181,11 @@ const hoverInfo = computed(() => {
 }
 
 .title {
-  font-size: 0.78rem;
+  font-size: 11px;
   font-weight: var(--nd-weight-bold);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.55;
+  opacity: 0.6;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -214,9 +207,9 @@ const hoverInfo = computed(() => {
 }
 
 .current {
-  font-family: var(--nd-font-mono);
-  font-size: 1.05rem;
+  font-size: 16px;
   font-weight: var(--nd-weight-bold);
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--nd-fgHighlighted);
   white-space: nowrap;
