@@ -1,7 +1,8 @@
 /**
  * MFM (Misskey Flavored Markdown) parser.
  * 構文解析は本家 frontend と同じ mfm-js に任せ、ここには NoteDeck 独自の memo 向け
- * 拡張 (markdown の heading / list、`memo:<id>` リンク) だけを置く。
+ * 拡張 (markdown の heading / list、`memo:<id>` リンク) と、mfm-js が拾わない
+ * 日本語ドメインの URL のリンク化 (#1474) だけを置く。
  * Pinia / Vue / DOM に依存しない (Web Worker からも読む)。
  *
  * キャッシュ層 (parseMfm, warmCache など) は utils/mfm.ts。
@@ -37,7 +38,45 @@ export interface ParseOptions {
 export function parseTokens(text: string, opts: ParseOptions = {}): MfmNode[] {
   if (!text) return []
   if (opts.simple) return mfm.parseSimple(text)
-  return opts.markdown ? parseMemo(text) : mfm.parse(text)
+  if (opts.markdown) return parseMemo(text)
+  const nodes = mfm.parse(text)
+  if (NON_ASCII_RE.test(text) && text.includes('://')) linkifyIdnUrls(nodes)
+  return nodes
+}
+
+// mfm-js は ASCII しか URL と見なさないので、`https://荒らし.com` はただの文字に
+// なる (#1474)。host に非 ASCII を含む URL だけ、解析後の text から拾ってリンクに
+// する。日本語は空白なしで文が続くので、host の最後のラベル (TLD) は ASCII に限って
+// そこで切る。path 以降は mfm-js と同じ ASCII の範囲
+const NON_ASCII_RE = /[\u0080-\uffff]/
+const IDN_URL_RE =
+  /https?:\/\/((?:[\p{L}\p{N}-]+\.)+[a-z][a-z0-9-]*)(?::\d+)?(?:[/?#][.,a-z0-9_/:%#@$&?!~=+-]*)?/giu
+
+function splitIdnUrls(text: string): mfm.MfmNode[] | null {
+  const out: mfm.MfmNode[] = []
+  let last = 0
+  for (const m of text.matchAll(IDN_URL_RE)) {
+    if (!NON_ASCII_RE.test(m[1] as string)) continue
+    const url = m[0].replace(/[.,]+$/, '')
+    if (m.index > last) out.push(mfm.TEXT(text.slice(last, m.index)))
+    out.push(mfm.N_URL(url))
+    last = m.index + url.length
+  }
+  if (out.length === 0) return null
+  if (last < text.length) out.push(mfm.TEXT(text.slice(last)))
+  return out
+}
+
+function linkifyIdnUrls(nodes: mfm.MfmNode[]): void {
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const node = nodes[i] as mfm.MfmNode
+    if (node.type === 'text') {
+      const split = splitIdnUrls(node.props.text)
+      if (split) nodes.splice(i, 1, ...split)
+    } else if (node.children && node.type !== 'link' && node.type !== 'plain') {
+      linkifyIdnUrls(node.children)
+    }
+  }
 }
 
 // mfm-js の link は http(s) しか受けない。`memo:<id>` は解析前に .invalid の
