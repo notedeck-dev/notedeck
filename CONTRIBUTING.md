@@ -81,6 +81,8 @@ API クライアントの実体は `crates/notecli` (同じリポジトリの wo
 
 開発コマンド (`pnpm dev` / `pnpm tauri:dev` / `pnpm test` / `pnpm lint` / `pnpm typecheck`) とリリース手順 (バージョン同期・タグ push) は [CLAUDE.md](CLAUDE.md#開発コマンド) を参照してください。
 
+動かしながら調べるときは、`pnpm tauri:dev` の最中にブラウザで http://localhost:5173/ を開くと出る Dev Dashboard が使えます (イベントの流れ・権限・起動と描画の計測・画像プロキシなど)。症状ごとにどのビューを見るかは [DEVELOPMENT.md — Dev Dashboard](DEVELOPMENT.md#使いどころ--症状から引く) にあります。
+
 ## 開発方針
 
 - **差分を小さく**: 1 つの PR では 1 つのことだけ変える
