@@ -238,6 +238,7 @@ store は「購読 + キャッシュ + UI 状態」だけを持つ。純ロジ�
 | [`src/services/startupWaterfall.ts`](src/services/startupWaterfall.ts) | [`src/services/startupWaterfall.test.ts`](src/services/startupWaterfall.test.ts) |
 | [`src/services/storeMovedPlugins.ts`](src/services/storeMovedPlugins.ts) | [`src/services/storeMovedPlugins.test.ts`](src/services/storeMovedPlugins.test.ts) |
 | [`src/services/storeMovedSkills.ts`](src/services/storeMovedSkills.ts) | [`src/services/storeMovedSkills.test.ts`](src/services/storeMovedSkills.test.ts) |
+| [`src/services/streamMarks.ts`](src/services/streamMarks.ts) | [`src/services/streamMarks.test.ts`](src/services/streamMarks.test.ts) |
 | [`src/services/streamUpdateMerge.ts`](src/services/streamUpdateMerge.ts) | [`src/services/streamUpdateMerge.test.ts`](src/services/streamUpdateMerge.test.ts) |
 | [`src/services/systemAdaptation.ts`](src/services/systemAdaptation.ts) | [`src/services/systemAdaptation.test.ts`](src/services/systemAdaptation.test.ts) |
 | [`src/services/themeDropIn.ts`](src/services/themeDropIn.ts) | [`src/services/themeDropIn.test.ts`](src/services/themeDropIn.test.ts) |
