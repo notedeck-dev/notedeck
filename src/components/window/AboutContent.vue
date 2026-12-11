@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { getTauriVersion } from '@tauri-apps/api/app'
-import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
 import type { Check, HealthReport, Status } from '@/bindings'
-import type { MetricsSnapshot } from '@/capabilities/builtins/metrics'
-import { dispatchCapability } from '@/capabilities/dispatcher'
 import FormSwitchRow from '@/components/common/form/FormSwitchRow.vue'
 import {
   runHealthcheck as runHealthcheckCommand,
@@ -12,21 +10,14 @@ import {
 import { useAppDistribution } from '@/composables/useAppDistribution'
 import { useDeveloperMode } from '@/composables/useDeveloperMode'
 import { useUpdater } from '@/composables/useUpdater'
-import {
-  formatHealthDuration,
-  getStreamHealth,
-  type OverallStreamHealth,
-} from '@/core/streamHealth'
-import type { QualityLevel } from '@/engine/telemetry/frameTelemetry'
+import { formatHealthDuration, getStreamHealth } from '@/core/streamHealth'
 import { i18n } from '@/i18n'
 import { buildMisskeyReportText } from '@/services/bugReport'
 import { getAccountLabel, useAccountsStore } from '@/stores/accounts'
 import { useLogsStore } from '@/stores/logs'
 import { useOfflineModeStore } from '@/stores/offlineMode'
 import { useUiStore } from '@/stores/ui'
-import { useWindowsStore } from '@/stores/windows'
 import { AppError } from '@/utils/errors'
-import { formatBytes } from '@/utils/format'
 import { highlightCode, highlightRevision } from '@/utils/highlight'
 import {
   getStartupDetails,
@@ -45,7 +36,6 @@ const tauriVersion = ref('')
 const rustVersion = ref('')
 const copied = ref(false)
 const uiStore = useUiStore()
-const windowsStore = useWindowsStore()
 
 const { enabled: developerMode, toggle: toggleDeveloperMode } =
   useDeveloperMode()
@@ -59,10 +49,9 @@ const SPONSOR_URL = 'https://github.com/sponsors/hitalin'
 // バージョン情報テーブルは普段は畳んでおく (必要なのはバグ報告・コピー時で、
 // その2つは表示に依存せず infoRows から本文を生成する)
 const infoOpen = ref(false)
-// 自己診断 / 起動パフォーマンスも同じ方針で畳む。閉じたままでも要点
-// (ステータス / 合計) はヘッダ右端のバッジで分かる
+// 自己診断も同じ方針で畳む。閉じたままでも要点 (ステータス) はヘッダ右端の
+// バッジで分かる
 const diagOpen = ref(false)
-const startupOpen = ref(false)
 
 // ロゴのイースターエッグ: クリックすると HEARTBEAT にちなんだ鼓動を打つ。
 // 一度 class を外してから付け直すことで、連打や中断後も確実に再発火させる
@@ -391,13 +380,11 @@ const updateIcon = computed(() => {
 const buildDate = __BUILD_DATE__
 const gitCommit = __GIT_COMMIT__
 
-// 起動パフォーマンス (#985、#732 の一部)。VS Code の Startup Performance
-// 踏襲: 起動クリティカルパスの計測点をウォーターフォール付きの表で出す。
-// prod ビルドではコンソールが落ちるため、実機の起動実測はここが唯一の面。
-// 値はセッション固有の静的データ (About を開いた時点の記録を表示)。
-// 行名は「計測点」ではなく「その行の区間で何をしていたか」で付ける。
-// 例: main-eval の mark は評価開始点なので、区間の実体は「そこに到達する
-// までのモジュール読み込み + 依存の評価」(dev では vite の変換時間が乗る)
+// 起動計測 (#985)。表やウォーターフォールは Dev Dashboard の「起動計測」に
+// あり、ここでは「情報をコピー」に同梱する文面だけを組む (配布版の実測を
+// issue に貼るための口)。行名は「計測点」ではなく「その行の区間で何を
+// していたか」で付ける。例: main-eval の mark は評価開始点なので、区間の
+// 実体は「そこに到達するまでのモジュール読み込み + 依存の評価」
 const STARTUP_LABELS: Record<string, string> = {
   get 'main-eval'() {
     return i18n.ts._aboutContent.startupMainEval
@@ -437,35 +424,19 @@ interface StartupRow {
   delta: number | null
   /** プロセス起動からの累計 (ms)。WebView 起動が取れない場合は navigation 起点 */
   cum: number | null
-  /** ウォーターフォールバーの位置 (全体比 %) */
-  left: string
-  width: string
-  emphasis: boolean
 }
 
 const webviewFixedCost = getWebviewFixedCost()
-// セクションを開くたびに最新の計測点を読み直す (deck-mounted のように
-// About を開いた後に記録されるマークを取りこぼさないため)
-const startupRows = computed<StartupRow[]>(() => {
-  void startupOpen.value
+// コピーのたびに読み直す (About を開いた後に記録される計測点を取りこぼさない)
+function startupRows(): StartupRow[] {
   const entries = getStartupEntries()
   if (entries.length === 0) return []
   const base = webviewFixedCost ?? 0
-  const total = base + (entries[entries.length - 1]?.at ?? 0)
-  const seg = (start: number, end: number) => ({
-    left: `${(start / total) * 100}%`,
-    // 数 ms の区間も見えるよう最小幅を確保する
-    width: `${Math.max(((end - start) / total) * 100, 0.75)}%`,
-  })
   const rows: StartupRow[] = [
     {
       label: i18n.ts._aboutContent.startupWebview,
       delta: webviewFixedCost,
       cum: webviewFixedCost,
-      ...(webviewFixedCost !== null
-        ? seg(0, webviewFixedCost)
-        : { left: '0%', width: '0%' }),
-      emphasis: false,
     },
   ]
   let prev = 0
@@ -474,272 +445,31 @@ const startupRows = computed<StartupRow[]>(() => {
       label: STARTUP_LABELS[e.name] ?? e.name,
       delta: Math.round(e.at - prev),
       cum: Math.round(base + e.at),
-      ...seg(base + prev, base + e.at),
-      emphasis: e.name === 'deck-mounted',
     })
     prev = e.at
   }
   return rows
-})
-
-// 区間の内訳 (並行する処理の完了時刻や区間の途中経過)。上の表と同じ累計の
-// 時刻で並べる。名前は計測点の識別子のまま出す (開発者向けの面なので訳さない)
-const startupDetailRows = computed(() => {
-  void startupOpen.value
-  const base = webviewFixedCost ?? 0
-  return getStartupDetails().map((e) => ({
-    name: e.name,
-    cum: Math.round(base + e.at),
-  }))
-})
-
-const startupTotalMs = computed(() => {
-  const last = startupRows.value[startupRows.value.length - 1]
-  return last?.cum ?? null
-})
-
-// 実行時パフォーマンス (#732)。metrics.read capability を UI からも同じ経路で
-// 呼び、AI に見せている実測値と同一の snapshot を表示する。point-in-time
-// snapshot なので、セクションを開いている間だけ定期更新する (フレーム
-// サンプリングは毎秒 + staleness 判定 3 秒なので 2 秒間隔で追えば十分)
-const metricsOpen = ref(false)
-const metrics = shallowRef<MetricsSnapshot | null>(null)
-const metricsError = ref<string | null>(null)
-let metricsTimer: ReturnType<typeof setInterval> | null = null
-
-function stopMetricsTimer(): void {
-  if (metricsTimer !== null) {
-    clearInterval(metricsTimer)
-    metricsTimer = null
-  }
 }
-
-async function refreshMetrics(): Promise<void> {
-  const result = await dispatchCapability(
-    'metrics.read',
-    {},
-    { principal: { kind: 'user' } },
-  )
-  if (result.ok) {
-    metrics.value = result.result as MetricsSnapshot
-    metricsError.value = null
-  } else {
-    metricsError.value = result.error
-    // 権限拒否・未登録は再試行で変わらないのでポーリングを止める
-    if (
-      result.code === 'permission_denied' ||
-      result.code === 'unknown_capability'
-    ) {
-      stopMetricsTimer()
-    }
-  }
-}
-
-watch(metricsOpen, (open) => {
-  if (open) {
-    void refreshMetrics()
-    metricsTimer = setInterval(() => void refreshMetrics(), 2_000)
-  } else {
-    stopMetricsTimer()
-  }
-})
-
-onUnmounted(stopMetricsTimer)
-
-// 開発者モードを切るとセクションごと消える (v-if) が、開いたままだと
-// metricsOpen の watch は動かず、見えない面が metrics.read を叩き続ける
-watch(developerMode, (on) => {
-  if (!on) metricsOpen.value = false
-})
-
-const QUALITY_LABELS: Record<QualityLevel, string> = {
-  get low() {
-    return i18n.ts._aboutContent.qualityLow
-  },
-  get balanced() {
-    return i18n.ts._aboutContent.qualityBalanced
-  },
-  get high() {
-    return i18n.ts._aboutContent.qualityHigh
-  },
-}
-
-const STREAM_HEALTH_LABELS: Record<OverallStreamHealth, string> = {
-  get unknown() {
-    return i18n.ts._aboutContent.streamUnknown
-  },
-  get initializing() {
-    return i18n.ts._aboutContent.streamInitializing
-  },
-  get healthy() {
-    return i18n.ts._aboutContent.streamHealthy
-  },
-  get degraded() {
-    return i18n.ts._aboutContent.streamDegraded
-  },
-  get offline() {
-    return i18n.ts._aboutContent.streamOffline
-  },
-  get 'manual-offline'() {
-    return i18n.ts._aboutContent.streamManualOffline
-  },
-}
-
-interface MetricsRow {
-  label: string
-  value: string
-  /** 予算比の判定。付けない行 (FPS 等) は素の情報として出す */
-  status?: Status
-}
-
-const metricsRows = computed<MetricsRow[]>(() => {
-  const m = metrics.value
-  if (!m) return []
-  const ms = (v: number | null) => (v === null ? '—' : `${v.toFixed(1)}ms`)
-  const f = m.frame
-  // フレーム時間は予算 (1000/リフレッシュレート) 内なら ok、jank 判定と
-  // 同じ 2 倍超で fail。fps は「描画作業をした frame 数」なので低くても
-  // 問題とは限らず、判定を付けない
-  const timeStatus = (v: number | null): Status | undefined =>
-    v === null
-      ? undefined
-      : v <= f.frameBudgetMs
-        ? 'ok'
-        : v <= f.frameBudgetMs * 2
-          ? 'warn'
-          : 'fail'
-  const jank = f.jankCount ?? 0
-  const frameRows: MetricsRow[] = f.available
-    ? [
-        { label: 'FPS', value: String(f.fps ?? '—') },
-        {
-          label: i18n.ts._aboutContent.frameTime,
-          value: i18n.tsx._aboutContent.frameTimeValue({
-            time: ms(f.frameTimeEmaMs),
-            budget: ms(f.frameBudgetMs),
-          }),
-          status: timeStatus(f.frameTimeEmaMs),
-        },
-        {
-          label: i18n.ts._aboutContent.p95FrameTime,
-          value: i18n.tsx._aboutContent.p95FrameTimeValue_plural({
-            time: ms(f.p95FrameTimeMs),
-            count: f.sampleCount,
-          }),
-          status: timeStatus(f.p95FrameTimeMs),
-        },
-        {
-          label: i18n.ts._aboutContent.frameDrops,
-          value: i18n.tsx._aboutContent.frameDropsValue({ count: jank }),
-          // 閾値は snapshot が返す実効値 (performance.json5 で変更可能) を
-          // 使い、自動調整の判定と診断がずれないようにする
-          status:
-            jank === 0
-              ? 'ok'
-              : jank <= f.jankDowngradeThreshold
-                ? 'warn'
-                : 'fail',
-        },
-      ]
-    : [
-        {
-          label: i18n.ts._aboutContent.frameMeasurement,
-          value: i18n.ts._aboutContent.frameIdle,
-        },
-      ]
-  const memoryRows: MetricsRow[] = []
-  // JS ヒープは Chromium 系 WebView のみ。取れない環境では行ごと出さない
-  if (m.memory.jsHeap) {
-    memoryRows.push({
-      label: i18n.ts._aboutContent.jsHeap,
-      value: `${formatBytes(m.memory.jsHeap.usedBytes)} / ${formatBytes(m.memory.jsHeap.totalBytes)}`,
-    })
-  }
-  memoryRows.push({
-    label: i18n.ts._aboutContent.imageMemory,
-    value: i18n.tsx._aboutContent.imageMemoryValue({
-      size: formatBytes(m.memory.images.estimatedDecodedBytes),
-      urls: m.memory.images.uniqueCount,
-      elements: m.memory.images.elementCount,
-    }),
-  })
-  return [
-    ...frameRows,
-    {
-      label: i18n.ts._aboutContent.renderQuality,
-      value: (m.adaptiveQuality.autoAdjustEnabled
-        ? i18n.tsx._aboutContent.renderQualityAuto
-        : i18n.tsx._aboutContent.renderQualityManual)({
-        level: QUALITY_LABELS[m.adaptiveQuality.currentLevel],
-      }),
-    },
-    {
-      label: i18n.ts._aboutContent.streamConnection,
-      value: i18n.tsx._aboutContent.streamConnectionValue_plural({
-        health: STREAM_HEALTH_LABELS[m.streaming.overallHealth],
-        count: m.streaming.observedConnectionCount,
-      }),
-    },
-    ...memoryRows,
-  ]
-})
-
-// 「この数値を見てどう設定を動かすか」への橋渡し。自動調整の有無で
-// 文言を変える (ありなら品質は勝手に追従するので、手を動かすべきは
-// 自動調整が追従しきれない場合だけ)
-const metricsAdvice = computed<{ status: Status; text: string } | null>(() => {
-  const m = metrics.value
-  if (!m) return null
-  if (!m.frame.available) {
-    return {
-      status: 'ok',
-      text: i18n.ts._aboutContent.adviceIdle,
-    }
-  }
-  const statuses = metricsRows.value.map((r) => r.status)
-  const auto = m.adaptiveQuality.autoAdjustEnabled
-  if (statuses.includes('fail')) {
-    return {
-      status: 'fail',
-      text: auto
-        ? i18n.ts._aboutContent.adviceFailAuto
-        : i18n.ts._aboutContent.adviceFail,
-    }
-  }
-  if (statuses.includes('warn')) {
-    return {
-      status: 'warn',
-      text: i18n.ts._aboutContent.adviceWarn,
-    }
-  }
-  if (m.adaptiveQuality.currentLevel !== 'high') {
-    return {
-      status: 'ok',
-      text: auto
-        ? i18n.ts._aboutContent.adviceRoomAuto
-        : i18n.ts._aboutContent.adviceRoom,
-    }
-  }
-  return { status: 'ok', text: i18n.ts._aboutContent.adviceGood }
-})
 
 const fmtMs = (ms: number) => `${ms.toLocaleString(i18n.lang)}ms`
 
 function getStartupText(): string {
-  const lines = startupRows.value.map(
+  const rows = startupRows()
+  const lines = rows.map(
     (r) =>
       `${r.label}: ${r.cum !== null ? fmtMs(r.cum) : i18n.ts._aboutContent.notAvailableAfterReload}${r.delta !== null ? ` (+${fmtMs(r.delta)})` : ''}`,
   )
-  if (startupTotalMs.value !== null)
-    lines.push(
-      i18n.tsx._aboutContent.startupTotal({
-        time: fmtMs(startupTotalMs.value),
-      }),
-    )
-  if (startupDetailRows.value.length > 0) {
+  const total = rows[rows.length - 1]?.cum ?? null
+  if (total !== null)
+    lines.push(i18n.tsx._aboutContent.startupTotal({ time: fmtMs(total) }))
+  // 区間の内訳 (並行する処理の完了時刻や区間の途中経過)。名前は計測点の
+  // 識別子のまま出す (開発者向けなので訳さない)
+  const details = getStartupDetails()
+  if (details.length > 0) {
+    const base = webviewFixedCost ?? 0
     lines.push(i18n.ts._aboutContent.startupDetails)
-    for (const d of startupDetailRows.value)
-      lines.push(`  ${d.name}: ${fmtMs(d.cum)}`)
+    for (const d of details)
+      lines.push(`  ${d.name}: ${fmtMs(Math.round(base + d.at))}`)
   }
   return lines.join('\n')
 }
@@ -791,8 +521,9 @@ function getInfoText() {
   const info = infoRows.map((r) => `${r.label}: ${r.get()}`).join('\n')
   const diag = diagnosticsLog.value
   const parts = [info]
-  if (startupRows.value.length > 0)
-    parts.push(`# ${i18n.ts._aboutContent.infoStartup}\n${getStartupText()}`)
+  const startupText = getStartupText()
+  if (startupText)
+    parts.push(`# ${i18n.ts._aboutContent.infoStartup}\n${startupText}`)
   if (notemaidFactsText.value)
     parts.push(`# AI (notemaid)\n\`\`\`\n${notemaidFactsText.value}\n\`\`\``)
   if (recentLogText.value)
@@ -1002,9 +733,11 @@ function reportViaMisskey() {
       </div>
     </div>
 
-    <!-- 自己診断 / 起動パフォーマンスは畳んでおく (バージョン情報と同じ
-         infoToggle パターン)。閉じたまま要点が分かるよう、ヘッダ右端に
-         ステータス / 合計をバッジ的に出す -->
+    <!-- 自己診断は畳んでおく (バージョン情報と同じ infoToggle パターン)。
+         閉じたまま要点が分かるよう、ヘッダ右端にステータスをバッジ的に出す。
+         「何かが壊れている」を一般ユーザーが知る場所なので、開発者モードに
+         隠さない。起動と実行時の計測値は Dev Dashboard にある (読んで行動できる
+         のは開発者だけ。配布版の起動計測は「情報をコピー」に同梱) -->
     <div :class="$style.formSection">
       <div :class="$style.infoHead">
         <button
@@ -1046,114 +779,6 @@ function reportViaMisskey() {
       </div>
     </div>
 
-    <!-- VS Code の Startup Performance 踏襲 (#985/#732)。表示のみ・設定なし。
-         「情報をコピー」の本文には表示に関係なく同梱されるので、実機確認 issue や
-         バグ報告にそのまま貼れる。表示は開発者モードのみ (#1034) — 数値は
-         性能 issue の材料で、一般ユーザーが読んで行動できるものではない -->
-    <div v-if="developerMode && startupRows.length > 0" :class="$style.formSection">
-      <div :class="$style.infoHead">
-        <button
-          type="button"
-          class="_button"
-          :class="[$style.formSectionLabel, $style.infoToggle, startupOpen && $style.infoOpen]"
-          @click="startupOpen = !startupOpen"
-        >
-          {{ i18n.ts._aboutContent.startupPerformance }}
-          <i class="ti ti-chevron-down" :class="$style.infoChevron" />
-        </button>
-        <span v-if="startupTotalMs !== null" :class="[$style.headBadge, $style.startupTotal]">{{ fmtMs(startupTotalMs) }}</span>
-      </div>
-      <div v-if="startupOpen" :class="$style.startupTable">
-        <div :class="[$style.startupRow, $style.startupHeader]" aria-hidden="true">
-          <span :class="$style.startupLabel">{{ i18n.ts._aboutContent.phase }}</span>
-          <span :class="$style.startupTrack" />
-          <span :class="$style.startupDelta">{{ i18n.ts._aboutContent.segment }}</span>
-          <span :class="$style.startupAt">{{ i18n.ts._aboutContent.cumulative }}</span>
-        </div>
-        <div
-          v-for="row in startupRows"
-          :key="row.label"
-          :class="[$style.startupRow, row.emphasis && $style.startupEmphasis]"
-        >
-          <span :class="$style.startupLabel">{{ row.label }}</span>
-          <span :class="$style.startupTrack">
-            <span
-              v-if="row.delta !== null"
-              :class="$style.startupSeg"
-              :style="{ left: row.left, width: row.width }"
-            />
-          </span>
-          <span :class="$style.startupDelta">{{ row.delta !== null ? `+${fmtMs(row.delta)}` : '—' }}</span>
-          <span :class="$style.startupAt">{{ row.cum !== null ? fmtMs(row.cum) : '—' }}</span>
-        </div>
-        <template v-if="startupDetailRows.length > 0">
-          <div :class="[$style.startupRow, $style.startupHeader]">
-            <span :class="$style.startupLabel">{{ i18n.ts._aboutContent.startupDetails }}</span>
-          </div>
-          <div v-for="d in startupDetailRows" :key="d.name" :class="$style.startupRow">
-            <span :class="$style.startupLabel">{{ d.name }}</span>
-            <span :class="$style.startupTrack" />
-            <span :class="$style.startupDelta" />
-            <span :class="$style.startupAt">{{ fmtMs(d.cum) }}</span>
-          </div>
-        </template>
-        <div v-if="webviewFixedCost === null" :class="$style.startupNote">
-          {{ i18n.ts._aboutContent.webviewStartupNote }}
-        </div>
-      </div>
-    </div>
-
-    <!-- 実行時パフォーマンス (#732)。metrics.read capability の実測値を
-         AI と同じ経路で表示する。開いている間だけ定期更新。起動パフォーマンスと
-         同じ理由で開発者モードのみ。自己診断は残す — 「何かが壊れている」を
-         一般ユーザーが知る唯一の場所で、既定で畳んであるので邪魔にならない -->
-    <div v-if="developerMode" :class="$style.formSection">
-      <div :class="$style.infoHead">
-        <button
-          type="button"
-          class="_button"
-          :class="[$style.formSectionLabel, $style.infoToggle, metricsOpen && $style.infoOpen]"
-          @click="metricsOpen = !metricsOpen"
-        >
-          {{ i18n.ts._aboutContent.runtimePerformance }}
-          <i class="ti ti-chevron-down" :class="$style.infoChevron" />
-        </button>
-        <span v-if="metricsOpen && metrics?.frame.available" :class="$style.headBadge">{{ metrics.frame.fps }}fps</span>
-      </div>
-      <div v-if="metricsOpen" :class="$style.aboutInfo">
-        <div v-if="metricsError" :class="$style.diagError">{{ metricsError }}</div>
-        <div v-else-if="!metrics">{{ i18n.ts._aboutContent.measuring }}</div>
-        <template v-else>
-          <div v-for="row in metricsRows" :key="row.label" :class="$style.aboutRow">
-            <span :class="$style.aboutLabel">{{ row.label }}:</span>
-            <span :class="$style.aboutValue">
-              <i
-                v-if="row.status"
-                :class="[STATUS_ICON[row.status], $style.diagIcon, $style[row.status]]"
-              />
-              {{ row.value }}
-            </span>
-          </div>
-        </template>
-      </div>
-      <div v-if="metricsOpen" :class="$style.sectionBody">
-        <div v-if="metrics && metricsAdvice" :class="$style.metricsAdvice">
-          <i
-            :class="[STATUS_ICON[metricsAdvice.status], $style.diagIcon, $style[metricsAdvice.status]]"
-          />
-          <span>{{ metricsAdvice.text }}</span>
-        </div>
-        <button
-          type="button"
-          class="_button"
-          :class="$style.formLink"
-          @click="windowsStore.open('performanceEditor')"
-        >
-          <i class="ti ti-gauge" :class="$style.formLinkIcon" />
-          <span>{{ i18n.ts._aboutContent.openPerformanceSettings }}</span>
-        </button>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -1356,6 +981,11 @@ function reportViaMisskey() {
   &:hover {
     background: var(--nd-buttonHoverBg);
   }
+
+  // 本家 /about と同じ行間 (FormLink を並べる _gaps_s = 10px)
+  & + & {
+    margin-top: 10px;
+  }
 }
 
 .formLinkIcon {
@@ -1514,18 +1144,7 @@ function reportViaMisskey() {
   font-size: var(--nd-font-body);
 }
 
-// 実測値から設定操作への橋渡し文。数値行 (mono) と区別して通常フォントのまま
-.metricsAdvice {
-  display: flex;
-  gap: 6px;
-  align-items: baseline;
-  margin-bottom: 8px;
-  font-size: var(--nd-font-md);
-  line-height: 1.5;
-  opacity: 0.85;
-}
-
-// 折りたたみヘッダ右端のバッジ (診断ステータス / 起動合計)。
+// 折りたたみヘッダ右端のバッジ (診断ステータス)。
 // infoCopy と同じ絶対配置で、トグルのクリック領域を妨げない
 .headBadge {
   position: absolute;
@@ -1539,119 +1158,6 @@ function reportViaMisskey() {
   font-size: var(--nd-font-sm);
   color: var(--nd-fg);
   opacity: 0.75;
-}
-
-// 起動合計 (プロセス起動 → デッキ表示)。これが「起動は一瞬」の実測値
-.startupTotal {
-  font-weight: var(--nd-weight-bold);
-  color: var(--nd-accentText);
-  opacity: 1;
-  font-family: var(--nd-font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-// 起動パフォーマンス (VS Code Startup Performance の表体裁):
-// ヘッダ行 + 薄い行区切り + 行ホバー + ウォーターフォールバー。
-// 数値は mono + tabular-nums の右揃え
-.startupTable {
-  display: flex;
-  flex-direction: column;
-  margin: 8px 16px 14px;
-  font-size: var(--nd-font-sm);
-  border: 1px solid var(--nd-panelBorder);
-  border-radius: var(--nd-radius-sm);
-  overflow: hidden;
-}
-
-.startupRow {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 6px 10px;
-  font-family: var(--nd-font-mono);
-
-  & + & {
-    border-top: solid 0.5px var(--nd-divider);
-  }
-
-  &:not(.startupHeader):hover {
-    background: var(--nd-panelHighlight);
-  }
-}
-
-.startupHeader {
-  font-size: var(--nd-font-body);
-  color: var(--nd-fg);
-  opacity: 0.5;
-  background: var(--nd-panelHighlight);
-}
-
-.startupLabel {
-  flex: 0 0 8.5em;
-  min-width: 0;
-  color: var(--nd-fg);
-  opacity: 0.8;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-// ウォーターフォールのトラック。セグメント位置は全体 (プロセス起動 →
-// デッキ表示) に対する割合
-.startupTrack {
-  position: relative;
-  flex: 1;
-  min-width: 40px;
-  height: 5px;
-  border-radius: var(--nd-radius-xs);
-  background: var(--nd-divider);
-  opacity: 0.9;
-}
-
-.startupSeg {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: var(--nd-radius-xs);
-  background: var(--nd-accent);
-}
-
-.startupDelta {
-  flex: 0 0 68px;
-  text-align: right;
-  color: var(--nd-fg);
-  opacity: 0.55;
-  font-variant-numeric: tabular-nums;
-}
-
-.startupAt {
-  flex: 0 0 62px;
-  text-align: right;
-  color: var(--nd-fg);
-  font-variant-numeric: tabular-nums;
-  user-select: all;
-}
-
-// 最終行 (デッキ表示) = ユーザーが操作可能になる点を強調する
-.startupEmphasis {
-  .startupLabel {
-    opacity: 1;
-    font-weight: var(--nd-weight-bold);
-  }
-
-  .startupAt {
-    color: var(--nd-accentText);
-    font-weight: var(--nd-weight-bold);
-  }
-}
-
-// 注記は本文フォントのまま (mono は行側にだけ効かせている)
-.startupNote {
-  padding: 6px 10px 6px;
-  border-top: solid 0.5px var(--nd-divider);
-  font-size: var(--nd-font-body);
-  color: var(--nd-fg);
-  opacity: 0.5;
 }
 
 .logBlock {

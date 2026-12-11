@@ -259,6 +259,7 @@ fn explicit_route_rule(method: &Method, path: &str) -> Option<RouteRule> {
             | "/api/notemaid/status"
             | "/api/perf/caches"
             | "/api/perf/media"
+            | "/api/perf/metrics"
             | "/api/permissions/resolved"
             | "/api/querybridge/trace"
             | "/api/startup/trace" => return Some(Deny),

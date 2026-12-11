@@ -1005,7 +1005,7 @@ column は `createQuerySubscription()`（`adapters/misskey/query.ts`）で query
 | ~~4~~ | ~~Read Model / fine-grained invalidation~~ | **不採用** | 計測の結果、コスト対効果が合わない |
 | 4 | lightweight first paint の拡張 | 未着手 | ボトルネックが IPC/API から移った場合のみ |
 
-起動の実測は About ウィンドウの「起動パフォーマンス」（`src/utils/startupTrace.ts` が計測点の正本）で採る。#985 の実測で、支配項は WebView プロセス起動の固定費（フロント側では縮まない床）で、Rust IPC（設定読み込み）や API fetch は初期表示をブロックしていないことが確定した — かつてここに書かれていた「IPC + API レイテンシが支配的（500-1200ms）」という見積もりは過大で、チャンク再編後のフロント側はコールドスタート全体でも 1 秒未満に収まっている。MkNote/MkMfm のレンダリングコストが支配的でない点は変わらず、Phase 2 の `maxLiveColumns` で同時 live 数を制限すれば IPC/API の並列度も自然に制御される。
+起動の実測は Dev Dashboard の「起動計測」（`src/utils/startupTrace.ts` が計測点の正本。配布版では About の「情報をコピー」に同じ値が入る）で採る。#985 の実測で、支配項は WebView プロセス起動の固定費（フロント側では縮まない床）で、Rust IPC（設定読み込み）や API fetch は初期表示をブロックしていないことが確定した — かつてここに書かれていた「IPC + API レイテンシが支配的（500-1200ms）」という見積もりは過大で、チャンク再編後のフロント側はコールドスタート全体でも 1 秒未満に収まっている。MkNote/MkMfm のレンダリングコストが支配的でない点は変わらず、Phase 2 の `maxLiveColumns` で同時 live 数を制限すれば IPC/API の並列度も自然に制御される。
 
 ### 採用判断基準
 
@@ -1635,7 +1635,7 @@ stateDiagram-v2
 - **解除**: `uiStore.deckMounted`（DeckLayout のマウント完了）を `App.vue` が watch して解除
 - **フォールバック**: タイムアウトで強制解除（時間は `App.vue` の splashTimeout が正本）
 - **アニメーション**: `opacity: 0` トランジション → `transitionend` で DOM 削除
-- **計測**: 起動フェーズは `src/utils/startupTrace.ts` の performance.mark で記録し、About ウィンドウの「起動パフォーマンス」に表示（#985）
+- **計測**: 起動フェーズは `src/utils/startupTrace.ts` の performance.mark で記録し、Dev Dashboard の「起動計測」に表示（#985。配布版は About の「情報をコピー」に同梱）
 
 データ（ノート等）のロード完了は待たず、カラムフレームの描画が完了した時点でスプラッシュを解除する。
 

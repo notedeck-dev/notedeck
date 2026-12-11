@@ -30,6 +30,7 @@ nix develop -c pnpm tauri:dev
 ### browser / Dev Dashboard
 
 - `pnpm tauri:dev` 起動中にブラウザで http://localhost:5173/ を開くと Dev Dashboard になる
+- 不具合の切り分けや計測は、ログを足す前に Dev Dashboard の読み取り口を使う (`curl -s http://localhost:5173/api/perf/metrics` など。症状とビューの対応は DEVELOPMENT.md の「使いどころ — 症状から引く」)
 - tauri:dev なしの `pnpm dev` は素の Vite dev server（Tauri IPC なし）
 
 ### e2e

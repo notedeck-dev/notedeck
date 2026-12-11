@@ -83,8 +83,8 @@ const ALLOWED_TOUCH: Record<string, string> = {
   'src/components/deck/DeckNavbar.vue: subButtonClickable':
     '幅だけ細い帯 (24x42)。高さは足りていて、横は隣のナビ項目に重なる',
   'src/components/deck/DeckStreamInspectorColumn.vue: mark': OWN_AFTER,
-  'src/components/dev/DevDashboard.vue: navToggle':
-    '開発用のダッシュボード (ブラウザでだけ開く)',
+  'src/components/dev/DevDashboard.vue: subButtonClickable':
+    '本体のナビバーの開閉タブと同じ形 (24x42)。開発用のダッシュボード (ブラウザでだけ開く)',
   'src/components/tutorial/TutorialContent.vue: dot': OWN_AFTER,
   'src/components/window/NavEditorContent.vue: tabRemoveBtn': CORNER,
   'src/components/window/PostFormEditorContent.vue: removeBtn': CORNER,
@@ -94,8 +94,6 @@ const ALLOWED_TOUCH: Record<string, string> = {
 const ALLOWED_ICON_OPACITY: Record<string, string> = {
   'src/components/deck/DeckStreamInspectorColumn.vue: mark':
     '購読の印。有効 / 無効を濃さで見分けるので、アイコンボタンの段より濃い',
-  'src/components/dev/DevDashboard.vue: navToggle':
-    '開発用のダッシュボード (ブラウザでだけ開く)',
 }
 
 interface Decl {

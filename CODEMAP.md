@@ -234,6 +234,7 @@ store は「購読 + キャッシュ + UI 状態」だけを持つ。純ロジ�
 | [`src/services/singleFileCollection.ts`](src/services/singleFileCollection.ts) | [`src/services/singleFileCollection.test.ts`](src/services/singleFileCollection.test.ts) |
 | [`src/services/skillFrontmatter.ts`](src/services/skillFrontmatter.ts) | [`src/services/skillFrontmatter.test.ts`](src/services/skillFrontmatter.test.ts) |
 | [`src/services/sortNotes.ts`](src/services/sortNotes.ts) | [`src/services/sortNotes.test.ts`](src/services/sortNotes.test.ts) |
+| [`src/services/startupWaterfall.ts`](src/services/startupWaterfall.ts) | [`src/services/startupWaterfall.test.ts`](src/services/startupWaterfall.test.ts) |
 | [`src/services/storeMovedPlugins.ts`](src/services/storeMovedPlugins.ts) | [`src/services/storeMovedPlugins.test.ts`](src/services/storeMovedPlugins.test.ts) |
 | [`src/services/storeMovedSkills.ts`](src/services/storeMovedSkills.ts) | [`src/services/storeMovedSkills.test.ts`](src/services/storeMovedSkills.test.ts) |
 | [`src/services/streamUpdateMerge.ts`](src/services/streamUpdateMerge.ts) | [`src/services/streamUpdateMerge.test.ts`](src/services/streamUpdateMerge.test.ts) |
@@ -244,6 +245,7 @@ store は「購読 + キャッシュ + UI 状態」だけを持つ。純ロジ�
 | [`src/services/timelinePolicy.ts`](src/services/timelinePolicy.ts) | [`src/services/timelinePolicy.test.ts`](src/services/timelinePolicy.test.ts) |
 | [`src/services/toggleFavorite.ts`](src/services/toggleFavorite.ts) | [`src/services/toggleFavorite.test.ts`](src/services/toggleFavorite.test.ts) |
 | [`src/services/trayMenu.ts`](src/services/trayMenu.ts) | [`src/services/trayMenu.test.ts`](src/services/trayMenu.test.ts) |
+| [`src/services/trendPath.ts`](src/services/trendPath.ts) | [`src/services/trendPath.test.ts`](src/services/trendPath.test.ts) |
 | [`src/services/tutorialAchievements.ts`](src/services/tutorialAchievements.ts) | [`src/services/tutorialAchievements.test.ts`](src/services/tutorialAchievements.test.ts) |
 | [`src/services/tutorialNotifications.ts`](src/services/tutorialNotifications.ts) | [`src/services/tutorialNotifications.test.ts`](src/services/tutorialNotifications.test.ts) |
 | [`src/services/tutorialProgress.ts`](src/services/tutorialProgress.ts) | [`src/services/tutorialProgress.test.ts`](src/services/tutorialProgress.test.ts) |
