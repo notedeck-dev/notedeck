@@ -1,5 +1,6 @@
 import { emit } from '@tauri-apps/api/event'
 import { events } from '@/bindings'
+import { readMetricsSnapshot } from '@/capabilities/builtins/metrics'
 import {
   dispatchCapability,
   previewConfirmation,
@@ -30,7 +31,11 @@ import { useDeckStore } from '@/stores/deck'
 import { useLogsStore } from '@/stores/logs'
 import { useStreamInspectorStore } from '@/stores/streamInspector'
 import { listenAddressed } from '@/utils/addressedEvents'
-import { getStartupEntries, getWebviewFixedCost } from '@/utils/startupTrace'
+import {
+  getStartupDetails,
+  getStartupEntries,
+  getWebviewFixedCost,
+} from '@/utils/startupTrace'
 
 export interface QueryRequest {
   id: string
@@ -102,7 +107,10 @@ const handlers: Record<string, QueryHandler> = {
   // permissions_gate の route_rule が既定 Deny を返すので開かない
 
   'startup/trace': () => ({
+    // 起動 (ページ読み込み) を見分ける印。Dev Dashboard が前回との比較に使う
+    timeOrigin: performance.timeOrigin,
     entries: getStartupEntries(),
+    details: getStartupDetails(),
     webviewFixedCost: getWebviewFixedCost(),
   }),
 
@@ -124,6 +132,14 @@ const handlers: Record<string, QueryHandler> = {
 
   // 上限つきキャッシュ (#987) の実測一覧 — 「必ず上限」不変条件の観測面
   'perf/caches': () => listBoundedCacheStats(),
+
+  // 実行時の計測 (#732)。metrics.read と同じ snapshot に DOM の量を足したもの。
+  // Dev Dashboard が external の権限 (deck.read) に依らず読めるよう capability を通さない
+  'perf/metrics': () => ({
+    ...readMetricsSnapshot(),
+    // DOM の量 (描画コストの支配項、#1128)。AI に見せる snapshot には入れない
+    dom: { elementCount: document.getElementsByTagName('*').length },
+  }),
 
   // フロント in-app ログ (console.warn/error のリング)。統合タイムラインが
   // Rust ログ・SSE とマージして表示する

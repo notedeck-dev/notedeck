@@ -10,9 +10,9 @@
  * `__ND_PROCESS_START__` (epoch ms) と performance.timeOrigin の差で
  * WebView 起動固定費として補完する (#985 で issue が見落としていた支配項)。
  *
- * 表示面は 2 つ: dev コンソールの 1 行サマリ (logStartupSummary) と、
- * About ウィンドウの起動パフォーマンスセクション (getStartupEntries /
- * getWebviewFixedCost)。prod では console が落ちるため後者が唯一の面。
+ * 表示面は 3 つ: dev コンソールの 1 行サマリ (logStartupSummary)、Dev Dashboard の
+ * 「起動計測」(ウォーターフォールと前回比)、About の「情報をコピー」に同梱する文面。
+ * prod では console も Dev Dashboard も無いので、最後のものが唯一の面。
  */
 
 declare global {

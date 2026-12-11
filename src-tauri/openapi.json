@@ -541,6 +541,34 @@
         ]
       }
     },
+    "/api/perf/metrics": {
+      "get": {
+        "tags": [
+          "dev"
+        ],
+        "operationId": "get_perf_metrics",
+        "responses": {
+          "200": {
+            "description": "Runtime metrics snapshot (frame / quality / streaming / memory, #732). Same shape as the metrics.read capability"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer_auth": []
+          }
+        ]
+      }
+    },
     "/api/permissions/resolved": {
       "get": {
         "tags": [
