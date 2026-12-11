@@ -742,6 +742,7 @@ _mfmPlayground:
   tabFunctions: "関数一覧"
   fnSyntax: "構文"
   fnRender: "描画"
+  fnInsert: "エディターに挿入"
   display: "表示"
   paused: "アニメーションを止める"
   pausedDesc: "画面外のノートと同じ状態 (--nd-mfm-play-state: paused)"
