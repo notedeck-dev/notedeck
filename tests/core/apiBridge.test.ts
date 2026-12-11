@@ -309,6 +309,23 @@ describe('handleQuery: permissions/resolved (#977)', () => {
   })
 })
 
+describe('handleQuery: perf/metrics (#977/#732)', () => {
+  it('metrics.read と同じ snapshot を、権限を通さずに返す', async () => {
+    // このテストの document は最小の代用品で images を持たない
+    if (!document.images)
+      Object.defineProperty(document, 'images', { value: [] })
+    const result = (await handleQuery('perf/metrics', {})) as {
+      schemaVersion: number
+      frame: { available: boolean }
+      memory: { images: { elementCount: number } }
+    }
+    expect(result).not.toHaveProperty('error')
+    expect(result.schemaVersion).toBe(1)
+    expect(typeof result.frame.available).toBe('boolean')
+    expect(result.memory.images.elementCount).toBeGreaterThanOrEqual(0)
+  })
+})
+
 describe('handleQuery: perf/caches (#977/#987)', () => {
   it('名前付き boundedCache の size/limit を返す', async () => {
     const cache = createBoundedCache<string, number>(7, 'test:api-bridge')

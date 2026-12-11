@@ -137,7 +137,7 @@ describe('metrics.read', () => {
         overallHealth: 'unknown',
         lastTransitionAt: null,
       },
-      // #985 結線: About の起動パフォーマンスと同じ計測点。atMs は丸める
+      // #985 結線: Dev Dashboard の起動計測と同じ計測点。atMs は丸める
       startup: {
         webviewFixedCostMs: 250,
         phases: [
