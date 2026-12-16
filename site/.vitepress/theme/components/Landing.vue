@@ -10,6 +10,7 @@ import LandingHero from './landing/LandingHero.vue'
 import LandingIde from './landing/LandingIde.vue'
 import LandingIntro from './landing/LandingIntro.vue'
 import LandingKeyFeatures from './landing/LandingKeyFeatures.vue'
+import LandingMadeBy from './landing/LandingMadeBy.vue'
 import LandingStats from './landing/LandingStats.vue'
 import LandingUseCases from './landing/LandingUseCases.vue'
 
@@ -24,7 +25,7 @@ useScrollReveal()
 <template>
   <!-- セクションの並びは misskey-hub-next の pages/index (desktop.vue) に合わせている:
        hero → keyFeatures → stats → scroll → getStarted → introduction →
-       useCases → free → features × 2 → download。
+       useCases → free → features × 2 → download → madeBy。
        読み手は Misskey のヘビーユーザーに絞る。ゲストの詳細・フォーク対応・アーキテクチャは
        ドキュメントと GitHub 側に置き、ここには載せない -->
   <div class="landing">
@@ -45,5 +46,6 @@ useScrollReveal()
       :download-urls="downloadUrls"
       :releases-latest="RELEASES_LATEST"
     />
+    <LandingMadeBy />
   </div>
 </template>
