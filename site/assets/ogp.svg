@@ -94,7 +94,7 @@
     <rect x="505" y="392" width="190" height="44" rx="22" fill="#9ad11b"/>
     <text x="600" y="422" font-size="24" font-weight="700" fill="#000">Misskey Pro</text>
 
-    <text x="600" y="508" font-size="34" font-weight="400" fill="#444">Misskey廃人のための 非公式クライアント。</text>
+    <text x="600" y="508" font-size="34" font-weight="400" fill="#444">あなたの Misskey が棲む、デッキ。</text>
     <text x="600" y="562" font-size="24" font-weight="700" fill="#666">notedeck.io</text>
   </g>
 </svg>
