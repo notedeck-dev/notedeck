@@ -922,6 +922,21 @@ html.dark .intro-shot-light { display: none; }
   margin-right: var(--space-2xs); flex: none;
 }
 
+/* ===== Made by — Hub .section_madeBy ===== */
+.made-by { min-height: 350px; text-align: center; }
+.made-by-title {
+  font-size: 120%; font-weight: 700;
+  margin: 0 0 16px;
+}
+.made-by-link { display: inline-block; color: inherit; text-decoration: none; }
+.made-by-image {
+  display: block;
+  width: 40px; height: 40px;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+.made-by-name { display: block; font-size: 90%; margin-top: 8px; }
+
 /* ===== Reduced motion ===== */
 @media (prefers-reduced-motion: reduce) {
   .landing *,
