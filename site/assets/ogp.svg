@@ -12,7 +12,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <!-- accent-grad: linear-gradient(90deg, #86b300, #4ab300, #4ab300) -->
-    <linearGradient id="wordmark" gradientUnits="userSpaceOnUse" x1="600" y1="0" x2="880" y2="0">
+    <linearGradient id="wordmark" gradientUnits="userSpaceOnUse" x1="362" y1="0" x2="838" y2="0">
       <stop offset="0" stop-color="#86b300"/>
       <stop offset="0.5" stop-color="#4ab300"/>
       <stop offset="1" stop-color="#4ab300"/>
@@ -88,7 +88,7 @@
   </g>
 
   <g font-family="Nunito, Noto Sans CJK JP, sans-serif" text-anchor="middle">
-    <text x="600" y="358" font-size="104" font-weight="800" fill="#222">Note<tspan fill="url(#wordmark)">Deck</tspan></text>
+    <text x="600" y="358" font-size="104" font-weight="800" fill="url(#wordmark)">NoteDeck</text>
 
     <!-- .chip: chip / chip-ink / radius-pill -->
     <rect x="505" y="392" width="190" height="44" rx="22" fill="#9ad11b"/>
