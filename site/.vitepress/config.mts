@@ -396,7 +396,7 @@ export default defineConfig({
           'meta',
           {
             property: 'og:image:alt',
-            content: 'NoteDeck — Misskey廃人のための 非公式クライアント。',
+            content: 'NoteDeck — あなたの Misskey が棲む、デッキ。',
           },
         ],
       ],
@@ -429,7 +429,7 @@ export default defineConfig({
           'meta',
           {
             property: 'og:image:alt',
-            content: 'NoteDeck — the unofficial client for Misskey power users.',
+            content: 'NoteDeck — The deck your Misskey lives in.',
           },
         ],
       ],
@@ -456,7 +456,7 @@ export default defineConfig({
           'meta',
           {
             property: 'og:image:alt',
-            content: 'NoteDeck — 面向 Misskey 重度用户的非官方客户端。',
+            content: 'NoteDeck — 你的 Misskey 栖身的 Deck。',
           },
         ],
       ],
@@ -489,7 +489,7 @@ export default defineConfig({
           'meta',
           {
             property: 'og:image:alt',
-            content: 'NoteDeck — Misskey 헤비 유저를 위한 비공식 클라이언트.',
+            content: 'NoteDeck — 당신의 Misskey가 깃드는 덱.',
           },
         ],
       ],
