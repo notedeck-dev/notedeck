@@ -1776,7 +1776,7 @@ onBeforeUnmount(() => {
   gap: 6px;
   align-self: center;
   margin: 12px 0 4px;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border: none;
   border-radius: var(--nd-radius-full);
   font-size: 1em;
@@ -1947,7 +1947,7 @@ onBeforeUnmount(() => {
   line-clamp: 2;
   overflow: hidden;
   overflow-wrap: break-word;
-  font-size: 1.1em;
+  font-size: var(--nd-font-lg);
 }
 
 .youSaid {
@@ -2030,9 +2030,14 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   margin: 8px 8px 0;
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--nd-radius) var(--nd-radius) 0 0;
   background: var(--nd-panel);
   position: relative;
+
+  // 入力欄は枠を持たないので、フォーカスはパネルの側で示す
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--nd-accent);
+  }
 }
 
 // 本家 room.vue の「新しいメッセージ」。入力欄のすぐ上に重ねる (会話の高さは変えない)
@@ -2054,7 +2059,7 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 0 12px;
   border: none;
-  border-radius: 16px;
+  border-radius: var(--nd-radius-full);
   line-height: 32px;
   font-size: 12px;
   cursor: pointer;
@@ -2110,7 +2115,7 @@ onBeforeUnmount(() => {
   padding: 16px 16px 0;
   resize: none;
   border: none;
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--nd-radius) var(--nd-radius) 0 0;
   background: none;
   color: var(--nd-fg);
   font-size: 1em;
@@ -2142,16 +2147,16 @@ onBeforeUnmount(() => {
 
   &:hover,
   &.active {
-    color: var(--nd-accent);
+    color: var(--nd-accentText);
   }
 }
 
 .chatSend {
   margin-left: auto;
-  color: var(--nd-accent);
+  color: var(--nd-accentText);
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: default;
   }
 }

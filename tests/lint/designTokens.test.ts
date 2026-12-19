@@ -24,8 +24,6 @@ const DISPLAY = '見出し・アイコン級の表示サイズ (本文の段と�
 const ALLOWED: Record<string, string> = {
   'src/components/DevWelcome.vue: border-radius':
     '開発用のウェルカム画面の装飾',
-  'src/components/common/MkChatMessage.vue: border-radius':
-    'チャットの吹き出し。カードより丸い形で吹き出しと分かるようにしている',
   'src/components/common/MkEmoji.vue: font-size': DISPLAY,
   'src/components/common/MkMediaGrid.vue: font-size': DISPLAY,
   'src/components/common/MkMfm.vue: font-size':
