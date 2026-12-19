@@ -2212,6 +2212,7 @@ _deckChatColumn:
   noConversations: "会話はありません"
   noMatchingChats: "一致する会話がありません"
   fileOnly: "(ファイル)"
+  you: "あなた"
   searchMessagesPlaceholder: "メッセージを検索..."
   noMatchingMessages: "一致するメッセージがありません"
   messagePlaceholder: "メッセージ..."

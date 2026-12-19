@@ -16,14 +16,17 @@ function mountMessage(message: ChatMessage) {
   app.mount(container)
 }
 
-function message(reaction: string): ChatMessage {
+function message(...reactions: string[]): ChatMessage {
   return {
     id: 'm1',
     _accountId: 'a1',
     createdAt: '2026-12-19T00:00:00.000Z',
     fromUserId: 'u1',
     toUserId: 'u2',
-    reactions: [{ user: null, reaction }],
+    reactions: reactions.map((reaction, i) => ({
+      user: { id: `r${i}`, username: `user${i}` },
+      reaction,
+    })),
   }
 }
 
@@ -44,5 +47,10 @@ describe('MkChatMessage のリアクション', () => {
     mountMessage(message('❤'))
     const img = container?.querySelector('button img.twemoji')
     expect(img?.getAttribute('src')).toContain('2764.svg')
+  })
+
+  it('同じ絵文字でも 1 人ぶんずつ別のピルで並べる (本家と同じ)', () => {
+    mountMessage(message('❤', '❤'))
+    expect(container?.querySelectorAll('button img.twemoji')).toHaveLength(2)
   })
 })

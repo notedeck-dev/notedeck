@@ -4028,6 +4028,8 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "noMatchingChats": string
     /** (ファイル) */
     readonly "fileOnly": string
+    /** あなた */
+    readonly "you": string
     /** メッセージを検索... */
     readonly "searchMessagesPlaceholder": string
     /** 一致するメッセージがありません */

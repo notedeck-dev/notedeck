@@ -426,9 +426,64 @@ export async function startVisualMock(profile) {
             followee: detailed(u, i),
           })),
         )
+      case '/api/chat/history':
+        return body.room ? chatRoomHistory() : chatUserHistory()
+      case '/api/chat/messages/user-timeline':
+        return paged(body, chatThread(users.find((u) => u.id === body.userId) ?? users[1], null))
+      case '/api/chat/messages/room-timeline':
+        return paged(body, chatThread(users[2], chatRoom))
       default:
         return []
     }
+  }
+
+  // ---- チャット (履歴一覧と会話。配列の先頭が最新) ----
+  const chatRoom = { id: 'room0001', name: '猫好きの部屋', description: '' }
+  const chatMessage = (from, to, room, text, minutesAgo, extra = {}) => {
+    seq += 1
+    return {
+      id: `vchat${String(100000 - minutesAgo).padStart(8, '0')}${String(seq).padStart(3, '0')}`,
+      createdAt: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+      fromUserId: from.id,
+      fromUser: from,
+      toUserId: room ? null : to.id,
+      toUser: room ? null : to,
+      toRoomId: room?.id ?? null,
+      toRoom: room,
+      text,
+      fileId: null,
+      file: null,
+      isRead: true,
+      reactions: [],
+      ...extra,
+    }
+  }
+  const chatUserHistory = () => [
+    chatMessage(users[1], users[0], null, 'おはよう 🌅 今日のミーティングは 15 時からで合ってる？', 3, { isRead: false }),
+    chatMessage(users[0], users[2], null, 'ありがとう、あとで見ておくね', 50),
+    chatMessage(users[3], users[0], null, 'とても長いメッセージです。'.repeat(12), 60 * 26),
+  ]
+  const chatRoomHistory = () => [
+    chatMessage(users[2], null, chatRoom, 'うちの猫の写真です 🐱', 20),
+  ]
+  const chatThread = (other, room) => {
+    const to = (from) => (from === users[0] ? other : users[0])
+    const m = (from, text, minutesAgo, extra) =>
+      chatMessage(from, room ? null : to(from), room, text, minutesAgo, extra)
+    return [
+      m(other, 'おはよう 🌅 今日のミーティングは 15 時からで合ってる？', 3),
+      m(users[0], '合ってるよ。資料はここ https://example.invalid/docs', 8, {
+        reactions: [{ user: room ? other : undefined, reaction: '👍' }],
+      }),
+      m(other, 'ひとこと', 12, {
+        reactions: [
+          { user: room ? users[0] : undefined, reaction: '❤' },
+          ...(room ? [{ user: users[3], reaction: '🎉' }] : []),
+        ],
+      }),
+      m(users[0], '$[tada 了解！] 改行も\n入る長めのメッセージ。'.repeat(3), 60 * 25),
+      m(other, null, 60 * 26, { fileId: 'f', file: file('photo-wide.png', 1200, 675) }),
+    ]
   }
 
   const server = createServer((req, res) => {
