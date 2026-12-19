@@ -21,6 +21,8 @@ interface ChatHistoryEntryBase {
   avatarUrl?: string
   avatarDecorations?: AvatarDecoration[]
   otherId?: string
+  /** DM の相手の `@username` / `@username@host` (ルームには無い) */
+  acct?: string
 }
 
 export interface CrossAccountChatHistoryEntry extends ChatHistoryEntryBase {
@@ -98,6 +100,9 @@ export function buildCrossAccountHistoryEntries(
         avatarUrl: other?.avatarUrl ?? undefined,
         avatarDecorations: other?.avatarDecorations,
         otherId,
+        acct: other
+          ? `@${other.username}${other.host ? `@${other.host}` : ''}`
+          : undefined,
       })
     }
   }
@@ -144,6 +149,9 @@ export function buildPerAccountHistoryEntries(
         avatarUrl: other?.avatarUrl ?? undefined,
         avatarDecorations: other?.avatarDecorations,
         otherId,
+        acct: other
+          ? `@${other.username}${other.host ? `@${other.host}` : ''}`
+          : undefined,
       })
     }
   }

@@ -2468,6 +2468,7 @@ _deckChatColumn:
   noConversations: "No conversations"
   noMatchingChats: "No matching conversations"
   fileOnly: "(File)"
+  you: "You"
   searchMessagesPlaceholder: "Search messages..."
   noMatchingMessages: "No matching messages"
   messagePlaceholder: "Message..."

@@ -1282,7 +1282,7 @@ onBeforeUnmount(() => {
         <button
           v-for="entry in filteredHistoryEntries"
           :key="entry.key"
-          :class="$style.historyItem"
+          :class="[$style.historyItem, { [$style.historyRead]: !isUnread(entry.message, entry.accountId, getUserIdForAccount(entry.accountId)) }]"
           @click="openConversation(entry)"
         >
           <span
@@ -1309,24 +1309,28 @@ onBeforeUnmount(() => {
               @error="($event.target as HTMLImageElement).src = '/server-icon-error.svg'"
             />
           </div>
-          <div :class="$style.historyInfo">
-            <div :class="$style.historyName">
-              <MkMfm
-                v-if="entry.hasName"
-                :text="entry.name"
-                :emojis="entry.emojis"
-                :server-host="entry.serverHost"
-                plain
-              />
-              <template v-else>{{ entry.name }}</template>
-            </div>
-            <div :class="$style.historyPreview">
-              <MkMfm v-if="entry.message.text" :text="entry.message.text" :server-host="entry.serverHost" plain nowrap />
+          <div :class="$style.historyBody">
+            <header :class="$style.historyHeader">
+              <span :class="$style.historyName">
+                <i v-if="entry.isRoom" class="ti ti-users" />
+                <MkMfm
+                  v-if="entry.hasName"
+                  :text="entry.name"
+                  :emojis="entry.emojis"
+                  :server-host="entry.serverHost"
+                  plain
+                  nowrap
+                />
+                <template v-else>{{ entry.name }}</template>
+              </span>
+              <span v-if="entry.acct" :class="$style.historyAcct">{{ entry.acct }}</span>
+              <AppTime :class="$style.historyTime" :at="entry.message.createdAt" />
+            </header>
+            <div :class="$style.historyText">
+              <span v-if="entry.message.fromUserId === getUserIdForAccount(entry.accountId)" :class="$style.youSaid">{{ i18n.ts._deckChatColumn.you }}:</span>
+              <MkMfm v-if="entry.message.text" :text="entry.message.text" :server-host="entry.serverHost" plain />
               <template v-else>{{ i18n.ts._deckChatColumn.fileOnly }}</template>
             </div>
-          </div>
-          <div :class="$style.historyMeta">
-            <AppTime :class="$style.historyTime" :at="entry.message.createdAt" />
           </div>
         </button>
       </div>
@@ -1349,7 +1353,7 @@ onBeforeUnmount(() => {
         <button
           v-for="entry in filteredPerAccountEntries"
           :key="entry.key"
-          :class="$style.historyItem"
+          :class="[$style.historyItem, { [$style.historyRead]: !isUnread(entry.message, column.accountId, myUserId) }]"
           @click="openConversation(entry)"
         >
           <span
@@ -1367,24 +1371,28 @@ onBeforeUnmount(() => {
           <div v-else :class="$style.historyAvatarPlaceholder">
             <i :class="entry.isRoom ? 'ti ti-users' : 'ti ti-user'" />
           </div>
-          <div :class="$style.historyInfo">
-            <div :class="$style.historyName">
-              <MkMfm
-                v-if="entry.hasName"
-                :text="entry.name"
-                :emojis="entry.emojis"
-                :server-host="account?.host"
-                plain
-              />
-              <template v-else>{{ entry.name }}</template>
-            </div>
-            <div :class="$style.historyPreview">
-              <MkMfm v-if="entry.message.text" :text="entry.message.text" :server-host="account?.host" plain nowrap />
+          <div :class="$style.historyBody">
+            <header :class="$style.historyHeader">
+              <span :class="$style.historyName">
+                <i v-if="entry.isRoom" class="ti ti-users" />
+                <MkMfm
+                  v-if="entry.hasName"
+                  :text="entry.name"
+                  :emojis="entry.emojis"
+                  :server-host="account?.host"
+                  plain
+                  nowrap
+                />
+                <template v-else>{{ entry.name }}</template>
+              </span>
+              <span v-if="entry.acct" :class="$style.historyAcct">{{ entry.acct }}</span>
+              <AppTime :class="$style.historyTime" :at="entry.message.createdAt" />
+            </header>
+            <div :class="$style.historyText">
+              <span v-if="entry.message.fromUserId === myUserId" :class="$style.youSaid">{{ i18n.ts._deckChatColumn.you }}:</span>
+              <MkMfm v-if="entry.message.text" :text="entry.message.text" :server-host="account?.host" plain />
               <template v-else>{{ i18n.ts._deckChatColumn.fileOnly }}</template>
             </div>
-          </div>
-          <div :class="$style.historyMeta">
-            <AppTime :class="$style.historyTime" :at="entry.message.createdAt" />
           </div>
         </button>
       </div>
@@ -1477,30 +1485,28 @@ onBeforeUnmount(() => {
             <i class="ti ti-x" />
           </button>
         </div>
-        <div :class="$style.chatInputRow">
-          <div :class="$style.chatInputActions">
-            <button
-              :class="[$style.chatActionBtn, { [$style.active]: showDrivePicker }]"
-              :title="i18n.ts._columns.drive"
-              @click.stop="toggleDrivePicker"
-            >
-              <i class="ti ti-photo" />
-            </button>
-            <button :class="$style.chatActionBtn" :title="i18n.ts._common.emoji" @click.stop="showEmojiPicker = !showEmojiPicker">
-              <i class="ti ti-mood-happy" />
-            </button>
-          </div>
-          <textarea
-            ref="textareaRef"
-            v-model="messageText"
-            :class="$style.chatTextarea"
-            :placeholder="i18n.ts._deckChatColumn.messagePlaceholder"
-            rows="1"
-            @keydown="handleKeydown"
-          />
+        <textarea
+          ref="textareaRef"
+          v-model="messageText"
+          :class="$style.chatTextarea"
+          :placeholder="i18n.ts._deckChatColumn.messagePlaceholder"
+          @keydown="handleKeydown"
+        />
+        <div :class="$style.chatInputButtons">
+          <button
+            :class="[$style.chatActionBtn, { [$style.active]: showDrivePicker }]"
+            :title="i18n.ts._columns.drive"
+            @click.stop="toggleDrivePicker"
+          >
+            <i class="ti ti-photo-plus" />
+          </button>
+          <button :class="$style.chatActionBtn" :title="i18n.ts._common.emoji" @click.stop="showEmojiPicker = !showEmojiPicker">
+            <i class="ti ti-mood-happy" />
+          </button>
           <button
             :aria-label="i18n.ts._common.send"
-            :class="$style.chatSend"
+            :title="i18n.ts._common.send"
+            :class="[$style.chatActionBtn, $style.chatSend]"
             :disabled="!canSend"
             @click="sendMessage"
           >
@@ -1610,31 +1616,41 @@ onBeforeUnmount(() => {
   }
 }
 
+// 本家 MkChatHistories と同じ、背景の上に並ぶパネルのカード (#1207)
 .historyList {
   --chat-history-avatar: 50px;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px;
   overflow-y: auto;
 }
 
 .historyItem {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-shrink: 0;
+  gap: 16px;
   width: 100%;
-  padding: 12px 16px;
+  padding: 16px 24px;
   border: none;
-  background: none;
+  border-radius: var(--nd-radius);
+  background: var(--nd-panel);
   color: var(--nd-fg);
   text-align: left;
   cursor: pointer;
   contain: layout style paint;
   content-visibility: auto;
   contain-intrinsic-size: auto 75px;
-  border-bottom: 1px solid var(--nd-divider);
 
   &:hover {
     background: var(--nd-panelHighlight);
+  }
+
+  // 既読と自分の発言は少し沈める (本家と同じ)
+  &.historyRead {
+    opacity: 0.8;
   }
 
   :global(.mk-avatar) {
@@ -1681,39 +1697,59 @@ onBeforeUnmount(() => {
   -webkit-user-select: none;
 }
 
-.historyInfo {
+.historyBody {
   flex: 1;
   min-width: 0;
 }
 
+.historyHeader {
+  display: flex;
+  align-items: center;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: clip;
+}
+
 .historyName {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  min-width: 0;
   font-size: 1em;
   font-weight: var(--nd-weight-bold);
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.historyPreview {
-  font-size: 1em;
-  opacity: 0.6;
+// 狭いカラムでは名前より先に縮める (本家は縮めず切れるので、名前が読めなくなる)
+.historyAcct {
+  flex-shrink: 9999;
+  min-width: 0;
+  margin: 0 8px;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-top: 2px;
-}
-
-.historyMeta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  flex-shrink: 0;
 }
 
 .historyTime {
-  font-size: var(--nd-font-xs);
-  opacity: 0.5;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+// 本家は本文を全文出すが、長文 1 件で一覧が埋まるので 2 行で切る
+.historyText {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  font-size: var(--nd-font-lg);
+}
+
+.youSaid {
+  font-weight: var(--nd-weight-bold);
+  margin-right: 0.5em;
 }
 
 .historyUnreadDot {
@@ -1726,19 +1762,15 @@ onBeforeUnmount(() => {
   background: var(--nd-accent);
 }
 
-// 本家 MkChatHistories と同じく、カラム幅で 2 段にする (#1207)
+// 本家 MkChatHistories と同じく、カラム幅で余白とアバターを詰める (#1207)。
+// 本家は字も 80% に縮めるが、読みにくくなるので合わせない
 @container (max-width: 450px) {
   .historyList {
     --chat-history-avatar: 40px;
   }
 
   .historyItem {
-    gap: 10px;
-    padding: 10px 12px;
-  }
-
-  .historyPreview {
-    font-size: var(--nd-font-body);
+    padding: 12px 16px;
   }
 }
 
@@ -1760,10 +1792,10 @@ onBeforeUnmount(() => {
   gap: 0.5em;
   width: fit-content;
   margin: 0 auto 16px;
-  padding: 4px 12px;
-  border: 1px solid var(--nd-divider);
+  padding: 0.5em 1em;
+  border: solid 0.5px var(--nd-divider);
   border-radius: var(--nd-radius-full);
-  font-size: var(--nd-font-md);
+  font-size: 85%;
   opacity: 0.75;
 }
 
@@ -1789,13 +1821,20 @@ onBeforeUnmount(() => {
   color: var(--nd-love);
 }
 
+// 本家 room.form.vue と同じ、上の角を丸めたパネルに入力欄とボタンの段を重ねる形。
+// ピッカーをこの外へ出すので overflow では切らず、角は中身の側で丸める
 .chatInput {
   display: flex;
   flex-direction: column;
-  padding: 6px 8px 8px;
-  border-top: 1px solid var(--nd-divider);
+  margin: 8px 8px 0;
+  border-radius: var(--nd-radius) var(--nd-radius) 0 0;
   background: var(--nd-panel);
   position: relative;
+
+  // 入力欄は枠を持たないので、フォーカスはパネルの側で示す
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--nd-accent);
+  }
 }
 
 .chatAttachment {
@@ -1803,7 +1842,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
-  margin-bottom: 4px;
+  margin: 8px 8px 0;
   background: var(--nd-panelHighlight);
   border-radius: var(--nd-radius-md);
 }
@@ -1838,83 +1877,59 @@ onBeforeUnmount(() => {
   }
 }
 
-.chatInputRow {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-}
-
-.chatInputActions {
-  display: flex;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.chatActionBtn {
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: none;
-  color: var(--nd-fg);
-  opacity: var(--nd-icon-opacity-soft);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  font-size: var(--nd-font-lg);
-
-  &:hover {
-    opacity: 0.8;
-    background: var(--nd-panelHighlight);
-  }
-
-  &.active {
-    opacity: 1;
-    color: var(--nd-accentText);
-    background: var(--nd-accentedBg);
-  }
-}
-
 .chatTextarea {
-  flex: 1;
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  max-height: 160px;
+  margin: 0;
+  padding: 16px 16px 0;
   resize: none;
   border: none;
-  background: var(--nd-panelHighlight);
+  border-radius: var(--nd-radius) var(--nd-radius) 0 0;
+  background: none;
   color: var(--nd-fg);
-  border-radius: var(--nd-radius-lg);
-  // 本文と同じ 14px で打てるようにし、1 行でも押しやすい高さを取る (#1207)
-  padding: 10px 12px;
   font-size: 1em;
   font-family: inherit;
-  line-height: 1.4;
-  min-height: 40px;
-  max-height: 160px;
   outline: none;
+  box-sizing: border-box;
   field-sizing: content;
-
-  &:focus {
-    box-shadow: 0 0 0 2px var(--nd-accent);
-  }
 
   &::placeholder {
     opacity: 0.4;
   }
 }
 
-.chatSend {
-  @include btn-primary-fill;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+.chatInputButtons {
+  display: flex;
+}
+
+.chatActionBtn {
+  height: 50px;
+  aspect-ratio: 1;
   border: none;
+  background: none;
+  color: var(--nd-fg);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  font-size: var(--nd-font-lg);
-  transition: background var(--nd-duration-base);
+  font-size: 1em;
+
+  &:hover,
+  &.active {
+    color: var(--nd-accentText);
+  }
+}
+
+.chatSend {
+  margin-left: auto;
+  color: var(--nd-accentText);
+
+  &:disabled {
+    opacity: var(--nd-disabled-opacity);
+    cursor: default;
+  }
 }
 
 .chatEmojiPopup {
