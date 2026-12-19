@@ -1151,6 +1151,105 @@ async apiDeleteChatMessage(accountId: string, messageId: string) : Promise<Resul
     else return { status: "error", error: e  as any };
 }
 },
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiGetChatRoom(accountId: string, roomId: string) : Promise<Result<ChatRoomDetail, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_get_chat_room", { accountId, roomId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiGetChatRoomMembers(accountId: string, roomId: string, limit: number | null) : Promise<Result<ChatRoomMembership[], { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_get_chat_room_members", { accountId, roomId, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiGetChatRoomInvitationsOutbox(accountId: string, roomId: string, limit: number | null) : Promise<Result<ChatRoomInvitation[], { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_get_chat_room_invitations_outbox", { accountId, roomId, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiGetChatRoomInvitationsInbox(accountId: string, limit: number | null) : Promise<Result<ChatRoomInvitation[], { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_get_chat_room_invitations_inbox", { accountId, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiInviteToChatRoom(accountId: string, roomId: string, userId: string) : Promise<Result<null, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_invite_to_chat_room", { accountId, roomId, userId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiIgnoreChatRoomInvitation(accountId: string, roomId: string) : Promise<Result<null, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_ignore_chat_room_invitation", { accountId, roomId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiJoinChatRoom(accountId: string, roomId: string) : Promise<Result<null, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_join_chat_room", { accountId, roomId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiLeaveChatRoom(accountId: string, roomId: string) : Promise<Result<null, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_leave_chat_room", { accountId, roomId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiUpdateChatRoom(accountId: string, roomId: string, name: string, description: string) : Promise<Result<null, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_update_chat_room", { accountId, roomId, name, description }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiDeleteChatRoom(accountId: string, roomId: string) : Promise<Result<null, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_delete_chat_room", { accountId, roomId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiMuteChatRoom(accountId: string, roomId: string, mute: boolean) : Promise<Result<null, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_mute_chat_room", { accountId, roomId, mute }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /** @see crates/notecore/src/commands/user.rs */
 async apiSearchUsersByQuery(accountId: string, query: string, limit: number | null) : Promise<Result<JsonValue, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
     try {
@@ -3586,6 +3685,19 @@ _accountId?: string; createdAt: string; fromUserId: string; fromUser: ChatUser |
 export type ChatMessageReaction = { user: ChatReactionUser | null; reaction: string }
 export type ChatReactionUser = { id: string; name: string | null; username: string; host: string | null; avatarUrl: string | null }
 export type ChatRoom = { id: string; name: string | null; description: string | null }
+/**
+ * ルームの詳細 (`chat/rooms/show`、招待や参加の一覧に入るルーム)。
+ * `is_muted` / `invitation_exists` は自分との関係で、`chat/rooms/show` だけが返す
+ */
+export type ChatRoomDetail = { id: string; name: string | null; description: string | null; ownerId: string; owner: ChatUser | null; isMuted?: boolean; invitationExists?: boolean }
+/**
+ * ルームへの招待 (`chat/rooms/invitations/inbox` は `room`、`outbox` は `user` を持つ)
+ */
+export type ChatRoomInvitation = { id: string; createdAt: string; user: ChatUser | null; room: ChatRoomDetail | null }
+/**
+ * ルームの参加者 1 人ぶん (`chat/rooms/members`)
+ */
+export type ChatRoomMembership = { id: string; user: ChatUser | null }
 export type ChatUser = { id: string; name: string | null; username: string; host: string | null; avatarUrl: string | null; emojis?: Partial<{ [key in string]: string }>; avatarDecorations?: AvatarDecoration[] }
 export type Check = { 
 /**

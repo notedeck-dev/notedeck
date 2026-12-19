@@ -8,8 +8,9 @@ use serde_json::{json, Value};
 
 use crate::error::{AuthErrorKind, NoteDeckError};
 use crate::models::{
-    Antenna, AuthResult, Channel, ChatMessage, ChatUser, Clip, CreateNoteParams, MutedWordsResult,
-    Muting, NormalizedDriveFile, NormalizedNote, NormalizedNoteReaction, NormalizedNotification,
+    Antenna, AuthResult, Channel, ChatMessage, ChatRoomDetail, ChatRoomInvitation,
+    ChatRoomMembership, ChatUser, Clip, CreateNoteParams, MutedWordsResult, Muting,
+    NormalizedDriveFile, NormalizedNote, NormalizedNoteReaction, NormalizedNotification,
     NormalizedUser, NormalizedUserDetail, RawCreateNoteResponse, RawDriveFile, RawEmojisResponse,
     RawMiAuthResponse, RawNote, RawNoteReaction, RawNotification, RawUser, RawUserDetail,
     SearchOptions, ServerEmoji, TimelineKey, TimelineOptions, UserList,
@@ -1903,6 +1904,195 @@ impl MisskeyClient {
         Ok(())
     }
 
+    // --- Chat rooms ---
+
+    /// ルームの詳細 (`chat/rooms/show`)。自分がミュートしているか・招待が来ているかも返る
+    pub async fn get_chat_room(
+        &self,
+        host: &str,
+        token: &str,
+        room_id: &str,
+    ) -> Result<ChatRoomDetail, NoteDeckError> {
+        let data = self
+            .request(host, token, "chat/rooms/show", json!({ "roomId": room_id }))
+            .await?;
+        Ok(serde_json::from_value(data)?)
+    }
+
+    /// ルームの参加者 (`chat/rooms/members`)。オーナーは含まれない
+    pub async fn get_chat_room_members(
+        &self,
+        host: &str,
+        token: &str,
+        room_id: &str,
+        limit: i64,
+    ) -> Result<Vec<ChatRoomMembership>, NoteDeckError> {
+        let data = self
+            .request(
+                host,
+                token,
+                "chat/rooms/members",
+                json!({ "roomId": room_id, "limit": limit }),
+            )
+            .await?;
+        Ok(serde_json::from_value(data)?)
+    }
+
+    /// ルームから送った招待 (`chat/rooms/invitations/outbox`)。オーナーだけが取れる
+    pub async fn get_chat_room_invitations_outbox(
+        &self,
+        host: &str,
+        token: &str,
+        room_id: &str,
+        limit: i64,
+    ) -> Result<Vec<ChatRoomInvitation>, NoteDeckError> {
+        let data = self
+            .request(
+                host,
+                token,
+                "chat/rooms/invitations/outbox",
+                json!({ "roomId": room_id, "limit": limit }),
+            )
+            .await?;
+        Ok(serde_json::from_value(data)?)
+    }
+
+    /// 自分に届いている招待 (`chat/rooms/invitations/inbox`)
+    pub async fn get_chat_room_invitations_inbox(
+        &self,
+        host: &str,
+        token: &str,
+        limit: i64,
+    ) -> Result<Vec<ChatRoomInvitation>, NoteDeckError> {
+        let data = self
+            .request(
+                host,
+                token,
+                "chat/rooms/invitations/inbox",
+                json!({ "limit": limit }),
+            )
+            .await?;
+        Ok(serde_json::from_value(data)?)
+    }
+
+    /// ルームへ招待する (`chat/rooms/invitations/create`)。オーナーだけができる
+    pub async fn invite_to_chat_room(
+        &self,
+        host: &str,
+        token: &str,
+        room_id: &str,
+        user_id: &str,
+    ) -> Result<(), NoteDeckError> {
+        self.request(
+            host,
+            token,
+            "chat/rooms/invitations/create",
+            json!({ "roomId": room_id, "userId": user_id }),
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// 届いた招待を無視する (`chat/rooms/invitations/ignore`)
+    pub async fn ignore_chat_room_invitation(
+        &self,
+        host: &str,
+        token: &str,
+        room_id: &str,
+    ) -> Result<(), NoteDeckError> {
+        self.request(
+            host,
+            token,
+            "chat/rooms/invitations/ignore",
+            json!({ "roomId": room_id }),
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// 招待されたルームに参加する (`chat/rooms/join`)
+    pub async fn join_chat_room(
+        &self,
+        host: &str,
+        token: &str,
+        room_id: &str,
+    ) -> Result<(), NoteDeckError> {
+        self.request(host, token, "chat/rooms/join", json!({ "roomId": room_id }))
+            .await?;
+        Ok(())
+    }
+
+    /// ルームから退出する (`chat/rooms/leave`)
+    pub async fn leave_chat_room(
+        &self,
+        host: &str,
+        token: &str,
+        room_id: &str,
+    ) -> Result<(), NoteDeckError> {
+        self.request(
+            host,
+            token,
+            "chat/rooms/leave",
+            json!({ "roomId": room_id }),
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// ルームの名前と説明を変える (`chat/rooms/update`)。オーナーだけができる
+    pub async fn update_chat_room(
+        &self,
+        host: &str,
+        token: &str,
+        room_id: &str,
+        name: &str,
+        description: &str,
+    ) -> Result<(), NoteDeckError> {
+        self.request(
+            host,
+            token,
+            "chat/rooms/update",
+            json!({ "roomId": room_id, "name": name, "description": description }),
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// ルームを削除する (`chat/rooms/delete`)。オーナーだけができる
+    pub async fn delete_chat_room(
+        &self,
+        host: &str,
+        token: &str,
+        room_id: &str,
+    ) -> Result<(), NoteDeckError> {
+        self.request(
+            host,
+            token,
+            "chat/rooms/delete",
+            json!({ "roomId": room_id }),
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// ルームをミュートする / 解除する (`chat/rooms/mute`)
+    pub async fn mute_chat_room(
+        &self,
+        host: &str,
+        token: &str,
+        room_id: &str,
+        mute: bool,
+    ) -> Result<(), NoteDeckError> {
+        self.request(
+            host,
+            token,
+            "chat/rooms/mute",
+            json!({ "roomId": room_id, "mute": mute }),
+        )
+        .await?;
+        Ok(())
+    }
+
     /// Misskey 新 Chat API (#15686) の `chat/messages/delete`。
     /// ハード削除されるので `deletedAt` 等は無く、サーバー側からは
     /// WS `chat:deleted` event がブロードキャストされる。それを受けて
@@ -2874,6 +3064,106 @@ mod tests {
             .filter(|l| l.contains("self.client") || l.trim() == ".client")
             .collect();
         assert_eq!(direct, vec!["        Ok(&self.client)"]);
+    }
+
+    /// ルームの詳細は自分との関係 (ミュート / 招待) ごと読み、招待の一覧は
+    /// 向き (inbox は room、outbox は user) で持つ項目が違っても読める
+    #[tokio::test]
+    async fn chat_room_reads_parse_detail_members_and_invitations() {
+        let server = MockServer::start().await;
+        let owner = json!({ "id": "u1", "name": null, "username": "owner", "host": null, "avatarUrl": null });
+        let room = json!({
+            "id": "r1", "createdAt": "2026-01-01T00:00:00.000Z", "name": "猫", "description": "",
+            "ownerId": "u1", "owner": owner, "isMuted": true, "invitationExists": false
+        });
+        Mock::given(method("POST"))
+            .and(path("/api/chat/rooms/show"))
+            .and(body_partial_json(json!({ "roomId": "r1" })))
+            .respond_with(ResponseTemplate::new(200).set_body_json(room.clone()))
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .and(path("/api/chat/rooms/members"))
+            .and(body_partial_json(json!({ "roomId": "r1", "limit": 50 })))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!([
+                { "id": "m1", "createdAt": "2026-01-02T00:00:00.000Z", "userId": "u2", "roomId": "r1",
+                  "user": { "id": "u2", "name": "B", "username": "b", "host": null, "avatarUrl": null } }
+            ])))
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .and(path("/api/chat/rooms/invitations/inbox"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!([
+                { "id": "i1", "createdAt": "2026-01-03T00:00:00.000Z", "userId": "me", "roomId": "r1", "room": room }
+            ])))
+            .mount(&server)
+            .await;
+        let client = MisskeyClient::with_base_url(&server.uri());
+
+        let detail = client.get_chat_room("h", "t", "r1").await.unwrap();
+        assert_eq!(detail.owner_id, "u1");
+        assert!(detail.is_muted);
+        assert!(!detail.invitation_exists);
+
+        let members = client
+            .get_chat_room_members("h", "t", "r1", 50)
+            .await
+            .unwrap();
+        assert_eq!(members[0].user.as_ref().unwrap().username, "b");
+
+        let inbox = client
+            .get_chat_room_invitations_inbox("h", "t", 30)
+            .await
+            .unwrap();
+        assert_eq!(inbox[0].room.as_ref().unwrap().name.as_deref(), Some("猫"));
+        assert!(inbox[0].user.is_none());
+    }
+
+    /// ルームへの書き込みは、それぞれの endpoint に必要な項目を載せて送る
+    #[tokio::test]
+    async fn chat_room_writes_send_the_expected_bodies() {
+        let server = MockServer::start().await;
+        for (endpoint, body) in [
+            (
+                "chat/rooms/invitations/create",
+                json!({ "roomId": "r1", "userId": "u2" }),
+            ),
+            ("chat/rooms/invitations/ignore", json!({ "roomId": "r1" })),
+            ("chat/rooms/join", json!({ "roomId": "r1" })),
+            ("chat/rooms/leave", json!({ "roomId": "r1" })),
+            (
+                "chat/rooms/update",
+                json!({ "roomId": "r1", "name": "n", "description": "d" }),
+            ),
+            ("chat/rooms/delete", json!({ "roomId": "r1" })),
+            ("chat/rooms/mute", json!({ "roomId": "r1", "mute": true })),
+        ] {
+            Mock::given(method("POST"))
+                .and(path(format!("/api/{endpoint}")))
+                .and(body_partial_json(body))
+                .respond_with(ResponseTemplate::new(204))
+                .expect(1)
+                .mount(&server)
+                .await;
+        }
+        let client = MisskeyClient::with_base_url(&server.uri());
+
+        client
+            .invite_to_chat_room("h", "t", "r1", "u2")
+            .await
+            .unwrap();
+        client
+            .ignore_chat_room_invitation("h", "t", "r1")
+            .await
+            .unwrap();
+        client.join_chat_room("h", "t", "r1").await.unwrap();
+        client.leave_chat_room("h", "t", "r1").await.unwrap();
+        client
+            .update_chat_room("h", "t", "r1", "n", "d")
+            .await
+            .unwrap();
+        client.delete_chat_room("h", "t", "r1").await.unwrap();
+        client.mute_chat_room("h", "t", "r1", true).await.unwrap();
     }
 
     fn raw_note_json(id: &str, text: &str) -> Value {

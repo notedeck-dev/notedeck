@@ -2,7 +2,10 @@
 //! コマンド表 (commands/table.rs) から呼ばれる。
 
 use notecli::db::Database;
-use notecli::models::{ChatMessage, NormalizedNotification, TimelineOptions};
+use notecli::models::{
+    ChatMessage, ChatRoomDetail, ChatRoomInvitation, ChatRoomMembership, NormalizedNotification,
+    TimelineOptions,
+};
 
 use crate::context::Core;
 use crate::error::Result;
@@ -296,4 +299,111 @@ pub async fn api_delete_chat_message(
 ) -> Result<()> {
     let (client, host, token) = core.authed(&account_id).await?;
     client.delete_chat_message(&host, &token, &message_id).await
+}
+
+// --- チャットのルーム (メンバー / 情報 / 招待) ---
+
+pub async fn api_get_chat_room(
+    core: &Core,
+    account_id: String,
+    room_id: String,
+) -> Result<ChatRoomDetail> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client.get_chat_room(&host, &token, &room_id).await
+}
+
+pub async fn api_get_chat_room_members(
+    core: &Core,
+    account_id: String,
+    room_id: String,
+    limit: Option<i64>,
+) -> Result<Vec<ChatRoomMembership>> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client
+        .get_chat_room_members(&host, &token, &room_id, limit.unwrap_or(50))
+        .await
+}
+
+pub async fn api_get_chat_room_invitations_outbox(
+    core: &Core,
+    account_id: String,
+    room_id: String,
+    limit: Option<i64>,
+) -> Result<Vec<ChatRoomInvitation>> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client
+        .get_chat_room_invitations_outbox(&host, &token, &room_id, limit.unwrap_or(50))
+        .await
+}
+
+pub async fn api_get_chat_room_invitations_inbox(
+    core: &Core,
+    account_id: String,
+    limit: Option<i64>,
+) -> Result<Vec<ChatRoomInvitation>> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client
+        .get_chat_room_invitations_inbox(&host, &token, limit.unwrap_or(30))
+        .await
+}
+
+pub async fn api_invite_to_chat_room(
+    core: &Core,
+    account_id: String,
+    room_id: String,
+    user_id: String,
+) -> Result<()> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client
+        .invite_to_chat_room(&host, &token, &room_id, &user_id)
+        .await
+}
+
+pub async fn api_ignore_chat_room_invitation(
+    core: &Core,
+    account_id: String,
+    room_id: String,
+) -> Result<()> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client
+        .ignore_chat_room_invitation(&host, &token, &room_id)
+        .await
+}
+
+pub async fn api_join_chat_room(core: &Core, account_id: String, room_id: String) -> Result<()> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client.join_chat_room(&host, &token, &room_id).await
+}
+
+pub async fn api_leave_chat_room(core: &Core, account_id: String, room_id: String) -> Result<()> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client.leave_chat_room(&host, &token, &room_id).await
+}
+
+pub async fn api_update_chat_room(
+    core: &Core,
+    account_id: String,
+    room_id: String,
+    name: String,
+    description: String,
+) -> Result<()> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client
+        .update_chat_room(&host, &token, &room_id, &name, &description)
+        .await
+}
+
+pub async fn api_delete_chat_room(core: &Core, account_id: String, room_id: String) -> Result<()> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client.delete_chat_room(&host, &token, &room_id).await
+}
+
+pub async fn api_mute_chat_room(
+    core: &Core,
+    account_id: String,
+    room_id: String,
+    mute: bool,
+) -> Result<()> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client.mute_chat_room(&host, &token, &room_id, mute).await
 }

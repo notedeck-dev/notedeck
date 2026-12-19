@@ -1,5 +1,12 @@
 import { commands } from '@/utils/tauriInvoke'
-import type { ChatApi, ChatMessage, PaginationOptions } from '../../types'
+import type {
+  ChatApi,
+  ChatMessage,
+  ChatRoomDetail,
+  ChatRoomInvitation,
+  ChatRoomMembership,
+  PaginationOptions,
+} from '../../types'
 import { type MisskeyApiContext, unwrapAny } from './context'
 
 export function createChatApi(ctx: MisskeyApiContext): ChatApi {
@@ -126,6 +133,87 @@ export function createChatApi(ctx: MisskeyApiContext): ChatApi {
           options.cache ?? null,
         ),
       )
+    },
+
+    async getChatRoom(roomId: string): Promise<ChatRoomDetail> {
+      ctx.requireAuth()
+      return unwrapAny(await commands.apiGetChatRoom(ctx.accountId, roomId))
+    },
+
+    async getChatRoomMembers(roomId: string): Promise<ChatRoomMembership[]> {
+      ctx.requireAuth()
+      return unwrapAny(
+        await commands.apiGetChatRoomMembers(ctx.accountId, roomId, null),
+      )
+    },
+
+    async getChatRoomInvitationsOutbox(
+      roomId: string,
+    ): Promise<ChatRoomInvitation[]> {
+      ctx.requireAuth()
+      return unwrapAny(
+        await commands.apiGetChatRoomInvitationsOutbox(
+          ctx.accountId,
+          roomId,
+          null,
+        ),
+      )
+    },
+
+    async getChatRoomInvitationsInbox(): Promise<ChatRoomInvitation[]> {
+      ctx.requireAuth()
+      return unwrapAny(
+        await commands.apiGetChatRoomInvitationsInbox(ctx.accountId, null),
+      )
+    },
+
+    async inviteToChatRoom(roomId: string, userId: string): Promise<void> {
+      ctx.requireAuth()
+      unwrapAny(
+        await commands.apiInviteToChatRoom(ctx.accountId, roomId, userId),
+      )
+    },
+
+    async ignoreChatRoomInvitation(roomId: string): Promise<void> {
+      ctx.requireAuth()
+      unwrapAny(
+        await commands.apiIgnoreChatRoomInvitation(ctx.accountId, roomId),
+      )
+    },
+
+    async joinChatRoom(roomId: string): Promise<void> {
+      ctx.requireAuth()
+      unwrapAny(await commands.apiJoinChatRoom(ctx.accountId, roomId))
+    },
+
+    async leaveChatRoom(roomId: string): Promise<void> {
+      ctx.requireAuth()
+      unwrapAny(await commands.apiLeaveChatRoom(ctx.accountId, roomId))
+    },
+
+    async updateChatRoom(
+      roomId: string,
+      params: { name: string; description: string },
+    ): Promise<void> {
+      ctx.requireAuth()
+      unwrapAny(
+        await commands.apiUpdateChatRoom(
+          ctx.accountId,
+          roomId,
+          params.name,
+          params.description,
+        ),
+      )
+    },
+
+    async deleteChatRoom(roomId: string): Promise<void> {
+      ctx.requireAuth()
+      unwrapAny(await commands.apiDeleteChatRoom(ctx.accountId, roomId))
+    },
+
+    async muteChatRoom(roomId: string, mute: boolean): Promise<void> {
+      ctx.requireAuth()
+      unwrapAny(await commands.apiMuteChatRoom(ctx.accountId, roomId, mute))
     },
   }
 }

@@ -146,6 +146,17 @@ macro_rules! with_command_table {
         data api_react_chat_message(account_id: String, message_id: String, reaction: String) -> () = $crate::commands::messaging::api_react_chat_message;
         data api_unreact_chat_message(account_id: String, message_id: String, reaction: String) -> () = $crate::commands::messaging::api_unreact_chat_message;
         data api_delete_chat_message(account_id: String, message_id: String) -> () = $crate::commands::messaging::api_delete_chat_message;
+        data api_get_chat_room(account_id: String, room_id: String) -> notecli::models::ChatRoomDetail = $crate::commands::messaging::api_get_chat_room;
+        data api_get_chat_room_members(account_id: String, room_id: String, limit: Option<i64>) -> Vec<notecli::models::ChatRoomMembership> = $crate::commands::messaging::api_get_chat_room_members;
+        data api_get_chat_room_invitations_outbox(account_id: String, room_id: String, limit: Option<i64>) -> Vec<notecli::models::ChatRoomInvitation> = $crate::commands::messaging::api_get_chat_room_invitations_outbox;
+        data api_get_chat_room_invitations_inbox(account_id: String, limit: Option<i64>) -> Vec<notecli::models::ChatRoomInvitation> = $crate::commands::messaging::api_get_chat_room_invitations_inbox;
+        data api_invite_to_chat_room(account_id: String, room_id: String, user_id: String) -> () = $crate::commands::messaging::api_invite_to_chat_room;
+        data api_ignore_chat_room_invitation(account_id: String, room_id: String) -> () = $crate::commands::messaging::api_ignore_chat_room_invitation;
+        data api_join_chat_room(account_id: String, room_id: String) -> () = $crate::commands::messaging::api_join_chat_room;
+        data api_leave_chat_room(account_id: String, room_id: String) -> () = $crate::commands::messaging::api_leave_chat_room;
+        data api_update_chat_room(account_id: String, room_id: String, name: String, description: String) -> () = $crate::commands::messaging::api_update_chat_room;
+        data api_delete_chat_room(account_id: String, room_id: String) -> () = $crate::commands::messaging::api_delete_chat_room;
+        data api_mute_chat_room(account_id: String, room_id: String, mute: bool) -> () = $crate::commands::messaging::api_mute_chat_room;
             // --- admin (crates/notecore/src/commands/admin.rs) ---
         data load_accounts() -> Vec<notecli::models::AccountPublic> = $crate::commands::admin::load_accounts;
         data cache_stats() -> $crate::commands::admin::CacheStats = $crate::commands::admin::cache_stats;
