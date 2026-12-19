@@ -1744,7 +1744,7 @@ onBeforeUnmount(() => {
   line-clamp: 2;
   overflow: hidden;
   overflow-wrap: break-word;
-  font-size: 1.1em;
+  font-size: var(--nd-font-lg);
 }
 
 .youSaid {
@@ -1827,9 +1827,14 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   margin: 8px 8px 0;
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--nd-radius) var(--nd-radius) 0 0;
   background: var(--nd-panel);
   position: relative;
+
+  // 入力欄は枠を持たないので、フォーカスはパネルの側で示す
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--nd-accent);
+  }
 }
 
 .chatAttachment {
@@ -1881,7 +1886,7 @@ onBeforeUnmount(() => {
   padding: 16px 16px 0;
   resize: none;
   border: none;
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--nd-radius) var(--nd-radius) 0 0;
   background: none;
   color: var(--nd-fg);
   font-size: 1em;
@@ -1913,16 +1918,16 @@ onBeforeUnmount(() => {
 
   &:hover,
   &.active {
-    color: var(--nd-accent);
+    color: var(--nd-accentText);
   }
 }
 
 .chatSend {
   margin-left: auto;
-  color: var(--nd-accent);
+  color: var(--nd-accentText);
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--nd-disabled-opacity);
     cursor: default;
   }
 }
