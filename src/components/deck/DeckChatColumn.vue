@@ -1320,7 +1320,10 @@ onBeforeUnmount(() => {
               />
               <template v-else>{{ entry.name }}</template>
             </div>
-            <div :class="$style.historyPreview">{{ entry.message.text || i18n.ts._deckChatColumn.fileOnly }}</div>
+            <div :class="$style.historyPreview">
+              <MkMfm v-if="entry.message.text" :text="entry.message.text" :server-host="entry.serverHost" plain nowrap />
+              <template v-else>{{ i18n.ts._deckChatColumn.fileOnly }}</template>
+            </div>
           </div>
           <div :class="$style.historyMeta">
             <AppTime :class="$style.historyTime" :at="entry.message.createdAt" />
@@ -1375,7 +1378,10 @@ onBeforeUnmount(() => {
               />
               <template v-else>{{ entry.name }}</template>
             </div>
-            <div :class="$style.historyPreview">{{ entry.message.text || i18n.ts._deckChatColumn.fileOnly }}</div>
+            <div :class="$style.historyPreview">
+              <MkMfm v-if="entry.message.text" :text="entry.message.text" :server-host="account?.host" plain nowrap />
+              <template v-else>{{ i18n.ts._deckChatColumn.fileOnly }}</template>
+            </div>
           </div>
           <div :class="$style.historyMeta">
             <AppTime :class="$style.historyTime" :at="entry.message.createdAt" />
