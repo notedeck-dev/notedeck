@@ -199,6 +199,11 @@ const fileDrop = useFileDrop((paths, position) => {
     return
   }
 
+  if (col?.type === 'chat' && colId) {
+    uiStore.emitChatFileDrop(colId, paths)
+    return
+  }
+
   if (paths.length === 1 && IMAGE_EXTENSIONS.test(paths[0] ?? '')) {
     deckStore.setWallpaper(droppedFileSrc(paths[0] ?? ''))
   }

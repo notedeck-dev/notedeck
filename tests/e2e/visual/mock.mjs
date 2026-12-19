@@ -5,6 +5,7 @@
  * 見た目の確認に要る面だけを持つ: TL (リノート / CW / 長文 / リアクション / URL /
  * ノートの埋め込み / 画像 / アンケート / 返信元)、通知、ドライブ、ユーザー一覧。
  * `POST /__mock?fail=1` で以後の /api/* を 500 にし、`fail=0` で戻す。
+ * `POST /__mock?chat=1` で開いている会話に新着を 1 件流す。
  */
 import { createServer } from 'node:http'
 import { crc32, deflateSync } from 'node:zlib'
@@ -71,6 +72,8 @@ export async function startVisualMock(profile) {
   let failing = false
   let seq = 0
   const sockets = new Set()
+  /** ws → 張られたチャットのチャンネル (新着を流す先) */
+  const chatChannels = new Map()
   const requestLog = []
 
   const me = {
@@ -364,7 +367,11 @@ export async function startVisualMock(profile) {
           mutedWords: [],
           hardMutedWords: [],
           mutedInstances: [],
-          policies: { driveCapacityMb: 1024 },
+          // 2 台目はチャットが読み取り専用 (使えないときの案内を撮る)
+          policies: {
+            driveCapacityMb: 1024,
+            chatAvailability: profile.shortName === 'two' ? 'readonly' : 'available',
+          },
         }
       case '/api/emojis':
         return { emojis: [] }
@@ -391,11 +398,15 @@ export async function startVisualMock(profile) {
       case '/api/users/show':
         if (Array.isArray(body.userIds))
           return users.filter((u) => body.userIds.includes(u.id))
-        return detailed(
+        return ((u) => ({
+          ...detailed(u, 1),
+          // newsbot はフォロワーからしか受け付けない (相手に送れないときの案内を撮る)
+          canChat: u !== users[4],
+          chatScope: u === users[4] ? 'followers' : 'everyone',
+        }))(
           users.find(
             (u) => u.id === body.userId || u.username === body.username,
           ) ?? users[1],
-          1,
         )
       case '/api/users':
       case '/api/users/search':
@@ -426,9 +437,175 @@ export async function startVisualMock(profile) {
             followee: detailed(u, i),
           })),
         )
+      case '/api/chat/history':
+        return body.room ? chatRoomHistory() : chatUserHistory()
+      case '/api/chat/messages/search':
+        // 読み込み済みの範囲には無い、古いメッセージが当たる
+        // 会話を指定されたらその相手・ルームのものだけ、無ければ両方を返す
+        return [
+          ...(body.roomId
+            ? []
+            : [
+                chatMessage(
+                  users.find((u) => u.id === body.userId) ?? users[1],
+                  users[0],
+                  null,
+                  `${body.query} の話、覚えてる？`,
+                  60 * 24 * 40,
+                ),
+              ]),
+          ...(body.userId
+            ? []
+            : [chatMessage(users[2], null, chatRoom, `${body.query} の写真を貼りました`, 60 * 24 * 50)]),
+        ]
+      case '/api/chat/messages/user-timeline':
+        // newsbot とはまだ話していない (空の会話の案内を撮る)
+        if (body.userId === users[4].id) return []
+        return paged(body, chatThread(users.find((u) => u.id === body.userId) ?? users[1], null))
+      case '/api/chat/rooms/show':
+        // room0003 は「招待は届いているが未参加」。参加 (rooms/join) するまで確認が出る
+        if (body.roomId === 'room0003')
+          return {
+            ...chatRoomDetail(),
+            id: 'room0003',
+            name: '招待中の部屋',
+            invitationExists: !joinedInvited,
+          }
+        return chatRoomDetail()
+      case '/api/chat/rooms/joining':
+        return ['room0001', 'room0003'].map((id, i) => ({
+          id: `joining${i}`,
+          createdAt: '2026-11-01T00:00:00.000Z',
+          userId: users[0].id,
+          roomId: id,
+          room: {
+            ...chatRoomDetail(),
+            id,
+            name: id === 'room0003' ? '招待中の部屋' : chatRoom.name,
+            ownerId: users[1].id,
+            owner: users[1],
+          },
+        }))
+      case '/api/chat/rooms/owned':
+        return [chatRoomDetail()]
+      case '/api/chat/rooms/create':
+        return { ...chatRoomDetail(), id: 'room0004', name: body.name, description: '' }
+      case '/api/chat/rooms/join':
+        if (body.roomId === 'room0003') joinedInvited = true
+        return null
+      case '/api/chat/rooms/members':
+        return [users[2], users[3]].map((u, i) => ({
+          id: `membership${i}`,
+          createdAt: '2026-11-01T00:00:00.000Z',
+          userId: u.id,
+          roomId: chatRoom.id,
+          user: u,
+        }))
+      case '/api/chat/rooms/invitations/outbox':
+        return [
+          {
+            id: 'outbox0',
+            createdAt: '2026-11-20T00:00:00.000Z',
+            userId: users[4].id,
+            roomId: chatRoom.id,
+            user: users[4],
+          },
+        ]
+      case '/api/chat/rooms/invitations/inbox':
+        return [
+          {
+            id: 'inbox0',
+            createdAt: new Date(Date.now() - 2 * 3600_000).toISOString(),
+            userId: users[0].id,
+            roomId: 'room0002',
+            room: {
+              ...chatRoomDetail(),
+              id: 'room0002',
+              name: '写真部',
+              description: '撮った写真を見せ合うルームです。',
+              ownerId: users[1].id,
+              owner: users[1],
+            },
+          },
+        ]
+      case '/api/chat/rooms/invitations/create':
+      case '/api/chat/rooms/invitations/ignore':
+      case '/api/chat/rooms/leave':
+      case '/api/chat/rooms/update':
+      case '/api/chat/rooms/delete':
+      case '/api/chat/rooms/mute':
+        return null
+      case '/api/chat/messages/room-timeline':
+        return paged(body, chatThread(users[2], chatRoom))
       default:
         return []
     }
+  }
+
+  // ---- チャット (履歴一覧と会話。配列の先頭が最新) ----
+  const chatRoom = { id: 'room0001', name: '猫好きの部屋', description: '' }
+  let joinedInvited = false
+  /** 1 台目は自分がオーナー、2 台目は参加者 (オーナー向け / 参加者向けの両方を撮る) */
+  const chatRoomDetail = () => {
+    const owner = profile.shortName === 'one' ? users[0] : users[1]
+    return {
+      ...chatRoom,
+      createdAt: '2026-10-01T00:00:00.000Z',
+      description: '猫の写真を貼るところ',
+      ownerId: owner.id,
+      owner,
+      isMuted: false,
+      invitationExists: false,
+    }
+  }
+  const chatMessage = (from, to, room, text, minutesAgo, extra = {}) => {
+    seq += 1
+    return {
+      id: `vchat${String(100000 - minutesAgo).padStart(8, '0')}${String(seq).padStart(3, '0')}`,
+      createdAt: new Date(Date.now() - minutesAgo * 60_000).toISOString(),
+      fromUserId: from.id,
+      fromUser: from,
+      toUserId: room ? null : to.id,
+      toUser: room ? null : to,
+      toRoomId: room?.id ?? null,
+      toRoom: room,
+      text,
+      fileId: null,
+      file: null,
+      isRead: true,
+      reactions: [],
+      ...extra,
+    }
+  }
+  const chatUserHistory = () => [
+    chatMessage(users[1], users[0], null, 'おはよう 🌅 今日のミーティングは 15 時からで合ってる？', 3, { isRead: false }),
+    chatMessage(users[0], users[2], null, 'ありがとう、あとで見ておくね', 50),
+    chatMessage(users[3], users[0], null, 'とても長いメッセージです。'.repeat(12), 60 * 26),
+  ]
+  const chatRoomHistory = () => [
+    chatMessage(users[2], null, chatRoom, 'うちの猫の写真です 🐱', 20),
+  ]
+  const chatThread = (other, room) => {
+    const to = (from) => (from === users[0] ? other : users[0])
+    const m = (from, text, minutesAgo, extra) =>
+      chatMessage(from, room ? null : to(from), room, text, minutesAgo, extra)
+    return [
+      m(other, 'おはよう 🌅 今日のミーティングは 15 時からで合ってる？', 3),
+      m(users[0], '合ってるよ。資料はここ https://example.invalid/docs', 8, {
+        reactions: [{ user: room ? other : undefined, reaction: '👍' }],
+      }),
+      m(other, 'ひとこと', 12, {
+        reactions: [
+          { user: room ? users[0] : undefined, reaction: '❤' },
+          ...(room ? [{ user: users[3], reaction: '🎉' }] : []),
+        ],
+      }),
+      m(users[0], '$[tada 了解！] 改行も\n入る長めのメッセージ。'.repeat(3), 60 * 25),
+      m(other, null, 60 * 26, { fileId: 'f', file: file('photo-wide.png', 1200, 675) }),
+      ...Array.from({ length: 12 }, (_, i) =>
+        m(i % 2 ? other : users[0], `過去のやりとり ${12 - i}`, 60 * 27 + i),
+      ),
+    ]
   }
 
   const server = createServer((req, res) => {
@@ -438,6 +615,26 @@ export async function startVisualMock(profile) {
     if (url.pathname === '/__mock') {
       if (url.searchParams.has('fail'))
         failing = url.searchParams.get('fail') === '1'
+      // chat=1: 開いている会話 (chatUser / chatRoom チャンネル) に新着を 1 件流す
+      if (url.searchParams.has('chat')) {
+        for (const [ws, channels] of chatChannels) {
+          for (const { id, room } of channels) {
+            const message = chatMessage(
+              users[1],
+              room ? null : users[0],
+              room ? chatRoom : null,
+              `流れてきた新着 ${Date.now() % 1000}`,
+              0,
+            )
+            ws.send(
+              JSON.stringify({
+                type: 'channel',
+                body: { id, type: 'message', body: message },
+              }),
+            )
+          }
+        }
+      }
       return json(res, 200, { failing, requests: requestLog.slice(-200) })
     }
     if (url.pathname === '/.well-known/nodeinfo') {
@@ -504,7 +701,24 @@ export async function startVisualMock(profile) {
     // connect / subNote は受理するだけ (撮影では配信しない)
     wss.handleUpgrade(req, socket, head, (ws) => {
       sockets.add(ws)
-      ws.on('close', () => sockets.delete(ws))
+      ws.on('close', () => {
+        sockets.delete(ws)
+        chatChannels.delete(ws)
+      })
+      ws.on('message', (data) => {
+        let msg
+        try {
+          msg = JSON.parse(String(data))
+        } catch {
+          return
+        }
+        const channel = msg?.body?.channel
+        if (msg?.type !== 'connect') return
+        if (channel !== 'chatUser' && channel !== 'chatRoom') return
+        const list = chatChannels.get(ws) ?? []
+        list.push({ id: msg.body.id, room: channel === 'chatRoom' })
+        chatChannels.set(ws, list)
+      })
     })
   })
 

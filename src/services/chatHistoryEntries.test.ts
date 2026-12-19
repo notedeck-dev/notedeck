@@ -99,6 +99,47 @@ describe('buildCrossAccountHistoryEntries', () => {
     })
   })
 
+  it('DM は相手の acct (リモートは host つき) を持ち、ルームは持たない', () => {
+    const entries = buildCrossAccountHistoryEntries(
+      [
+        {
+          msg: dm({
+            fromUserId: 'u-local',
+            fromUser: { id: 'u-local', username: 'alice' },
+          }),
+          accountId: 'acc-a',
+          host: 'h',
+        },
+        {
+          msg: dm({
+            fromUserId: 'u-remote',
+            fromUser: {
+              id: 'u-remote',
+              username: 'bob',
+              host: 'remote.example',
+            },
+          }),
+          accountId: 'acc-a',
+          host: 'h',
+        },
+        {
+          msg: dm({
+            fromUserId: 'u-local',
+            fromUser: { id: 'u-local', username: 'alice' },
+            toRoomId: 'r1',
+          }),
+          accountId: 'acc-a',
+          host: 'h',
+        },
+      ],
+      getUserId,
+    )
+    const acctOf = (key: string) => entries.find((e) => e.key === key)?.acct
+    expect(acctOf('acc-a:user:u-local')).toBe('@alice')
+    expect(acctOf('acc-a:user:u-remote')).toBe('@bob@remote.example')
+    expect(acctOf('acc-a:room:r1')).toBeUndefined()
+  })
+
   it('name は other.name → username → otherId の順に fallback し hasName に反映する', () => {
     const noName = dm({
       fromUserId: 'u1',

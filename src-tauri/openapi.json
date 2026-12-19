@@ -6,7 +6,7 @@
     "license": {
       "name": "MIT"
     },
-    "version": "1.112.0"
+    "version": "1.113.0"
   },
   "paths": {
     "/api": {
@@ -2807,6 +2807,20 @@
               "string",
               "null"
             ]
+          },
+          "canChat": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "自分からこの相手にチャットを送れるか。チャット非対応のサーバーでは無い"
+          },
+          "chatScope": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "相手がチャットを受け付ける範囲 (everyone / followers / following / mutual / none)"
           },
           "createdAt": {
             "type": "string"

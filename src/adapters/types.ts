@@ -326,6 +326,8 @@ export interface UserField {
   value: string
 }
 
+export type ChatAvailability = 'available' | 'readonly' | 'unavailable'
+
 export interface NormalizedUserDetail extends NormalizedUser {
   bannerUrl: string | null
   description: string | null
@@ -340,6 +342,10 @@ export interface NormalizedUserDetail extends NormalizedUser {
   isLocked?: boolean
   /** 鍵アカウントへフォローリクエスト送信済みで未承認の状態 */
   hasPendingFollowRequestFromYou?: boolean
+  /** 自分からこの相手にチャットを送れるか (チャット非対応のサーバーでは無い) */
+  canChat?: boolean | null
+  /** 相手がチャットを受け付ける範囲 */
+  chatScope?: string | null
   createdAt: string
   roles: UserRole[]
   fields: UserField[]
@@ -763,6 +769,15 @@ export interface CollectionsApi {
  * チャット (Misskey v2025 Chat API #15686)。Misskey 専用機能なのでフォーク差異は
  * 想定せず、書込と手元の DB キャッシュの読取もここに置く (#1258)。
  */
+// ルームの詳細 / 参加者 / 招待は specta 経由で Rust 側から生成される型をそのまま使う
+import type {
+  ChatRoomDetail,
+  ChatRoomInvitation,
+  ChatRoomMembership,
+} from '@/bindings'
+
+export type { ChatRoomDetail, ChatRoomInvitation, ChatRoomMembership }
+
 export interface ChatApi {
   getChatHistory(limit?: number, cache?: boolean | null): Promise<ChatMessage[]>
   /** ルームの履歴 (chat/history room=true)。ルーム未対応のサーバーは投げる */
@@ -794,6 +809,36 @@ export interface ChatApi {
     threadId: string,
     options?: { untilId?: string | null; limit?: number | null },
   ): Promise<ChatMessage[]>
+  /** ルームの詳細。自分がミュートしているか・招待が来ているかも返る */
+  getChatRoom(roomId: string): Promise<ChatRoomDetail>
+  /** ルームの参加者 (オーナーは含まれない) */
+  getChatRoomMembers(roomId: string): Promise<ChatRoomMembership[]>
+  /** ルームから送った招待 (オーナーだけが取れる) */
+  getChatRoomInvitationsOutbox(roomId: string): Promise<ChatRoomInvitation[]>
+  /** 自分に届いている招待 */
+  getChatRoomInvitationsInbox(): Promise<ChatRoomInvitation[]>
+  /** サーバー検索。userId / roomId を渡すとその会話の中だけを探す */
+  searchChatMessages(
+    query: string,
+    scope?: { userId?: string | null; roomId?: string | null },
+  ): Promise<ChatMessage[]>
+  /** このアカウントでチャットが使えるか。チャット非対応のサーバーでは null */
+  getChatAvailability(): Promise<ChatAvailability | null>
+  /** 自分が参加しているルーム (自分がオーナーのものは含まれない) */
+  getChatRoomsJoining(): Promise<ChatRoomMembership[]>
+  /** 自分がオーナーのルーム */
+  getChatRoomsOwned(): Promise<ChatRoomDetail[]>
+  createChatRoom(name: string): Promise<ChatRoomDetail>
+  inviteToChatRoom(roomId: string, userId: string): Promise<void>
+  ignoreChatRoomInvitation(roomId: string): Promise<void>
+  joinChatRoom(roomId: string): Promise<void>
+  leaveChatRoom(roomId: string): Promise<void>
+  updateChatRoom(
+    roomId: string,
+    params: { name: string; description: string },
+  ): Promise<void>
+  deleteChatRoom(roomId: string): Promise<void>
+  muteChatRoom(roomId: string, mute: boolean): Promise<void>
 }
 
 /** 通知 (i/notifications) */

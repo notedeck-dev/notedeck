@@ -3,7 +3,9 @@ import { computed, defineAsyncComponent, ref, useTemplateRef } from 'vue'
 import type { ChatMessage, NormalizedUser } from '@/adapters/types'
 import MkAvatar from '@/components/common/MkAvatar.vue'
 import MkChatMessageMoreMenu from '@/components/common/MkChatMessageMoreMenu.vue'
+import MkEmoji from '@/components/common/MkEmoji.vue'
 import MkMfm from '@/components/common/MkMfm.vue'
+import MkUrlPreview from '@/components/common/MkUrlPreview.vue'
 import { useEmojiResolver } from '@/composables/useEmojiResolver'
 import { USER_POPUP_HOVER, useHoverPopup } from '@/composables/useHoverPopup'
 import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
@@ -11,7 +13,9 @@ import { useNavigation } from '@/composables/useNavigation'
 import { provideNoteAccountId } from '@/composables/useNoteContext'
 import { usePortal } from '@/composables/usePortal'
 import { i18n } from '@/i18n'
+import { extractUrlFromMfm } from '@/services/extractUrlFromMfm'
 import { proxyEmojiUrl, proxyThumbUrl } from '@/utils/mediaProxy'
+import { parseMfm } from '@/utils/mfm'
 
 const MkUserPopup = defineAsyncComponent(() => import('./MkUserPopup.vue'))
 const MkMediaLightbox = defineAsyncComponent(
@@ -78,61 +82,36 @@ const timeStr = computed(() => {
 
 const lightboxOpen = ref(false)
 
-// Group reactions: { reaction, count, users[], avatarUrls[], reacted (by me) }
-const groupedReactions = computed(() => {
-  const reactions = props.message.reactions
-  if (!reactions || reactions.length === 0) return []
-
-  const map = new Map<
-    string,
-    {
-      reaction: string
-      count: number
-      users: string[]
-      avatarUrls: string[]
-      reacted: boolean
-    }
-  >()
-  for (const r of reactions) {
-    let userName = ''
-    let avatarUrl: string | undefined
-    let isMe = false
-
+// 本家 (XMessage.vue) と同じく、リアクションは 1 件 = 1 人ぶんのピルで並べる
+const reactionRecords = computed(() =>
+  (props.message.reactions ?? []).map((r, i) => {
     if (r.user) {
-      userName = r.user.name || r.user.username
-      avatarUrl = r.user.avatarUrl
-      isMe = r.user.id === props.myUserId
-    } else {
-      // 1on1 (packMessageLiteFor1on1) はリアクションから reactor を削除する。
-      // Misskey 本家 (room.vue normalizeMessage) と同じく、メッセージ送信者から
-      // 逆算する: 自分のメッセージへのリアクション = 相手、相手のメッセージ = 自分。
-      // (自分のメッセージに自分でリアクションした場合は相手扱いになる本家と同じ制約)
-      if (isMine.value) {
-        avatarUrl = props.otherAvatarUrl
-      } else {
-        avatarUrl = props.myAvatarUrl
-        isMe = true
+      return {
+        key: `${r.reaction}:${r.user.id}`,
+        reaction: r.reaction,
+        userName: r.user.name || r.user.username,
+        avatarUrl: r.user.avatarUrl,
+        isMe: r.user.id === props.myUserId,
       }
     }
-
-    const existing = map.get(r.reaction)
-    if (existing) {
-      existing.count++
-      if (userName) existing.users.push(userName)
-      if (avatarUrl) existing.avatarUrls.push(avatarUrl)
-      if (isMe) existing.reacted = true
-    } else {
-      map.set(r.reaction, {
-        reaction: r.reaction,
-        count: 1,
-        users: userName ? [userName] : [],
-        avatarUrls: avatarUrl ? [avatarUrl] : [],
-        reacted: isMe,
-      })
+    // 1on1 (packMessageLiteFor1on1) はリアクションから reactor を削除する。
+    // Misskey 本家 (room.vue normalizeMessage) と同じく、メッセージ送信者から
+    // 逆算する: 自分のメッセージへのリアクション = 相手、相手のメッセージ = 自分。
+    // (自分のメッセージに自分でリアクションした場合は相手扱いになる本家と同じ制約)
+    return {
+      key: `${r.reaction}:${i}`,
+      reaction: r.reaction,
+      userName: '',
+      avatarUrl: isMine.value ? props.otherAvatarUrl : props.myAvatarUrl,
+      isMe: !isMine.value,
     }
-  }
-  return Array.from(map.values())
-})
+  }),
+)
+
+/** 本文の URL (本家と同じく吹き出しの下にプレビューを出す) */
+const urls = computed(() =>
+  props.message.text ? extractUrlFromMfm(parseMfm(props.message.text)) : [],
+)
 
 function getReactionImageUrl(reaction: string): string | null {
   if (!props.serverHost) return null
@@ -146,13 +125,15 @@ function onReactionAvatarError(e: Event) {
   }
 }
 
-function handleReactionClick(reaction: string, reacted: boolean) {
+function handleReactionClick(reaction: string, isMe: boolean) {
   // 自分のメッセージに付いたリアクションは必ず他人のもの。本家 ChatService.react
   // が fromUserId === userId で throw するため、押しても付け外しはできない。
   if (isMine.value) return
-  if (reacted) {
+  if (isMe) {
     emit('unreact', props.message.id, reaction)
-  } else {
+  } else if (
+    !reactionRecords.value.some((r) => r.isMe && r.reaction === reaction)
+  ) {
     emit('react', props.message.id, reaction)
   }
 }
@@ -207,79 +188,85 @@ usePortal(mentionPortalRef)
       :is-cat="displayUser.isCat"
       @click="onAvatarClick"
     />
-    <div :class="$style.chatBubbleWrapper">
-      <div v-if="senderName" :class="$style.chatSender">
-        <MkMfm
-          v-if="senderName.hasName"
-          :text="senderName.text"
-          :emojis="senderName.emojis"
-          :server-host="serverHost"
-          plain
-        />
-        <template v-else>{{ senderName.text }}</template>
+    <div :class="[$style.chatBody, { [$style.fullWidth]: message.file }]">
+      <div :class="$style.chatSender">
+        <template v-if="senderName">
+          <MkMfm
+            v-if="senderName.hasName"
+            :text="senderName.text"
+            :emojis="senderName.emojis"
+            :server-host="serverHost"
+            plain
+          />
+          <template v-else>{{ senderName.text }}</template>
+        </template>
       </div>
+      <!-- 本家 MkFukidashi と同じ、上の角にしっぽの付いた吹き出し -->
       <div
-        :class="$style.chatBubble"
+        :class="$style.fukidashi"
         @contextmenu.prevent.stop="moreMenuRef?.open($event)"
       >
-        <div v-if="message.text" :class="$style.chatText">
-          <MkMfm :text="message.text" :server-host="serverHost" @mention-hover="onMentionHover" @mention-leave="onMentionLeave" />
-        </div>
-        <div v-if="message.file" :class="$style.chatFile">
-          <img
-            v-if="message.file.type.startsWith('image/')"
-            :src="message.file.thumbnailUrl || message.file.url"
-            :class="$style.chatImage"
-            loading="lazy"
-            role="button"
-            tabindex="0"
-            :alt="message.file.name"
-            @click="lightboxOpen = true"
-            @keydown.enter="lightboxOpen = true"
-            @keydown.space.prevent="lightboxOpen = true"
-          />
-          <a v-else :href="message.file.url" target="_blank" rel="noopener">
-            {{ message.file.name }}
-          </a>
+        <div :class="$style.fukidashiBg">
+          <svg :class="$style.fukidashiTail" viewBox="0 0 14.597 14.58" aria-hidden="true">
+            <g transform="translate(-173.71 -87.184)">
+              <path d="m188.19 87.657c-1.469 2.3218-3.9315 3.8312-6.667 4.0865-2.2309-1.7379-4.9781-2.6816-7.8061-2.6815h-5.1e-4v12.702h12.702v-5.1e-4c2e-5 -1.9998-0.47213-3.9713-1.378-5.754 2.0709-1.6834 3.2732-4.2102 3.273-6.8791-6e-5 -0.49375-0.0413-0.98662-0.1235-1.4735z" fill-rule="evenodd" />
+            </g>
+          </svg>
+          <div :class="$style.fukidashiContent">
+            <div v-if="message.text" :class="$style.chatText">
+              <MkMfm :text="message.text" :server-host="serverHost" @mention-hover="onMentionHover" @mention-leave="onMentionLeave" />
+            </div>
+            <div v-if="message.file" :class="$style.chatFile">
+              <img
+                v-if="message.file.type.startsWith('image/')"
+                :src="message.file.thumbnailUrl || message.file.url"
+                :class="$style.chatImage"
+                loading="lazy"
+                role="button"
+                tabindex="0"
+                :alt="message.file.name"
+                @click="lightboxOpen = true"
+                @keydown.enter="lightboxOpen = true"
+                @keydown.space.prevent="lightboxOpen = true"
+              />
+              <a v-else :href="message.file.url" target="_blank" rel="noopener">
+                {{ message.file.name }}
+              </a>
+            </div>
+          </div>
         </div>
       </div>
+      <MkUrlPreview v-for="url in urls" :key="url" :class="$style.chatUrlPreview" :url="url" />
       <div :class="$style.chatMeta">
         <button
           :class="$style.chatMoreBtn"
           :title="i18n.ts._common.menu"
           @click.stop="moreMenuRef?.open($event)"
         >
-          <i class="ti ti-dots" />
+          <i class="ti ti-dots-circle-horizontal" />
         </button>
         <span :class="$style.chatTime">{{ timeStr }}</span>
       </div>
 
       <!-- Reactions -->
-      <div v-if="groupedReactions.length > 0" :class="$style.chatReactions">
+      <div v-if="reactionRecords.length > 0" :class="$style.chatReactions">
         <button
-          v-for="r in groupedReactions"
-          :key="r.reaction"
-          :class="[$style.chatReactionPill, { [$style.reacted]: r.reacted }]"
-          :title="r.users.join(', ')"
+          v-for="r in reactionRecords"
+          :key="r.key"
+          :class="[$style.chatReactionPill, { [$style.reacted]: r.isMe }]"
+          :title="r.userName || undefined"
           :disabled="!!isMine"
-          @click="handleReactionClick(r.reaction, r.reacted)"
+          @click="handleReactionClick(r.reaction, r.isMe)"
         >
-          <span v-if="r.avatarUrls.length > 0" :class="$style.reactionAvatars">
-            <span
-              v-for="(url, i) in r.avatarUrls.slice(0, 3)"
-              :key="i"
-              :class="$style.reactionAvatarWrap"
-              :style="{ marginLeft: i > 0 ? '-6px' : '0' }"
-            >
-              <img
-                :src="proxyThumbUrl(url, 24)"
-                :class="$style.reactionAvatar"
-                decoding="async"
-                loading="lazy"
-                @error="onReactionAvatarError"
-              />
-            </span>
-          </span>
+          <img
+            v-if="r.avatarUrl"
+            :src="proxyThumbUrl(r.avatarUrl, 24)"
+            :class="$style.reactionAvatar"
+            alt=""
+            decoding="async"
+            loading="lazy"
+            @error="onReactionAvatarError"
+          />
           <img
             v-if="getReactionImageUrl(r.reaction)"
             :src="proxyEmojiUrl(getReactionImageUrl(r.reaction)!)"
@@ -288,8 +275,7 @@ usePortal(mentionPortalRef)
             decoding="async"
             loading="lazy"
           />
-          <span v-else :class="$style.reactionEmojiText">{{ r.reaction }}</span>
-          <span v-if="r.count > 1" :class="$style.reactionCount">{{ r.count }}</span>
+          <span v-else :class="$style.reactionEmojiText"><MkEmoji :emoji="r.reaction" /></span>
         </button>
       </div>
     </div>
@@ -325,32 +311,26 @@ usePortal(mentionPortalRef)
 <style lang="scss" module>
 @use '@/styles/buttons' as *;
 
-// 寸法は本家 (pages/chat/XMessage.vue) に揃える。カラムが 450px 以下なら
-// 小さい段 (本文 0.9em・アバター 42px・自分のアバターは隠す)、それより広ければ
-// 本文 14px 相当・アバター 50px の大きい段 (#1207)。DeckColumn が
-// container-type: inline-size を持つので、カラムの幅で切り替わる
+// 見た目と寸法は本家 (pages/chat/XMessage.vue と MkFukidashi.vue) に揃える。
+// カラムが 450px 以下なら小さい段 (アバター 42px・自分のアバターは隠す・吹き出しの
+// 余白を詰める)、それより広ければアバター 50px の大きい段 (#1207)。DeckColumn が
+// container-type: inline-size を持つので、カラムの幅で切り替わる。
+// 本家は小さい段で本文を 90% に縮めるが、読みにくくなるので合わせない (#1207)
 .chatMsg {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
   padding: 0 12px;
 
   &.mine {
     flex-direction: row-reverse;
+    text-align: right;
 
-    .chatBubble {
-      background: var(--nd-accentedBg);
-      border-bottom-right-radius: 4px;
+    .chatMeta {
+      flex-direction: row-reverse;
     }
 
     .chatReactions {
       justify-content: flex-end;
-    }
-  }
-
-  &:not(.mine) {
-    .chatBubble {
-      border-bottom-left-radius: 4px;
     }
   }
 }
@@ -363,29 +343,77 @@ usePortal(mentionPortalRef)
   cursor: pointer;
 }
 
-.chatBubbleWrapper {
-  // 最大幅は決め打ちの割合ではなく、反対側に少し余白を残すだけにする。
-  // 狭いカラムで自分のアバターを隠した分も吹き出しに回る
+.chatBody {
   min-width: 0;
-  max-width: calc(100% - 32px);
-  position: relative;
+  margin: 0 12px;
+
+  &.fullWidth {
+    width: 100%;
+  }
 }
 
 .chatSender {
-  margin: 0 4px 2px;
-  font-size: var(--nd-font-sm);
-  opacity: 0.7;
+  // 吹き出しの位置調整も兼ねる (本家と同じ)
+  min-height: 4px;
+  font-size: 80%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.chatBubble {
+.fukidashi {
+  --fukidashi-radius: var(--nd-radius);
+  --fukidashi-bg: var(--nd-panel);
+
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  min-height: calc(var(--fukidashi-radius) * 2);
+  padding-top: calc(var(--fukidashi-radius) * 0.13);
+  padding-left: calc(var(--fukidashi-radius) * 0.13);
+  text-align: left;
+}
+
+.mine .fukidashi {
+  --fukidashi-bg: color-mix(in srgb, var(--nd-accent), var(--nd-panel) 85%);
+
+  padding-left: 0;
+  padding-right: calc(var(--fukidashi-radius) * 0.13);
+}
+
+.fullWidth .fukidashi {
+  width: 100%;
+}
+
+.fukidashiBg {
+  width: 100%;
+  height: 100%;
+  background: var(--fukidashi-bg);
+  border-radius: var(--fukidashi-radius);
+}
+
+.fukidashiTail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: calc(var(--fukidashi-radius) * 1.13);
+  height: auto;
+  fill: var(--fukidashi-bg);
+  transform: rotateY(180deg);
+}
+
+.mine .fukidashiTail {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.fukidashiContent {
+  position: relative;
   padding: 10px 14px;
-  border-radius: 14px;
-  background: var(--nd-panelHighlight);
-  font-size: 1em;
   line-height: 1.5;
+  overflow-wrap: break-word;
   word-break: break-word;
   /* $[position] / $[scale] などで本文の外へ出た MFM を切る (本家と同じ)。切らないと
      スクロール領域が横に広がる。ノートは contain: content で切れている */
@@ -396,7 +424,7 @@ usePortal(mentionPortalRef)
   white-space: pre-wrap;
 }
 
-.chatFile {
+.chatText + .chatFile {
   margin-top: 4px;
 }
 
@@ -408,70 +436,60 @@ usePortal(mentionPortalRef)
   cursor: pointer;
 }
 
+.chatUrlPreview {
+  margin: 8px 0;
+  text-align: left;
+}
+
 .chatMeta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0.5em;
   margin-top: 4px;
-  padding: 0 2px;
-}
-
-.mine .chatMeta {
-  flex-direction: row-reverse;
+  font-size: 75%;
 }
 
 .chatTime {
-  font-size: var(--nd-font-xs);
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
+// 本家の _textButton と同じ、面を持たない文字色のボタン
 .chatMoreBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  padding: 0;
   border: none;
-  border-radius: 50%;
-  background: var(--nd-panelHighlight);
-  color: var(--nd-fg);
-  opacity: var(--nd-icon-opacity-soft);
+  background: none;
+  color: currentColor;
+  font-size: inherit;
   cursor: pointer;
-  font-size: var(--nd-font-sm);
-  transition: opacity var(--nd-duration-base), background var(--nd-duration-base);
 
   &:hover {
-    opacity: 1;
-    background: var(--nd-buttonHoverBg);
+    color: var(--nd-accentText);
   }
 
-  @include touch-target(22px, 3px);
+  @include touch-target(16px, 6px);
 }
 
 /* Reactions */
 .chatReactions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .chatReactionPill {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
+  padding: 8px;
+  border: solid 1px var(--nd-divider);
   border-radius: var(--nd-radius-full);
-  border: 1px solid var(--nd-divider);
-  background: var(--nd-panelHighlight);
+  background: none;
   color: var(--nd-fg);
-  font-size: var(--nd-font-md);
   cursor: pointer;
-  line-height: 1.4;
-
-  &:not(:disabled):hover {
-    background: var(--nd-buttonHoverBg);
-  }
 
   /* 自分のメッセージのリアクションは付け外しできないので押せる見た目にしない */
   &:disabled {
@@ -480,32 +498,16 @@ usePortal(mentionPortalRef)
 
   &.reacted {
     border-color: var(--nd-accent);
-    background: var(--nd-accentedBg);
   }
 }
 
-.reactionAvatars {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.reactionAvatarWrap {
-  display: inline-block;
+.reactionAvatar {
   width: 24px;
   height: 24px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--nd-buttonBg);
-  overflow: hidden;
-  border: 1.5px solid var(--nd-panel);
-}
-
-.reactionAvatar {
-  width: 100%;
-  height: 100%;
+  margin-right: 8px;
   border-radius: 50%;
   object-fit: cover;
+  flex-shrink: 0;
 }
 
 .reactionEmojiImg {
@@ -516,13 +518,14 @@ usePortal(mentionPortalRef)
 }
 
 .reactionEmojiText {
-  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  /* MkEmoji は 1.25em の高さで描くので、24px の枠に収まる大きさにする */
+  font-size: 19.2px;
   line-height: 1;
-}
-
-.reactionCount {
-  font-size: 1em;
-  opacity: 0.7;
 }
 
 @container (max-width: 450px) {
@@ -535,19 +538,8 @@ usePortal(mentionPortalRef)
     height: 42px;
   }
 
-  .chatBubble {
+  .fukidashiContent {
     padding: 8px 12px;
-    font-size: var(--nd-font-body);
-  }
-
-  .reactionAvatarWrap {
-    width: 20px;
-    height: 20px;
-  }
-
-  .reactionEmojiImg {
-    width: 22px;
-    height: 22px;
   }
 }
 </style>

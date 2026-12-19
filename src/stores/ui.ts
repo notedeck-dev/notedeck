@@ -130,6 +130,16 @@ export const useUiStore = defineStore('ui', () => {
     driveFilesChanged.value = { accountId, ts: Date.now() }
   }
 
+  /** チャットカラムに落とされたファイル。カラムが自分の id のものだけ拾う */
+  const chatFileDrop = ref<{ columnId: string; paths: string[]; ts: number }>({
+    columnId: '',
+    paths: [],
+    ts: 0,
+  })
+  function emitChatFileDrop(columnId: string, paths: string[]) {
+    chatFileDrop.value = { columnId, paths, ts: Date.now() }
+  }
+
   /**
    * 投稿フォームを開く要求 (deep link の `notedeck://compose`、#512)。
    * DeckLayout が購読して開いたら null に戻す。フォームを開くだけで送信はしない
@@ -158,6 +168,8 @@ export const useUiStore = defineStore('ui', () => {
     firstContentPainted,
     driveFilesChanged,
     emitDriveFilesChanged,
+    chatFileDrop,
+    emitChatFileDrop,
     composeRequest,
     requestCompose,
   }

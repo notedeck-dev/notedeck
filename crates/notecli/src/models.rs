@@ -313,6 +313,12 @@ pub struct NormalizedUserDetail {
     /// 鍵アカウントへフォローリクエスト送信済みで未承認の状態
     #[serde(default)]
     pub has_pending_follow_request_from_you: bool,
+    /// 自分からこの相手にチャットを送れるか。チャット非対応のサーバーでは無い
+    #[serde(default)]
+    pub can_chat: Option<bool>,
+    /// 相手がチャットを受け付ける範囲 (everyone / followers / following / mutual / none)
+    #[serde(default)]
+    pub chat_scope: Option<String>,
     #[serde(default)]
     pub created_at: String,
     #[serde(default)]
@@ -1316,6 +1322,46 @@ pub struct ChatRoom {
     pub description: Option<String>,
 }
 
+/// ルームの詳細 (`chat/rooms/show`、招待や参加の一覧に入るルーム)。
+/// `is_muted` / `invitation_exists` は自分との関係で、`chat/rooms/show` だけが返す
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct ChatRoomDetail {
+    pub id: String,
+    pub name: Option<String>,
+    pub description: Option<String>,
+    pub owner_id: String,
+    pub owner: Option<ChatUser>,
+    #[serde(default)]
+    pub is_muted: bool,
+    #[serde(default)]
+    pub invitation_exists: bool,
+}
+
+/// ルームの参加者 1 人ぶん (`chat/rooms/members`)
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct ChatRoomMembership {
+    pub id: String,
+    pub user: Option<ChatUser>,
+    /// `chat/rooms/joining` のときだけ付く
+    #[serde(default)]
+    pub room: Option<ChatRoomDetail>,
+}
+
+/// ルームへの招待 (`chat/rooms/invitations/inbox` は `room`、`outbox` は `user` を持つ)
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct ChatRoomInvitation {
+    pub id: String,
+    pub created_at: String,
+    pub user: Option<ChatUser>,
+    pub room: Option<ChatRoomDetail>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 #[serde(rename_all = "camelCase")]
@@ -1674,6 +1720,12 @@ pub struct RawUserDetail {
     /// 鍵アカウントへフォローリクエスト送信済みで未承認の状態
     #[serde(default)]
     pub has_pending_follow_request_from_you: bool,
+    /// 自分からこの相手にチャットを送れるか。チャット非対応のサーバーでは無い
+    #[serde(default)]
+    pub can_chat: Option<bool>,
+    /// 相手がチャットを受け付ける範囲 (everyone / followers / following / mutual / none)
+    #[serde(default)]
+    pub chat_scope: Option<String>,
     #[serde(default)]
     pub created_at: String,
     #[serde(default)]
@@ -2002,6 +2054,8 @@ impl RawUserDetail {
             is_followed: self.is_followed,
             is_locked: self.is_locked,
             has_pending_follow_request_from_you: self.has_pending_follow_request_from_you,
+            can_chat: self.can_chat,
+            chat_scope: self.chat_scope,
             created_at: self.created_at,
             avatar_decorations: self.avatar_decorations,
             emojis: self.emojis,
@@ -2724,6 +2778,8 @@ mod tests {
             "isFollowed": false,
             "isLocked": true,
             "hasPendingFollowRequestFromYou": true,
+            "canChat": false,
+            "chatScope": "followers",
             "createdAt": "2024-01-01T00:00:00.000Z",
             "avatarDecorations": [],
             "emojis": {},
@@ -2743,6 +2799,8 @@ mod tests {
         assert!(!detail.is_following);
         assert!(detail.is_locked);
         assert!(detail.has_pending_follow_request_from_you);
+        assert_eq!(detail.can_chat, Some(false));
+        assert_eq!(detail.chat_scope.as_deref(), Some("followers"));
         assert_eq!(detail.followers_count, 100);
         assert_eq!(detail.notes_count, 200);
         assert_eq!(detail.roles.len(), 1);

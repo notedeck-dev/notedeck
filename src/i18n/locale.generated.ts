@@ -4028,12 +4028,98 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "noMatchingChats": string
     /** (ファイル) */
     readonly "fileOnly": string
+    /** あなた */
+    readonly "you": string
+    /** メッセージを送る */
+    readonly "startChat": string
+    /** 新しいメッセージ */
+    readonly "newMessage": string
+    /** ユーザーを検索... */
+    readonly "searchUsersPlaceholder": string
+    /** 同じサーバーのユーザーを検索して選びます */
+    readonly "startChatHint": string
+    /** ホーム */
+    readonly "tabHome": string
+    /** 招待 */
+    readonly "invitations": string
+    /** 招待はありません */
+    readonly "noInvitations": string
+    /** 参加 */
+    readonly "join": string
+    /** 無視 */
+    readonly "ignore": string
+    /** メッセージ */
+    readonly "messages": string
+    /** メンバー */
+    readonly "members": string
+    /** 情報 */
+    readonly "info": string
+    /** ユーザーを招待 */
+    readonly "inviteUser": string
+    /** 送信した招待 */
+    readonly "sentInvitations": string
+    /** 招待しました */
+    readonly "invited": string
+    /** オーナー */
+    readonly "owner": string
+    /** 名前 */
+    readonly "roomName": string
+    /** 説明 */
+    readonly "roomDescription": string
+    /** 保存しました */
+    readonly "saved": string
+    /** このルームをミュート */
+    readonly "muteRoom": string
+    /** ルームから退出 */
+    readonly "leaveRoom": string
+    /** 「{name}」から退出しますか？ */
+    readonly "confirmLeaveRoom": ParameterizedString<'name'>
+    /** ルームを削除 */
+    readonly "deleteRoom": string
+    /** 「{name}」を削除しますか？この操作は取り消せません。 */
+    readonly "confirmDeleteRoom": ParameterizedString<'name'>
+    /** 説明文はありません */
+    readonly "noDescription": string
+    /** 参加中のルーム */
+    readonly "joiningRooms": string
+    /** 作成したルーム */
+    readonly "yourRooms": string
+    /** ルームはありません */
+    readonly "noRooms": string
+    /** ルームを作成 */
+    readonly "createRoom": string
+    /** このルームにはまだ参加していませんが、招待が届いています。招待を承認して参加しますか？ */
+    readonly "confirmAcceptInvitation": string
+    /** ユーザーが見つかりません */
+    readonly "noUsers": string
     /** メッセージを検索... */
     readonly "searchMessagesPlaceholder": string
     /** 一致するメッセージがありません */
     readonly "noMatchingMessages": string
     /** メッセージ... */
     readonly "messagePlaceholder": string
+    /** 添付できるファイルは 1 つだけです */
+    readonly "onlyOneFile": string
+    /** まだメッセージはありません */
+    readonly "noMessagesYet": string
+    /** Enter でサーバーを検索します */
+    readonly "searchServerHint": string
+    /** この相手にはメッセージを送信できません。 */
+    readonly "otherCannotChat": string
+    /** このサーバー、またはこのアカウントでチャットは読み取り専用になっています。新しく書き込んだり、ルームを作成・参加したりすることはできません。 */
+    readonly "chatReadOnly": string
+    /** このサーバー、またはこのアカウントでチャットは有効になっていません。 */
+    readonly "chatUnavailable": string
+    /** このユーザーはフォロワーからのみメッセージを受け付けています。 */
+    readonly "scopeFollowers": string
+    /** このユーザーは、このユーザーがフォローしているユーザーからのみメッセージを受け付けています。 */
+    readonly "scopeFollowing": string
+    /** このユーザーは相互フォローのユーザーからのみメッセージを受け付けています。 */
+    readonly "scopeMutual": string
+    /** このユーザーは誰からもメッセージを受け付けていません。 */
+    readonly "scopeNone": string
+    /** ユーザーを招待してメッセージを送信しましょう */
+    readonly "inviteUserToChat": string
     /** 未読 */
     readonly "unread": string
     /** 操作に失敗しました。{hint} */
