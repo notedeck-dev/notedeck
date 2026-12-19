@@ -349,6 +349,88 @@ describe('loadOlder (#460 過去分取得)', () => {
   })
 })
 
+describe('refresh (切断中に届いた分の取り直し、#1482)', () => {
+  it('表示に無い新しいメッセージを末尾に足し、読み込み済みの過去分は保つ', async () => {
+    const { deps, fetch } = makeDeps({ fetched: newestFirst('a2', 'a1') })
+    const thread = useChatThread(deps)
+    await thread.open('acc-1', USER_TARGET, { loggedOut: false })
+    fetch.mockResolvedValueOnce(newestFirst('o1'))
+    await thread.loadOlder('acc-1', { loggedOut: false })
+
+    fetch.mockResolvedValueOnce(newestFirst('a4', 'a3', 'a2'))
+    const added = await thread.refresh()
+
+    expect(added).toBe(true)
+    expect(thread.messages.value.map((m) => m.id)).toEqual([
+      'o1',
+      'a1',
+      'a2',
+      'a3',
+      'a4',
+    ])
+  })
+
+  it('取得分が表示と 1 件も重ならなければ (間が空いた) 取得分で置き換える', async () => {
+    const { deps, fetch } = makeDeps({ fetched: newestFirst('a2', 'a1') })
+    const thread = useChatThread(deps)
+    await thread.open('acc-1', USER_TARGET, { loggedOut: false })
+
+    fetch.mockResolvedValueOnce(newestFirst('b2', 'b1'))
+    await thread.refresh()
+
+    expect(thread.messages.value.map((m) => m.id)).toEqual(['b1', 'b2'])
+  })
+
+  it('新しい分が無ければ false を返し状態を変えない', async () => {
+    const { deps } = makeDeps({ fetched: newestFirst('a2', 'a1') })
+    const thread = useChatThread(deps)
+    await thread.open('acc-1', USER_TARGET, { loggedOut: false })
+
+    expect(await thread.refresh()).toBe(false)
+    expect(thread.messages.value.map((m) => m.id)).toEqual(['a1', 'a2'])
+  })
+
+  it('取得に失敗しても表示を保つ', async () => {
+    const { deps, fetch } = makeDeps({ fetched: newestFirst('a2', 'a1') })
+    const thread = useChatThread(deps)
+    await thread.open('acc-1', USER_TARGET, { loggedOut: false })
+
+    fetch.mockRejectedValueOnce(new Error('offline'))
+
+    expect(await thread.refresh()).toBe(false)
+    expect(thread.messages.value.map((m) => m.id)).toEqual(['a1', 'a2'])
+  })
+
+  it('キャッシュだけで開いた会話 (ログアウト中) は取りに行かない', async () => {
+    const { deps, fetch } = makeDeps({ cached: newestFirst('c1') })
+    const thread = useChatThread(deps)
+    await thread.open('acc-1', USER_TARGET, { loggedOut: true })
+
+    expect(await thread.refresh()).toBe(false)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('取得中に別の会話へ切り替わったら反映しない', async () => {
+    const { deps, fetch } = makeDeps({ fetched: newestFirst('a1') })
+    const thread = useChatThread(deps)
+    await thread.open('acc-1', USER_TARGET, { loggedOut: false })
+
+    let resolveFetch!: (msgs: ChatMessage[]) => void
+    fetch.mockReturnValueOnce(
+      new Promise<ChatMessage[]>((resolve) => {
+        resolveFetch = resolve
+      }),
+    )
+    const pending = thread.refresh()
+    fetch.mockResolvedValueOnce(newestFirst('r1'))
+    await thread.open('acc-1', ROOM_TARGET, { loggedOut: false })
+    resolveFetch(newestFirst('a2', 'a1'))
+
+    expect(await pending).toBe(false)
+    expect(thread.messages.value.map((m) => m.id)).toEqual(['r1'])
+  })
+})
+
 describe('close', () => {
   it('購読を dispose し state を初期化する', async () => {
     const { deps, subs } = makeDeps({ fetched: newestFirst('a1') })
