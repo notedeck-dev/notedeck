@@ -11,7 +11,7 @@
 #   nd.sh wheel <X> <Y> <回数>         下へスクロール (負の数で上へ)
 #   nd.sh key <キー>                   キー入力 (xdotool の名前: Tab, Escape, ctrl+k …)
 #   nd.sh type <文字列>                文字入力
-#   nd.sh mock <n> 'fail=1'            n 台目の mock を失敗させる (fail=0 で戻す。引数なしで要求履歴)
+#   nd.sh mock <n> 'fail=1'            n 台目の mock を失敗させる (fail=0 で戻す。chat=1 で会話に新着。引数なしで要求履歴)
 #   nd.sh stop                         アプリ・vite・mock を止める
 #
 # 要るもの: curl / xdotool / ImageMagick (import)。

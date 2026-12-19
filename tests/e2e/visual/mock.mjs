@@ -5,6 +5,7 @@
  * 見た目の確認に要る面だけを持つ: TL (リノート / CW / 長文 / リアクション / URL /
  * ノートの埋め込み / 画像 / アンケート / 返信元)、通知、ドライブ、ユーザー一覧。
  * `POST /__mock?fail=1` で以後の /api/* を 500 にし、`fail=0` で戻す。
+ * `POST /__mock?chat=1` で開いている会話に新着を 1 件流す。
  */
 import { createServer } from 'node:http'
 import { crc32, deflateSync } from 'node:zlib'
@@ -71,6 +72,8 @@ export async function startVisualMock(profile) {
   let failing = false
   let seq = 0
   const sockets = new Set()
+  /** ws → 張られたチャットのチャンネル (新着を流す先) */
+  const chatChannels = new Map()
   const requestLog = []
 
   const me = {
@@ -483,6 +486,9 @@ export async function startVisualMock(profile) {
       }),
       m(users[0], '$[tada 了解！] 改行も\n入る長めのメッセージ。'.repeat(3), 60 * 25),
       m(other, null, 60 * 26, { fileId: 'f', file: file('photo-wide.png', 1200, 675) }),
+      ...Array.from({ length: 12 }, (_, i) =>
+        m(i % 2 ? other : users[0], `過去のやりとり ${12 - i}`, 60 * 27 + i),
+      ),
     ]
   }
 
@@ -493,6 +499,26 @@ export async function startVisualMock(profile) {
     if (url.pathname === '/__mock') {
       if (url.searchParams.has('fail'))
         failing = url.searchParams.get('fail') === '1'
+      // chat=1: 開いている会話 (chatUser / chatRoom チャンネル) に新着を 1 件流す
+      if (url.searchParams.has('chat')) {
+        for (const [ws, channels] of chatChannels) {
+          for (const { id, room } of channels) {
+            const message = chatMessage(
+              users[1],
+              room ? null : users[0],
+              room ? chatRoom : null,
+              `流れてきた新着 ${Date.now() % 1000}`,
+              0,
+            )
+            ws.send(
+              JSON.stringify({
+                type: 'channel',
+                body: { id, type: 'message', body: message },
+              }),
+            )
+          }
+        }
+      }
       return json(res, 200, { failing, requests: requestLog.slice(-200) })
     }
     if (url.pathname === '/.well-known/nodeinfo') {
@@ -559,7 +585,24 @@ export async function startVisualMock(profile) {
     // connect / subNote は受理するだけ (撮影では配信しない)
     wss.handleUpgrade(req, socket, head, (ws) => {
       sockets.add(ws)
-      ws.on('close', () => sockets.delete(ws))
+      ws.on('close', () => {
+        sockets.delete(ws)
+        chatChannels.delete(ws)
+      })
+      ws.on('message', (data) => {
+        let msg
+        try {
+          msg = JSON.parse(String(data))
+        } catch {
+          return
+        }
+        const channel = msg?.body?.channel
+        if (msg?.type !== 'connect') return
+        if (channel !== 'chatUser' && channel !== 'chatRoom') return
+        const list = chatChannels.get(ws) ?? []
+        list.push({ id: msg.body.id, room: channel === 'chatRoom' })
+        chatChannels.set(ws, list)
+      })
     })
   })
 
