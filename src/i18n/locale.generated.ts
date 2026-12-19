@@ -4038,6 +4038,48 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "searchUsersPlaceholder": string
     /** 同じサーバーのユーザーを検索して選びます */
     readonly "startChatHint": string
+    /** ホーム */
+    readonly "tabHome": string
+    /** 招待 */
+    readonly "invitations": string
+    /** 招待はありません */
+    readonly "noInvitations": string
+    /** 参加 */
+    readonly "join": string
+    /** 無視 */
+    readonly "ignore": string
+    /** メッセージ */
+    readonly "messages": string
+    /** メンバー */
+    readonly "members": string
+    /** 情報 */
+    readonly "info": string
+    /** ユーザーを招待 */
+    readonly "inviteUser": string
+    /** 送信した招待 */
+    readonly "sentInvitations": string
+    /** 招待しました */
+    readonly "invited": string
+    /** オーナー */
+    readonly "owner": string
+    /** 名前 */
+    readonly "roomName": string
+    /** 説明 */
+    readonly "roomDescription": string
+    /** 保存しました */
+    readonly "saved": string
+    /** このルームをミュート */
+    readonly "muteRoom": string
+    /** ルームから退出 */
+    readonly "leaveRoom": string
+    /** 「{name}」から退出しますか？ */
+    readonly "confirmLeaveRoom": ParameterizedString<'name'>
+    /** ルームを削除 */
+    readonly "deleteRoom": string
+    /** 「{name}」を削除しますか？この操作は取り消せません。 */
+    readonly "confirmDeleteRoom": ParameterizedString<'name'>
+    /** 説明文はありません */
+    readonly "noDescription": string
     /** ユーザーが見つかりません */
     readonly "noUsers": string
     /** メッセージを検索... */

@@ -433,6 +433,51 @@ export async function startVisualMock(profile) {
         return body.room ? chatRoomHistory() : chatUserHistory()
       case '/api/chat/messages/user-timeline':
         return paged(body, chatThread(users.find((u) => u.id === body.userId) ?? users[1], null))
+      case '/api/chat/rooms/show':
+        return chatRoomDetail()
+      case '/api/chat/rooms/members':
+        return [users[2], users[3]].map((u, i) => ({
+          id: `membership${i}`,
+          createdAt: '2026-11-01T00:00:00.000Z',
+          userId: u.id,
+          roomId: chatRoom.id,
+          user: u,
+        }))
+      case '/api/chat/rooms/invitations/outbox':
+        return [
+          {
+            id: 'outbox0',
+            createdAt: '2026-11-20T00:00:00.000Z',
+            userId: users[4].id,
+            roomId: chatRoom.id,
+            user: users[4],
+          },
+        ]
+      case '/api/chat/rooms/invitations/inbox':
+        return [
+          {
+            id: 'inbox0',
+            createdAt: new Date(Date.now() - 2 * 3600_000).toISOString(),
+            userId: users[0].id,
+            roomId: 'room0002',
+            room: {
+              ...chatRoomDetail(),
+              id: 'room0002',
+              name: '写真部',
+              description: '撮った写真を見せ合うルームです。',
+              ownerId: users[1].id,
+              owner: users[1],
+            },
+          },
+        ]
+      case '/api/chat/rooms/invitations/create':
+      case '/api/chat/rooms/invitations/ignore':
+      case '/api/chat/rooms/join':
+      case '/api/chat/rooms/leave':
+      case '/api/chat/rooms/update':
+      case '/api/chat/rooms/delete':
+      case '/api/chat/rooms/mute':
+        return null
       case '/api/chat/messages/room-timeline':
         return paged(body, chatThread(users[2], chatRoom))
       default:
@@ -442,6 +487,19 @@ export async function startVisualMock(profile) {
 
   // ---- チャット (履歴一覧と会話。配列の先頭が最新) ----
   const chatRoom = { id: 'room0001', name: '猫好きの部屋', description: '' }
+  /** 1 台目は自分がオーナー、2 台目は参加者 (オーナー向け / 参加者向けの両方を撮る) */
+  const chatRoomDetail = () => {
+    const owner = profile.shortName === 'one' ? users[0] : users[1]
+    return {
+      ...chatRoom,
+      createdAt: '2026-10-01T00:00:00.000Z',
+      description: '猫の写真を貼るところ',
+      ownerId: owner.id,
+      owner,
+      isMuted: false,
+      invitationExists: false,
+    }
+  }
   const chatMessage = (from, to, room, text, minutesAgo, extra = {}) => {
     seq += 1
     return {

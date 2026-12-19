@@ -1316,6 +1316,43 @@ pub struct ChatRoom {
     pub description: Option<String>,
 }
 
+/// ルームの詳細 (`chat/rooms/show`、招待や参加の一覧に入るルーム)。
+/// `is_muted` / `invitation_exists` は自分との関係で、`chat/rooms/show` だけが返す
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct ChatRoomDetail {
+    pub id: String,
+    pub name: Option<String>,
+    pub description: Option<String>,
+    pub owner_id: String,
+    pub owner: Option<ChatUser>,
+    #[serde(default)]
+    pub is_muted: bool,
+    #[serde(default)]
+    pub invitation_exists: bool,
+}
+
+/// ルームの参加者 1 人ぶん (`chat/rooms/members`)
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct ChatRoomMembership {
+    pub id: String,
+    pub user: Option<ChatUser>,
+}
+
+/// ルームへの招待 (`chat/rooms/invitations/inbox` は `room`、`outbox` は `user` を持つ)
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[cfg_attr(feature = "specta", derive(specta::Type))]
+#[serde(rename_all = "camelCase")]
+pub struct ChatRoomInvitation {
+    pub id: String,
+    pub created_at: String,
+    pub user: Option<ChatUser>,
+    pub room: Option<ChatRoomDetail>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 #[serde(rename_all = "camelCase")]

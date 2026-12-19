@@ -16,6 +16,8 @@ import {
 } from '@/adapters/misskey/query'
 import type {
   ChatMessage,
+  ChatRoomDetail,
+  ChatRoomInvitation,
   NormalizedDriveFile,
   NormalizedUser,
 } from '@/adapters/types'
@@ -84,6 +86,11 @@ import { useServersStore } from '@/stores/servers'
 import { AppError } from '@/utils/errors'
 import { isImeComposing } from '@/utils/ime'
 import { proxyThumbUrl } from '@/utils/mediaProxy'
+import type { ColumnTabDef } from './ColumnTabs.vue'
+import ColumnTabs from './ColumnTabs.vue'
+import ChatInvitations from './chat/ChatInvitations.vue'
+import ChatRoomInfo from './chat/ChatRoomInfo.vue'
+import ChatRoomMembers from './chat/ChatRoomMembers.vue'
 import DeckColumn from './DeckColumn.vue'
 
 const MkReactionPicker = defineAsyncComponent(
@@ -663,6 +670,8 @@ async function openConversation(
   showConvSearch.value = false
   convSearchQuery.value = ''
   showNewIndicator.value = false
+  convTab.value = 'chat'
+  roomDetail.value = null
 
   if ('message' in entry) {
     openedMessageKeys.value = new Set(openedMessageKeys.value).add(
@@ -714,6 +723,13 @@ async function openConversation(
       }
 
   conversationOpenedOffline = offlineModeStore.isOfflineMode ? entry : null
+  if (
+    target.kind === 'room' &&
+    !isLoggedOut &&
+    !offlineModeStore.isOfflineMode
+  ) {
+    void loadRoomDetail(entryAccountId, target.roomId)
+  }
   try {
     const outcome = await thread.open(entryAccountId, target, {
       // オフライン中もログアウト中と同じくキャッシュだけで開く (#1350)
@@ -814,7 +830,90 @@ function startChatWith(user: NormalizedUser) {
   })
 }
 
+// --- 履歴のタブ (ホーム / 招待) とルームのタブ (メッセージ / メンバー / 情報) ---
+// 本家 pages/chat/home.vue / room.vue の headerTabs。検索は見出しのボタンに既にある
+type HistoryTab = 'home' | 'invitations'
+const historyTab = ref<HistoryTab>('home')
+const historyTabDefs = computed<ColumnTabDef[]>(() => [
+  { value: 'home', label: i18n.ts._deckChatColumn.tabHome, icon: 'home' },
+  {
+    value: 'invitations',
+    label: i18n.ts._deckChatColumn.invitations,
+    icon: 'ticket',
+  },
+])
+/** 招待を取りに行くアカウント (ログイン中のものだけ) */
+const invitationAccounts = computed(() =>
+  isCrossAccount.value
+    ? startAccounts.value.map((a) => ({ id: a.id, host: a.host }))
+    : account.value?.hasToken
+      ? [{ id: account.value.id, host: account.value.host }]
+      : [],
+)
+
+function onInvitationJoined(
+  accountId: string,
+  host: string,
+  invitation: ChatRoomInvitation,
+) {
+  const room = invitation.room
+  if (!room) return
+  historyTab.value = 'home'
+  void openConversation({
+    name: room.name ?? '',
+    accountId,
+    serverHost: host,
+    isRoom: true,
+    roomId: room.id,
+  })
+}
+
+type ConvTab = 'chat' | 'members' | 'info'
+const convTab = ref<ConvTab>('chat')
+const convTabDefs = computed<ColumnTabDef[]>(() => [
+  { value: 'chat', label: i18n.ts._deckChatColumn.messages, icon: 'messages' },
+  { value: 'members', label: i18n.ts._deckChatColumn.members, icon: 'users' },
+  { value: 'info', label: i18n.ts._deckChatColumn.info, icon: 'info-circle' },
+])
+/** 開いているルームの詳細。取れるまで (と DM では) タブを出さない */
+const roomDetail = ref<ChatRoomDetail | null>(null)
+const showConvTabs = computed(
+  () => viewMode.value === 'conversation' && roomDetail.value !== null,
+)
+
+async function loadRoomDetail(accountId: string, roomId: string) {
+  try {
+    const detail = await (await apiFor(accountId)).getChatRoom(roomId)
+    // 取得中に別の会話へ移っていたら捨てる
+    if (currentRoomId.value !== roomId) return
+    // タブの段が出るぶん会話が縮むので、下端を見ていたら下端に戻す
+    const wasNearBottom = isNearBottom()
+    roomDetail.value = detail
+    if (detail.name) conversationTitle.value = detail.name
+    if (wasNearBottom) scrollToBottom()
+  } catch {
+    // 詳細が取れなくても会話は使える (タブが出ないだけ)
+  }
+}
+
+function onRoomUpdated(room: ChatRoomDetail) {
+  roomDetail.value = room
+  if (room.name) conversationTitle.value = room.name
+}
+
+/** 退出・削除でルームから居なくなった。履歴に戻って取り直す */
+function onRoomGone() {
+  goBack()
+  void connect()
+}
+
+watch(convTab, (tab) => {
+  if (tab === 'chat') scrollToBottom()
+})
+
 function goBack() {
+  convTab.value = 'chat'
+  roomDetail.value = null
   if (viewMode.value === 'start') {
     viewMode.value = 'history'
     return
@@ -1317,17 +1416,31 @@ onBeforeUnmount(() => {
 
     </template>
 
-    <!-- History view: 常設検索バー (#483 v1) はサブヘッダーに置く -->
-    <template v-if="viewMode === 'history'" #header-extra>
-      <div :class="$style.searchBar">
-        <i :class="$style.searchIcon" class="ti ti-search" />
-        <input
-          v-model="searchQuery"
-          :class="$style.searchInput"
-          type="text"
-          :placeholder="i18n.ts._deckChatColumn.searchChatsPlaceholder"
+    <!-- History view: タブと常設検索バー (#483 v1) はサブヘッダーに置く。ルームの会話ではタブだけ -->
+    <template v-if="viewMode === 'history' || showConvTabs" #header-extra>
+      <template v-if="viewMode === 'history'">
+        <ColumnTabs
+          v-if="invitationAccounts.length > 0"
+          :tabs="historyTabDefs"
+          :model-value="historyTab"
+          @update:model-value="historyTab = $event as HistoryTab"
         />
-      </div>
+        <div v-if="historyTab === 'home'" :class="$style.searchBar">
+          <i :class="$style.searchIcon" class="ti ti-search" />
+          <input
+            v-model="searchQuery"
+            :class="$style.searchInput"
+            type="text"
+            :placeholder="i18n.ts._deckChatColumn.searchChatsPlaceholder"
+          />
+        </div>
+      </template>
+      <ColumnTabs
+        v-else
+        :tabs="convTabDefs"
+        :model-value="convTab"
+        @update:model-value="convTab = $event as ConvTab"
+      />
     </template>
 
     <ColumnEmptyState
@@ -1340,6 +1453,17 @@ onBeforeUnmount(() => {
       cta-icon="ti-refresh"
       @cta="connect"
     />
+
+    <!-- History View: 届いた招待 -->
+    <div v-else-if="viewMode === 'history' && historyTab === 'invitations'" :class="[$style.chatBody, 'nd-fade-appear']">
+      <ChatInvitations
+        :accounts="invitationAccounts"
+        :show-server="isCrossAccount"
+        :image-url="serverInfoImageUrl"
+        :resolve-api="apiFor"
+        @joined="onInvitationJoined"
+      />
+    </div>
 
     <!-- History View: Cross-account -->
     <!-- 履歴 ⇄ 会話の切替は差し替わった側をフェードで出す (AI カラムと同じ) -->
@@ -1542,6 +1666,27 @@ onBeforeUnmount(() => {
           @keydown.enter="startChatWith(user)"
         />
       </div>
+    </div>
+
+    <!-- Conversation View: ルームのメンバー / 情報 -->
+    <div v-else-if="viewMode === 'conversation' && convTab !== 'chat' && roomDetail && activeAccountId" :class="[$style.chatBody, 'nd-fade-appear']">
+      <ChatRoomMembers
+        v-if="convTab === 'members'"
+        :room="roomDetail"
+        :account-id="activeAccountId"
+        :server-host="activeServerHost"
+        :my-user-id="myUserId"
+        :resolve-api="apiFor"
+      />
+      <ChatRoomInfo
+        v-else
+        :room="roomDetail"
+        :account-id="activeAccountId"
+        :my-user-id="myUserId"
+        :resolve-api="apiFor"
+        @updated="onRoomUpdated"
+        @gone="onRoomGone"
+      />
     </div>
 
     <!-- Conversation View -->
