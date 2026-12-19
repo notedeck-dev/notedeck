@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, ref, useTemplateRef } from 'vue'
 import type { ChatMessage, NormalizedUser } from '@/adapters/types'
 import MkAvatar from '@/components/common/MkAvatar.vue'
 import MkChatMessageMoreMenu from '@/components/common/MkChatMessageMoreMenu.vue'
+import MkEmoji from '@/components/common/MkEmoji.vue'
 import MkMfm from '@/components/common/MkMfm.vue'
 import { useEmojiResolver } from '@/composables/useEmojiResolver'
 import { USER_POPUP_HOVER, useHoverPopup } from '@/composables/useHoverPopup'
@@ -288,7 +289,7 @@ usePortal(mentionPortalRef)
             decoding="async"
             loading="lazy"
           />
-          <span v-else :class="$style.reactionEmojiText">{{ r.reaction }}</span>
+          <span v-else :class="$style.reactionEmojiText"><MkEmoji :emoji="r.reaction" /></span>
           <span v-if="r.count > 1" :class="$style.reactionCount">{{ r.count }}</span>
         </button>
       </div>
@@ -516,6 +517,7 @@ usePortal(mentionPortalRef)
 }
 
 .reactionEmojiText {
+  display: flex;
   font-size: 20px;
   line-height: 1;
 }
