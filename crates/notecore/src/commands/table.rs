@@ -146,6 +146,8 @@ macro_rules! with_command_table {
         data api_react_chat_message(account_id: String, message_id: String, reaction: String) -> () = $crate::commands::messaging::api_react_chat_message;
         data api_unreact_chat_message(account_id: String, message_id: String, reaction: String) -> () = $crate::commands::messaging::api_unreact_chat_message;
         data api_delete_chat_message(account_id: String, message_id: String) -> () = $crate::commands::messaging::api_delete_chat_message;
+        data api_search_chat_messages(account_id: String, query: String, limit: Option<i64>, user_id: Option<String>, room_id: Option<String>) -> Vec<notecli::models::ChatMessage> = $crate::commands::messaging::api_search_chat_messages;
+        data api_get_chat_availability(account_id: String) -> Option<String> = $crate::commands::messaging::api_get_chat_availability;
         data api_get_chat_room(account_id: String, room_id: String) -> notecli::models::ChatRoomDetail = $crate::commands::messaging::api_get_chat_room;
         data api_get_chat_room_members(account_id: String, room_id: String, limit: Option<i64>) -> Vec<notecli::models::ChatRoomMembership> = $crate::commands::messaging::api_get_chat_room_members;
         data api_get_chat_room_invitations_outbox(account_id: String, room_id: String, limit: Option<i64>) -> Vec<notecli::models::ChatRoomInvitation> = $crate::commands::messaging::api_get_chat_room_invitations_outbox;

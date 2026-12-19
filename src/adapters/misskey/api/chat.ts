@@ -1,6 +1,7 @@
 import { commands } from '@/utils/tauriInvoke'
 import type {
   ChatApi,
+  ChatAvailability,
   ChatMessage,
   ChatRoomDetail,
   ChatRoomInvitation,
@@ -165,6 +166,34 @@ export function createChatApi(ctx: MisskeyApiContext): ChatApi {
       return unwrapAny(
         await commands.apiGetChatRoomInvitationsInbox(ctx.accountId, null),
       )
+    },
+
+    async searchChatMessages(
+      query: string,
+      scope: { userId?: string | null; roomId?: string | null } = {},
+    ): Promise<ChatMessage[]> {
+      ctx.requireAuth()
+      return unwrapAny(
+        await commands.apiSearchChatMessages(
+          ctx.accountId,
+          query,
+          null,
+          scope.userId ?? null,
+          scope.roomId ?? null,
+        ),
+      )
+    },
+
+    async getChatAvailability(): Promise<ChatAvailability | null> {
+      ctx.requireAuth()
+      const value = unwrapAny(
+        await commands.apiGetChatAvailability(ctx.accountId),
+      )
+      return value === 'available' ||
+        value === 'readonly' ||
+        value === 'unavailable'
+        ? value
+        : null
     },
 
     async getChatRoomsJoining(): Promise<ChatRoomMembership[]> {

@@ -1205,6 +1205,8 @@ pub fn build_specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::api_react_chat_message,
             commands::api_unreact_chat_message,
             commands::api_delete_chat_message,
+            commands::api_search_chat_messages,
+            commands::api_get_chat_availability,
             commands::api_get_chat_room,
             commands::api_get_chat_room_members,
             commands::api_get_chat_room_invitations_outbox,

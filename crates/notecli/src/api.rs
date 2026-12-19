@@ -2432,6 +2432,47 @@ impl MisskeyClient {
         Ok(messages)
     }
 
+    /// メッセージをサーバーで検索する (`chat/messages/search`)。
+    /// `user_id` / `room_id` を渡すとその会話の中だけ、どちらも無ければ全体を探す
+    pub async fn search_chat_messages(
+        &self,
+        host: &str,
+        token: &str,
+        query: &str,
+        limit: i64,
+        user_id: Option<&str>,
+        room_id: Option<&str>,
+    ) -> Result<Vec<ChatMessage>, NoteDeckError> {
+        let mut params = json!({ "query": query, "limit": limit });
+        if let Some(id) = user_id {
+            params["userId"] = json!(id);
+        }
+        if let Some(id) = room_id {
+            params["roomId"] = json!(id);
+        }
+        let data = self
+            .request(host, token, "chat/messages/search", params)
+            .await?;
+        let mut messages: Vec<ChatMessage> = serde_json::from_value(data)?;
+        self.hydrate_chat_message_users(host, token, &mut messages)
+            .await;
+        Ok(messages)
+    }
+
+    /// このアカウントでチャットが使えるか (`i` の `policies.chatAvailability`:
+    /// available / readonly / unavailable)。チャット非対応のサーバーでは None
+    pub async fn get_chat_availability(
+        &self,
+        host: &str,
+        token: &str,
+    ) -> Result<Option<String>, NoteDeckError> {
+        let data = self.request(host, token, "i", json!({})).await?;
+        Ok(data
+            .pointer("/policies/chatAvailability")
+            .and_then(|v| v.as_str())
+            .map(str::to_owned))
+    }
+
     pub async fn get_chat_room_messages(
         &self,
         host: &str,
@@ -3156,6 +3197,62 @@ mod tests {
             .unwrap();
         assert_eq!(inbox[0].room.as_ref().unwrap().name.as_deref(), Some("猫"));
         assert!(inbox[0].user.is_none());
+    }
+
+    /// 検索は会話の絞り込み (userId / roomId) を渡したときだけ本文に載せる
+    #[tokio::test]
+    async fn search_chat_messages_scopes_to_the_conversation_when_given() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/api/chat/messages/search"))
+            .and(body_partial_json(json!({ "query": "猫", "limit": 30, "roomId": "r1" })))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!([
+                { "id": "m1", "createdAt": "2026-01-01T00:00:00.000Z", "fromUserId": "u1", "toRoomId": "r1", "text": "猫です" }
+            ])))
+            .mount(&server)
+            .await;
+        let client = MisskeyClient::with_base_url(&server.uri());
+
+        let hits = client
+            .search_chat_messages("h", "t", "猫", 30, None, Some("r1"))
+            .await
+            .unwrap();
+        assert_eq!(hits[0].text.as_deref(), Some("猫です"));
+        let sent: serde_json::Value =
+            serde_json::from_slice(&server.received_requests().await.unwrap()[0].body).unwrap();
+        assert!(sent.get("userId").is_none());
+    }
+
+    /// チャットの利用可否は policies から読み、無いサーバーでは None
+    #[tokio::test]
+    async fn chat_availability_reads_the_policy_or_none() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/api/i"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(
+                json!({ "id": "me", "policies": { "chatAvailability": "readonly" } }),
+            ))
+            .up_to_n_times(1)
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .and(path("/api/i"))
+            .respond_with(
+                ResponseTemplate::new(200).set_body_json(json!({ "id": "me", "policies": {} })),
+            )
+            .mount(&server)
+            .await;
+        let client = MisskeyClient::with_base_url(&server.uri());
+
+        assert_eq!(
+            client
+                .get_chat_availability("h", "t")
+                .await
+                .unwrap()
+                .as_deref(),
+            Some("readonly")
+        );
+        assert_eq!(client.get_chat_availability("h", "t").await.unwrap(), None);
     }
 
     /// 参加中は membership に room が載り、自分のルームと作成は room そのものが返る

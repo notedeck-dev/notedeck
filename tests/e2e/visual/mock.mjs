@@ -367,7 +367,11 @@ export async function startVisualMock(profile) {
           mutedWords: [],
           hardMutedWords: [],
           mutedInstances: [],
-          policies: { driveCapacityMb: 1024 },
+          // 2 台目はチャットが読み取り専用 (使えないときの案内を撮る)
+          policies: {
+            driveCapacityMb: 1024,
+            chatAvailability: profile.shortName === 'two' ? 'readonly' : 'available',
+          },
         }
       case '/api/emojis':
         return { emojis: [] }
@@ -394,11 +398,15 @@ export async function startVisualMock(profile) {
       case '/api/users/show':
         if (Array.isArray(body.userIds))
           return users.filter((u) => body.userIds.includes(u.id))
-        return detailed(
+        return ((u) => ({
+          ...detailed(u, 1),
+          // newsbot はフォロワーからしか受け付けない (相手に送れないときの案内を撮る)
+          canChat: u !== users[4],
+          chatScope: u === users[4] ? 'followers' : 'everyone',
+        }))(
           users.find(
             (u) => u.id === body.userId || u.username === body.username,
           ) ?? users[1],
-          1,
         )
       case '/api/users':
       case '/api/users/search':
@@ -431,7 +439,17 @@ export async function startVisualMock(profile) {
         )
       case '/api/chat/history':
         return body.room ? chatRoomHistory() : chatUserHistory()
+      case '/api/chat/messages/search':
+        // 読み込み済みの範囲には無い、古いメッセージが当たる
+        return [
+          chatMessage(users[1], users[0], null, `${body.query} の話、覚えてる？`, 60 * 24 * 40),
+          ...(body.userId || body.roomId
+            ? []
+            : [chatMessage(users[2], null, chatRoom, `${body.query} の写真を貼りました`, 60 * 24 * 50)]),
+        ]
       case '/api/chat/messages/user-timeline':
+        // newsbot とはまだ話していない (空の会話の案内を撮る)
+        if (body.userId === users[4].id) return []
         return paged(body, chatThread(users.find((u) => u.id === body.userId) ?? users[1], null))
       case '/api/chat/rooms/show':
         // room0003 は「招待は届いているが未参加」。参加 (rooms/join) するまで確認が出る

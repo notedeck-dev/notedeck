@@ -15,6 +15,7 @@ import {
   queryItemAsChatMessage,
 } from '@/adapters/misskey/query'
 import type {
+  ChatAvailability,
   ChatMessage,
   ChatRoomDetail,
   ChatRoomInvitation,
@@ -60,6 +61,11 @@ import { useVaporTransition } from '@/composables/useVaporTransition'
 import { getStreamHealth } from '@/core/streamHealth'
 import { i18n } from '@/i18n'
 import { chatDateSeparators } from '@/services/chatDateSeparators'
+import {
+  chatDraftKey,
+  loadChatDraft,
+  saveChatDraft,
+} from '@/services/chatDrafts'
 import {
   buildCrossAccountHistoryEntries,
   buildPerAccountHistoryEntries,
@@ -298,12 +304,84 @@ function getUserIdForAccount(accountId: string): string | undefined {
 // (`entry.message.text`)。
 const searchQuery = ref('')
 
+// サーバー検索 (本家 home.home.vue / room.search.vue の chat/messages/search)。
+// 入力中は手元の絞り込み、Enter でサーバーに聞いて結果に差し替える。
+// 入力を変えたら手元の絞り込みに戻る
+const homeServerHits = ref<
+  { msg: ChatMessage; accountId: string; host: string }[] | null
+>(null)
+const convServerHits = ref<ChatMessage[] | null>(null)
+const isServerSearching = ref(false)
+watch(searchQuery, () => {
+  homeServerHits.value = null
+})
+
+function searchFailed(e: unknown) {
+  toast.show(
+    i18n.tsx._deckChatColumn.failed({ hint: AppError.from(e).hint }),
+    'error',
+  )
+}
+
+async function runHomeServerSearch(e: KeyboardEvent) {
+  const q = searchQuery.value.trim()
+  if (isImeComposing(e) || !q || isServerSearching.value) return
+  isServerSearching.value = true
+  const results = await Promise.allSettled(
+    invitationAccounts.value.map(async (acc) =>
+      (await (await apiFor(acc.id)).searchChatMessages(q)).map((msg) => ({
+        msg,
+        accountId: acc.id,
+        host: acc.host,
+      })),
+    ),
+  )
+  isServerSearching.value = false
+  // 待っている間に入力が変わっていたら捨てる
+  if (searchQuery.value.trim() !== q) return
+  const failed = results.find((r) => r.status === 'rejected')
+  if (failed && results.every((r) => r.status === 'rejected')) {
+    searchFailed(failed.reason)
+    return
+  }
+  homeServerHits.value = results.flatMap((r) =>
+    r.status === 'fulfilled' ? r.value : [],
+  )
+}
+
+async function runConvServerSearch(e: KeyboardEvent) {
+  const q = convSearchQuery.value.trim()
+  const accId = activeAccountId.value
+  if (isImeComposing(e) || !q || !accId || isServerSearching.value) return
+  isServerSearching.value = true
+  try {
+    const hits = await (await apiFor(accId)).searchChatMessages(q, {
+      userId: currentOtherId.value,
+      roomId: currentRoomId.value,
+    })
+    if (convSearchQuery.value.trim() !== q) return
+    // 会話は古い順に並べる
+    convServerHits.value = [...hits].sort((a, b) =>
+      a.createdAt.localeCompare(b.createdAt),
+    )
+  } catch (err) {
+    searchFailed(err)
+  } finally {
+    isServerSearching.value = false
+  }
+}
+
 const filteredHistoryEntries = computed<HistoryEntry[]>(() =>
-  historyEntries.value.filter(
-    (e) =>
-      !(!e.isRoom && isPartnerMuted(e.accountId, e.otherId)) &&
-      matchesChatSearch(searchQuery.value, e.name, e.message.text),
-  ),
+  homeServerHits.value
+    ? buildCrossAccountHistoryEntries(
+        homeServerHits.value,
+        getUserIdForAccount,
+      ).filter((e) => !(!e.isRoom && isPartnerMuted(e.accountId, e.otherId)))
+    : historyEntries.value.filter(
+        (e) =>
+          !(!e.isRoom && isPartnerMuted(e.accountId, e.otherId)) &&
+          matchesChatSearch(searchQuery.value, e.name, e.message.text),
+      ),
 )
 
 // 会話 view 内検索 (#483 v1)。トグル式で、有効時は messages を本文 + 送信者名で
@@ -311,6 +389,9 @@ const filteredHistoryEntries = computed<HistoryEntry[]>(() =>
 // searchQuery 非空時に抑止して、検索中の自動スクロール / 履歴継ぎ足しを止める。
 const showConvSearch = ref(false)
 const convSearchQuery = ref('')
+watch(convSearchQuery, () => {
+  convServerHits.value = null
+})
 const convSearchInputRef = ref<HTMLInputElement | null>(null)
 // ヘッダーのボタンから下りてくるので、メニューと同じ登場 / 退場にする
 // (退場は _popup.scss の menuLeave = --nd-duration-base)
@@ -335,7 +416,10 @@ function closeConvSearch() {
 const filteredMessages = computed(() => {
   // ミュート送信者の発言は常に隠す（room 内個別発言にも適用）。検索の前段。
   const acc = activeAccountId.value
-  const visible = messages.value.filter((m) => !isMessageHidden(acc, m))
+  const visible = (convServerHits.value ?? messages.value).filter(
+    (m) => !isMessageHidden(acc, m),
+  )
+  if (convServerHits.value) return visible
   const q = convSearchQuery.value
   if (!q.trim()) return visible
   return visible.filter((m) => chatMessageMatchesSearch(q, m))
@@ -636,11 +720,21 @@ const perAccountHistoryEntries = computed<PerAccountHistoryEntry[]>(() =>
 )
 
 const filteredPerAccountEntries = computed<PerAccountHistoryEntry[]>(() =>
-  perAccountHistoryEntries.value.filter(
-    (e) =>
-      !(!e.isRoom && isPartnerMuted(props.column.accountId, e.otherId)) &&
-      matchesChatSearch(searchQuery.value, e.name, e.message.text),
-  ),
+  homeServerHits.value
+    ? buildPerAccountHistoryEntries(
+        homeServerHits.value
+          .map((h) => h.msg)
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+        myUserId.value,
+      ).filter(
+        (e) =>
+          !(!e.isRoom && isPartnerMuted(props.column.accountId, e.otherId)),
+      )
+    : perAccountHistoryEntries.value.filter(
+        (e) =>
+          !(!e.isRoom && isPartnerMuted(props.column.accountId, e.otherId)) &&
+          matchesChatSearch(searchQuery.value, e.name, e.message.text),
+      ),
 )
 
 // 開いた会話の未読の点は、履歴を取り直すまで手元で消しておく
@@ -664,9 +758,10 @@ const hasNoSearchHits = computed(() => {
   if (!searchQuery.value.trim()) return false
   return isCrossAccount.value
     ? filteredHistoryEntries.value.length === 0 &&
-        historyEntries.value.length > 0
+        (historyEntries.value.length > 0 || homeServerHits.value !== null)
     : filteredPerAccountEntries.value.length === 0 &&
-        perAccountHistoryEntries.value.length > 0
+        (perAccountHistoryEntries.value.length > 0 ||
+          homeServerHits.value !== null)
 })
 
 async function openConversation(
@@ -1081,7 +1176,7 @@ if (isCrossAccount.value) {
 }
 
 const canSend = computed(() => {
-  if (isSending.value) return false
+  if (isSending.value || isUploadingFile.value) return false
   return messageText.value.trim().length > 0 || attachedFile.value !== null
 })
 
@@ -1163,6 +1258,139 @@ function onDrivePicked(files: NormalizedDriveFile[]) {
 function removeAttachment() {
   attachedFile.value = null
 }
+
+// --- チャットが使えないときの案内 (本家 room.vue / home.home.vue の MkInfo) ---
+const chatAvailability = ref<Record<string, ChatAvailability | null>>({})
+/** 開いている DM の相手の受け付け状態。取れるまで (とルームでは) null */
+const otherChatState = ref<{
+  otherId: string
+  canChat: boolean
+  chatScope: string | null
+} | null>(null)
+
+async function loadChatAvailability(accountId: string) {
+  if (accountId in chatAvailability.value) return
+  try {
+    const value = await (await apiFor(accountId)).getChatAvailability()
+    chatAvailability.value = { ...chatAvailability.value, [accountId]: value }
+  } catch {
+    // 取れなければ案内を出さない (送信時のエラーで分かる)
+  }
+}
+
+watch(
+  [activeAccountId, currentOtherId],
+  async ([accountId, otherId]) => {
+    otherChatState.value = null
+    const acc = accountsStore.accounts.find((a) => a.id === accountId)
+    if (!accountId || !acc?.hasToken || offlineModeStore.isOfflineMode) return
+    void loadChatAvailability(accountId)
+    if (!otherId) return
+    try {
+      const user = await (await apiFor(accountId)).getUserDetail(otherId)
+      if (currentOtherId.value !== otherId) return
+      otherChatState.value = {
+        otherId,
+        // canChat を返さない (チャット非対応の) サーバーでは判定しない
+        canChat: user.canChat !== false && !user.host,
+        chatScope: user.chatScope ?? null,
+      }
+    } catch {
+      // 相手の状態が取れなくても会話は使える
+    }
+  },
+  { immediate: true },
+)
+
+/** 入力欄の上に出す警告。無ければ null */
+const chatWarning = computed(() => {
+  if (otherChatState.value && !otherChatState.value.canChat)
+    return i18n.ts._deckChatColumn.otherCannotChat
+  const availability = activeAccountId.value
+    ? chatAvailability.value[activeAccountId.value]
+    : null
+  if (availability === 'readonly') return i18n.ts._deckChatColumn.chatReadOnly
+  if (availability === 'unavailable')
+    return i18n.ts._deckChatColumn.chatUnavailable
+  return null
+})
+
+/** まだ何も話していない会話の案内。相手が受け付ける範囲を絞っていれば添える */
+const emptyConversationMessage = computed(() => {
+  const reason = currentRoomId.value
+    ? i18n.ts._deckChatColumn.inviteUserToChat
+    : {
+        followers: i18n.ts._deckChatColumn.scopeFollowers,
+        following: i18n.ts._deckChatColumn.scopeFollowing,
+        mutual: i18n.ts._deckChatColumn.scopeMutual,
+        none: i18n.ts._deckChatColumn.scopeNone,
+      }[otherChatState.value?.chatScope ?? '']
+  return reason
+    ? `${i18n.ts._deckChatColumn.noMessagesYet}\n${reason}`
+    : i18n.ts._deckChatColumn.noMessagesYet
+})
+
+// --- 貼り付け / ドロップでの添付 (本家 room.form.vue の onPaste / onDrop) ---
+const isUploadingFile = ref(false)
+
+/** 添付は 1 メッセージに 1 つ (chat/messages/create は fileId を 1 つしか取らない) */
+async function attachUpload(
+  count: number,
+  upload: (
+    api: Awaited<ReturnType<typeof apiFor>>,
+  ) => Promise<NormalizedDriveFile>,
+) {
+  if (viewMode.value !== 'conversation' || isUploadingFile.value) return
+  if (count > 1) {
+    toast.show(i18n.ts._deckChatColumn.onlyOneFile, 'error')
+    return
+  }
+  const accId = activeAccountId.value
+  if (!accId || !ensureActiveAccountAuth()) return
+  isUploadingFile.value = true
+  try {
+    attachedFile.value = await upload(await apiFor(accId))
+  } catch (e) {
+    toast.show(
+      i18n.tsx._deckChatColumn.failed({ hint: AppError.from(e).hint }),
+      'error',
+    )
+  } finally {
+    isUploadingFile.value = false
+  }
+}
+
+function onPaste(e: ClipboardEvent) {
+  const files = Array.from(e.clipboardData?.files ?? [])
+  const file = files[0]
+  if (!file) return
+  e.preventDefault()
+  void attachUpload(files.length, async (api) =>
+    api.uploadFile(
+      file.name,
+      [...new Uint8Array(await file.arrayBuffer())],
+      file.type || 'application/octet-stream',
+    ),
+  )
+}
+
+// --- 下書き (会話ごとに書きかけを残す。本家 room.form.vue の chatMessageDrafts) ---
+const draftKey = computed(() =>
+  activeAccountId.value
+    ? chatDraftKey(activeAccountId.value, {
+        otherId: currentOtherId.value,
+        roomId: currentRoomId.value,
+      })
+    : null,
+)
+watch(draftKey, (key) => {
+  const draft = key ? loadChatDraft(key) : null
+  messageText.value = draft?.text ?? ''
+  attachedFile.value = draft?.file ?? null
+})
+watch([messageText, attachedFile], ([text, file]) => {
+  if (draftKey.value) saveChatDraft(draftKey.value, { text, file })
+})
 
 // --- Reactions ---
 const reactionTargetId = ref<string | null>(null)
@@ -1453,6 +1681,15 @@ async function resumeBackfill() {
 }
 const uiStore = useUiStore()
 watch(
+  () => uiStore.chatFileDrop,
+  (drop) => {
+    const path = drop.paths[0]
+    if (drop.columnId !== props.column.id || !path) return
+    void attachUpload(drop.paths.length, (api) => api.uploadFileFromPath(path))
+  },
+)
+
+watch(
   () => uiStore.deckResumeSignal,
   () => void resumeBackfill(),
 )
@@ -1547,6 +1784,7 @@ onBeforeUnmount(() => {
             :class="$style.searchInput"
             type="text"
             :placeholder="i18n.ts._deckChatColumn.searchChatsPlaceholder"
+            @keydown.enter="runHomeServerSearch"
           />
         </div>
       </template>
@@ -1605,7 +1843,7 @@ onBeforeUnmount(() => {
       />
       <ColumnEmptyState
         v-else-if="hasNoSearchHits"
-        :message="i18n.ts._deckChatColumn.noMatchingChats"
+        :message="homeServerHits ? i18n.ts._deckChatColumn.noMatchingChats : `${i18n.ts._deckChatColumn.noMatchingChats}\n${i18n.ts._deckChatColumn.searchServerHint}`"
         :image-url="serverInfoImageUrl"
       />
 
@@ -1669,7 +1907,11 @@ onBeforeUnmount(() => {
 
     <!-- History View: Per-account -->
     <div v-else-if="!isCrossAccount && viewMode === 'history'" :class="[$style.chatBody, 'nd-fade-appear']">
-      <button v-if="canStartChat" type="button" :class="$style.startChatBtn" @click="openStartChat">
+      <!-- 本家 home.home.vue: チャットが使えないアカウントでは、始めるボタンの代わりに理由を出す -->
+      <div v-if="chatWarning" :class="[$style.chatWarning, $style.chatWarningTop]">
+        <i class="ti ti-alert-triangle" />{{ chatWarning }}
+      </div>
+      <button v-else-if="canStartChat" type="button" :class="$style.startChatBtn" @click="openStartChat">
         <i class="ti ti-plus" /> {{ i18n.ts._deckChatColumn.startChat }}
       </button>
       <ColumnEmptyState
@@ -1679,7 +1921,7 @@ onBeforeUnmount(() => {
       />
       <ColumnEmptyState
         v-else-if="hasNoSearchHits"
-        :message="i18n.ts._deckChatColumn.noMatchingChats"
+        :message="homeServerHits ? i18n.ts._deckChatColumn.noMatchingChats : `${i18n.ts._deckChatColumn.noMatchingChats}\n${i18n.ts._deckChatColumn.searchServerHint}`"
         :image-url="serverInfoImageUrl"
       />
 
@@ -1835,12 +2077,18 @@ onBeforeUnmount(() => {
           type="text"
           :placeholder="i18n.ts._deckChatColumn.searchMessagesPlaceholder"
           @keydown.escape="closeConvSearch"
+          @keydown.enter="runConvServerSearch"
         />
       </div>
 
       <ColumnEmptyState
         v-if="hasNoConvSearchHits"
-        :message="i18n.ts._deckChatColumn.noMatchingMessages"
+        :message="convServerHits ? i18n.ts._deckChatColumn.noMatchingMessages : `${i18n.ts._deckChatColumn.noMatchingMessages}\n${i18n.ts._deckChatColumn.searchServerHint}`"
+        :image-url="serverInfoImageUrl"
+      />
+      <ColumnEmptyState
+        v-else-if="!isLoading && !error && messages.length === 0"
+        :message="emptyConversationMessage"
         :image-url="serverInfoImageUrl"
       />
 
@@ -1894,6 +2142,9 @@ onBeforeUnmount(() => {
         />
       </div>
 
+      <div v-if="chatWarning" :class="$style.chatWarning">
+        <i class="ti ti-alert-triangle" />{{ chatWarning }}
+      </div>
       <div :class="$style.chatInput">
         <div v-if="showNewIndicator" :class="[$style.newIndicator, 'nd-fade-appear']">
           <button type="button" :class="$style.newIndicatorBtn" @click.stop="onNewIndicatorClick">
@@ -1901,7 +2152,8 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <!-- File attachment preview -->
-        <div v-if="attachedFile" :class="$style.chatAttachment">
+        <div v-if="isUploadingFile" :class="$style.chatAttachment"><LoadingSpinner /></div>
+        <div v-else-if="attachedFile" :class="$style.chatAttachment">
           <img
             v-if="attachedFile.type.startsWith('image/')"
             :src="attachedFile.thumbnailUrl || attachedFile.url"
@@ -1918,6 +2170,7 @@ onBeforeUnmount(() => {
           :class="$style.chatTextarea"
           :placeholder="i18n.ts._deckChatColumn.messagePlaceholder"
           @keydown="handleKeydown"
+          @paste="onPaste"
         />
         <div :class="$style.chatInputButtons">
           <button
@@ -2057,6 +2310,28 @@ onBeforeUnmount(() => {
   border-radius: var(--nd-radius-full);
   font-size: 1em;
   cursor: pointer;
+}
+
+.chatWarning {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  margin: 0 8px 8px;
+  padding: 10px 12px;
+  border-radius: var(--nd-radius-md);
+  background: var(--nd-infoWarnBg);
+  color: var(--nd-infoWarnFg);
+  font-size: var(--nd-font-body);
+  line-height: 1.5;
+
+  > i {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
+.chatWarningTop {
+  margin-top: 8px;
 }
 
 .createRoomBtn {

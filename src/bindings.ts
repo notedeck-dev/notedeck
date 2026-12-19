@@ -1152,6 +1152,24 @@ async apiDeleteChatMessage(accountId: string, messageId: string) : Promise<Resul
 }
 },
 /** @see crates/notecore/src/commands/messaging.rs */
+async apiSearchChatMessages(accountId: string, query: string, limit: number | null, userId: string | null, roomId: string | null) : Promise<Result<ChatMessage[], { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_search_chat_messages", { accountId, query, limit, userId, roomId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiGetChatAvailability(accountId: string) : Promise<Result<string | null, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_get_chat_availability", { accountId }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
 async apiGetChatRoom(accountId: string, roomId: string) : Promise<Result<ChatRoomDetail, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("api_get_chat_room", { accountId, roomId }) };
@@ -4486,7 +4504,15 @@ isLocked?: boolean;
 /**
  * 鍵アカウントへフォローリクエスト送信済みで未承認の状態
  */
-hasPendingFollowRequestFromYou?: boolean; createdAt?: string; avatarDecorations?: AvatarDecoration[]; emojis?: Partial<{ [key in string]: string }>; roles?: UserRole[]; fields?: UserField[]; url?: string | null; birthday?: string | null; location?: string | null; onlineStatus?: string | null; followingVisibility?: string | null; followersVisibility?: string | null; followedMessage?: string | null; 
+hasPendingFollowRequestFromYou?: boolean; 
+/**
+ * 自分からこの相手にチャットを送れるか。チャット非対応のサーバーでは無い
+ */
+canChat?: boolean | null; 
+/**
+ * 相手がチャットを受け付ける範囲 (everyone / followers / following / mutual / none)
+ */
+chatScope?: string | null; createdAt?: string; avatarDecorations?: AvatarDecoration[]; emojis?: Partial<{ [key in string]: string }>; roles?: UserRole[]; fields?: UserField[]; url?: string | null; birthday?: string | null; location?: string | null; onlineStatus?: string | null; followingVisibility?: string | null; followersVisibility?: string | null; followedMessage?: string | null; 
 /**
  * このユーザーに対する自分用メモ (users/update-memo)
  */
