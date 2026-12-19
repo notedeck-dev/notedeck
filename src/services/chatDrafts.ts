@@ -25,10 +25,18 @@ export function loadChatDraft(key: string): ChatDraft | null {
   return getStorageJson<Record<string, ChatDraft>>(STORAGE_KEY, {})[key] ?? null
 }
 
-/** 本文も添付も空なら下書きを消す */
+/**
+ * 本文も添付も空なら下書きを消す。
+ * 入力のたびに呼ばれるので、保存に失敗しても (容量超過・保存不可の環境) 入力は止めない。
+ * 失うのは書きかけの復元だけ
+ */
 export function saveChatDraft(key: string, draft: ChatDraft): void {
   const drafts = getStorageJson<Record<string, ChatDraft>>(STORAGE_KEY, {})
   if (draft.text.trim() || draft.file) drafts[key] = draft
   else delete drafts[key]
-  setStorageJson(STORAGE_KEY, drafts)
+  try {
+    setStorageJson(STORAGE_KEY, drafts)
+  } catch (e) {
+    console.warn('[chat] failed to save draft', e)
+  }
 }

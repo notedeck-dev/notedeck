@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { NormalizedDriveFile } from '@/adapters/types'
 import { chatDraftKey, loadChatDraft, saveChatDraft } from './chatDrafts'
 
@@ -27,6 +27,18 @@ describe('chatDrafts', () => {
     saveChatDraft('acc1:user:u1', { text: '  ', file: null })
     expect(loadChatDraft('acc1:user:u1')).toBeNull()
     expect(localStorage.getItem('nd-chat-drafts')).toBe('{}')
+  })
+
+  it('保存に失敗しても (容量超過など) 例外を投げず、入力を止めない', () => {
+    const spy = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('quota', 'QuotaExceededError')
+    })
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    expect(() =>
+      saveChatDraft('acc1:user:u1', { text: '書きかけ', file: null }),
+    ).not.toThrow()
+    expect(spy).toHaveBeenCalled()
+    vi.restoreAllMocks()
   })
 
   it('壊れた保存値は下書きなしとして扱う', () => {

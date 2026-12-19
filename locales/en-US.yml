@@ -2506,7 +2506,7 @@ _deckChatColumn:
   onlyOneFile: "Only one file can be attached"
   noMessagesYet: "No messages yet"
   searchServerHint: "Press Enter to search the server"
-  otherCannotChat: "Chat is disabled for the other user."
+  otherCannotChat: "You cannot send messages to this user."
   chatReadOnly: "Chat is read-only on this server or for this account. You cannot write new messages or create/join rooms."
   chatUnavailable: "Chat is not enabled on this server or for this account."
   scopeFollowers: "This user accepts messages from followers only."

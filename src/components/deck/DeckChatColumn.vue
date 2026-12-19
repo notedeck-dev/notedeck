@@ -310,7 +310,8 @@ const searchQuery = ref('')
 const homeServerHits = ref<
   { msg: ChatMessage; accountId: string; host: string }[] | null
 >(null)
-const convServerHits = ref<ChatMessage[] | null>(null)
+// 会話内の結果はストアのキーで持つ (リアクション・削除が通常表示と同じ経路で反映される)
+const convServerHitKeys = ref<VariantKey[] | null>(null)
 const isServerSearching = ref(false)
 watch(searchQuery, () => {
   homeServerHits.value = null
@@ -352,18 +353,21 @@ async function runHomeServerSearch(e: KeyboardEvent) {
 async function runConvServerSearch(e: KeyboardEvent) {
   const q = convSearchQuery.value.trim()
   const accId = activeAccountId.value
+  // 待つ前に対象の会話を固定する (待っている間に別の会話へ移ることがある)
+  const conversation = draftKey.value
+  const scope = { userId: currentOtherId.value, roomId: currentRoomId.value }
   if (isImeComposing(e) || !q || !accId || isServerSearching.value) return
   isServerSearching.value = true
   try {
-    const hits = await (await apiFor(accId)).searchChatMessages(q, {
-      userId: currentOtherId.value,
-      roomId: currentRoomId.value,
-    })
-    if (convSearchQuery.value.trim() !== q) return
+    const hits = await (await apiFor(accId)).searchChatMessages(q, scope)
+    // 待っている間に入力か会話が変わっていたら捨てる
+    if (convSearchQuery.value.trim() !== q || draftKey.value !== conversation)
+      return
+    chatMessageStore.put(hits)
     // 会話は古い順に並べる
-    convServerHits.value = [...hits].sort((a, b) =>
-      a.createdAt.localeCompare(b.createdAt),
-    )
+    convServerHitKeys.value = [...hits]
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .map(variantKeyOf)
   } catch (err) {
     searchFailed(err)
   } finally {
@@ -390,7 +394,7 @@ const filteredHistoryEntries = computed<HistoryEntry[]>(() =>
 const showConvSearch = ref(false)
 const convSearchQuery = ref('')
 watch(convSearchQuery, () => {
-  convServerHits.value = null
+  convServerHitKeys.value = null
 })
 const convSearchInputRef = ref<HTMLInputElement | null>(null)
 // ヘッダーのボタンから下りてくるので、メニューと同じ登場 / 退場にする
@@ -416,10 +420,12 @@ function closeConvSearch() {
 const filteredMessages = computed(() => {
   // ミュート送信者の発言は常に隠す（room 内個別発言にも適用）。検索の前段。
   const acc = activeAccountId.value
-  const visible = (convServerHits.value ?? messages.value).filter(
-    (m) => !isMessageHidden(acc, m),
-  )
-  if (convServerHits.value) return visible
+  const visible = (
+    convServerHitKeys.value
+      ? chatMessageStore.resolve(convServerHitKeys.value)
+      : messages.value
+  ).filter((m) => !isMessageHidden(acc, m))
+  if (convServerHitKeys.value) return visible
   const q = convSearchQuery.value
   if (!q.trim()) return visible
   return visible.filter((m) => chatMessageMatchesSearch(q, m))
@@ -1190,6 +1196,8 @@ async function sendMessage() {
   // 削除済みなので、新 Chat API #15686 の `chat/messages/create-to-{user,room}`
   // (`apiCreateChatMessage`) に統一する。text / fileId のいずれか一方でも送信可能。
   isSending.value = true
+  // 待つ前に送り先の会話を固定する (待っている間に別の会話へ移ることがある)
+  const conversation = draftKey.value
   try {
     const text = messageText.value.trim() || null
     const fileId = attachedFile.value?.id ?? null
@@ -1199,6 +1207,11 @@ async function sendMessage() {
       text,
       fileId,
     })
+    if (draftKey.value !== conversation) {
+      // 送った会話はもう開いていない。移動先の入力には触れず、送った側の下書きだけ消す
+      if (conversation) saveChatDraft(conversation, { text: '', file: null })
+      return
+    }
     messageText.value = ''
     attachedFile.value = null
     if (!thread.has(sent)) {
@@ -1278,17 +1291,27 @@ async function loadChatAvailability(accountId: string) {
   }
 }
 
+// ログイン状態とオフラインの解除でも取り直す (最初に取れなかったまま残さない)
+const canQueryChatState = computed(
+  () =>
+    !!accountsStore.accounts.find((a) => a.id === activeAccountId.value)
+      ?.hasToken && !offlineModeStore.isOfflineMode,
+)
 watch(
-  [activeAccountId, currentOtherId],
-  async ([accountId, otherId]) => {
+  [activeAccountId, currentOtherId, canQueryChatState],
+  async ([accountId, otherId, canQuery]) => {
     otherChatState.value = null
-    const acc = accountsStore.accounts.find((a) => a.id === accountId)
-    if (!accountId || !acc?.hasToken || offlineModeStore.isOfflineMode) return
+    if (!accountId || !canQuery) return
     void loadChatAvailability(accountId)
     if (!otherId) return
     try {
       const user = await (await apiFor(accountId)).getUserDetail(otherId)
-      if (currentOtherId.value !== otherId) return
+      // canChat は「このアカウントから送れるか」なので、相手だけでなく操作アカウントも照合する
+      if (
+        currentOtherId.value !== otherId ||
+        activeAccountId.value !== accountId
+      )
+        return
       otherChatState.value = {
         otherId,
         // canChat を返さない (チャット非対応の) サーバーでは判定しない
@@ -1348,8 +1371,17 @@ async function attachUpload(
   const accId = activeAccountId.value
   if (!accId || !ensureActiveAccountAuth()) return
   isUploadingFile.value = true
+  // 待つ前に添付先の会話を固定する (待っている間に別の会話へ移ることがある)
+  const conversation = draftKey.value
   try {
-    attachedFile.value = await upload(await apiFor(accId))
+    const file = await upload(await apiFor(accId))
+    if (draftKey.value === conversation) attachedFile.value = file
+    // 添付先の会話はもう開いていない。そちらの下書きに付けておく
+    else if (conversation)
+      saveChatDraft(conversation, {
+        text: loadChatDraft(conversation)?.text ?? '',
+        file,
+      })
   } catch (e) {
     toast.show(
       i18n.tsx._deckChatColumn.failed({ hint: AppError.from(e).hint }),
@@ -1384,6 +1416,8 @@ const draftKey = computed(() =>
     : null,
 )
 watch(draftKey, (key) => {
+  // 検索結果は会話をまたいで持ち越さない
+  convServerHitKeys.value = null
   const draft = key ? loadChatDraft(key) : null
   messageText.value = draft?.text ?? ''
   attachedFile.value = draft?.file ?? null
@@ -1712,7 +1746,10 @@ watch(
 
 onMounted(() => {
   unregisterRoot = chatMessageStore.registerRoot(() => {
-    if (viewMode.value === 'conversation') return thread.messageKeys.value
+    if (viewMode.value === 'conversation')
+      return convServerHitKeys.value
+        ? [...thread.messageKeys.value, ...convServerHitKeys.value]
+        : thread.messageKeys.value
     // history view: per-account の chatHistoryKeys + cross-account historyEntries
     const keys: VariantKey[] = [...chatHistoryKeys.value]
     for (const e of historyEntries.value) keys.push(variantKeyOf(e.message))
@@ -2083,11 +2120,11 @@ onBeforeUnmount(() => {
 
       <ColumnEmptyState
         v-if="hasNoConvSearchHits"
-        :message="convServerHits ? i18n.ts._deckChatColumn.noMatchingMessages : `${i18n.ts._deckChatColumn.noMatchingMessages}\n${i18n.ts._deckChatColumn.searchServerHint}`"
+        :message="convServerHitKeys ? i18n.ts._deckChatColumn.noMatchingMessages : `${i18n.ts._deckChatColumn.noMatchingMessages}\n${i18n.ts._deckChatColumn.searchServerHint}`"
         :image-url="serverInfoImageUrl"
       />
       <ColumnEmptyState
-        v-else-if="!isLoading && !error && messages.length === 0"
+        v-else-if="!isLoading && !error && messages.length === 0 && !isConvSearching"
         :message="emptyConversationMessage"
         :image-url="serverInfoImageUrl"
       />

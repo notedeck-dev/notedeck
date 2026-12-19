@@ -441,9 +441,20 @@ export async function startVisualMock(profile) {
         return body.room ? chatRoomHistory() : chatUserHistory()
       case '/api/chat/messages/search':
         // 読み込み済みの範囲には無い、古いメッセージが当たる
+        // 会話を指定されたらその相手・ルームのものだけ、無ければ両方を返す
         return [
-          chatMessage(users[1], users[0], null, `${body.query} の話、覚えてる？`, 60 * 24 * 40),
-          ...(body.userId || body.roomId
+          ...(body.roomId
+            ? []
+            : [
+                chatMessage(
+                  users.find((u) => u.id === body.userId) ?? users[1],
+                  users[0],
+                  null,
+                  `${body.query} の話、覚えてる？`,
+                  60 * 24 * 40,
+                ),
+              ]),
+          ...(body.userId
             ? []
             : [chatMessage(users[2], null, chatRoom, `${body.query} の写真を貼りました`, 60 * 24 * 50)]),
         ]

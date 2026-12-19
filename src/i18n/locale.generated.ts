@@ -4104,7 +4104,7 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "noMessagesYet": string
     /** Enter でサーバーを検索します */
     readonly "searchServerHint": string
-    /** 相手のアカウントでチャットが使えない状態になっています。 */
+    /** この相手にはメッセージを送信できません。 */
     readonly "otherCannotChat": string
     /** このサーバー、またはこのアカウントでチャットは読み取り専用になっています。新しく書き込んだり、ルームを作成・参加したりすることはできません。 */
     readonly "chatReadOnly": string
