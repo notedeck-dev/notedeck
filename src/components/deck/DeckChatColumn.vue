@@ -14,8 +14,13 @@ import {
   createQuerySubscription,
   queryItemAsChatMessage,
 } from '@/adapters/misskey/query'
-import type { ChatMessage, NormalizedDriveFile } from '@/adapters/types'
+import type {
+  ChatMessage,
+  NormalizedDriveFile,
+  NormalizedUser,
+} from '@/adapters/types'
 import type { ChatReactionUser } from '@/bindings'
+import AccountAvatar from '@/components/common/AccountAvatar.vue'
 import AppTime from '@/components/common/AppTime.vue'
 import ColumnEmptyState from '@/components/common/ColumnEmptyState.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
@@ -23,6 +28,7 @@ import MkAvatar from '@/components/common/MkAvatar.vue'
 import MkChatMessage from '@/components/common/MkChatMessage.vue'
 import MkDrivePicker from '@/components/common/MkDrivePicker.vue'
 import MkMfm from '@/components/common/MkMfm.vue'
+import MkUserListItem from '@/components/common/MkUserListItem.vue'
 import NoteScroller from '@/components/common/NoteScroller.vue'
 import {
   listenChatReactionEvents,
@@ -47,6 +53,7 @@ import { useMultiAccountAdapters } from '@/composables/useMultiAccountAdapters'
 import { useNewChatMessages } from '@/composables/useNewChatMessages'
 import type { NoteScrollerExpose } from '@/composables/useNoteScrollerRef'
 import { useNoteSound } from '@/composables/useNoteSound'
+import { useUserSearch } from '@/composables/useUserSearch'
 import { useVaporTransition } from '@/composables/useVaporTransition'
 import { i18n } from '@/i18n'
 import { chatDateSeparators } from '@/services/chatDateSeparators'
@@ -65,7 +72,11 @@ import {
   withLatestCrossAccountMessage,
 } from '@/services/chatHistoryEntries'
 import { type VariantKey, variantKeyOf } from '@/services/noteKey'
-import { getAccountAvatarUrl, useAccountsStore } from '@/stores/accounts'
+import {
+  getAccountAvatarUrl,
+  getAccountLabel,
+  useAccountsStore,
+} from '@/stores/accounts'
 import { useChatMessageStore } from '@/stores/chatMessageStore'
 import { type DeckColumn as DeckColumnType, useDeckStore } from '@/stores/deck'
 import { useOfflineModeStore } from '@/stores/offlineMode'
@@ -174,7 +185,7 @@ const chatSound = useNoteSound(() => account.value?.host, 'syuilo/waon')
 // ミュートユーザーのチャットを「存在ごと」隠す（#575、本家にない独自仕様）
 const { isPartnerMuted, isMessageHidden } = useChatVisibility()
 
-const viewMode = ref<'history' | 'conversation'>('history')
+const viewMode = ref<'history' | 'conversation' | 'start'>('history')
 
 // 会話 thread の状態機械 (#707): cache hydrate → API reconcile → ライブ購読の
 // ladder (#460 B-1/B-2) と message id 管理 (B-5) は useChatThread に抽出済み。
@@ -651,6 +662,7 @@ async function openConversation(
   // 検索 state は thread をまたいで持ち越さない。
   showConvSearch.value = false
   convSearchQuery.value = ''
+  showNewIndicator.value = false
 
   if ('message' in entry) {
     openedMessageKeys.value = new Set(openedMessageKeys.value).add(
@@ -740,9 +752,73 @@ function onNewMessage(msg: ChatMessage) {
   }
   // 検索中・過去ログ閲覧中は表示位置を維持する (強制スクロールで読書位置を失わない)。
   if (!isConvSearching.value && wasNearBottom) scrollToBottom()
+  else if (!wasNearBottom) showNewIndicator.value = true
+}
+
+// 下端から離れて読んでいる間に新着が来たら「新しいメッセージ」を出す
+// (本家 room.vue の showIndicator)。押すか下端まで戻ると消える
+const showNewIndicator = ref(false)
+
+function onNewIndicatorClick() {
+  showNewIndicator.value = false
+  scrollToBottom()
+}
+
+// --- メッセージを送る相手を選ぶ (本家 home.home.vue の startChat、1 対 1 だけ) ---
+/** 送る側のアカウントの候補。全アカウント面でだけ選ばせる */
+const startAccounts = computed(() =>
+  isCrossAccount.value ? accountsStore.accounts.filter((a) => a.hasToken) : [],
+)
+const canStartChat = computed(() =>
+  isCrossAccount.value
+    ? startAccounts.value.length > 0
+    : !!account.value?.hasToken,
+)
+const startAccountId = ref<string | null>(null)
+const {
+  query: startQuery,
+  results: startResults,
+  searching: startSearching,
+  error: startError,
+  retry: retryStartSearch,
+} = useUserSearch(() => startAccountId.value)
+// チャットは同じサーバーのユーザーとしかできない (本家の chatNotAvailableInOtherAccount)。
+// 自分自身も相手にはできない
+const startCandidates = computed(() => {
+  const myId = startAccountId.value
+    ? getUserIdForAccount(startAccountId.value)
+    : undefined
+  return startResults.value.filter((u) => !u.host && u.id !== myId)
+})
+watch(startAccountId, () => {
+  if (startQuery.value.trim()) void retryStartSearch()
+})
+
+function openStartChat() {
+  startAccountId.value =
+    props.column.accountId ?? startAccounts.value[0]?.id ?? null
+  startQuery.value = ''
+  viewMode.value = 'start'
+}
+
+function startChatWith(user: NormalizedUser) {
+  const acc = accountsStore.accounts.find((a) => a.id === startAccountId.value)
+  if (!acc) return
+  void openConversation({
+    name: user.name || user.username,
+    avatarUrl: user.avatarUrl ?? undefined,
+    accountId: acc.id,
+    serverHost: acc.host,
+    isRoom: false,
+    otherId: user.id,
+  })
 }
 
 function goBack() {
+  if (viewMode.value === 'start') {
+    viewMode.value = 'history'
+    return
+  }
   reflectLatestIntoHistory()
   thread.close()
   conversationOpenedOffline = null
@@ -1095,6 +1171,7 @@ async function loadOlder() {
 let lastScrollCheck = 0
 
 function handleScroll() {
+  if (showNewIndicator.value && isNearBottom()) showNewIndicator.value = false
   const now = Date.now()
   if (now - lastScrollCheck < 200) return
   lastScrollCheck = now
@@ -1207,7 +1284,7 @@ onBeforeUnmount(() => {
 <template>
   <DeckColumn
     :column-id="column.id"
-    :title="viewMode === 'conversation' ? conversationTitle : (column.name || i18n.ts._columns.chat)"
+    :title="viewMode === 'conversation' ? conversationTitle : viewMode === 'start' ? i18n.ts._deckChatColumn.startChat : (column.name || i18n.ts._columns.chat)"
     :theme-vars="columnThemeVars"
     sound-enabled
     require-account
@@ -1215,7 +1292,7 @@ onBeforeUnmount(() => {
   >
     <template #header-icon>
       <button
-        v-if="viewMode === 'conversation'"
+        v-if="viewMode !== 'history'"
         type="button"
         :class="$style.headerActionBtn"
         :title="i18n.ts._common.back"
@@ -1267,6 +1344,9 @@ onBeforeUnmount(() => {
     <!-- History View: Cross-account -->
     <!-- 履歴 ⇄ 会話の切替は差し替わった側をフェードで出す (AI カラムと同じ) -->
     <div v-else-if="isCrossAccount && viewMode === 'history'" :class="[$style.chatBody, 'nd-fade-appear']">
+      <button v-if="canStartChat" type="button" :class="$style.startChatBtn" @click="openStartChat">
+        <i class="ti ti-plus" /> {{ i18n.ts._deckChatColumn.startChat }}
+      </button>
       <ColumnEmptyState
         v-if="historyEntries.length === 0 && !isLoading"
         :message="i18n.ts._deckChatColumn.noConversations"
@@ -1338,6 +1418,9 @@ onBeforeUnmount(() => {
 
     <!-- History View: Per-account -->
     <div v-else-if="!isCrossAccount && viewMode === 'history'" :class="[$style.chatBody, 'nd-fade-appear']">
+      <button v-if="canStartChat" type="button" :class="$style.startChatBtn" @click="openStartChat">
+        <i class="ti ti-plus" /> {{ i18n.ts._deckChatColumn.startChat }}
+      </button>
       <ColumnEmptyState
         v-if="chatHistory.length === 0 && !isLoading"
         :message="i18n.ts._deckChatColumn.noConversations"
@@ -1395,6 +1478,69 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </button>
+      </div>
+    </div>
+
+    <!-- Start View: メッセージを送る相手を選ぶ -->
+    <div v-else-if="viewMode === 'start'" :class="[$style.chatBody, 'nd-fade-appear']">
+      <div v-if="startAccounts.length > 1" :class="$style.startAccounts">
+        <button
+          v-for="acc in startAccounts"
+          :key="acc.id"
+          type="button"
+          :class="[$style.startAccount, { [$style.active]: acc.id === startAccountId }]"
+          :title="getAccountLabel(acc)"
+          :aria-label="getAccountLabel(acc)"
+          :aria-pressed="acc.id === startAccountId"
+          @click="startAccountId = acc.id"
+        >
+          <AccountAvatar :src="getAccountAvatarUrl(acc) ?? ''" :host="acc.host" :size="32" show-server />
+        </button>
+      </div>
+      <div :class="$style.searchBar">
+        <i :class="$style.searchIcon" class="ti ti-search" />
+        <input
+          v-model="startQuery"
+          :class="$style.searchInput"
+          type="text"
+          :placeholder="i18n.ts._deckChatColumn.searchUsersPlaceholder"
+        />
+      </div>
+      <ColumnEmptyState
+        v-if="startError"
+        :error="startError"
+        :account-id="startAccountId"
+        :image-url="serverErrorImageUrl"
+        is-error
+        :cta-label="i18n.ts._common.retry"
+        cta-icon="ti-refresh"
+        @cta="retryStartSearch"
+      />
+      <ColumnEmptyState
+        v-else-if="!startQuery.trim()"
+        :message="i18n.ts._deckChatColumn.startChatHint"
+        :image-url="serverInfoImageUrl"
+      />
+      <div v-else-if="startSearching && startCandidates.length === 0" :class="$style.loadingMore"><LoadingSpinner /></div>
+      <ColumnEmptyState
+        v-else-if="startCandidates.length === 0"
+        :message="i18n.ts._deckChatColumn.noUsers"
+        :image-url="serverInfoImageUrl"
+      />
+      <div v-else :class="$style.startUserList">
+        <MkUserListItem
+          v-for="user in startCandidates"
+          :key="user.id"
+          :user="user"
+          :server-host="accountsStore.accounts.find((a) => a.id === startAccountId)?.host"
+          :click-to-navigate="false"
+          :hover-popup="false"
+          :class="$style.startUser"
+          role="button"
+          tabindex="0"
+          @click="startChatWith(user)"
+          @keydown.enter="startChatWith(user)"
+        />
       </div>
     </div>
 
@@ -1473,6 +1619,11 @@ onBeforeUnmount(() => {
       </div>
 
       <div :class="$style.chatInput">
+        <div v-if="showNewIndicator" :class="[$style.newIndicator, 'nd-fade-appear']">
+          <button type="button" :class="$style.newIndicatorBtn" @click.stop="onNewIndicatorClick">
+            <i class="ti ti-circle-arrow-down" />{{ i18n.ts._deckChatColumn.newMessage }}
+          </button>
+        </div>
         <!-- File attachment preview -->
         <div v-if="attachedFile" :class="$style.chatAttachment">
           <img
@@ -1613,6 +1764,58 @@ onBeforeUnmount(() => {
   &::placeholder {
     color: var(--nd-fg);
     opacity: 0.4;
+  }
+}
+
+// 本家 home.home.vue の「メッセージを送る」(primary / rounded、中央)
+.startChatBtn {
+  @include btn-primary-fill;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  margin: 12px 0 4px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: var(--nd-radius-full);
+  font-size: 1em;
+  cursor: pointer;
+}
+
+.startAccounts {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 8px 12px 0;
+}
+
+.startAccount {
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  opacity: 0.6;
+
+  &.active {
+    border-color: var(--nd-accent);
+    opacity: 1;
+  }
+}
+
+.startUserList {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.startUser {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--nd-panelHighlight);
   }
 }
 
@@ -1830,6 +2033,32 @@ onBeforeUnmount(() => {
   border-radius: 14px 14px 0 0;
   background: var(--nd-panel);
   position: relative;
+}
+
+// 本家 room.vue の「新しいメッセージ」。入力欄のすぐ上に重ねる (会話の高さは変えない)
+.newIndicator {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  padding-bottom: 8px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.newIndicatorBtn {
+  @include btn-primary-fill;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px;
+  border: none;
+  border-radius: 16px;
+  line-height: 32px;
+  font-size: 12px;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 .chatAttachment {

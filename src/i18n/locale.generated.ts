@@ -4030,6 +4030,16 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "fileOnly": string
     /** あなた */
     readonly "you": string
+    /** メッセージを送る */
+    readonly "startChat": string
+    /** 新しいメッセージ */
+    readonly "newMessage": string
+    /** ユーザーを検索... */
+    readonly "searchUsersPlaceholder": string
+    /** 同じサーバーのユーザーを検索して選びます */
+    readonly "startChatHint": string
+    /** ユーザーが見つかりません */
+    readonly "noUsers": string
     /** メッセージを検索... */
     readonly "searchMessagesPlaceholder": string
     /** 一致するメッセージがありません */
