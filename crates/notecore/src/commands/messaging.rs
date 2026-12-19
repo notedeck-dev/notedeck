@@ -301,6 +301,35 @@ pub async fn api_delete_chat_message(
     client.delete_chat_message(&host, &token, &message_id).await
 }
 
+/// サーバー検索の結果はキャッシュに書かない (履歴の並びに混ざると未読判定が狂う)
+pub async fn api_search_chat_messages(
+    core: &Core,
+    account_id: String,
+    query: String,
+    limit: Option<i64>,
+    user_id: Option<String>,
+    room_id: Option<String>,
+) -> Result<Vec<ChatMessage>> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    let mut msgs = client
+        .search_chat_messages(
+            &host,
+            &token,
+            &query,
+            limit.unwrap_or(30),
+            user_id.as_deref(),
+            room_id.as_deref(),
+        )
+        .await?;
+    ChatMessage::fill_account_id(&mut msgs, &account_id);
+    Ok(msgs)
+}
+
+pub async fn api_get_chat_availability(core: &Core, account_id: String) -> Result<Option<String>> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client.get_chat_availability(&host, &token).await
+}
+
 // --- チャットのルーム (メンバー / 情報 / 招待) ---
 
 pub async fn api_get_chat_room(

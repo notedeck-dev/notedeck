@@ -2503,6 +2503,17 @@ _deckChatColumn:
   searchMessagesPlaceholder: "Search messages..."
   noMatchingMessages: "No matching messages"
   messagePlaceholder: "Message..."
+  onlyOneFile: "Only one file can be attached"
+  noMessagesYet: "No messages yet"
+  searchServerHint: "Press Enter to search the server"
+  otherCannotChat: "Chat is disabled for the other user."
+  chatReadOnly: "Chat is read-only on this server or for this account. You cannot write new messages or create/join rooms."
+  chatUnavailable: "Chat is not enabled on this server or for this account."
+  scopeFollowers: "This user accepts messages from followers only."
+  scopeFollowing: "This user accepts messages only from users they follow."
+  scopeMutual: "This user accepts messages only from mutual followers."
+  scopeNone: "This user is not accepting messages from anyone."
+  inviteUserToChat: "Invite users to start chatting"
   unread: "Unread"
 
 _deckColumnsArea:

@@ -4098,6 +4098,28 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "noMatchingMessages": string
     /** メッセージ... */
     readonly "messagePlaceholder": string
+    /** 添付できるファイルは 1 つだけです */
+    readonly "onlyOneFile": string
+    /** まだメッセージはありません */
+    readonly "noMessagesYet": string
+    /** Enter でサーバーを検索します */
+    readonly "searchServerHint": string
+    /** 相手のアカウントでチャットが使えない状態になっています。 */
+    readonly "otherCannotChat": string
+    /** このサーバー、またはこのアカウントでチャットは読み取り専用になっています。新しく書き込んだり、ルームを作成・参加したりすることはできません。 */
+    readonly "chatReadOnly": string
+    /** このサーバー、またはこのアカウントでチャットは有効になっていません。 */
+    readonly "chatUnavailable": string
+    /** このユーザーはフォロワーからのみメッセージを受け付けています。 */
+    readonly "scopeFollowers": string
+    /** このユーザーは、このユーザーがフォローしているユーザーからのみメッセージを受け付けています。 */
+    readonly "scopeFollowing": string
+    /** このユーザーは相互フォローのユーザーからのみメッセージを受け付けています。 */
+    readonly "scopeMutual": string
+    /** このユーザーは誰からもメッセージを受け付けていません。 */
+    readonly "scopeNone": string
+    /** ユーザーを招待してメッセージを送信しましょう */
+    readonly "inviteUserToChat": string
     /** 未読 */
     readonly "unread": string
     /** 操作に失敗しました。{hint} */

@@ -326,6 +326,8 @@ export interface UserField {
   value: string
 }
 
+export type ChatAvailability = 'available' | 'readonly' | 'unavailable'
+
 export interface NormalizedUserDetail extends NormalizedUser {
   bannerUrl: string | null
   description: string | null
@@ -340,6 +342,10 @@ export interface NormalizedUserDetail extends NormalizedUser {
   isLocked?: boolean
   /** 鍵アカウントへフォローリクエスト送信済みで未承認の状態 */
   hasPendingFollowRequestFromYou?: boolean
+  /** 自分からこの相手にチャットを送れるか (チャット非対応のサーバーでは無い) */
+  canChat?: boolean | null
+  /** 相手がチャットを受け付ける範囲 */
+  chatScope?: string | null
   createdAt: string
   roles: UserRole[]
   fields: UserField[]
@@ -811,6 +817,13 @@ export interface ChatApi {
   getChatRoomInvitationsOutbox(roomId: string): Promise<ChatRoomInvitation[]>
   /** 自分に届いている招待 */
   getChatRoomInvitationsInbox(): Promise<ChatRoomInvitation[]>
+  /** サーバー検索。userId / roomId を渡すとその会話の中だけを探す */
+  searchChatMessages(
+    query: string,
+    scope?: { userId?: string | null; roomId?: string | null },
+  ): Promise<ChatMessage[]>
+  /** このアカウントでチャットが使えるか。チャット非対応のサーバーでは null */
+  getChatAvailability(): Promise<ChatAvailability | null>
   /** 自分が参加しているルーム (自分がオーナーのものは含まれない) */
   getChatRoomsJoining(): Promise<ChatRoomMembership[]>
   /** 自分がオーナーのルーム */
