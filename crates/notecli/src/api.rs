@@ -1919,6 +1919,45 @@ impl MisskeyClient {
         Ok(serde_json::from_value(data)?)
     }
 
+    /// 自分が参加しているルーム (`chat/rooms/joining`)。自分がオーナーのものは含まれない
+    pub async fn get_chat_rooms_joining(
+        &self,
+        host: &str,
+        token: &str,
+        limit: i64,
+    ) -> Result<Vec<ChatRoomMembership>, NoteDeckError> {
+        let data = self
+            .request(host, token, "chat/rooms/joining", json!({ "limit": limit }))
+            .await?;
+        Ok(serde_json::from_value(data)?)
+    }
+
+    /// 自分がオーナーのルーム (`chat/rooms/owned`)
+    pub async fn get_chat_rooms_owned(
+        &self,
+        host: &str,
+        token: &str,
+        limit: i64,
+    ) -> Result<Vec<ChatRoomDetail>, NoteDeckError> {
+        let data = self
+            .request(host, token, "chat/rooms/owned", json!({ "limit": limit }))
+            .await?;
+        Ok(serde_json::from_value(data)?)
+    }
+
+    /// ルームを作る (`chat/rooms/create`)。作った本人がオーナーになる
+    pub async fn create_chat_room(
+        &self,
+        host: &str,
+        token: &str,
+        name: &str,
+    ) -> Result<ChatRoomDetail, NoteDeckError> {
+        let data = self
+            .request(host, token, "chat/rooms/create", json!({ "name": name }))
+            .await?;
+        Ok(serde_json::from_value(data)?)
+    }
+
     /// ルームの参加者 (`chat/rooms/members`)。オーナーは含まれない
     pub async fn get_chat_room_members(
         &self,
@@ -3117,6 +3156,44 @@ mod tests {
             .unwrap();
         assert_eq!(inbox[0].room.as_ref().unwrap().name.as_deref(), Some("猫"));
         assert!(inbox[0].user.is_none());
+    }
+
+    /// 参加中は membership に room が載り、自分のルームと作成は room そのものが返る
+    #[tokio::test]
+    async fn chat_room_lists_and_create_parse_rooms() {
+        let server = MockServer::start().await;
+        let room = json!({
+            "id": "r1", "createdAt": "2026-01-01T00:00:00.000Z", "name": "猫", "description": "",
+            "ownerId": "u1", "isMuted": false, "invitationExists": false
+        });
+        Mock::given(method("POST"))
+            .and(path("/api/chat/rooms/joining"))
+            .and(body_partial_json(json!({ "limit": 30 })))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!([
+                { "id": "m1", "createdAt": "2026-01-02T00:00:00.000Z", "userId": "me", "roomId": "r1", "room": room }
+            ])))
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .and(path("/api/chat/rooms/owned"))
+            .and(body_partial_json(json!({ "limit": 30 })))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!([room])))
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .and(path("/api/chat/rooms/create"))
+            .and(body_partial_json(json!({ "name": "猫" })))
+            .respond_with(ResponseTemplate::new(200).set_body_json(room.clone()))
+            .mount(&server)
+            .await;
+        let client = MisskeyClient::with_base_url(&server.uri());
+
+        let joining = client.get_chat_rooms_joining("h", "t", 30).await.unwrap();
+        assert_eq!(joining[0].room.as_ref().unwrap().id, "r1");
+        let owned = client.get_chat_rooms_owned("h", "t", 30).await.unwrap();
+        assert_eq!(owned[0].name.as_deref(), Some("猫"));
+        let created = client.create_chat_room("h", "t", "猫").await.unwrap();
+        assert_eq!(created.owner_id, "u1");
     }
 
     /// ルームへの書き込みは、それぞれの endpoint に必要な項目を載せて送る

@@ -434,7 +434,36 @@ export async function startVisualMock(profile) {
       case '/api/chat/messages/user-timeline':
         return paged(body, chatThread(users.find((u) => u.id === body.userId) ?? users[1], null))
       case '/api/chat/rooms/show':
+        // room0003 は「招待は届いているが未参加」。参加 (rooms/join) するまで確認が出る
+        if (body.roomId === 'room0003')
+          return {
+            ...chatRoomDetail(),
+            id: 'room0003',
+            name: '招待中の部屋',
+            invitationExists: !joinedInvited,
+          }
         return chatRoomDetail()
+      case '/api/chat/rooms/joining':
+        return ['room0001', 'room0003'].map((id, i) => ({
+          id: `joining${i}`,
+          createdAt: '2026-11-01T00:00:00.000Z',
+          userId: users[0].id,
+          roomId: id,
+          room: {
+            ...chatRoomDetail(),
+            id,
+            name: id === 'room0003' ? '招待中の部屋' : chatRoom.name,
+            ownerId: users[1].id,
+            owner: users[1],
+          },
+        }))
+      case '/api/chat/rooms/owned':
+        return [chatRoomDetail()]
+      case '/api/chat/rooms/create':
+        return { ...chatRoomDetail(), id: 'room0004', name: body.name, description: '' }
+      case '/api/chat/rooms/join':
+        if (body.roomId === 'room0003') joinedInvited = true
+        return null
       case '/api/chat/rooms/members':
         return [users[2], users[3]].map((u, i) => ({
           id: `membership${i}`,
@@ -472,7 +501,6 @@ export async function startVisualMock(profile) {
         ]
       case '/api/chat/rooms/invitations/create':
       case '/api/chat/rooms/invitations/ignore':
-      case '/api/chat/rooms/join':
       case '/api/chat/rooms/leave':
       case '/api/chat/rooms/update':
       case '/api/chat/rooms/delete':
@@ -487,6 +515,7 @@ export async function startVisualMock(profile) {
 
   // ---- チャット (履歴一覧と会話。配列の先頭が最新) ----
   const chatRoom = { id: 'room0001', name: '猫好きの部屋', description: '' }
+  let joinedInvited = false
   /** 1 台目は自分がオーナー、2 台目は参加者 (オーナー向け / 参加者向けの両方を撮る) */
   const chatRoomDetail = () => {
     const owner = profile.shortName === 'one' ? users[0] : users[1]

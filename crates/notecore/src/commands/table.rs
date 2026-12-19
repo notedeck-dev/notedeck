@@ -150,6 +150,9 @@ macro_rules! with_command_table {
         data api_get_chat_room_members(account_id: String, room_id: String, limit: Option<i64>) -> Vec<notecli::models::ChatRoomMembership> = $crate::commands::messaging::api_get_chat_room_members;
         data api_get_chat_room_invitations_outbox(account_id: String, room_id: String, limit: Option<i64>) -> Vec<notecli::models::ChatRoomInvitation> = $crate::commands::messaging::api_get_chat_room_invitations_outbox;
         data api_get_chat_room_invitations_inbox(account_id: String, limit: Option<i64>) -> Vec<notecli::models::ChatRoomInvitation> = $crate::commands::messaging::api_get_chat_room_invitations_inbox;
+        data api_get_chat_rooms_joining(account_id: String, limit: Option<i64>) -> Vec<notecli::models::ChatRoomMembership> = $crate::commands::messaging::api_get_chat_rooms_joining;
+        data api_get_chat_rooms_owned(account_id: String, limit: Option<i64>) -> Vec<notecli::models::ChatRoomDetail> = $crate::commands::messaging::api_get_chat_rooms_owned;
+        data api_create_chat_room(account_id: String, name: String) -> notecli::models::ChatRoomDetail = $crate::commands::messaging::api_create_chat_room;
         data api_invite_to_chat_room(account_id: String, room_id: String, user_id: String) -> () = $crate::commands::messaging::api_invite_to_chat_room;
         data api_ignore_chat_room_invitation(account_id: String, room_id: String) -> () = $crate::commands::messaging::api_ignore_chat_room_invitation;
         data api_join_chat_room(account_id: String, room_id: String) -> () = $crate::commands::messaging::api_join_chat_room;

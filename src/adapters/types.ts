@@ -811,6 +811,11 @@ export interface ChatApi {
   getChatRoomInvitationsOutbox(roomId: string): Promise<ChatRoomInvitation[]>
   /** 自分に届いている招待 */
   getChatRoomInvitationsInbox(): Promise<ChatRoomInvitation[]>
+  /** 自分が参加しているルーム (自分がオーナーのものは含まれない) */
+  getChatRoomsJoining(): Promise<ChatRoomMembership[]>
+  /** 自分がオーナーのルーム */
+  getChatRoomsOwned(): Promise<ChatRoomDetail[]>
+  createChatRoom(name: string): Promise<ChatRoomDetail>
   inviteToChatRoom(roomId: string, userId: string): Promise<void>
   ignoreChatRoomInvitation(roomId: string): Promise<void>
   joinChatRoom(roomId: string): Promise<void>

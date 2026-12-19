@@ -336,6 +336,37 @@ pub async fn api_get_chat_room_invitations_outbox(
         .await
 }
 
+pub async fn api_get_chat_rooms_joining(
+    core: &Core,
+    account_id: String,
+    limit: Option<i64>,
+) -> Result<Vec<ChatRoomMembership>> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client
+        .get_chat_rooms_joining(&host, &token, limit.unwrap_or(30))
+        .await
+}
+
+pub async fn api_get_chat_rooms_owned(
+    core: &Core,
+    account_id: String,
+    limit: Option<i64>,
+) -> Result<Vec<ChatRoomDetail>> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client
+        .get_chat_rooms_owned(&host, &token, limit.unwrap_or(30))
+        .await
+}
+
+pub async fn api_create_chat_room(
+    core: &Core,
+    account_id: String,
+    name: String,
+) -> Result<ChatRoomDetail> {
+    let (client, host, token) = core.authed(&account_id).await?;
+    client.create_chat_room(&host, &token, &name).await
+}
+
 pub async fn api_get_chat_room_invitations_inbox(
     core: &Core,
     account_id: String,
