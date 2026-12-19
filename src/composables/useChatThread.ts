@@ -236,6 +236,42 @@ export function useChatThread(deps: ChatThreadDeps) {
     return true
   }
 
+  /**
+   * 開いている会話の最新ページを取り直し、表示に無い分を足す (#1482)。
+   * ライブ購読は切断中に届いた分を運ばないので、復帰・再接続時に呼ぶ。
+   * 取得分が表示と 1 件も重ならない (間が空いた) ときは取得分で置き換える。
+   * 購読を張っていない会話 (キャッシュだけで開いた) では何もしない。
+   * @returns 表示が変わったら true
+   */
+  async function refresh(): Promise<boolean> {
+    const t = target.value
+    const accountId = openAccountId
+    const openedSub = sub
+    if (!t || !accountId || !openedSub) return false
+
+    const api = await deps.resolveApi(accountId)
+    if (!api) return false
+    let latest: ChatMessage[]
+    try {
+      latest = await api.fetch(t)
+    } catch {
+      // 次の復帰・再接続でまた取り直す
+      return false
+    }
+    // 取得中に会話を閉じた / 切り替えた
+    if (sub !== openedSub) return false
+
+    const fresh = latest.filter((m) => !has(m)).reverse()
+    if (fresh.length === 0) return false
+    if (fresh.length === latest.length) {
+      setMessages(fresh)
+    } else {
+      deps.store.put(fresh)
+      messageKeys.value = [...messageKeys.value, ...fresh.map(variantKeyOf)]
+    }
+    return true
+  }
+
   /** 購読を閉じて state を初期化する (history view へ戻る / unmount)。 */
   function close() {
     sub?.dispose()
@@ -251,6 +287,7 @@ export function useChatThread(deps: ChatThreadDeps) {
     target,
     open,
     loadOlder,
+    refresh,
     append,
     has,
     remove,

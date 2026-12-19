@@ -57,6 +57,7 @@ import type { NoteScrollerExpose } from '@/composables/useNoteScrollerRef'
 import { useNoteSound } from '@/composables/useNoteSound'
 import { useUserSearch } from '@/composables/useUserSearch'
 import { useVaporTransition } from '@/composables/useVaporTransition'
+import { getStreamHealth } from '@/core/streamHealth'
 import { i18n } from '@/i18n'
 import { chatDateSeparators } from '@/services/chatDateSeparators'
 import {
@@ -83,6 +84,7 @@ import { useChatMessageStore } from '@/stores/chatMessageStore'
 import { type DeckColumn as DeckColumnType, useDeckStore } from '@/stores/deck'
 import { useOfflineModeStore } from '@/stores/offlineMode'
 import { useServersStore } from '@/stores/servers'
+import { useUiStore } from '@/stores/ui'
 import { AppError } from '@/utils/errors'
 import { isImeComposing } from '@/utils/ime'
 import { proxyThumbUrl } from '@/utils/mediaProxy'
@@ -1356,6 +1358,41 @@ watch(
       conversationOpenedOffline = null
       void openConversation(entry)
     }
+  },
+)
+
+// 復帰・再接続のたびに、切断中に届いた分を取り直す (#1482)。会話の購読も
+// 履歴の main チャンネルも切断中の新着は運ばないので、取り直さないと通知を
+// 押して戻っても新着が出ない。通知カラムの resumeBackfill と同じ
+async function resumeBackfill() {
+  if (offlineModeStore.isOfflineMode) return
+  if (viewMode.value === 'conversation') {
+    const wasNearBottom = isNearBottom()
+    const added = await thread.refresh()
+    if (added && !isConvSearching.value && wasNearBottom) scrollToBottom()
+  } else {
+    await connect()
+  }
+}
+const uiStore = useUiStore()
+watch(
+  () => uiStore.deckResumeSignal,
+  () => void resumeBackfill(),
+)
+watch(
+  () => {
+    const ids = props.column.accountId
+      ? [props.column.accountId]
+      : accountsStore.accounts.filter((a) => a.hasToken).map((a) => a.id)
+    return Object.fromEntries(ids.map((id) => [id, getStreamHealth(id)?.state]))
+  },
+  (states, prev) => {
+    const recovered = Object.entries(states).some(
+      ([id, state]) =>
+        state === 'connected' &&
+        (prev?.[id] === 'reconnecting' || prev?.[id] === 'disconnected'),
+    )
+    if (recovered) void resumeBackfill()
   },
 )
 
