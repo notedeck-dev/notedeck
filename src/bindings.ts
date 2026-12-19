@@ -1188,6 +1188,33 @@ async apiGetChatRoomInvitationsInbox(accountId: string, limit: number | null) : 
 }
 },
 /** @see crates/notecore/src/commands/messaging.rs */
+async apiGetChatRoomsJoining(accountId: string, limit: number | null) : Promise<Result<ChatRoomMembership[], { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_get_chat_rooms_joining", { accountId, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiGetChatRoomsOwned(accountId: string, limit: number | null) : Promise<Result<ChatRoomDetail[], { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_get_chat_rooms_owned", { accountId, limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
+async apiCreateChatRoom(accountId: string, name: string) : Promise<Result<ChatRoomDetail, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("api_create_chat_room", { accountId, name }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/** @see crates/notecore/src/commands/messaging.rs */
 async apiInviteToChatRoom(accountId: string, roomId: string, userId: string) : Promise<Result<null, { code: string; message: string; apiCode: string | null; i18n: JsonValue | null; retryAfterMs: number | null }>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("api_invite_to_chat_room", { accountId, roomId, userId }) };
@@ -3697,7 +3724,11 @@ export type ChatRoomInvitation = { id: string; createdAt: string; user: ChatUser
 /**
  * ルームの参加者 1 人ぶん (`chat/rooms/members`)
  */
-export type ChatRoomMembership = { id: string; user: ChatUser | null }
+export type ChatRoomMembership = { id: string; user: ChatUser | null; 
+/**
+ * `chat/rooms/joining` のときだけ付く
+ */
+room?: ChatRoomDetail | null }
 export type ChatUser = { id: string; name: string | null; username: string; host: string | null; avatarUrl: string | null; emojis?: Partial<{ [key in string]: string }>; avatarDecorations?: AvatarDecoration[] }
 export type Check = { 
 /**

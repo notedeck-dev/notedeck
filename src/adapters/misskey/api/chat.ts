@@ -167,6 +167,23 @@ export function createChatApi(ctx: MisskeyApiContext): ChatApi {
       )
     },
 
+    async getChatRoomsJoining(): Promise<ChatRoomMembership[]> {
+      ctx.requireAuth()
+      return unwrapAny(
+        await commands.apiGetChatRoomsJoining(ctx.accountId, null),
+      )
+    },
+
+    async getChatRoomsOwned(): Promise<ChatRoomDetail[]> {
+      ctx.requireAuth()
+      return unwrapAny(await commands.apiGetChatRoomsOwned(ctx.accountId, null))
+    },
+
+    async createChatRoom(name: string): Promise<ChatRoomDetail> {
+      ctx.requireAuth()
+      return unwrapAny(await commands.apiCreateChatRoom(ctx.accountId, name))
+    },
+
     async inviteToChatRoom(roomId: string, userId: string): Promise<void> {
       ctx.requireAuth()
       unwrapAny(

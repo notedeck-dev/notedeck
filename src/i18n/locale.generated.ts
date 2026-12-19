@@ -4080,6 +4080,16 @@ AI プロバイダーの API キーを登録すると使えるようになりま
     readonly "confirmDeleteRoom": ParameterizedString<'name'>
     /** 説明文はありません */
     readonly "noDescription": string
+    /** 参加中のルーム */
+    readonly "joiningRooms": string
+    /** 作成したルーム */
+    readonly "yourRooms": string
+    /** ルームはありません */
+    readonly "noRooms": string
+    /** ルームを作成 */
+    readonly "createRoom": string
+    /** このルームにはまだ参加していませんが、招待が届いています。招待を承認して参加しますか？ */
+    readonly "confirmAcceptInvitation": string
     /** ユーザーが見つかりません */
     readonly "noUsers": string
     /** メッセージを検索... */

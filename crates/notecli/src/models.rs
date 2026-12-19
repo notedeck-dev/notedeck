@@ -1340,6 +1340,9 @@ pub struct ChatRoomDetail {
 pub struct ChatRoomMembership {
     pub id: String,
     pub user: Option<ChatUser>,
+    /// `chat/rooms/joining` のときだけ付く
+    #[serde(default)]
+    pub room: Option<ChatRoomDetail>,
 }
 
 /// ルームへの招待 (`chat/rooms/invitations/inbox` は `room`、`outbox` は `user` を持つ)

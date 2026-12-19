@@ -81,9 +81,12 @@ import {
   useAccountsStore,
 } from '@/stores/accounts'
 import { useChatMessageStore } from '@/stores/chatMessageStore'
+import { useConfirm } from '@/stores/confirm'
 import { type DeckColumn as DeckColumnType, useDeckStore } from '@/stores/deck'
 import { useOfflineModeStore } from '@/stores/offlineMode'
+import { usePrompt } from '@/stores/prompt'
 import { useServersStore } from '@/stores/servers'
+import { useToast } from '@/stores/toast'
 import { useUiStore } from '@/stores/ui'
 import { AppError } from '@/utils/errors'
 import { isImeComposing } from '@/utils/ime'
@@ -93,6 +96,7 @@ import ColumnTabs from './ColumnTabs.vue'
 import ChatInvitations from './chat/ChatInvitations.vue'
 import ChatRoomInfo from './chat/ChatRoomInfo.vue'
 import ChatRoomMembers from './chat/ChatRoomMembers.vue'
+import ChatRooms from './chat/ChatRooms.vue'
 import DeckColumn from './DeckColumn.vue'
 
 const MkReactionPicker = defineAsyncComponent(
@@ -834,7 +838,11 @@ function startChatWith(user: NormalizedUser) {
 
 // --- 履歴のタブ (ホーム / 招待) とルームのタブ (メッセージ / メンバー / 情報) ---
 // 本家 pages/chat/home.vue / room.vue の headerTabs。検索は見出しのボタンに既にある
-type HistoryTab = 'home' | 'invitations'
+const { confirm } = useConfirm()
+const { prompt } = usePrompt()
+const toast = useToast()
+
+type HistoryTab = 'home' | 'invitations' | 'joining' | 'owned'
 const historyTab = ref<HistoryTab>('home')
 const historyTabDefs = computed<ColumnTabDef[]>(() => [
   { value: 'home', label: i18n.ts._deckChatColumn.tabHome, icon: 'home' },
@@ -842,6 +850,16 @@ const historyTabDefs = computed<ColumnTabDef[]>(() => [
     value: 'invitations',
     label: i18n.ts._deckChatColumn.invitations,
     icon: 'ticket',
+  },
+  {
+    value: 'joining',
+    label: i18n.ts._deckChatColumn.joiningRooms,
+    icon: 'users-group',
+  },
+  {
+    value: 'owned',
+    label: i18n.ts._deckChatColumn.yourRooms,
+    icon: 'settings',
   },
 ])
 /** 招待を取りに行くアカウント (ログイン中のものだけ) */
@@ -870,6 +888,36 @@ function onInvitationJoined(
   })
 }
 
+function openRoom(accountId: string, host: string, room: ChatRoomDetail) {
+  historyTab.value = 'home'
+  void openConversation({
+    name: room.name ?? '',
+    accountId,
+    serverHost: host,
+    isRoom: true,
+    roomId: room.id,
+  })
+}
+
+/** 「メッセージを送る」の画面からルームを作る (本家 home.home.vue の createRoom) */
+async function createRoom() {
+  const acc = accountsStore.accounts.find((a) => a.id === startAccountId.value)
+  if (!acc) return
+  const name = (
+    await prompt({ title: i18n.ts._deckChatColumn.createRoom })
+  )?.trim()
+  if (!name) return
+  try {
+    const room = await (await apiFor(acc.id)).createChatRoom(name)
+    openRoom(acc.id, acc.host, room)
+  } catch (e) {
+    toast.show(
+      i18n.tsx._deckChatColumn.failed({ hint: AppError.from(e).hint }),
+      'error',
+    )
+  }
+}
+
 type ConvTab = 'chat' | 'members' | 'info'
 const convTab = ref<ConvTab>('chat')
 const convTabDefs = computed<ColumnTabDef[]>(() => [
@@ -888,6 +936,35 @@ async function loadRoomDetail(accountId: string, roomId: string) {
     const detail = await (await apiFor(accountId)).getChatRoom(roomId)
     // 取得中に別の会話へ移っていたら捨てる
     if (currentRoomId.value !== roomId) return
+    // 招待は届いているが未参加のルーム (通知などから直接開いた)。本家 room.vue と同じく
+    // 参加するか尋ね、断ったら履歴に戻す
+    if (detail.invitationExists) {
+      const ok = await confirm({
+        title: detail.name ?? i18n.ts._deckChatColumn.room,
+        message: i18n.ts._deckChatColumn.confirmAcceptInvitation,
+        okLabel: i18n.ts._deckChatColumn.join,
+      })
+      if (currentRoomId.value !== roomId) return
+      if (!ok) {
+        goBack()
+        return
+      }
+      try {
+        await (await apiFor(accountId)).joinChatRoom(roomId)
+      } catch (e) {
+        toast.show(
+          i18n.tsx._deckChatColumn.failed({ hint: AppError.from(e).hint }),
+          'error',
+        )
+        if (currentRoomId.value === roomId) goBack()
+        return
+      }
+      if (currentRoomId.value !== roomId) return
+      const host = conversationServerHost.value
+      if (host)
+        openRoom(accountId, host, { ...detail, invitationExists: false })
+      return
+    }
     // タブの段が出るぶん会話が縮むので、下端を見ていたら下端に戻す
     const wasNearBottom = isNearBottom()
     roomDetail.value = detail
@@ -1460,6 +1537,7 @@ onBeforeUnmount(() => {
           v-if="invitationAccounts.length > 0"
           :tabs="historyTabDefs"
           :model-value="historyTab"
+          compact
           @update:model-value="historyTab = $event as HistoryTab"
         />
         <div v-if="historyTab === 'home'" :class="$style.searchBar">
@@ -1499,6 +1577,18 @@ onBeforeUnmount(() => {
         :image-url="serverInfoImageUrl"
         :resolve-api="apiFor"
         @joined="onInvitationJoined"
+      />
+    </div>
+
+    <!-- History View: 参加中のルーム / 自分のルーム -->
+    <div v-else-if="viewMode === 'history' && (historyTab === 'joining' || historyTab === 'owned')" :class="[$style.chatBody, 'nd-fade-appear']">
+      <ChatRooms
+        :mode="historyTab"
+        :accounts="invitationAccounts"
+        :show-server="isCrossAccount"
+        :image-url="serverInfoImageUrl"
+        :resolve-api="apiFor"
+        @open="openRoom"
       />
     </div>
 
@@ -1677,11 +1767,15 @@ onBeforeUnmount(() => {
         cta-icon="ti-refresh"
         @cta="retryStartSearch"
       />
-      <ColumnEmptyState
-        v-else-if="!startQuery.trim()"
-        :message="i18n.ts._deckChatColumn.startChatHint"
-        :image-url="serverInfoImageUrl"
-      />
+      <template v-else-if="!startQuery.trim()">
+        <button type="button" :class="$style.createRoomBtn" @click="createRoom">
+          <i class="ti ti-users-group" /> {{ i18n.ts._deckChatColumn.createRoom }}
+        </button>
+        <ColumnEmptyState
+          :message="i18n.ts._deckChatColumn.startChatHint"
+          :image-url="serverInfoImageUrl"
+        />
+      </template>
       <div v-else-if="startSearching && startCandidates.length === 0" :class="$style.loadingMore"><LoadingSpinner /></div>
       <ColumnEmptyState
         v-else-if="startCandidates.length === 0"
@@ -1962,6 +2056,15 @@ onBeforeUnmount(() => {
   border: none;
   border-radius: var(--nd-radius-full);
   font-size: 1em;
+  cursor: pointer;
+}
+
+.createRoomBtn {
+  @include btn-secondary;
+  align-self: center;
+  flex-shrink: 0;
+  margin-top: 12px;
+  border: none;
   cursor: pointer;
 }
 
