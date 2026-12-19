@@ -466,7 +466,7 @@ usePortal(mentionPortalRef)
   cursor: pointer;
 
   &:hover {
-    color: var(--nd-accent);
+    color: var(--nd-accentText);
   }
 
   @include touch-target(16px, 6px);
