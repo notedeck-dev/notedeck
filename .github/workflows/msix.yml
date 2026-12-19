@@ -165,7 +165,7 @@ jobs:
           if ($LASTEXITCODE) { throw 'msstore reconfigure failed' }
           msstore apps list --verbose
           msstore apps get $env:PRODUCT_ID --verbose
-          if ($LASTEXITCODE) { throw "the Store product $env:PRODUCT_ID is not reachable with these credentials (see the output above)" }
+          if ($LASTEXITCODE) { throw "the Store product $env:PRODUCT_ID is not reachable with these credentials (see the output above). 'A valid account could not be found' means the Entra app is not added to Partner Center (Account settings > User management > Microsoft Entra applications, role Manager), or MSSTORE_TENANT_ID / MSSTORE_CLIENT_ID point at another tenant or app" }
 
       # 既に下書きの提出があれば、CLI が捨てて公開中の内容から作り直す (掲載文は前回のまま)。
       # 前の版がまだ審査中だと失敗する。そのときは審査が終わってから手動実行で出し直す
