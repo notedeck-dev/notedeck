@@ -459,12 +459,12 @@ onBeforeUnmount(() => {
         <i class="ti ti-external-link" />
       </button>
       <button v-if="!isCompact" class="_button" :class="$style.windowBtn" :title="i18n.ts._deckWindow.minimize" @click="windowsStore.toggleMinimize(window.id)">
-        <i class="ti ti-minus" />
+        <i class="ti ti-minimize" />
       </button>
       <button v-if="!isCompact" class="_button" :class="$style.windowBtn" :title="i18n.ts._deckWindow.maximize" @click="windowsStore.toggleMaximize(window.id)">
-        <i :class="isMaximized ? 'ti ti-squares' : 'ti ti-square'" />
+        <i :class="isMaximized ? 'ti ti-picture-in-picture' : 'ti ti-rectangle'" />
       </button>
-      <button class="_button" :class="[$style.windowBtn, $style.windowClose]" :title="i18n.ts._common.close" @click="emit('close')">
+      <button class="_button" :class="$style.windowBtn" :title="i18n.ts._common.close" @click="emit('close')">
         <i class="ti ti-x" />
       </button>
     </div>
@@ -598,13 +598,13 @@ onBeforeUnmount(() => {
 .windowHeader {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 8px 0 16px;
+  /* 寸法は本家 MkWindow の .header: 高さ 39px、下線なし、ボタンは高さと同じ正方形で
+     右端に詰める (#1045) */
+  height: 39px;
+  padding: 0 0 0 16px;
   background: var(--nd-windowHeader);
   backdrop-filter: var(--nd-vibrancy);
   -webkit-backdrop-filter: var(--nd-vibrancy);
-  border-bottom: 1px solid var(--nd-divider);
   border-top-left-radius: var(--nd-radius);
   border-top-right-radius: var(--nd-radius);
   cursor: grab;
@@ -619,6 +619,7 @@ onBeforeUnmount(() => {
 }
 
 .windowIcon {
+  margin-right: 8px;
   font-size: 1em;
   opacity: 0.6;
   flex-shrink: 0;
@@ -638,29 +639,20 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--nd-radius-sm);
+  width: 39px;
+  height: 39px;
   color: var(--nd-fg);
-  opacity: var(--nd-icon-opacity);
   flex-shrink: 0;
-  // 閉じるボタンの赤 (color) も一緒に遷移させる
   @include nd-interactive;
 
+  // hover は本家と同じく字の色だけ
   &:hover:not(:disabled) {
-    background: var(--nd-buttonHoverBg);
-    opacity: 1;
+    color: var(--nd-fgHighlighted);
   }
 
   &:disabled {
     opacity: var(--nd-disabled-opacity-dim);
     cursor: not-allowed;
-  }
-}
-
-.windowClose {
-  &:hover {
-    color: var(--nd-love);
   }
 }
 
