@@ -985,7 +985,7 @@ function handlePickerReaction(reaction: string) {
     <!-- Pinned indicator -->
     <div v-if="pinnedNoteIds?.includes(note.id)" :class="$style.pinnedInfo">
       <i class="ti ti-pin" :class="$style.pinnedIcon" />
-      <span :class="$style.pinnedLabel">{{ i18n.ts._mkNote.pinned }}</span>
+      <span>{{ i18n.ts._mkNote.pinned }}</span>
     </div>
 
     <!-- Renote info bar -->
@@ -1185,7 +1185,7 @@ function handlePickerReaction(reaction: string) {
             />
           </p>
           <button :class="$style.cwToggle" class="_button" @click.stop="toggleCw">
-            {{ cwExpanded ? i18n.ts._common.hide : i18n.ts._mkNote.showMore }}
+            <b>{{ cwExpanded ? i18n.ts._common.hide : i18n.ts._mkNote.showMore }}</b>
             <span v-if="!cwExpanded && effectiveNote.text" :class="$style.cwChars">{{ i18n.tsx._mkNote.chars_plural({ count: effectiveNote.text.length }) }}</span>
           </button>
         </div>
@@ -1604,17 +1604,12 @@ function handlePickerReaction(reaction: string) {
   align-items: center;
   gap: 6px;
   font-size: var(--nd-font-md);
-  color: var(--nd-accentText);
+  /* 本家 MkNote の .tip と同じ色 */
+  color: #d28a3f;
 }
 
 .pinnedIcon {
   flex-shrink: 0;
-  opacity: 0.8;
-}
-
-.pinnedLabel {
-  opacity: 0.8;
-  font-weight: var(--nd-weight-bold);
 }
 
 /* Reply-to preview */
@@ -1832,13 +1827,18 @@ function handlePickerReaction(reaction: string) {
 .instanceTicker {
   display: flex;
   align-items: center;
-  gap: 4px;
   margin-bottom: 2px;
-  padding: 1px 8px;
-  border-radius: var(--nd-radius-xs);
+  /* 形は本家 MkInstanceTicker: 左だけ角を丸め、右端 16px を透明へ消す (#1045) */
+  border-radius: var(--nd-radius-xs) 0 0 var(--nd-radius-xs);
   font-size: var(--nd-font-xs);
   line-height: 1.4;
-  overflow: hidden;
+  overflow: clip;
+  mask-image: linear-gradient(
+    90deg,
+    rgb(0, 0, 0),
+    rgb(0, 0, 0) calc(100% - 16px),
+    rgba(0, 0, 0, 0) 100%
+  );
 }
 
 .instanceIcon {
@@ -1850,15 +1850,13 @@ function handlePickerReaction(reaction: string) {
 }
 
 .instanceName {
-  color: #fff;
+  margin-left: 4px;
   font-weight: var(--nd-weight-bold);
-  text-overflow: ellipsis;
-  overflow: hidden;
   white-space: nowrap;
-  max-width: 200px;
-  text-shadow:
-    0 0 2px rgba(0, 0, 0, 0.8),
-    0 0 4px rgba(0, 0, 0, 0.5);
+  /* 本家と同じく、字は fg のまま panel 色で縁取る */
+  color: var(--nd-fg);
+  -webkit-text-stroke: var(--nd-panel) 0.225em;
+  paint-order: stroke fill;
 }
 
 .info {
@@ -1890,23 +1888,23 @@ function handlePickerReaction(reaction: string) {
 }
 
 .cwText {
-  font-weight: var(--nd-weight-bold);
   margin: 0;
 }
 
+/* 本家 MkCwButton (MkButton の rounded full small): 灰色の丸いボタンに
+   太字のラベル、内訳は括弧に入れて通常の太さ (#1045) */
 .cwToggle {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
   width: 100%;
-  margin-top: 4px;
-  padding: 4px 12px;
-  min-height: 36px;
+  margin: 4px 0;
+  padding: 6px 12px;
   border: none;
   border-radius: var(--nd-radius-full);
-  background: var(--nd-accentedBg);
-  color: var(--nd-accentText);
+  background: var(--nd-buttonBg);
+  color: var(--nd-fg);
   font-size: var(--nd-font-sm);
   font-weight: var(--nd-weight-regular);
   cursor: pointer;
@@ -1918,8 +1916,13 @@ function handlePickerReaction(reaction: string) {
 }
 
 .cwChars {
-  opacity: 0.7;
-  font-weight: var(--nd-weight-regular);
+  &::before {
+    content: '(';
+  }
+
+  &::after {
+    content: ')';
+  }
 }
 
 /* Body */
@@ -1929,10 +1932,10 @@ function handlePickerReaction(reaction: string) {
 
 /* CW 開封時のみ付与。閉じる方向は隠す操作なので即時のまま */
 .translation {
-  margin-top: 6px;
-  padding: 8px 12px;
-  border: solid 1px var(--nd-divider);
-  border-radius: var(--nd-radius-md);
+  margin-top: 8px;
+  padding: 12px;
+  border: solid 0.5px var(--nd-divider);
+  border-radius: var(--nd-radius);
 }
 
 .translationLabel {
@@ -2106,8 +2109,10 @@ function handlePickerReaction(reaction: string) {
   &.notJoinable {
     cursor: default;
 
+    /* 本家と同じく、押せないものには面を敷かない (#1045) */
+    &,
     &:hover {
-      background: var(--nd-buttonBg);
+      background: none;
     }
 
     &:active {
@@ -2207,9 +2212,9 @@ function handlePickerReaction(reaction: string) {
     transition: transform 0.06s ease-out;
   }
 
+  /* hover は本家と同じく字の色だけ (#1045) */
   &:hover {
     color: var(--nd-fgHighlighted);
-    background: color-mix(in srgb, var(--nd-fg) 5%, transparent);
   }
 }
 
@@ -2218,11 +2223,6 @@ function handlePickerReaction(reaction: string) {
   pointer-events: none;
 }
 
-.replyButton:hover {
-  color: var(--nd-replyHover);
-}
-
-.renoteButton:hover,
 .renoteButton.renoted {
   color: var(--nd-renote);
 }
@@ -2230,10 +2230,6 @@ function handlePickerReaction(reaction: string) {
 /* リアクション済み (#1076): hover 側が後勝ちになるよう先に置く */
 .reactionButton.reacted {
   color: var(--nd-accentText);
-}
-
-.reactionButton:hover {
-  color: var(--nd-reactionHover);
 }
 
 .reactionButton:active {
