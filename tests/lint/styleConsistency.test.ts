@@ -79,7 +79,7 @@ const CORNER =
 const OWN_AFTER = '::after を見た目に使っている (mixin と両立しない)'
 const ALLOWED_TOUCH: Record<string, string> = {
   'src/components/common/form/FormSwitch.vue: track':
-    'スイッチ (40x22)。行ごと押せる使い方 (FormSwitchRow) が主で、上下に並ぶ行の間隔を使う側が決める',
+    'スイッチ (33.6x23、本家 MkSwitch と同じ)。行ごと押せる使い方 (FormSwitchRow) が主で、上下に並ぶ行の間隔を使う側が決める',
   'src/components/deck/DeckNavbar.vue: subButtonClickable':
     '幅だけ細い帯 (24x42)。高さは足りていて、横は隣のナビ項目に重なる',
   'src/components/dev/DevDashboard.vue: subButtonClickable':
@@ -246,7 +246,7 @@ function findFixedSizeButtons(): { small: Set<string>; opacity: Set<string> } {
   const found = new Set<string>()
   const opacity = new Set<string>()
   const px = (d?: Decl) =>
-    d && /^\d+px$/.test(d.value) ? Number.parseInt(d.value, 10) : null
+    d && /^\d+(\.\d+)?px$/.test(d.value) ? Number.parseFloat(d.value) : null
   for (const file of styleFiles(SRC)) {
     if (!file.endsWith('.vue')) continue
     const src = readFileSync(file, 'utf-8')
