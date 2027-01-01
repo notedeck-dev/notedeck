@@ -32,12 +32,13 @@
   animation: popupOut var(--nd-duration-base) var(--nd-ease-decel) forwards;
 }
 
+// 形は本家 MkModal と同じ: 0.9 倍から広がり、0.9 倍へ縮む (#1045)
 @keyframes popupIn {
-  from { opacity: 0; transform: scale(0.85) translateY(8px); }
+  from { opacity: 0; transform: scale(0.9); }
 }
 
 @keyframes popupOut {
-  to { opacity: 0; transform: scale(0.92) translateY(4px); }
+  to { opacity: 0; transform: scale(0.9); }
 }
 
 // ホバーで出るプレビュー (ユーザー / リアクションしたユーザー / 補完候補)。
@@ -56,12 +57,13 @@
   }
 }
 
+// 本家 MkUserPopup と同じ
 @keyframes hoverIn {
-  from { opacity: 0; transform: scale(0.97) translateY(4px); }
+  from { opacity: 0; transform: scale(0.9); }
 }
 
 @keyframes hoverOut {
-  to { opacity: 0; transform: scale(0.97) translateY(4px); }
+  to { opacity: 0; transform: scale(0.9); }
 }
 
 // 入力欄やフォームに付いて開くピッカー (絵文字 / ドライブ / 下書き 等)。

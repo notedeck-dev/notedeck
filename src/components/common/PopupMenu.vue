@@ -180,7 +180,7 @@ defineExpose({ open, close, activateKeyboard })
 .popupMenu {
   position: fixed;
   min-width: 200px;
-  max-width: 300px;
+  max-width: 400px;
   padding: 8px 0;
   // ボタン直下に中央揃えで出るので上辺中央から開く (本家 MkModal と同じ)
   transform-origin: center top;
@@ -193,11 +193,11 @@ defineExpose({ open, close, activateKeyboard })
 
 .sheet {
   width: 100%;
-  max-height: 70vh;
-  max-height: 70dvh;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: var(--nd-radius-sheet) var(--nd-radius-sheet) 0 0;
+  border-radius: var(--nd-radius-menu-sheet) var(--nd-radius-menu-sheet) 0 0;
   padding: 12px 0 calc(12px + var(--nd-safe-area-bottom, env(safe-area-inset-bottom)));
 }
 
