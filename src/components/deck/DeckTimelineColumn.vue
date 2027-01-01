@@ -220,7 +220,7 @@ const TL_TYPES: { value: TimelineType; label: string }[] = [
 const TL_ICONS: Record<TimelineType, string> = {
   home: 'home',
   local: 'planet',
-  social: 'rocket',
+  social: 'universe',
   global: 'whirl',
 }
 

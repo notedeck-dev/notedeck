@@ -381,6 +381,16 @@ defineExpose({
   overscroll-behavior: contain;
   min-width: 0;
   min-height: 0;
+
+  /* カラムが画面より少ないときは中央に寄せる (本家の deck.columnAlign の既定)。
+     あふれているときは auto の余白が 0 になり、左端から並ぶ (#1045) */
+  > :first-child {
+    margin-left: auto;
+  }
+
+  > :last-child {
+    margin-right: auto;
+  }
 }
 
 .columnSection {
