@@ -144,11 +144,12 @@ async function onClick() {
       >{{ l }}</span>
       <i v-if="loading" class="ti ti-loader-2 nd-spin" :class="$style.stackItem" />
     </span>
+    <!-- 処理中も場所は残す (消すとボタンの幅が変わる) -->
     <i
-      v-if="!loading"
       class="ti"
       :class="[
         $style.icon,
+        loading && $style.stackHidden,
         hasPendingRequest ? 'ti-hourglass-empty' : isFollowing ? 'ti-minus' : 'ti-plus',
       ]"
     />

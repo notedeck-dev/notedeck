@@ -598,10 +598,10 @@ onBeforeUnmount(() => {
 .windowHeader {
   display: flex;
   align-items: center;
-  /* 寸法は本家 MkWindow の .header: 高さ 39px、下線なし、ボタンは高さと同じ正方形で
-     右端に詰める (#1045) */
+  /* 寸法は本家 MkWindow の .header: 高さ 39px、下線なし、ボタンは高さと同じ正方形
+     (#1045)。右の 8px は角のリサイズハンドルにボタンを重ねないための余白 */
   height: 39px;
-  padding: 0 0 0 16px;
+  padding: 0 8px 0 16px;
   background: var(--nd-windowHeader);
   backdrop-filter: var(--nd-vibrancy);
   -webkit-backdrop-filter: var(--nd-vibrancy);
@@ -680,14 +680,16 @@ onBeforeUnmount(() => {
   touch-action: none;
 }
 
-.handleN { top: -3px; left: 14px; right: 14px; height: 6px; cursor: ns-resize; }
-.handleS { bottom: -3px; left: 14px; right: 14px; height: 6px; cursor: ns-resize; }
-.handleE { right: -3px; top: 14px; bottom: 14px; width: 6px; cursor: ew-resize; }
-.handleW { left: -3px; top: 14px; bottom: 14px; width: 6px; cursor: ew-resize; }
-.handleNE { top: -3px; right: -3px; width: 14px; height: 14px; cursor: nesw-resize; }
-.handleNW { top: -3px; left: -3px; width: 14px; height: 14px; cursor: nwse-resize; }
-.handleSE { bottom: -3px; right: -3px; width: 14px; height: 14px; cursor: nwse-resize; }
-.handleSW { bottom: -3px; left: -3px; width: 14px; height: 14px; cursor: nesw-resize; }
+/* 辺のハンドルは窓の外側に置く (本家 MkWindow と同じ)。内側に掛けると、ヘッダーの
+   高さいっぱいのボタンの上端と重なる。角は内側へ 8px 掛かる */
+.handleN { top: -6px; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
+.handleS { bottom: -6px; left: 8px; right: 8px; height: 6px; cursor: ns-resize; }
+.handleE { right: -6px; top: 8px; bottom: 8px; width: 6px; cursor: ew-resize; }
+.handleW { left: -6px; top: 8px; bottom: 8px; width: 6px; cursor: ew-resize; }
+.handleNE { top: -6px; right: -6px; width: 14px; height: 14px; cursor: nesw-resize; }
+.handleNW { top: -6px; left: -6px; width: 14px; height: 14px; cursor: nwse-resize; }
+.handleSE { bottom: -6px; right: -6px; width: 14px; height: 14px; cursor: nwse-resize; }
+.handleSW { bottom: -6px; left: -6px; width: 14px; height: 14px; cursor: nesw-resize; }
 
 .mobile {
   left: 0 !important;
