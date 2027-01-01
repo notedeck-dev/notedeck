@@ -201,6 +201,9 @@
   --nd-shadow-l:
     0 4px 8px var(--nd-shadow-contact),
     0 12px 28px color-mix(in srgb, var(--nd-shadow-ambient) 120%, transparent);
+  /* ポップアップ / メニューの影。本家 Misskey の ._shadow と同じ形で、
+     濃さはテーマの shadow に従う (#1045) */
+  --nd-shadow-popup: 0 4px 32px var(--nd-shadow);
   /* 画面下から出るボトムシートの上向きの影 */
   --nd-shadow-sheet: 0 -4px 24px rgba(0, 0, 0, 0.3);
   /* 等幅フォント (#872) — コード/JSON/エディタ系はすべてこの 1 変数を参照する。
@@ -284,10 +287,6 @@
   --nd-vibrancy: blur(var(--nd-blur));
   --nd-vibrancy-panel: blur(var(--nd-blur-panel));
   --nd-vibrancy-content: blur(var(--nd-blur-content));
-  /* Glass surface — popup / menu / drop-down 共通の半透明背景。
-     --nd-vibrancy と組み合わせて使う。パフォーマンスモードで
-     --nd-vibrancy: none に落ちても 80% 不透明 navBg が残る */
-  --nd-glassBg: color-mix(in srgb, var(--nd-navBg) 80%, transparent);
   /* App chrome offsets (overridden per platform) */
   --nd-app-inset-top: 0px;
   /* Z-index layers */
@@ -456,24 +455,22 @@ summary,
   left: auto;
 }
 
-/* ---- Popup (shared panel — no backdrop-filter to save GPU memory) ---- */
+/* ---- Popup (shared panel) ----
+   面は本家 Misskey の ._popup と同じ: テーマの popup 色の不透明な面で、
+   ぼかさない (#1045) */
 
 ._popup {
-  background: var(--nd-glassBg);
-  backdrop-filter: var(--nd-vibrancy);
-  -webkit-backdrop-filter: var(--nd-vibrancy);
+  background: var(--nd-popup);
   border-radius: var(--nd-radius);
-  box-shadow: var(--nd-shadow-m);
+  box-shadow: var(--nd-shadow-popup);
   contain: paint;
 }
 
 ._popupMenu {
   position: absolute;
-  background: var(--nd-glassBg);
-  backdrop-filter: var(--nd-vibrancy);
-  -webkit-backdrop-filter: var(--nd-vibrancy);
+  background: var(--nd-popup);
   border-radius: var(--nd-radius);
-  box-shadow: var(--nd-shadow-m);
+  box-shadow: var(--nd-shadow-popup);
   padding: 8px 0;
   z-index: var(--nd-z-menu);
   contain: paint;
