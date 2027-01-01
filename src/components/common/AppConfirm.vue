@@ -72,8 +72,12 @@ function resolveAction(value: string) {
 }
 
 useNativeDialog(dialogRef, visible, {
+  // 既定のボタンは OK が先頭、キャンセルが末尾: 危険な操作はキャンセルに、
+  // それ以外は OK に当てる。actions を渡す呼び出しの当て先はこれまでどおり
+  // (危険な操作は先頭、それ以外は末尾)
   get initialFocus() {
-    return options.value.type === 'danger'
+    const danger = options.value.type === 'danger'
+    return danger === !!options.value.actions
       ? '._button:first-child'
       : '._button:last-child'
   },
@@ -195,16 +199,17 @@ useNativeDialog(dialogRef, visible, {
               </button>
             </template>
           </template>
+          <!-- 並びは本家 MkDialog と同じ: OK が先、キャンセルが後 (#1045) -->
           <template v-else>
-            <button v-if="!options.hideCancel" class="_button" :class="$style.btnCancel" @click="cancel">
-              {{ options.cancelLabel || i18n.ts._common.cancel }}
-            </button>
             <button
               class="_button"
               :class="options.type === 'danger' ? $style.btnDanger : $style.btnOk"
               @click="accept"
             >
               {{ options.okLabel || i18n.ts._common.ok }}
+            </button>
+            <button v-if="!options.hideCancel" class="_button" :class="$style.btnCancel" @click="cancel">
+              {{ options.cancelLabel || i18n.ts._common.cancel }}
             </button>
           </template>
         </div>
