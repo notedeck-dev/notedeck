@@ -20,7 +20,7 @@ function toggle() {
     <button :class="$style.sectionHeader" :aria-expanded="isOpen" @click="toggle">
       <i class="ti ti-chevron-down nd-chevron" :class="[$style.sectionArrow, { 'nd-chevron-closed': !isOpen }]" />
       <span :class="$style.sectionLabel">{{ label }}</span>
-      <span v-if="count != null" :class="$style.sectionCount">({{ count }})</span>
+      <span v-if="count != null">(<i class="ti ti-icons" />:{{ count }})</span>
     </button>
     <CollapseBox :open="isOpen">
       <div :class="$style.sectionContent">
@@ -31,8 +31,12 @@ function toggle() {
 </template>
 
 <style lang="scss" module>
+/* 面と見出しは本家 MkEmojiPicker.section と同じ (#1045): panel 色の面に角丸 6px、
+   見出しは通常の太さで hover するとアクセント色 */
 .pickerSection {
-  margin-bottom: 2px;
+  border-radius: var(--nd-radius-sm);
+  border-bottom: 0.5px solid var(--nd-divider);
+  background: var(--nd-panel);
 }
 
 .sectionHeader {
@@ -40,23 +44,23 @@ function toggle() {
   align-items: center;
   gap: 4px;
   width: 100%;
-  padding: 6px 8px;
+  padding: 0 8px;
   border: none;
   border-radius: var(--nd-radius-sm);
-  background: none;
   color: var(--nd-fg);
   font-size: var(--nd-font-xs);
-  font-weight: var(--nd-weight-bold);
+  font-weight: var(--nd-weight-regular);
+  line-height: 28px;
   cursor: pointer;
-  opacity: 0.7;
-  transition: opacity var(--nd-duration-base);
   position: sticky;
   top: 0;
   z-index: 1;
-  background: color-mix(in srgb, var(--nd-popup, var(--nd-panel)) 92%, transparent);
+  background: color(from var(--nd-panel) srgb r g b / 0.5);
+  backdrop-filter: var(--nd-vibrancy);
+  -webkit-backdrop-filter: var(--nd-vibrancy);
 
   &:hover {
-    opacity: 1;
+    color: var(--nd-accentText);
   }
 }
 
@@ -68,11 +72,6 @@ function toggle() {
 
 .sectionLabel {
   text-transform: none;
-}
-
-.sectionCount {
-  opacity: 0.5;
-  font-weight: var(--nd-weight-regular);
 }
 
 .sectionContent {
