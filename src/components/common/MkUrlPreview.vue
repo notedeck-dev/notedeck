@@ -24,6 +24,8 @@ const MkNoteEmbed = defineAsyncComponent(() => import('./MkNoteEmbed.vue'))
 
 const props = defineProps<{
   url: string
+  /** タイムライン用: 説明を 1 行に切る (本家 MkUrlPreview の compact) */
+  compact?: boolean
 }>()
 
 const accountId = useNoteAccountId()
@@ -127,7 +129,7 @@ function hostname(url: string): string {
 <template>
   <MkNoteEmbed v-if="isNoteUrl" :url="url" />
   <!-- 取得できなかった (タイトルが無い) ときは枠ごと出さない (空の枠線だけ残さない) -->
-  <div v-else-if="shouldPreview && (loading || data?.title)" ref="el" role="link" tabindex="0" :class="[$style.urlPreview, !loading && !loadedFromCache && 'nd-content-appear']" @click="handleClick" @keydown.enter.self="handleClick">
+  <div v-else-if="shouldPreview && (loading || data?.title)" ref="el" role="link" tabindex="0" :class="[$style.urlPreview, compact && $style.compact, !loading && !loadedFromCache && 'nd-content-appear']" @click="handleClick" @keydown.enter.self="handleClick">
     <!-- 実カード (サムネイル 100px + body のタイトル/説明/ホスト行) と同じ
          構造・寸法にして、差し替え時の高さジャンプを防ぐ -->
     <div v-if="loading" :class="$style.urlPreviewSkeleton">
@@ -269,7 +271,6 @@ function hostname(url: string): string {
   border-radius: var(--nd-radius-md);
   overflow: clip;
   cursor: pointer;
-  background: var(--nd-panelHighlight);
   max-width: 100%;
 
   &:has(.urlPreviewPlayer),
@@ -277,8 +278,15 @@ function hostname(url: string): string {
     flex-direction: column;
   }
 
-  &:hover {
-    background: var(--nd-buttonHoverBg);
+  /* 本家と同じく面は敷かず、hover はタイトルに下線 (#1045) */
+  &:hover .urlPreviewTitle {
+    text-decoration: underline;
+  }
+
+  &.compact .urlPreviewDescription {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }
 

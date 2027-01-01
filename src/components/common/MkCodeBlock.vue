@@ -46,14 +46,9 @@ const { copied, copyToClipboard } = useClipboardFeedback()
 @use '@/styles/buttons' as *;
 .root {
   position: relative;
-  margin: 8px 0;
+  margin: 0.5em 0;
   max-width: 100%;
   overflow: hidden;
-
-  &:hover .actions,
-  &:focus-within .actions {
-    opacity: 1;
-  }
 }
 
 .body {
@@ -61,7 +56,9 @@ const { copied, copyToClipboard } = useClipboardFeedback()
   :global(pre) {
     font-family: var(--nd-font-mono);
     font-size: var(--nd-font-md);
-    padding: 12px 16px;
+    /* 枠と余白は本家 MkCode の outerStyle と同じ (#1045) */
+    padding: 1em;
+    border: 1px solid var(--nd-divider);
     background: var(--nd-codeEditorBg);
     color: var(--nd-codeEditorFg);
     border-radius: var(--nd-radius-md);
@@ -87,13 +84,13 @@ const { copied, copyToClipboard } = useClipboardFeedback()
   right: 6px;
   display: flex;
   gap: 2px;
-  opacity: 0;
-  // 行の hover で出る子要素も nd-interactive と同じ時間で
+  // 本家のコピーボタンと同じく常に薄く出し、触れると濃くする
+  opacity: 0.5;
   transition: opacity var(--nd-duration-base);
 
-  // ホバーの無い端末では常に出す
-  @media (hover: none) {
-    opacity: 1;
+  &:hover,
+  &:focus-within {
+    opacity: 0.8;
   }
 }
 

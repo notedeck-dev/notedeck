@@ -1248,7 +1248,7 @@ function handlePickerReaction(reaction: string) {
 
           <!-- OGP URL previews aggregated at note bottom (Misskey parity) -->
           <div v-if="extractedUrls.length > 0" :class="$style.urlPreviewsContainer">
-            <MkUrlPreview v-for="url in extractedUrls" :key="url" :url="url" />
+            <MkUrlPreview v-for="url in extractedUrls" :key="url" :url="url" compact />
           </div>
 
           <!-- Quote renote (when note has text + renote) -->
