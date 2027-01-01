@@ -25,6 +25,10 @@ on:
         description: '確かめた後に Microsoft Store へ提出する (公開済みの版だけ)'
         type: boolean
         default: false
+      check_access:
+        description: '提出せずに、Microsoft Store の製品に届くかだけ確かめる (提出が落ちたときの切り分け用)'
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       tag:
@@ -42,6 +46,10 @@ on:
         required: false
       MSSTORE_CLIENT_SECRET:
         required: false
+
+env:
+  # Partner Center の製品 ID (ストアの URL に出る公開値)
+  MSSTORE_PRODUCT_ID: 9NMFMMFNF7RT
 
 jobs:
   msix:
@@ -135,17 +143,16 @@ jobs:
 
       # ---- 提出する。ソースから包んだものは出さない (公開済みの版と同じ exe だけ)
       - name: Setup Microsoft Store Developer CLI
-        if: ${{ inputs.submit && !inputs.from_source }}
+        if: ${{ (inputs.submit && !inputs.from_source) || inputs.check_access }}
         uses: microsoft/microsoft-store-apppublisher@v1.4
 
-      # 既に下書きの提出があれば、CLI が捨てて公開中の内容から作り直す (掲載文は前回のまま)。
-      # 前の版がまだ審査中だと失敗する。そのときは審査が終わってから手動実行で出し直す
-      - name: Submit to Microsoft Store
-        if: ${{ inputs.submit && !inputs.from_source }}
+      # 資格情報を入れ、製品を読めるかを先に確かめる。publish は取得の失敗をどれも
+      # 「AppId を確かめろ」としか言わないので、理由 (権限 / ID 違い) はここで出す
+      - name: Check access to the Store product
+        if: ${{ (inputs.submit && !inputs.from_source) || inputs.check_access }}
         shell: pwsh
         env:
-          # Partner Center の製品 ID (ストアの URL に出る公開値)
-          PRODUCT_ID: 9NMFMMFNF7RT
+          PRODUCT_ID: ${{ env.MSSTORE_PRODUCT_ID }}
           TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
           SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
           CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
@@ -156,5 +163,17 @@ jobs:
           }
           msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
           if ($LASTEXITCODE) { throw 'msstore reconfigure failed' }
+          msstore apps list --verbose
+          msstore apps get $env:PRODUCT_ID --verbose
+          if ($LASTEXITCODE) { throw "the Store product $env:PRODUCT_ID is not reachable with these credentials (see the output above). 'A valid account could not be found' means the Entra app is not added to Partner Center (Account settings > User management > Microsoft Entra applications, role Manager), or MSSTORE_TENANT_ID / MSSTORE_CLIENT_ID point at another tenant or app" }
+
+      # 既に下書きの提出があれば、CLI が捨てて公開中の内容から作り直す (掲載文は前回のまま)。
+      # 前の版がまだ審査中だと失敗する。そのときは審査が終わってから手動実行で出し直す
+      - name: Submit to Microsoft Store
+        if: ${{ inputs.submit && !inputs.from_source }}
+        shell: pwsh
+        env:
+          PRODUCT_ID: ${{ env.MSSTORE_PRODUCT_ID }}
+        run: |
           msstore publish (Resolve-Path "NoteDeck-$env:VERSION-msstore.msix").Path -id $env:PRODUCT_ID
           if ($LASTEXITCODE) { throw 'msstore publish failed' }
