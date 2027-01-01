@@ -156,5 +156,16 @@ jobs:
           }
           msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
           if ($LASTEXITCODE) { throw 'msstore reconfigure failed' }
+          # reconfigure が確かめるのはトークンの取得だけで、CLI は製品を引けなかった理由を
+          # 出さない。同じ API を先に直接叩いて、失敗したら応答をそのまま出す
+          $token = (Invoke-RestMethod -Method Post -Uri "https://login.microsoftonline.com/$env:TENANT_ID/oauth2/token" -Body @{
+            grant_type = 'client_credentials'; client_id = $env:CLIENT_ID; client_secret = $env:CLIENT_SECRET
+            resource = 'https://manage.devcenter.microsoft.com'
+          }).access_token
+          $app = Invoke-WebRequest -Uri "https://manage.devcenter.microsoft.com/v1.0/my/applications/$env:PRODUCT_ID" -Headers @{ Authorization = "Bearer $token" } -SkipHttpErrorCheck
+          if ($app.StatusCode -ne 200) {
+            Write-Host $app.Content
+            throw "Partner Center did not return the product $env:PRODUCT_ID (HTTP $($app.StatusCode))"
+          }
           msstore publish (Resolve-Path "NoteDeck-$env:VERSION-msstore.msix").Path -id $env:PRODUCT_ID
           if ($LASTEXITCODE) { throw 'msstore publish failed' }
