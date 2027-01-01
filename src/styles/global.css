@@ -120,9 +120,6 @@
      2 色のデュオトーングラデにして単色べた塗りに見えないようにする。 */
   --nd-spotlight: var(--nd-warn);
   --nd-spotlightAlt: color-mix(in srgb, var(--nd-warn) 58%, #fff);
-  /* Footer action hover */
-  --nd-replyHover: #3b97c4;
-  --nd-reactionHover: #e5a400;
   /* Color utilities */
   --nd-accent-hover: color-mix(in srgb, var(--nd-accent) 15%, transparent);
   --nd-accent-subtle: color-mix(in srgb, var(--nd-accent) 10%, transparent);
