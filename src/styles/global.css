@@ -529,14 +529,6 @@ summary,
     border-radius: calc(var(--nd-radius) + 12px);
     font-size: 1em;
   }
-
-  ._popupItem .ti {
-    width: 24px;
-  }
-
-  ._popupDivider {
-    margin: 12px 0;
-  }
 }
 
 /* 押している間は本家 MkMenu と同じくアクセント色で塗る (縮めない) */
@@ -584,6 +576,17 @@ summary,
 ._popupDivider {
   margin: 8px 0;
   border-top: solid 0.5px var(--nd-divider);
+}
+
+/* ボトムシートの幅での上書き。元の規則より後ろに置く (同じ詳細度なので後勝ち) */
+@media (max-width: 420px) {
+  ._popupItem .ti {
+    width: 24px;
+  }
+
+  ._popupDivider {
+    margin: 12px 0;
+  }
 }
 
 /* ミュート絵文字プレースホルダー (#612)。SVG を mask にして currentColor で
