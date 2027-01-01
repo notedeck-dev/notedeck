@@ -3,7 +3,7 @@ import type { MfmFn, MfmPlain } from 'mfm-js'
 import { computed, shallowRef, useCssModule } from 'vue'
 import { useEmojiMute } from '@/composables/useEmojiMute'
 import { useEmojiResolver } from '@/composables/useEmojiResolver'
-import { useMinuteClock } from '@/composables/useMinuteClock'
+import { useLowresClock } from '@/composables/useLowresClock'
 import { useNavigation } from '@/composables/useNavigation'
 import { i18n } from '@/i18n'
 import { nyaizeTokens } from '@/services/nyaize'
@@ -68,7 +68,7 @@ const { isEmojiMuted } = useEmojiMute()
 const { navigateToHashtag } = useNavigation()
 const style = useCssModule()
 const settingsStore = useSettingsStore()
-const clock = useMinuteClock()
+const clock = useLowresClock()
 
 // 本家の advancedMfm / animatedMfm。アニメーションは高度な MFM の中にある
 const advancedMfm = computed(() => settingsStore.get('mfm.advanced') !== false)
