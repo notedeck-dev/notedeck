@@ -485,14 +485,14 @@ function openAsPip() {
   height: 38px;
   line-height: 38px;
   padding: 0 8px 0 30px;
-  background: color(from var(--nd-panelHeaderBg) srgb r g b / var(--nd-header-opacity));
-  backdrop-filter: var(--nd-vibrancy);
-  -webkit-backdrop-filter: var(--nd-vibrancy);
+  /* 面と太さは本家のデッキのカラムヘッダーと同じ: 不透明な panelHeaderBg、
+     通常の太さ、押せば先頭へ戻るので pointer (#1045) */
+  background: var(--nd-panelHeaderBg);
   color: var(--nd-panelHeaderFg);
   font-size: var(--nd-font-body);
-  font-weight: var(--nd-weight-bold);
+  font-weight: var(--nd-weight-regular);
   flex-shrink: 0;
-  cursor: default;
+  cursor: pointer;
   user-select: none;
   z-index: 2;
   overflow: visible;

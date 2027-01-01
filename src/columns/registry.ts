@@ -235,7 +235,7 @@ const BUILTIN_COLUMN_REGISTRY: Record<BuiltinColumnType, ColumnSpec> = {
     get label() {
       return i18n.ts._columns.antenna
     },
-    icon: 'antenna-bars-5',
+    icon: 'antenna',
     group: 'account',
     // 全アカウント = アカウントごとに選んだ組を束ねる (#1017 案 2、`sources`)
     crossAccount: true,
@@ -535,7 +535,7 @@ const BUILTIN_COLUMN_REGISTRY: Record<BuiltinColumnType, ColumnSpec> = {
     get label() {
       return i18n.ts._columns.widget
     },
-    icon: 'layout-dashboard',
+    icon: 'apps',
     group: 'tool',
     guestAllowed: true,
     // accountId == null は「全アカウント」widget カラムとして機能する

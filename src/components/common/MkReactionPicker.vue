@@ -661,12 +661,15 @@ onMounted(() => {
   flex-direction: column;
   width: 320px;
   max-width: calc(100vw - 32px);
-  max-height: 360px;
+  /* 本家 MkEmojiPicker の既定と同じ高さで固定する (中身が少なくても縮まない、#1045) */
+  height: 376px;
+  max-height: calc(100vh - 32px);
   overflow: hidden;
 
   &.fullWidth {
     width: 100%;
     max-width: 100%;
+    height: auto;
     max-height: 100%;
     flex: 1;
     min-height: 0;
@@ -674,7 +677,6 @@ onMounted(() => {
 }
 
 .pickerSearch {
-  padding: 8px;
   flex-shrink: 0;
   order: 1;
   border-top: 1px solid var(--nd-divider);
@@ -686,19 +688,20 @@ onMounted(() => {
   }
 }
 
+/* 本家と同じく枠も面も無い入力欄 (#1045)。フォーカスは下線で示す
+   (本家は何も出さないが、フォーカスの表示は合わせないと決めている) */
 .pickerSearchInput {
   width: 100%;
-  padding: 6px 10px;
-  border: 1px solid var(--nd-divider);
-  border-radius: var(--nd-radius-sm);
-  background: var(--nd-panel);
+  padding: 12px;
+  border: none;
+  background: transparent;
   color: var(--nd-fg);
   font-size: var(--nd-font-md);
   outline: none;
   box-sizing: border-box;
 
   &:focus {
-    border-color: var(--nd-accent);
+    box-shadow: inset 0 -1px 0 var(--nd-accent);
   }
 }
 
@@ -760,6 +763,7 @@ onMounted(() => {
   /* flex 子の min-height:auto がコンテンツ高で膨らみスクロール不能になるのを防ぐ (#715) */
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: none;
   padding: 8px;
   contain: paint;
 }
@@ -772,28 +776,29 @@ onMounted(() => {
 
 .pickerGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 44px);
-  gap: 2px;
+  grid-template-columns: repeat(auto-fill, 45px);
 }
 
 .pickerEmojiBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  /* マスは本家の既定 (45px、隙間なし) */
+  width: 45px;
+  height: 45px;
+  padding: 0;
   border: none;
-  border-radius: var(--nd-radius-sm);
+  border-radius: var(--nd-radius-xs);
   background: none;
   cursor: pointer;
-  transition: background var(--nd-duration-base);
 
   &:hover {
-    background: var(--nd-buttonHoverBg);
+    background: rgba(0, 0, 0, 0.05);
   }
 
   &:active {
     background: var(--nd-accent);
+    box-shadow: inset 0 0.15em 0.3em rgba(27, 31, 35, 0.15);
   }
 }
 
@@ -803,8 +808,9 @@ onMounted(() => {
   object-fit: contain;
 }
 
+/* 横長の絵文字はマスの左右 3px を残した幅まで使う (本家と同じ)。高さは今のまま */
 .pickerCustomImg {
-  width: 32px;
+  width: 39px;
   height: 32px;
   object-fit: contain;
 }
@@ -820,10 +826,10 @@ onMounted(() => {
 .mobile {
   width: 100%;
   max-width: 100%;
+  height: auto;
   max-height: 50vh;
 
   .pickerSearchInput {
-    padding: 10px 12px;
     font-size: 1em;
   }
 }

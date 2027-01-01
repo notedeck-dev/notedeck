@@ -269,14 +269,14 @@ async function onDelete() {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 8px 24px;
+  padding: 8px 16px;
 }
 
 .filePreview {
   position: relative;
   width: 64px;
   height: 64px;
-  border-radius: var(--nd-radius-md);
+  border-radius: var(--nd-radius-xs);
   overflow: hidden;
   background: var(--nd-buttonBg);
   cursor: pointer;

@@ -137,7 +137,7 @@ onMounted(() => {
         :class="$style.banner"
         :style="{ backgroundImage: safeCssUrl(proxyUrl(user.bannerUrl)) }"
       />
-      <div v-else :class="[$style.banner, $style.bannerEmpty]" />
+      <div v-else :class="$style.banner" />
 
       <!-- Gradient fade -->
       <div :class="$style.bannerFade" />
@@ -329,10 +329,6 @@ onMounted(() => {
   background-position: center 50%;
 }
 
-.bannerEmpty {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--nd-accent) 40%, var(--nd-panel)), color-mix(in srgb, var(--nd-accent) 20%, var(--nd-panel)));
-}
-
 .bannerFade {
   position: absolute;
   bottom: 0;
@@ -347,12 +343,12 @@ onMounted(() => {
   position: absolute;
   top: 12px;
   left: 12px;
-  padding: 4px 12px;
-  border-radius: var(--nd-radius-full);
+  /* 本家の .followed と同じ札 (#1045) */
+  padding: 4px 8px;
+  border-radius: var(--nd-radius-sm);
   font-size: var(--nd-font-xs);
-  font-weight: var(--nd-weight-bold);
   color: #fff;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.7);
 }
 
 .bannerTitle {
@@ -402,7 +398,10 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(0, 0, 0, 0.45);
+  /* 本家と同じ: 黒 20% をぼかして敷く (#1045) */
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   padding: 8px;
   border-radius: 24px;
   z-index: 3;
@@ -586,7 +585,6 @@ onMounted(() => {
 
   > span {
     font-size: 70%;
-    opacity: 0.6;
   }
 }
 

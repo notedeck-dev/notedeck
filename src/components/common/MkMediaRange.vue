@@ -63,8 +63,8 @@ function onInput(e: Event) {
   left: 0;
   right: 0;
   top: 50%;
-  height: 4px;
-  margin-top: -2px;
+  height: 5px;
+  translate: 0 -50%;
   border-radius: var(--nd-radius-full);
   background: linear-gradient(to right, var(--nd-range-track) var(--nd-range-buffer), transparent var(--nd-range-buffer));
   pointer-events: none;
@@ -74,6 +74,7 @@ function onInput(e: Event) {
   position: relative;
   appearance: none;
   width: 100%;
+  /* トラック 5px / つまみ 17px は本家 MkMediaRange と同じ (#1045) */
   height: 20px;
   margin: 0;
   padding: 0;
@@ -83,7 +84,7 @@ function onInput(e: Event) {
   color: var(--nd-accentText);
 
   &::-webkit-slider-runnable-track {
-    height: 4px;
+    height: 5px;
     border-radius: var(--nd-radius-full);
     background:
       linear-gradient(to right, currentcolor var(--nd-range-value), transparent var(--nd-range-value)),
@@ -91,47 +92,44 @@ function onInput(e: Event) {
   }
 
   &::-moz-range-track {
-    height: 4px;
+    height: 5px;
     border-radius: var(--nd-radius-full);
     background: var(--nd-range-track);
   }
 
   &::-moz-range-progress {
-    height: 4px;
+    height: 5px;
     border-radius: var(--nd-radius-full);
     background: currentcolor;
   }
 
   &::-webkit-slider-thumb {
     appearance: none;
-    width: 12px;
-    height: 12px;
-    margin-top: -4px;
+    width: 17px;
+    height: 17px;
+    margin-top: -6px;
     border: 0;
     border-radius: 50%;
     background: #fff;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
-    transition: transform var(--nd-duration-base);
+    box-shadow: 0 1px 1px rgba(35, 40, 47, 0.15), 0 0 0 1px rgba(35, 40, 47, 0.2);
   }
 
   &::-moz-range-thumb {
-    width: 12px;
-    height: 12px;
+    width: 17px;
+    height: 17px;
     border: 0;
     border-radius: 50%;
     background: #fff;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
-    transition: transform var(--nd-duration-base);
+    box-shadow: 0 1px 1px rgba(35, 40, 47, 0.15), 0 0 0 1px rgba(35, 40, 47, 0.2);
   }
 
-  &:hover::-webkit-slider-thumb,
+  // つまんでいる間は本家と同じく白い輪を足す
   &:active::-webkit-slider-thumb {
-    transform: scale(1.25);
+    box-shadow: 0 1px 1px rgba(35, 40, 47, 0.15), 0 0 0 1px rgba(35, 40, 47, 0.15), 0 0 0 3px rgba(255, 255, 255, 0.5);
   }
 
-  &:hover::-moz-range-thumb,
   &:active::-moz-range-thumb {
-    transform: scale(1.25);
+    box-shadow: 0 1px 1px rgba(35, 40, 47, 0.15), 0 0 0 1px rgba(35, 40, 47, 0.15), 0 0 0 3px rgba(255, 255, 255, 0.5);
   }
 
   &:focus-visible {

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type App, createApp, h, nextTick } from 'vue'
 import AppTooltip from './AppTooltip.vue'
 
-const SHOW_DELAY = 350
+const SHOW_DELAY = 100
 
 let app: App | null = null
 let container: HTMLElement | null = null
@@ -66,7 +66,7 @@ describe('AppTooltip: 対象が消えたら残さない', () => {
     const other = document.createElement('div')
     document.body.appendChild(other)
     other.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))
-    vi.advanceTimersByTime(150)
+    vi.advanceTimersByTime(250)
     await nextTick()
     expect(tooltip()).toBeNull()
     other.remove()

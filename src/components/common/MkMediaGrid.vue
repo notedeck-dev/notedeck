@@ -594,13 +594,4 @@ function closeLightbox() {
   100% { background-position: -200% 0; }
 }
 
-@container (max-width: 500px) {
-  .mediaGrid {
-    gap: 4px;
-  }
-
-  .mediaCell {
-    border-radius: var(--nd-radius-sm);
-  }
-}
 </style>

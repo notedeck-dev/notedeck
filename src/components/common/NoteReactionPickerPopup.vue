@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, defineAsyncComponent, ref, useCssModule } from 'vue'
+import { computed, defineAsyncComponent, ref, useCssModule, watch } from 'vue'
 import AccountAvatar from '@/components/common/AccountAvatar.vue'
 import { useBackButton } from '@/composables/useBackButton'
 import { useNativeDialog } from '@/composables/useNativeDialog'
@@ -14,6 +14,7 @@ import {
 } from '@/stores/accounts'
 import { useUiStore } from '@/stores/ui'
 import { proxyThumbUrl } from '@/utils/mediaProxy'
+import { placeBelowOrAbove } from '@/utils/popupPlacement'
 import { COLUMN_SELECTOR, extractThemeVars } from '@/utils/themeVars'
 
 const MkReactionPicker = defineAsyncComponent(
@@ -123,6 +124,28 @@ function open(anchor: MouseEvent | HTMLElement) {
     show.value = true
   }
 }
+
+// 高さは表示されてから分かる (popover は表示前は 0)。寸法が付いたら、下に
+// 収まらないときに上へ逃がす
+let sizeObserver: ResizeObserver | null = null
+watch(pickerRef, (el) => {
+  sizeObserver?.disconnect()
+  sizeObserver = null
+  if (!el) return
+  sizeObserver = new ResizeObserver(() => {
+    const trigger = triggerRef.value
+    if (!trigger || el.offsetHeight === 0) return
+    pos.value = {
+      ...pos.value,
+      y: placeBelowOrAbove(
+        trigger.getBoundingClientRect(),
+        el.offsetHeight,
+        window.innerHeight,
+      ),
+    }
+  })
+  sizeObserver.observe(el)
+})
 
 function close() {
   show.value = false

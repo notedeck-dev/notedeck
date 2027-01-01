@@ -39,18 +39,23 @@ defineProps<{
 <style lang="scss" module>
 @use '@/styles/buttons' as *;
 
+/* 形と色は本家 MkSwitch.button と同じ (#1045): 高さ 21px + 枠 1px、幅は高さの 1.6 倍、
+   ノブは 15px。色はテーマの switchOn* / switchOff* (dark では on が薄い面 +
+   アクセント色のノブ) */
 .track {
   position: relative;
   display: inline-block;
-  width: 40px;
-  height: 22px;
+  box-sizing: border-box;
+  width: 33.6px;
+  height: 23px;
   padding: 0;
-  border: none;
+  border: solid 1px var(--nd-switchOffBg);
   border-radius: var(--nd-radius-full);
-  background: var(--nd-switchBg, rgba(255, 255, 255, 0.15));
+  background: var(--nd-switchOffBg);
+  background-clip: content-box;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background var(--nd-duration-base);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 
   &:focus-visible {
     @include nd-focus-ring;
@@ -63,22 +68,24 @@ defineProps<{
 }
 
 .on {
-  background: var(--nd-accent, #86b300);
+  border-color: var(--nd-switchOnBg);
+  background-color: var(--nd-switchOnBg);
 }
 
 .knob {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  transition: translate var(--nd-duration-base) var(--nd-ease-spring);
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: var(--nd-radius-full);
+  background: var(--nd-switchOffFg);
+  transition: translate 0.2s ease, background-color 0.2s ease;
 
+  /* 枠の内側の幅 31.6px - ノブ 15px - 左右の 3px */
   .on & {
-    translate: 18px 0;
+    translate: 10.6px 0;
+    background: var(--nd-switchOnFg);
   }
 }
 </style>

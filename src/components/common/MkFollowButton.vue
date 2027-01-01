@@ -144,40 +144,57 @@ async function onClick() {
       >{{ l }}</span>
       <i v-if="loading" class="ti ti-loader-2 nd-spin" :class="$style.stackItem" />
     </span>
+    <!-- 処理中も場所は残す (消すとボタンの幅が変わる) -->
+    <i
+      class="ti"
+      :class="[
+        $style.icon,
+        loading && $style.stackHidden,
+        hasPendingRequest ? 'ti-hourglass-empty' : isFollowing ? 'ti-minus' : 'ti-plus',
+      ]"
+    />
   </button>
 </template>
 
 <style lang="scss" module>
 @use '@/styles/buttons' as *;
+/* 配色は本家 MkFollowButton と同じ (#1045): 未フォローは白地にアクセント色の枠、
+   フォロー済み・許可待ちはアクセント色の塗り。枠は ._button の border: none と
+   ぶつからないよう内側の影で引く */
 .followBtn {
   @include nd-interactive;
+  display: inline-flex;
+  align-items: center;
   border-radius: var(--nd-radius-full);
   font-weight: var(--nd-weight-bold);
-  color: #fff;
-  background: var(--nd-accent);
+  color: var(--nd-fgOnWhite);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--nd-accent);
   white-space: nowrap;
   flex-shrink: 0;
-
-  &:hover {
-    opacity: 0.85;
-  }
 
   &:disabled {
     opacity: var(--nd-disabled-opacity);
   }
 
-  /* フォロー済み・許可待ちは塗りを外して未フォロー (accent 塗り) と区別。
-     hover でラベルが「フォロー解除」に変わるのに合わせ danger 色に寄せる */
   &.following {
-    background: var(--nd-buttonBg);
-    color: var(--nd-fg);
+    background: var(--nd-accent);
+    color: var(--nd-fgOnAccent);
 
-    &:hover {
-      background: color-mix(in srgb, var(--nd-love) 20%, var(--nd-buttonBg));
-      color: var(--nd-love);
-      opacity: 1;
+    &:hover:not(:disabled) {
+      background: hsl(from var(--nd-accent) h s calc(l + 10));
+      box-shadow: inset 0 0 0 1px hsl(from var(--nd-accent) h s calc(l + 10));
+    }
+
+    &:active:not(:disabled) {
+      background: hsl(from var(--nd-accent) h s calc(l - 10));
+      box-shadow: inset 0 0 0 1px hsl(from var(--nd-accent) h s calc(l - 10));
     }
   }
+}
+
+.icon {
+  margin-left: 6px;
 }
 
 .stack {
@@ -195,7 +212,7 @@ async function onClick() {
 
 .md {
   height: 31px;
-  padding: 0 12px;
+  padding: 0 8px 0 12px;
   font-size: 14px;
 }
 

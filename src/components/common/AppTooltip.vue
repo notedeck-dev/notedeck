@@ -16,9 +16,10 @@ const tipRef = ref<HTMLElement | null>(null)
 
 // タッチ環境はホバーが無いので何もしない (native title も出ないため現状維持)
 const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches
-const SHOW_DELAY = 350
-/** 退場アニメ (tooltip-out = --nd-duration-fast) と同じ時間 */
-const LEAVE_DURATION = 100
+// 待ちと動きは本家 (v-tooltip の 100ms / MkTooltip の 200ms) と同じ (#1045)
+const SHOW_DELAY = 100
+/** 退場アニメ (tooltip-out) と同じ時間 */
+const LEAVE_DURATION = 200
 
 let showTimer: ReturnType<typeof setTimeout> | null = null
 let currentEl: HTMLElement | null = null
@@ -242,38 +243,44 @@ onUnmounted(() => {
   /* 窓の右端の近くでも縮めない (left からの残り幅で折り返すと縦 1 列になる) */
   width: max-content;
   max-width: 280px;
-  padding: 4px 8px;
-  border-radius: var(--nd-radius-sm);
-  background: color-mix(in srgb, var(--nd-panel) 96%, #fff);
+  /* 面は本家 MkTooltip (._acrylic + ._shadow) と同じ (#1045) */
+  padding: 8px 12px;
+  border-radius: var(--nd-radius-xs);
+  background: color(from var(--nd-panel) srgb r g b / 0.5);
+  backdrop-filter: var(--nd-vibrancy);
+  -webkit-backdrop-filter: var(--nd-vibrancy);
   color: var(--nd-fg);
-  box-shadow: 0 2px 8px var(--nd-shadow);
-  border: 1px solid var(--nd-divider);
+  box-shadow: var(--nd-shadow-popup);
+  border: solid 0.5px var(--nd-divider);
   font-size: var(--nd-font-xs);
   line-height: 1.4;
+  text-align: center;
   white-space: pre-line;
   overflow-wrap: break-word;
   pointer-events: none;
-  animation: tooltip-in var(--nd-duration-base) var(--nd-ease-slide) both;
+  animation: tooltip-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 .below {
   translate: -50% 0;
 }
 
-/* 次の tooltip が退場中に出るときは reveal() で打ち切るので、短くてよい */
+/* 次の tooltip が退場中に出るときは reveal() で打ち切る */
 .leave {
-  animation: tooltip-out var(--nd-duration-fast) var(--nd-ease-decel) forwards;
+  animation: tooltip-out 200ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 @keyframes tooltip-in {
   from {
     opacity: 0;
+    scale: 0.75;
   }
 }
 
 @keyframes tooltip-out {
   to {
     opacity: 0;
+    scale: 0.75;
   }
 }
 </style>

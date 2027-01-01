@@ -3,7 +3,7 @@ import type { MfmFn, MfmPlain } from 'mfm-js'
 import { computed, shallowRef, useCssModule } from 'vue'
 import { useEmojiMute } from '@/composables/useEmojiMute'
 import { useEmojiResolver } from '@/composables/useEmojiResolver'
-import { useMinuteClock } from '@/composables/useMinuteClock'
+import { useLowresClock } from '@/composables/useLowresClock'
 import { useNavigation } from '@/composables/useNavigation'
 import { i18n } from '@/i18n'
 import { nyaizeTokens } from '@/services/nyaize'
@@ -68,7 +68,7 @@ const { isEmojiMuted } = useEmojiMute()
 const { navigateToHashtag } = useNavigation()
 const style = useCssModule()
 const settingsStore = useSettingsStore()
-const clock = useMinuteClock()
+const clock = useLowresClock()
 
 // 本家の advancedMfm / animatedMfm。アニメーションは高度な MFM の中にある
 const advancedMfm = computed(() => settingsStore.get('mfm.advanced') !== false)
@@ -680,10 +680,12 @@ function unixtimeValue(token: MfmFn): number | null {
 .mfmCode {
   font-family: var(--nd-font-mono);
   font-size: var(--nd-font-body);
-  padding: 2px 6px;
-  border-radius: var(--nd-radius-xs);
-  background: var(--nd-inlineCodeBg, rgba(0, 0, 0, 0.15));
-  color: var(--nd-inlineCodeFg, var(--nd-fg));
+  /* 本家 MkCodeInline と同じ面 (#1045) */
+  display: inline-block;
+  padding: 0.1em;
+  border-radius: 0.3em;
+  background: var(--nd-bg);
+  overflow-wrap: anywhere;
 }
 
 .customEmoji {
@@ -731,11 +733,12 @@ function unixtimeValue(token: MfmFn): number | null {
 /* Quote */
 .mfmQuote {
   display: block;
-  margin: 8px 0;
-  padding: 4px 0 4px 16px;
-  border-left: 3px solid var(--nd-divider);
+  /* 本家 mfm-renderer の QUOTE_STYLE と同じ (#1045) */
+  margin: 8px;
+  padding: 6px 0 6px 12px;
+  border-left: solid 3px var(--nd-fg);
   color: var(--nd-fg);
-  opacity: 0.85;
+  opacity: 0.7;
 }
 
 /* Markdown 拡張: heading (memo 用 opt-in) */
