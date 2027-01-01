@@ -58,15 +58,18 @@
   }
 }
 
+// 形と色の当て方は本家 Misskey の MkButton に合わせる (#1045): 余白 7px 14px・
+// 角丸 5px・通常の太さで、主ボタンと危険なボタンだけ太字。文字の大きさは
+// 視認性のため合わせない
 @mixin btn-base {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 8px 12px;
-  border-radius: var(--nd-radius-sm);
+  padding: var(--nd-button-padding);
+  border-radius: var(--nd-button-radius);
   font-size: var(--nd-font-sm);
-  font-weight: var(--nd-weight-bold);
+  font-weight: var(--nd-weight-regular);
   transition: background var(--nd-duration-base), color var(--nd-duration-base),
     transform var(--nd-duration-fast);
 
@@ -101,9 +104,11 @@
 @mixin btn-primary-fill {
   background: var(--nd-accent);
   color: var(--nd-fgOnAccent);
+  font-weight: var(--nd-weight-bold);
 
+  // 本家と同じく hover で明るくする
   &:hover:not(:disabled) {
-    background: var(--nd-accentDarken);
+    background: hsl(from var(--nd-accent) h s calc(l + 5));
   }
 
   &:active:not(:disabled) {
@@ -125,13 +130,19 @@
   @include btn-primary-fill;
 }
 
+// 本家の MkButton danger + primary (error 色の塗り)
 @mixin btn-danger {
   @include btn-base;
-  background: var(--nd-love);
+  background: var(--nd-error);
   color: #fff;
+  font-weight: var(--nd-weight-bold);
 
-  &:hover {
-    background: color-mix(in srgb, var(--nd-love) 80%, black);
+  &:hover:not(:disabled) {
+    background: hsl(from var(--nd-error) h s calc(l + 10));
+  }
+
+  &:active:not(:disabled) {
+    background: hsl(from var(--nd-error) h s calc(l - 10));
   }
 }
 
@@ -139,7 +150,7 @@
 // inline rounded = 最小幅 100px の丸いボタン) に合わせる。色の mixin の後に include する
 @mixin btn-dialog-shape {
   min-width: 100px;
-  padding: 8px 14px;
+  padding: var(--nd-button-padding);
   border-radius: var(--nd-radius-full);
   font-size: var(--nd-font-body);
 }
