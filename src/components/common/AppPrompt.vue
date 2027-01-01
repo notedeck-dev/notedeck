@@ -67,9 +67,6 @@ function submit() {
           />
         </div>
         <div :class="$style.actions">
-          <button type="button" class="_button" :class="$style.btnCancel" @click="resolve(null)">
-            {{ options.cancelLabel || i18n.ts._common.cancel }}
-          </button>
           <button
             type="submit"
             class="_button"
@@ -78,6 +75,9 @@ function submit() {
             :title="!options.allowEmpty && !inputValue.trim() ? i18n.ts._common.inputRequiredHint : undefined"
           >
             {{ options.okLabel || i18n.ts._common.ok }}
+          </button>
+          <button type="button" class="_button" :class="$style.btnCancel" @click="resolve(null)">
+            {{ options.cancelLabel || i18n.ts._common.cancel }}
           </button>
         </div>
       </form>

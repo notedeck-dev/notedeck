@@ -53,18 +53,19 @@ useNativeDialog(dialogRef, visible, {
         </div>
 
         <div :class="$style.actions">
-          <!-- 壊す操作 (すべて削除) は補助側、主・安全な操作を右端に置く。ゲストは削除が主 -->
-          <button v-if="!isGuest" class="_button" :class="$style.btnDelete" @click="emit('delete-all')">
-            {{ i18n.ts._logoutDialog.deleteAll }}
-          </button>
-          <button class="_button" :class="$style.btnCancel" @click="emit('cancel')">
-            {{ i18n.ts._common.cancel }}
-          </button>
+          <!-- 並びは本家 MkDialog と同じく主の操作が先、キャンセルが後 (#1045)。
+               壊す操作 (すべて削除) は補助として最後に置く。ゲストは削除が主 -->
           <button v-if="isGuest" class="_button" :class="$style.btnDelete" @click="emit('delete-all')">
             {{ i18n.ts._common.delete }}
           </button>
           <button v-else class="_button" :class="$style.btnKeep" @click="emit('keep-data')">
             {{ i18n.ts._logoutDialog.keepData }}
+          </button>
+          <button class="_button" :class="$style.btnCancel" @click="emit('cancel')">
+            {{ i18n.ts._common.cancel }}
+          </button>
+          <button v-if="!isGuest" class="_button" :class="$style.btnDelete" @click="emit('delete-all')">
+            {{ i18n.ts._logoutDialog.deleteAll }}
           </button>
         </div>
       </div>

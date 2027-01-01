@@ -135,11 +135,11 @@ fetchDrive()
 
       <!-- Footer: 押す前に行き先がわかる確定ラベル -->
       <div :class="$style.actions">
-        <button type="button" class="_button" :class="$style.btnCancel" @click="close('cancel')">
-          {{ i18n.ts._common.cancel }}
-        </button>
         <button type="button" class="_button" :class="$style.btnOk" @click="close('confirm')">
           <span :class="$style.btnOkLabel">{{ currentName ? i18n.tsx._mkDriveFolderSelectDialog.moveTo({ name: currentName }) : i18n.ts._mkDriveFolderSelectDialog.moveToRoot }}</span>
+        </button>
+        <button type="button" class="_button" :class="$style.btnCancel" @click="close('cancel')">
+          {{ i18n.ts._common.cancel }}
         </button>
       </div>
     </div>
