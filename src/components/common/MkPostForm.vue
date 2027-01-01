@@ -994,13 +994,11 @@ function onPaste(e: ClipboardEvent) {
         />
         <!-- 残り文字数はサーバーの上限 (maxNoteTextLength) 由来。メモは
              ローカルのテキストで上限が無いので出さない (#1018) -->
+        <!-- 本家と同じく、残りが 100 を切ってから出す (#1045) -->
         <span
-          v-if="!memoMode"
+          v-if="!memoMode && remainingChars < 100"
           class="_acrylic"
-          :class="[
-            $style.textCount,
-            { [$style.near]: remainingChars <= 100, [$style.over]: remainingChars < 0 },
-          ]"
+          :class="[$style.textCount, { [$style.over]: remainingChars < 0 }]"
         >{{ remainingChars }}</span>
         <span
           v-if="scheduledAt"
@@ -1349,8 +1347,8 @@ function onPaste(e: ClipboardEvent) {
 
 .postForm {
   background: var(--nd-popup);
-  border-radius: var(--nd-radius-sheet);
-  box-shadow: var(--nd-shadow-l);
+  /* 本家のモーダルと同じ角丸で、影は付けない (#1045) */
+  border-radius: var(--nd-radius);
   width: 100%;
   max-width: 520px;
   margin: 16px;
@@ -1658,11 +1656,10 @@ function onPaste(e: ClipboardEvent) {
   color: var(--nd-fgOnAccent);
   background: linear-gradient(90deg, var(--nd-buttonGradateA, var(--nd-accent)), var(--nd-buttonGradateB, var(--nd-accent)));
   cursor: pointer;
-  transition: opacity var(--nd-duration-base);
 
+  /* hover は本家と同じく、明るくしたアクセント色の面に替える (#1045) */
   &:hover:not(:disabled) {
-    opacity: 0.85;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--nd-accent) 40%, transparent);
+    background: hsl(from var(--nd-accent) h s calc(l + 5));
   }
 
   &:disabled {
@@ -1670,7 +1667,8 @@ function onPaste(e: ClipboardEvent) {
     cursor: not-allowed;
   }
 
-  &.posted {
+  &.posted,
+  &.posted:hover:not(:disabled) {
     background: var(--nd-success);
   }
 }
@@ -2011,16 +2009,10 @@ function onPaste(e: ClipboardEvent) {
   right: 2px;
   padding: 4px 6px;
   font-size: var(--nd-font-body);
-  color: var(--nd-fg);
-  opacity: 0.4;
+  color: var(--nd-warn);
   border-radius: var(--nd-radius-sm);
   min-width: 1.6em;
   text-align: center;
-
-  &.near {
-    color: var(--nd-warn);
-    opacity: 1;
-  }
 
   &.over {
     color: var(--nd-error);
@@ -2032,7 +2024,7 @@ function onPaste(e: ClipboardEvent) {
 .footer {
   position: relative;
   display: flex;
-  padding: 0 4px 4px;
+  padding: 0 16px 16px;
   font-size: 1em;
 }
 
