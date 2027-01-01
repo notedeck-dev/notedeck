@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useMinuteClock } from '@/composables/useMinuteClock'
+import { useLowresClock } from '@/composables/useLowresClock'
 import {
   formatAbsoluteTime,
   formatTime,
@@ -16,14 +16,14 @@ const props = defineProps<{
   /** ISO 文字列または epoch ミリ秒 */
   at: string | number | null | undefined
   /**
-   * 基準時刻。省略時は共有の分単位の時計 (useMinuteClock) で進む。
+   * 基準時刻。省略時は共有の 10 秒刻みの時計 (useLowresClock) で進む。
    * 渡すと時計は読まない (独自の刻みを持つ画面向け)
    */
   now?: number
 }>()
 
-// 依存は label の computed だけに閉じる。親が時計を読むと親ごと毎分再描画になる
-const clock = useMinuteClock()
+// 依存は label の computed だけに閉じる。親が時計を読むと親ごと 10 秒おきに再描画になる
+const clock = useLowresClock()
 const label = computed(() => formatTime(props.at, props.now ?? clock.value))
 const absolute = computed(() => formatAbsoluteTime(props.at))
 const datetime = computed(() => toDatetimeAttr(props.at))
@@ -34,7 +34,7 @@ const datetime = computed(() => toDatetimeAttr(props.at))
 </template>
 
 <style lang="scss" module>
-/* 「9 分前」→「10 分前」で数字の幅が変わって周りが揺れないように */
+/* 「9分前」→「10分前」で数字の幅が変わって周りが揺れないように */
 .time {
   font-variant-numeric: tabular-nums;
 }

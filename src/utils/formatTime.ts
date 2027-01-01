@@ -1,9 +1,9 @@
 /**
  * 経過時間の相対表示 (#704 H)。
  *
- * 以前はタイムラインだけ英語 (5m / 3h) で、他の画面はそれぞれ独自の和文実装を
- * 持っていた。同じ「5 分前」が画面ごとに違う書き方になるので、表記は
- * Intl.RelativeTimeFormat に委ねてここを唯一の実装にする。
+ * 表記は画面ごとに持たず、ここを唯一の実装にする。段・丸め方・文言は
+ * 本家 Misskey の formatRelativeTime に揃えている (#1045): 本家から来た人が
+ * 同じノートを同じ表記で読めるように。
  *
  * 未来向きの表示 (予約投稿の「あと 30 分」) は語彙も丸め方も別物なので
  * scheduleFormat.ts が持つ。こちらは過去向き専用。
@@ -13,29 +13,27 @@ import { i18n } from '@/i18n'
 
 // 表示言語が変わったときだけ作り直して使い回す
 let formatLang = ''
-let RELATIVE: Intl.RelativeTimeFormat
 let ABSOLUTE: Intl.DateTimeFormat
 
-function formatters() {
+function absoluteFormatter() {
   if (formatLang !== i18n.lang) {
     formatLang = i18n.lang
-    RELATIVE = new Intl.RelativeTimeFormat(formatLang, { numeric: 'always' })
     ABSOLUTE = new Intl.DateTimeFormat(formatLang, {
       dateStyle: 'medium',
       timeStyle: 'short',
     })
   }
-  return { RELATIVE, ABSOLUTE }
+  return ABSOLUTE
 }
 
 // ISO 文字列の parse 結果だけを持つ。ラベルは「今との差」で変わるので
-// キャッシュすると 11:59:30 の「たった今」が 12:00:30 まで居座る。
+// キャッシュすると古い表記が分の境目まで居座る。
 // エントリは分ごとに捨てて、長時間動かしたときに無制限に育つのを防ぐ。
 const parsedCache = new Map<string, number>()
 let lastMinute = -1
 
 /**
- * ISO 文字列または epoch ミリ秒を「5 分前」の形にする。
+ * ISO 文字列または epoch ミリ秒を「5分前」の形にする。
  *
  * `nowMs` は定期更新する ref を渡すためのもの (渡さなければ現在時刻)。
  * 呼び出し側がタイマーで再描画したいとき、その ref をここへ通せば
@@ -69,23 +67,27 @@ export function formatTime(
   return relative(nowMs - atMs)
 }
 
+const MINUTE = 60
+const HOUR = 3600
+const DAY = 86_400
+const WEEK = 604_800
+const MONTH = 2_592_000
+const YEAR = 31_536_000
+
 function relative(diffMs: number): string {
-  const { RELATIVE } = formatters()
-  const minutes = Math.floor(diffMs / 60000)
-  // 未来の時刻 (サーバーとの時計ずれ等) は「N 分後」にせず現在扱いにする
-  if (minutes < 1) return i18n.ts._time.justNow
-  if (minutes < 60) return RELATIVE.format(-minutes, 'minute')
-
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return RELATIVE.format(-hours, 'hour')
-
-  const days = Math.floor(hours / 24)
-  if (days < 30) return RELATIVE.format(-days, 'day')
-
-  const months = Math.floor(days / 30)
-  if (months < 12) return RELATIVE.format(-months, 'month')
-
-  return RELATIVE.format(-Math.floor(days / 365), 'year')
+  // 辞書のキーは別名を介さず書く (使われていないキーの検査が静的な参照を見る)
+  const ago = diffMs / 1000
+  if (ago >= YEAR) return i18n.tsx._time.yearsAgo({ n: Math.round(ago / YEAR) })
+  if (ago >= MONTH)
+    return i18n.tsx._time.monthsAgo({ n: Math.round(ago / MONTH) })
+  if (ago >= WEEK) return i18n.tsx._time.weeksAgo({ n: Math.round(ago / WEEK) })
+  if (ago >= DAY) return i18n.tsx._time.daysAgo({ n: Math.round(ago / DAY) })
+  if (ago >= HOUR) return i18n.tsx._time.hoursAgo({ n: Math.round(ago / HOUR) })
+  if (ago >= MINUTE)
+    return i18n.tsx._time.minutesAgo({ n: Math.floor(ago / MINUTE) })
+  if (ago >= 10) return i18n.tsx._time.secondsAgo({ n: Math.floor(ago) })
+  // 未来の時刻 (サーバーとの時計ずれ等) は「N分後」にせず現在扱いにする
+  return i18n.ts._time.justNow
 }
 
 /** <time> の title に出す絶対時刻 ("2025/06/15 20:45")。 */
@@ -95,7 +97,7 @@ export function formatAbsoluteTime(
   if (at === null || at === undefined || at === '') return ''
   const date = new Date(at)
   if (Number.isNaN(date.getTime())) return ''
-  return formatters().ABSOLUTE.format(date)
+  return absoluteFormatter().format(date)
 }
 
 const YEAR_MS = 365 * 86_400_000

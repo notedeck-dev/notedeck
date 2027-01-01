@@ -6,6 +6,20 @@ export interface Locale {
   readonly "_time": {
     /** たった今 */
     readonly "justNow": string
+    /** {n}秒前 */
+    readonly "secondsAgo": ParameterizedString<'n'>
+    /** {n}分前 */
+    readonly "minutesAgo": ParameterizedString<'n'>
+    /** {n}時間前 */
+    readonly "hoursAgo": ParameterizedString<'n'>
+    /** {n}日前 */
+    readonly "daysAgo": ParameterizedString<'n'>
+    /** {n}週間前 */
+    readonly "weeksAgo": ParameterizedString<'n'>
+    /** {n}ヶ月前 */
+    readonly "monthsAgo": ParameterizedString<'n'>
+    /** {n}年前 */
+    readonly "yearsAgo": ParameterizedString<'n'>
   }
   readonly "_settings": {
     /** 表示言語 */

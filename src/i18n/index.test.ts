@@ -83,7 +83,7 @@ describe('i18n', () => {
     const lang = computed(() => i18n.lang)
     expect(label.value).toBe('たった今')
     await loadLocale('en-US')
-    expect(label.value).toBe('just now')
+    expect(label.value).toBe('Just now')
     expect(lang.value).toBe('en-US')
   })
 
@@ -120,7 +120,7 @@ describe('i18n', () => {
 
   it('loadLocale は合成済みの辞書を読み、欠けたキーは原文で埋まっている', async () => {
     await loadLocale('en-US')
-    expect(i18n.ts._time.justNow).toBe('just now')
+    expect(i18n.ts._time.justNow).toBe('Just now')
     await loadLocale('ja-JP')
     expect(i18n.ts._time.justNow).toBe('たった今')
   })
