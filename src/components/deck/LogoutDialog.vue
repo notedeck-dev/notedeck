@@ -22,6 +22,11 @@ const { visible, entering, leaving } = useVaporTransition(
 
 const dialogRef = ref<HTMLDialogElement | null>(null)
 useNativeDialog(dialogRef, visible, {
+  // 壊す操作に当てない: ゲストは [削除, キャンセル] の末尾、ログイン中は
+  // [データを残す, キャンセル, すべて削除] の先頭
+  get initialFocus() {
+    return props.isGuest ? '._button:last-child' : '._button:first-child'
+  },
   onCancel: () => emit('cancel'),
   leaveDuration: 150,
 })
