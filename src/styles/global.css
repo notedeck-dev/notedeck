@@ -225,6 +225,8 @@
   --nd-radius-lg: 10px;
   --nd-radius: 12px;
   --nd-radius-sheet: 16px;
+  /* メニューのボトムシートの上の角。本家 MkMenu のドロワーの値 (#1045) */
+  --nd-radius-menu-sheet: 24px;
   --nd-radius-full: 999px;
   /* ボタンの形。本家 Misskey の MkButton の値 (#1045)。2px 刻みや radius の段に
      乗らないので、直書きせずここで名前を付ける */
@@ -521,9 +523,11 @@ summary,
 }
 
 /* スマホ幅 (メニューがボトムシートになる幅) は本家のドロワーの寸法:
-   字 1em / 余白 12px 24px / 面は左右 12px 空けて角丸 12px */
+   字 1em / 余白 12px 24px / 面は左右 12px 空けて角丸 12px /
+   アイコンの箱は 24px で字との間は 14px / 区切り線の上下は 12px */
 @media (max-width: 420px) {
   ._popupItem {
+    gap: 14px;
     padding: 12px;
     border-width: 0 12px;
     border-radius: calc(var(--nd-radius) + 12px);
@@ -531,9 +535,10 @@ summary,
   }
 }
 
+/* 押している間は本家 MkMenu と同じくアクセント色で塗る (縮めない) */
 ._popupItem:active:not(:disabled) {
-  transform: scale(var(--nd-active-scale));
-  transition: transform 0.08s ease-out;
+  background-color: var(--nd-accent);
+  color: var(--nd-fgOnAccent);
 }
 
 ._popupItem:disabled {
@@ -546,7 +551,6 @@ summary,
 }
 
 ._popupItem .ti {
-  opacity: 0.8;
   flex-shrink: 0;
   width: 1em;
   text-align: center;
@@ -554,10 +558,6 @@ summary,
 
 ._popupItemActive {
   color: var(--nd-warn, #f0a020);
-}
-
-._popupItemActive .ti {
-  opacity: 1;
 }
 
 ._popupItemDanger {
@@ -572,10 +572,25 @@ summary,
   }
 }
 
+._popupItemDanger:active:not(:disabled) {
+  background-color: hsl(from var(--nd-error) h s calc(l - 10));
+  color: #fff;
+}
+
 ._popupDivider {
-  height: 1px;
   margin: 8px 0;
-  background: var(--nd-divider);
+  border-top: solid 0.5px var(--nd-divider);
+}
+
+/* ボトムシートの幅での上書き。元の規則より後ろに置く (同じ詳細度なので後勝ち) */
+@media (max-width: 420px) {
+  ._popupItem .ti {
+    width: 24px;
+  }
+
+  ._popupDivider {
+    margin: 12px 0;
+  }
 }
 
 /* ミュート絵文字プレースホルダー (#612)。SVG を mask にして currentColor で
