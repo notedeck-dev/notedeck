@@ -398,7 +398,7 @@ function openStoreDetail(entry: StoreWidgetEntry) {
     ref="shell"
     :column="column"
     :title="i18n.ts._columns.widget"
-    icon="layout-dashboard"
+    icon="apps"
     :create-title="i18n.ts._deckWidgetColumn.createLocal"
     :can-create="isWindowExposed('widget-edit')"
     :installed-count="placed.length"

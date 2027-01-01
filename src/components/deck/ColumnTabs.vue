@@ -206,10 +206,9 @@ watch(
   gap: 6px;
   padding: 8px 12px;
   flex: 0 0 auto;
-  opacity: 0.4;
-  transition:
-    opacity var(--nd-duration-base),
-    background var(--nd-duration-base);
+  /* 濃さと hover は本家のヘッダータブと同じ: 非選択 0.7、hover は濃さだけ (#1045) */
+  opacity: 0.7;
+  transition: opacity var(--nd-duration-base);
   position: relative;
   /* タブ幅をフォントの glyph advance から切り離す。Segoe UI Bold (Windows)
      と DejaVu/Noto Bold (Linux) は同 font-size でも advance width が違い、
@@ -218,8 +217,7 @@ watch(
   min-width: 4rem;
 
   &:hover {
-    opacity: 0.7;
-    background: var(--nd-buttonHoverBg);
+    opacity: 1;
   }
 
   &.active {
@@ -265,7 +263,7 @@ watch(
 
 .tabLabel {
   font-size: var(--nd-font-md);
-  font-weight: var(--nd-weight-bold);
+  font-weight: var(--nd-weight-regular);
   white-space: nowrap;
 }
 
@@ -276,12 +274,12 @@ watch(
   width: 1px;
   height: 3px;
   background: var(--nd-accent);
-  border-radius: var(--nd-radius-full) var(--nd-radius-full) 0 0;
+  border-radius: var(--nd-radius-full);
   transform-origin: 0 0;
   transition:
-    translate var(--nd-duration-slower) var(--nd-ease-pop),
-    scale var(--nd-duration-slower) var(--nd-ease-pop),
-    opacity var(--nd-duration-slower) var(--nd-ease-pop);
+    translate var(--nd-duration-base) ease,
+    scale var(--nd-duration-base) ease,
+    opacity var(--nd-duration-base) ease;
   pointer-events: none;
 }
 </style>

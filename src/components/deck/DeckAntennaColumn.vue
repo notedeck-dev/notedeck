@@ -97,7 +97,7 @@ const { rename, deleteEntity, config } = useEntityCrud(
     v-if="isCrossAccount"
     :column="column"
     :title="i18n.ts._columns.antenna"
-    icon="ti-antenna-bars-5"
+    icon="ti-antenna"
     column-type="antenna"
     :fetch-notes="fetchSource"
     :cache-key-of="cacheKeyOf"
@@ -108,7 +108,7 @@ const { rename, deleteEntity, config } = useEntityCrud(
     v-else
     :column="column"
     :title="i18n.ts._columns.antenna"
-    icon="ti-antenna-bars-5"
+    icon="ti-antenna"
     :web-ui-path="column.antennaId ? `/my/antennas/${column.antennaId}` : undefined"
     :note-column-config="noteColumnConfig"
     :filter-keys="['withRenotes', 'withReplies', 'withFiles', 'withBots']"

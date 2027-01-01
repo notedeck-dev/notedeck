@@ -7,7 +7,7 @@ export { COLUMN_ICONS, COLUMN_LABELS }
 export const TL_ICONS: Record<string, string> = {
   home: 'home',
   local: 'planet',
-  social: 'rocket',
+  social: 'universe',
   global: 'whirl',
 }
 

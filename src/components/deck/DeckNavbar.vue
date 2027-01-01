@@ -1236,8 +1236,12 @@ defineExpose({
   padding-top: max(var(--nd-safe-area-top, env(safe-area-inset-top)), 12px);
   padding-bottom: var(--nd-safe-area-bottom, env(safe-area-inset-bottom));
   padding-left: env(safe-area-inset-left, 0px);
+  /* 開閉は本家のドロワーと同じ: 300ms で滑りながら現れ、影は付けない (#1045) */
   translate: -100% 0;
-  transition: translate var(--nd-duration-base) var(--nd-ease-decel);
+  opacity: 0;
+  transition:
+    translate 300ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
   box-shadow: none;
   background: var(--nd-navBg);
   backdrop-filter: none;
@@ -1250,7 +1254,7 @@ defineExpose({
 
 .drawerOpen {
   translate: 0 0;
-  box-shadow: 4px 0 16px rgb(0 0 0 / 0.3);
+  opacity: 1;
 }
 
 .mobileSubButton {
